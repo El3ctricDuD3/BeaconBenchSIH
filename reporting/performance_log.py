@@ -1,0 +1,310 @@
+"""Automatic performance log for PS 26169.
+
+Writes two artefacts side by side at the end of a run:
+
+    performance_log.json      machine-readable, a superset of ISRO's named fields
+    performance_summary.txt   human-readable, pass or fail visible without parsing JSON
+
+ISRO's problem statement names seven fields:
+
+    "simulation duration, FPS, acquisition time, average and maximum tracking error,
+     lock retention rate, processing time, etc."
+
+All seven are emitted for every run, named so an evaluator can find them without reading
+our code, and carrying units in the name. Three of them are not returned by
+`core.fsoc_spike.run()` directly and are derived here without touching `core/`:
+
+    simulation duration   frames / FPS_NOMINAL
+    lock retention rate   100 - loss_pct
+    processing time       frames / fps, exact because run() defines fps as n / t_compute
+
+Entry point for other lanes: `write_performance_log(results, outdir)`. Lane B's GUI can
+hand it a list of `core.fsoc_spike.run()` dicts and get both artefacts written.
+
+stdlib only. numpy and Pillow are not needed here.
+"""
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import core.fsoc_spike as fs  # noqa: E402  (path must be set before this import)
+
+DEFAULT_OUTDIR = ROOT / "reporting" / "out"
+
+# The seven fields ISRO names, mapped to the key each one is emitted under. Kept as data
+# so the summary and the tests check the same list the docstring quotes.
+ISRO_REQUIRED_FIELDS = {
+    "simulation duration": "simulation_duration_s",
+    "FPS": "frames_per_second",
+    "acquisition time": "acquisition_time_s",
+    "average tracking error": "mean_tracking_error_px",
+    "maximum tracking error": "max_tracking_error_px",
+    "lock retention rate": "lock_retention_rate_pct",
+    "processing time": "processing_time_s",
+}
+
+
+def _targets(r):
+    """ISRO's five targets for one run: (name, measured, required, met).
+
+    `core.fsoc_spike.verdict()` returns only a count. The summary has to name which target
+    failed, so the comparisons are repeated here. They are kept identical to core's by
+    reading core's own TARGETS dict, and `record()` asserts the totals still agree.
+    """
+    t = fs.TARGETS
+    acq, reacq = r["acq_s"], r["reacq_s"]
+    return [
+        ("acquisition time",
+         "never acquired" if acq is None else f"{acq:.2f} s",
+         f"<= {t['acq_s']:g} s",
+         acq is not None and acq <= t["acq_s"]),
+        ("mean tracking error",
+         f"{r['err_mean_px']:.2f} px",
+         f"<= {t['err_mean_px']:g} px",
+         r["err_mean_px"] <= t["err_mean_px"]),
+        ("target loss",
+         f"{r['loss_pct']:.2f} %",
+         f"< {t['loss_pct']:g} %",
+         r["loss_pct"] < t["loss_pct"]),
+        ("re-acquisition time",
+         "no dropout" if reacq is None else f"{reacq:.2f} s",
+         f"<= {t['reacq_s']:g} s",
+         reacq is None or reacq <= t["reacq_s"]),
+        ("throughput",
+         f"{r['fps']:.1f} FPS",
+         f">= {t['fps']:g} FPS",
+         r["fps"] >= t["fps"]),
+    ]
+
+
+def record(r):
+    """Turn one `core.fsoc_spike.run()` dict into an ISRO-named log record.
+
+    Nothing is rounded away: every derived value keeps full precision in the JSON, and
+    only the human-readable summary formats for reading.
+    """
+    frames, fps = r["frames"], r["fps"]
+    # run() computes fps as n / t_compute, so this inverts to the exact compute time it
+    # measured. No second timing run, and no value core does not already expose.
+    processing_s = frames / fps if fps else float("inf")
+    targets = _targets(r)
+    met = sum(1 for *_, ok in targets if ok)
+
+    # If core's pass/fail logic ever moves, the summary must not keep quoting the old one.
+    assert met == fs.verdict(r)[0], (
+        f"{r['scenario']}: this module scores {met}/5 but core.verdict scores "
+        f"{fs.verdict(r)[0]}/5. The target comparisons have drifted apart."
+    )
+
+    return {
+        "scenario": r["scenario"],
+        # --- the seven fields ISRO names ---
+        "simulation_duration_s": frames / fs.FPS_NOMINAL,
+        "frames_per_second": fps,
+        "acquisition_time_s": r["acq_s"],
+        "mean_tracking_error_px": r["err_mean_px"],
+        "max_tracking_error_px": r["err_max_px"],
+        "lock_retention_rate_pct": 100.0 - r["loss_pct"],
+        "processing_time_s": processing_s,
+        # --- supporting values, kept from the original schema ---
+        "processing_time_per_frame_ms": 1000.0 * processing_s / frames if frames else None,
+        "frames": frames,
+        "reacquisition_time_s": r["reacq_s"],
+        "p95_tracking_error_px": r["err_p95_px"],
+        "target_loss_pct": r["loss_pct"],
+        "controller_saturation_pct": r["sat_pct"],
+        "mean_tracking_error_mrad": r["err_mean_px"] * fs.URAD_PER_PX / 1000.0,
+        # --- verdict ---
+        "targets_met": f"{met}/5",
+        "verdict": "PASS" if met == 5 else "FAIL",
+        "targets": [
+            {"target": n, "measured": m, "required": q, "verdict": "PASS" if ok else "FAIL"}
+            for n, m, q, ok in targets
+        ],
+    }
+
+
+def build_log(results):
+    """Assemble the full log document from a list of `run()` dicts."""
+    runs = [record(r) for r in results]
+    passing = sum(1 for x in runs if x["verdict"] == "PASS")
+    return {
+        "problem_statement": "SIH26169",
+        "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source": "core/fsoc_spike.py",
+        "isro_required_fields": ISRO_REQUIRED_FIELDS,
+        "geometry": {
+            "sensor_px": [fs.W, fs.H],
+            "fov_deg": [4.0, 3.0],
+            "deg_per_px": fs.DEG_PER_PX,
+            "urad_per_px": round(fs.URAD_PER_PX, 2),
+            "slew_cap_deg_s": fs.MAX_SLEW_DEG_S,
+            "nominal_fps": fs.FPS_NOMINAL,
+        },
+        "targets": fs.TARGETS,
+        "target_in_angle": {"tracking_error_10px_mrad": round(10 * fs.URAD_PER_PX / 1000, 3)},
+        "scenarios_meeting_all_targets": f"{passing}/{len(runs)}",
+        "runs": runs,
+    }
+
+
+def _summary_block(x):
+    """The per-scenario detail: ISRO's five targets, then its seven named fields."""
+    out = [f"SCENARIO: {x['scenario']}",
+           f"VERDICT:  {x['verdict']}  ({x['targets_met']} ISRO targets met)",
+           "",
+           f"  {'ISRO target':<22}{'measured':>16}{'required':>16}   verdict",
+           f"  {'-' * 58}"]
+    for t in x["targets"]:
+        out.append(f"  {t['target']:<22}{t['measured']:>16}{t['required']:>16}   {t['verdict']}")
+    reacq = x["reacquisition_time_s"]
+    out += [
+        "",
+        "  fields named in the problem statement",
+        f"    simulation duration      {x['simulation_duration_s']:.2f} s "
+        f"({x['frames']} frames at {x['frames_per_second']:.1f} FPS)",
+        f"    FPS                      {x['frames_per_second']:.2f}",
+        f"    acquisition time         "
+        + ("never acquired" if x["acquisition_time_s"] is None
+           else f"{x['acquisition_time_s']:.4f} s"),
+        f"    average tracking error   {x['mean_tracking_error_px']:.2f} px "
+        f"({x['mean_tracking_error_mrad']:.3f} mrad)",
+        f"    maximum tracking error   {x['max_tracking_error_px']:.2f} px",
+        f"    lock retention rate      {x['lock_retention_rate_pct']:.2f} %",
+        f"    processing time          {x['processing_time_s']:.3f} s total, "
+        f"{x['processing_time_per_frame_ms']:.2f} ms/frame",
+        "",
+        "  supporting",
+        f"    p95 tracking error       {x['p95_tracking_error_px']:.2f} px",
+        f"    re-acquisition time      "
+        + ("no dropout" if reacq is None else f"{reacq:.2f} s"),
+        f"    controller saturation    {x['controller_saturation_pct']:.2f} %",
+    ]
+    return "\n".join(out)
+
+
+def summarise(log):
+    """One human-readable page. Failures are stated, never softened."""
+    runs = log["runs"]
+    w = 78
+    head = [
+        "=" * w,
+        "BeaconBench automatic performance log",
+        "SIH 2026 problem statement 26169, ISRO / Department of Space",
+        f"generated {log['generated_utc']} from {log['source']}",
+        "=" * w,
+        "",
+        f"Scenarios meeting all five ISRO targets: {log['scenarios_meeting_all_targets']}",
+        "",
+        f"  {'scenario':<34}{'verdict':>8}{'mean err':>11}{'acq':>8}{'loss':>8}{'FPS':>8}",
+        f"  {'-' * 75}",
+    ]
+    for x in runs:
+        acq = "none" if x["acquisition_time_s"] is None else f"{x['acquisition_time_s']:.2f}s"
+        head.append(
+            f"  {x['scenario']:<34}{x['verdict']:>8}"
+            f"{x['mean_tracking_error_px']:>10.2f}p{acq:>8}"
+            f"{x['target_loss_pct']:>7.2f}%{x['frames_per_second']:>8.1f}"
+        )
+
+    failing = [x for x in runs if x["verdict"] == "FAIL"]
+    if failing:
+        head += [
+            "",
+            f"{len(failing)} scenario(s) do not meet every target. They are published "
+            "deliberately",
+            "as the boundary of what this system does, and are not to be removed or "
+            "softened:",
+        ]
+        for x in failing:
+            missed = ", ".join(t["target"] for t in x["targets"] if t["verdict"] == "FAIL")
+            head.append(f"  {x['scenario']}: {x['targets_met']}, missing {missed}")
+
+    body = [""] + ["-" * w] + [""]
+    for x in runs:
+        body += [_summary_block(x), "", "-" * w, ""]
+    return "\n".join(head + body)
+
+
+def write_performance_log(results, outdir=None):
+    """Entry point. Write both artefacts from a list of `core.fsoc_spike.run()` dicts.
+
+    Lane B: call this from the GUI with the runs you have; it needs nothing else.
+    Returns (json_path, summary_path).
+    """
+    outdir = Path(outdir) if outdir else DEFAULT_OUTDIR
+    outdir.mkdir(parents=True, exist_ok=True)
+    log = build_log(results)
+    jp, sp = outdir / "performance_log.json", outdir / "performance_summary.txt"
+    jp.write_text(json.dumps(log, indent=2) + "\n", encoding="utf-8")
+    sp.write_text(summarise(log), encoding="utf-8")
+    return jp, sp
+
+
+def scenarios():
+    """The same eleven scenarios core/fsoc_spike.py publishes, in the same order."""
+    S = fs.Scenario
+    return [
+        S("baseline clear circular", motion="circular"),
+        S("straight line, haze", motion="straight", atmosphere="haze", noise_sigma=10),
+        S("figure8, rain", motion="figure8", atmosphere="rain", noise_sigma=12),
+        S("random walk, lowlight", motion="random", atmosphere="lowlight", noise_sigma=10),
+        S("fog + poisson", motion="circular", atmosphere="fog", noise_sigma=14, poisson=True),
+        S("salt&pepper 10% (annexure max)", motion="circular", salt_pepper=0.10, noise_sigma=8),
+        S("jitter 20px/frame (max)", motion="circular", jitter_px=20.0, noise_sigma=8),
+        S("platform 20px/frame (max)", motion="circular", platform_px=20.0, noise_sigma=8),
+        S("small spot 5px", motion="circular", spot_px=5.0, noise_sigma=8),
+        S("large spot 20px", motion="circular", spot_px=20.0, noise_sigma=8),
+        S("WORST CASE all-max", motion="random", atmosphere="fog", noise_sigma=20,
+          salt_pepper=0.10, poisson=True, jitter_px=20.0, platform_px=20.0, spot_px=8.0),
+    ]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--outdir", default=None,
+                    help=f"where to write both artefacts (default {DEFAULT_OUTDIR})")
+    ap.add_argument("--only", default=None,
+                    help="run just the scenarios whose name contains this substring")
+    a = ap.parse_args(argv)
+
+    todo = scenarios()
+    if a.only:
+        todo = [s for s in todo if a.only.lower() in s.name.lower()]
+        if not todo:
+            print(f"no scenario name contains {a.only!r}", file=sys.stderr)
+            return 2
+
+    results = []
+    for sc in todo:
+        print(f"running {sc.name} ...", flush=True)
+        results.append(fs.run(sc))
+
+    # the external frame source path, Benchmark Performance-2, 30% of the marks
+    if not a.only:
+        print("running prerendered handoff ...", flush=True)
+        sc = fs.Scenario("prerendered handoff", motion="figure8", atmosphere="haze",
+                         noise_sigma=10, seed=7)
+        gen = fs.SceneFrameSource(sc)
+        frames, truths = [], []
+        for i in range(int(sc.duration_s * fs.FPS_NOMINAL)):
+            t = i * fs.DT
+            frames.append(gen.frame(t, 0.0, 0.0))
+            truths.append(gen.truth(t))
+        results.append(fs.run(sc, source=fs.ArrayFrameSource(frames, truths)))
+
+    jp, sp = write_performance_log(results, a.outdir)
+    print(f"\nwrote {jp}")
+    print(f"wrote {sp}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
