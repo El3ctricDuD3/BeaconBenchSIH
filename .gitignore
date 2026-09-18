@@ -7,3 +7,6 @@ build/
 .venv/
 venv/
 *.egg-info/
+core/acquisition_cdf.json
+core/acquisition_cdf.png
+core/_explore.py

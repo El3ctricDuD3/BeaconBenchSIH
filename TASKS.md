@@ -37,20 +37,31 @@ mandatory deliverable in its own right.
 |---|---|---|---|
 | [TASK-C1](tasks/TASK-C1.md) | performance log emitting every field ISRO names, plus a readable summary | nothing | **DONE** #2 |
 | [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | **DONE** #3 |
-| [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **NEXT** |
-| [TASK-C4](tasks/TASK-C4.md) | user manual, including the GUI description | C2, B3 | TODO |
+| [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **DONE** #4, 14 pages |
+| [TASK-C4](tasks/TASK-C4.md) | user manual, including the GUI description | C2, B3 | **NEXT** (write all but the GUI section; B3 has not started) |
 
-### Lane A, owner: Nilay. Directory: `core/`
+### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
-ISRO bands: Benchmark Performance 1 and 2, 60% of the total. **Deliberately not started
-before 7 November**, when the shortlist result is known. Listed so the other lanes can see
-what is coming and not duplicate it.
+ISRO bands: Benchmark Performance 1 and 2, 60% of the total, the largest share on the board.
 
-| task | what | status |
-|---|---|---|
-| TASK-A1 | wide-FOV acquisition mode and the 10 deg/s sweep, then republish the acquisition CDF | AFTER 7 NOV |
-| TASK-A2 | wire the validated `turbulence.py` into the scenario table and re-emit the 11 rows | AFTER 7 NOV |
-| TASK-A3 | multi-target support. The annexure says "one or more moving targets" and its functional objective says "identifies"; neither is implemented | AFTER 7 NOV |
+**Unfrozen 2026-09-19.** These were held until the 7 November shortlist on the reasoning
+that nothing built before then changes whether the team is shortlisted. That reasoning was
+correct and has been overruled deliberately: the decision is to build to the best possible
+state now, because the quality of the work is the differentiator against other teams, and
+because December is short if the shortlist lands.
+
+| task | what | blocked by | status |
+|---|---|---|---|
+| [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: beat 30% within 2 s and cut the 34% timeout tail | nothing | **IN PROGRESS** |
+| TASK-A2 | wire the validated `turbulence.py` into the scenario table and re-emit the 11 rows | nothing | TODO |
+| TASK-A3 | multi-target support. The annexure says "one or more moving targets" and its functional objective says "identifies"; neither is implemented | nothing | TODO |
+| TASK-A4 | acquire at a wide field of view, hand over to the 4 x 3 tracking field | A1 | HELD, needs a sensor model |
+
+A4 is held on purpose, not forgotten. Widening the field grows pixel solid angle with the
+square of the field ratio, so sky background per pixel grows with it while dark and read
+noise do not. Guessing that split would produce an acquisition number that cannot be
+defended under one question. It opens when A1's cheaper wins are measured and the noise
+model is written down.
 
 ## The only two places the lanes touch each other
 
