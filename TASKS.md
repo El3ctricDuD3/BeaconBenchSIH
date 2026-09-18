@@ -35,9 +35,9 @@ mandatory deliverable in its own right.
 
 | task | what | blocked by | status |
 |---|---|---|---|
-| [TASK-C1](tasks/TASK-C1.md) | performance log emitting every field ISRO names, plus a readable summary | nothing | TODO |
-| [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | TODO |
-| [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | TODO |
+| [TASK-C1](tasks/TASK-C1.md) | performance log emitting every field ISRO names, plus a readable summary | nothing | **DONE** #2 |
+| [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | **DONE** #3 |
+| [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **NEXT** |
 | [TASK-C4](tasks/TASK-C4.md) | user manual, including the GUI description | C2, B3 | TODO |
 
 ### Lane A, owner: Nilay. Directory: `core/`
