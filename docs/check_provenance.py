@@ -22,8 +22,10 @@ REPORT = ROOT / "docs" / "technical-report.md"
 
 # The provenance tables live between these two headings. Everything after the second one is
 # the record of claims deliberately dropped, which must NOT be counted as planned.
-START = "## Provenance of every number"
-END = "## Claims dropped for want of a source"
+# Both carry the "## " prefix so the contents list at the top of the report, which repeats
+# the same wording as a link, is not mistaken for the heading itself.
+START = "## Appendix A: provenance of every number"
+END = "## Appendix B: claims dropped for want of a source"
 
 ROW = re.compile(r"^\|\s*([A-Z]+-[A-Z0-9]+)\s*\|(.+?)\|(.+?)\|(.+?)\|\s*$")
 BACKTICKED = re.compile(r"`([^`]+)`")

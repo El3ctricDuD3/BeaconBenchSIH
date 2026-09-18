@@ -6,21 +6,29 @@ Holds the 10 to 15 page technical report and the user manual, both mandatory del
 
 | file | what |
 |---|---|
-| `technical-report.md` | the report. Skeleton as of TASK-C2: ISRO's eight section headings, an outline per section, and the provenance table. Prose is TASK-C3 |
-| `check_provenance.py` | verifies every planned numeric claim has a source file that exists |
+| `technical-report.md` | the report, written in full as of TASK-C3. ISRO's eight sections in ISRO's order, plus the provenance table as Appendix A |
+| `check_provenance.py` | verifies every numeric claim has a source file that exists |
+| `page_count.py` | renders the report to a paginated PDF and checks the count is 10 to 15 |
 | `sources/` | committed script output for numbers that have no file in `baseline/` |
 
 The user manual is TASK-C4 and is not here yet.
 
-## Checking the report's numbers
+## Checking the report
 
 ```bash
-python docs/check_provenance.py
+python docs/check_provenance.py     # every number has a source
+python docs/page_count.py           # rendered page count, must be 10 to 15
 ```
 
-Prints how many numeric claims the report plans to make and how many have a traced source.
-Those two must be equal; the script exits non-zero if they are not, if a cited file is
+`check_provenance.py` prints how many numeric claims the report makes and how many have a
+traced source. Those two must be equal; it exits non-zero if they are not, if a cited file is
 missing, or if a claim ID is reused. Run it after adding any number to the report.
+
+`page_count.py` lays the document out at A4 with Pillow, which measures real glyph advances,
+and writes `docs/out/technical-report.pdf`. No PDF toolchain is installed and none is worth a
+dependency argument, so this is the paginator: faithful enough that the page count is
+measured rather than assumed, and it prints its page geometry so the number can be checked. A
+LaTeX build would differ by about a page either way.
 
 ## Why `sources/` exists
 
