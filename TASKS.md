@@ -54,8 +54,8 @@ because December is short if the shortlist lands.
 |---|---|---|---|
 | [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: beat 30% within 2 s and cut the 34% timeout tail | nothing | **IN PROGRESS** |
 | TASK-A2 | wire the validated `turbulence.py` into the scenario table and re-emit the 11 rows | nothing | TODO |
-| TASK-A3 | multi-target support. The annexure says "one or more moving targets" and its functional objective says "identifies"; neither is implemented | nothing | TODO |
-| TASK-A4 | acquire at a wide field of view, hand over to the 4 x 3 tracking field | A1 | HELD, needs a sensor model |
+| TASK-A3 | multi-target support. **Upside, not a hole**: the parameter table says *Number of Targets: 1, mandatory*, remark *multiple optional*, so one target already satisfies the requirement | nothing | TODO, lowest priority of the three |
+| TASK-A4 | acquire at a wide field of view, hand over to the 4 x 3 tracking field. The annexure lists Camera FOV as **User-defined**, default 4 x 3, so this is permitted outright | A1 | HELD, needs a sensor model |
 
 A4 is held on purpose, not forgotten. Widening the field grows pixel solid angle with the
 square of the field ratio, so sky background per pixel grows with it while dark and read

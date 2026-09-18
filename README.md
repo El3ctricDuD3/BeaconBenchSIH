@@ -98,12 +98,23 @@ is a failure on stage.
 
 Four bands, from the specification annexure attached to the problem statement:
 
-| band | weight | lane |
-|---|---|---|
-| Functional Verification (includes the GUI) | 20% | B |
-| Benchmark Performance-1 | 30% | A |
-| Benchmark Performance-2 (external frame source) | 30% | A |
-| Technical Evaluation | 20% | C |
+| band | weight | how it is actually assessed, in the annexure's words | lane |
+|---|---|---|---|
+| Functional Verification | 20% | "Teams are given 10-15 minutes to demonstrate the software and its functionality", scored on implementation of all mandatory functions, operational success, and the GUI | B |
+| Benchmark Performance-1 | 30% | "Each team will be given few scenarios", scored on execution, centroiding-error log, and automatically generated performance logs | A, C |
+| Benchmark Performance-2 | 30% | "video files (.mp4) @30 fps, covering a complete screen with noise and moving beacon spot. The software needs to bypass its PTZ camera and take this video as an input" | A |
+| Technical Evaluation | 20% | a presentation scored on problem understanding, architecture, algorithm selection, AI and computer vision, innovation, documentation, and Q&A | C |
+
+Two things follow from reading that table carefully. Functional Verification is a **live
+demonstration**, not a submitted artefact, so the GUI has to survive being driven in front of
+people for a quarter of an hour. And in Benchmark Performance-2 the supplied video **covers
+the complete screen**, so that band contains no search problem at all: the beacon is always
+in frame and only detection, tracking and centroiding are being measured.
+
+Parameters worth knowing, because they permit more than the spike currently uses: Camera FOV
+is **User-defined** with a 4 x 3 degree default, and Max Pan/Tilt Speed is **5 to 10 deg/s,
+user-defined**, with 5 as the default. Both are levers the acquisition work is allowed to
+pull.
 
 Five mandatory deliverables: standalone executable, documented modular source, a 10 to 15
 page technical report, a user manual, and an automatically generated performance log. A 3 to
@@ -117,8 +128,10 @@ page technical report, a user manual, and an automatically generated performance
 3. **No technical report, no user manual.** Lane C.
 4. **The performance log is incomplete.** It does not yet emit every field the annexure names.
    Lane C.
-5. **Single target only.** The annexure says "one or more moving targets" and its functional
-   objective uses the verb "identifies". Neither is implemented. Lane A.
+5. **Single target only, and this is a smaller gap than it first looks.** The Expected
+   Solution text says "generate one or more moving targets", but the parameter table is
+   explicit: *Number of Targets: 1, mandatory*, remark *multiple optional*. So one target
+   satisfies the mandatory requirement and multi-target is upside, not a hole. Lane A, TASK-A3.
 6. **`turbulence.py` is validated but not wired in.** It is imported only by
    `test_finite_screen.py` and `tune_subharmonics.py`, not by `fsoc_spike.py`, so the
    11-scenario table still uses the annexure's simpler contrast-based atmosphere. Lane A.

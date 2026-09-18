@@ -92,24 +92,24 @@ class SearchConfig:
     name: str
     slew_cap_deg_s: float = MAX_SLEW_DEG_S   # spike hard-coded 5; annexure permits up to 10
     overlap: float = 0.15                    # fraction of tile width shared with its neighbour
-    pattern: str = "ring"                    # "ring" (baseline) or "serpentine"
     offset_alternate_passes: bool = False     # shift the grid half a tile on every other pass
     dwell_frames: int = 0                    # frames held still on arriving at a waypoint
 
-    # Why dwell exists. The tracker only declares a lock after CONFIRM consecutive confirmed
-    # detections. While the camera is slewing, the scene translates under it every frame, so
-    # a beacon crossing the field has to survive gating in motion. Sweeping faster buys less
-    # time per tile, which is why raising the slew cap alone measured WORSE on the fraction
-    # inside 2 s (24 seeds, 2026-09-19) even though it improved the tail. Step-and-stare is
-    # the standard answer: travel fast between tiles, then hold still long enough to confirm.
+    # MEASURED AND REJECTED, 2026-09-19: a serpentine (row-by-row) search order.
+    # It is the obvious idea and it is worse. Total slew path over the 25 tiles, measured by
+    # summing waypoint-to-waypoint distance:
+    #     ring / expanding square (baseline)   72.2 deg
+    #     true serpentine, natural row order   86.7 deg
+    #     serpentine, rows ordered centre-out 100.3 deg
+    # The expanding square already starts at boresight and grows outward, so it never pays
+    # the long return leg a row-major raster pays at the end of every row. Keeping it.
 
 
 BASELINE_SEARCH = SearchConfig("baseline: ring order, 5 deg/s, fixed grid")
 
 IMPROVED_SEARCH = SearchConfig(
-    "improved: serpentine, 10 deg/s, half-tile offset on alternate passes",
+    "improved: 10 deg/s, half-tile offset on alternate passes",
     slew_cap_deg_s=10.0,
-    pattern="serpentine",
     offset_alternate_passes=True,
 )
 
@@ -117,10 +117,10 @@ IMPROVED_SEARCH = SearchConfig(
 def search_waypoints(cfg=BASELINE_SEARCH, pass_idx=0):
     """Tile centres covering the screen.
 
-    `ring` is the original expanding square: centre tile first, then each ring swept by
-    angle. `serpentine` walks the centre row first and then alternates outward, reversing
-    direction each row so consecutive waypoints are adjacent and the camera spends its time
-    looking rather than travelling between distant tiles.
+    The order is an expanding square: the centre tile first, then each ring swept by angle.
+    That ordering is not arbitrary. Measured over the 25 tiles it walks 72.2 degrees of slew,
+    against 86.7 for a row-major serpentine, because it starts at boresight and grows outward
+    instead of paying a long return leg at the end of every row.
 
     With `offset_alternate_passes`, every second pass shifts the whole grid by half a tile.
     A beacon sitting in a seam between tiles on one pass is not in a seam on the next, which
@@ -135,27 +135,12 @@ def search_waypoints(cfg=BASELINE_SEARCH, pass_idx=0):
     if cfg.offset_alternate_passes and pass_idx % 2 == 1:
         shift_x, shift_y = tile_x / 2.0, tile_y / 2.0
 
-    if cfg.pattern == "ring":
-        pts = []
-        for iy in range(-(ny // 2), ny // 2 + 1):
-            for ix in range(-(nx // 2), nx // 2 + 1):
-                pts.append((ix * tile_x, iy * tile_y, max(abs(ix), abs(iy))))
-        pts.sort(key=lambda p: (p[2], math.atan2(p[1], p[0])))
-        out = [(p[0], p[1]) for p in pts]
-
-    elif cfg.pattern == "serpentine":
-        # rows ordered outward from the centre so a near-centre target is still found early,
-        # each row reversed against the last so the path stays contiguous
-        rows = sorted(range(-(ny // 2), ny // 2 + 1), key=lambda iy: (abs(iy), iy))
-        cols = list(range(-(nx // 2), nx // 2 + 1))
-        out, flip = [], False
-        for iy in rows:
-            order = cols[::-1] if flip else cols
-            out += [(ix * tile_x, iy * tile_y) for ix in order]
-            flip = not flip
-
-    else:
-        raise ValueError(f"unknown search pattern {cfg.pattern!r}")
+    pts = []
+    for iy in range(-(ny // 2), ny // 2 + 1):
+        for ix in range(-(nx // 2), nx // 2 + 1):
+            pts.append((ix * tile_x, iy * tile_y, max(abs(ix), abs(iy))))
+    pts.sort(key=lambda p: (p[2], math.atan2(p[1], p[0])))
+    out = [(p[0], p[1]) for p in pts]
 
     lim = HALF_DEG
     return [(min(lim, max(-lim, x + shift_x)), min(lim, max(-lim, y + shift_y)))
@@ -254,7 +239,7 @@ def run_arm(cfg, n_runs, label, seed_base=0):
     return {
         "config": cfg.name,
         "slew_cap_deg_s": cfg.slew_cap_deg_s,
-        "pattern": cfg.pattern,
+        
         "tile_overlap": cfg.overlap,
         "offset_alternate_passes": cfg.offset_alternate_passes,
         "runs": n_runs,
@@ -296,7 +281,7 @@ def main(n_runs=500, configs=(BASELINE_SEARCH, IMPROVED_SEARCH)):
     alone, so an unpaired comparison cannot separate a real search improvement from luck.
     Here arm B faces exactly the scenes arm A faced.
     """
-    arms = [run_arm(cfg, n_runs, cfg.pattern) for cfg in configs]
+    arms = [run_arm(cfg, n_runs, f"{cfg.slew_cap_deg_s:.0f}deg/s") for cfg in configs]
 
     print(f"\nfull-screen acquisition on the annexure's {SCREEN_PX}x{SCREEN_PX} px screen "
           f"({2 * HALF_DEG:.1f} x {2 * HALF_DEG:.1f} deg), {n_runs} identical seeded spawns per arm")
@@ -335,7 +320,7 @@ def main(n_runs=500, configs=(BASELINE_SEARCH, IMPROVED_SEARCH)):
             if not len(a):
                 continue
             ax.step(a, np.arange(1, len(a) + 1) / s["runs"], where="post", lw=2,
-                    label=f"{s['pattern']}, {s['slew_cap_deg_s']:.0f} deg/s "
+                    label=f"{s['slew_cap_deg_s']:.0f} deg/s "
                           f"({s['fraction_within_2s'] * 100:.0f}% within 2 s)")
         ax.axvline(TARGET_S, ls="--", lw=1, color="k")
         ax.set_xlabel("acquisition time (s)")
