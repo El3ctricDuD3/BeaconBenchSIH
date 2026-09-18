@@ -68,16 +68,16 @@ performance log.
 ### Scope, stated before the results rather than after
 
 This is a simulated testbed. The scene is rendered, the disturbances are injected, and the
-gimbal is a model with a travel limit and a slew cap rather than a physical mount. What that
-licenses is a claim about the *algorithm*: given frames with these statistics, the tracker
-achieves these errors. What it does not license is a claim about a *terminal*: real optics
-vignette, real sensors have fixed-pattern noise, real gimbals have backlash and resonances,
-and a real atmosphere is not a stationary process for the length of a run.
+gimbal is a model with a travel limit and a slew cap rather than a physical mount. That
+licenses a claim about the *algorithm* — given frames with these statistics, the tracker
+achieves these errors — and not one about a *terminal*: real optics vignette, real sensors
+have fixed-pattern noise, real gimbals have backlash and resonances, and a real atmosphere is
+not stationary for the length of a run.
 
-The simulation is calibrated against the annexure's own parameter table, and section 7
-reports a turbulence model validated against Kolmogorov theory rather than asserted. Those
-narrow the gap. They do not close it. Every number here should be read as a measurement of
-this software, and the honest next step is hardware-in-the-loop, which section 8 names.
+Calibration against the annexure's parameter table, and the turbulence model section 7
+validates rather than asserts, narrow that gap without closing it. Every number here is a
+measurement of this software, and the honest next step is hardware in the loop, which
+section 8 names.
 
 ---
 
@@ -166,64 +166,49 @@ camera off the scene and the run never recovers, because nothing brings it back.
 The repository separates the algorithm from the things that measure it, and both from the
 things that report on them.
 
-### `core/fsoc_spike.py` — the tracking path and the measurement harness
+**`core/fsoc_spike.py`** — the tracking path and the measurement harness. Scene rendering,
+detection, tracking, control and the scenario sweep. `run()` executes one scenario and
+returns its measured values; `main()` runs all eleven plus the external frame source path.
+Everything else in the repository reads from this.
 
-Scene rendering, detection, tracking, control and the scenario sweep. `run()` executes one
-scenario and returns the measured values for it; `main()` runs all eleven plus the external
-frame source path and prints the table. Everything else in the repository reads from this.
+**`core/turbulence.py`** — Kolmogorov and von Karman phase screens with subharmonic
+augmentation, and the structure-function machinery that validates them. **Validated but not
+yet wired into the scenario sweep**, which still uses the annexure's contrast-and-brightness
+atmosphere. Section 8 treats that as outstanding work rather than a footnote.
 
-### `core/turbulence.py` — atmospheric phase screens
+**`core/test_finite_screen.py`, `core/tune_subharmonics.py`** — the two experiments that
+justify the turbulence settings instead of asserting them. One sweeps the subharmonic level
+count; the other grows the screen at fixed sampling to test whether the residual shortfall
+against theory is a bug or the finite screen. Section 7 reports both.
 
-Kolmogorov and von Karman phase screens with subharmonic augmentation, plus the
-structure-function machinery used to validate them. **Validated but not yet wired into the
-scenario sweep**, which still uses the annexure's simpler contrast-and-brightness atmosphere.
-Section 8 treats this as outstanding work rather than a footnote.
+**`core/ai_scorer.py`** — trains the learned candidate scorer and runs all eleven scenarios
+twice, classical and learned, so every improvement has its baseline beside it.
 
-### `core/test_finite_screen.py` and `core/tune_subharmonics.py` — two experiments
+**`core/acquisition_cdf.py`** — acquisition from many random spawns across a search area much
+larger than one field of view, kept separate from the eleven scenarios for the reason
+section 6 gives.
 
-These justify the turbulence generator's settings instead of asserting them. One sweeps the
-subharmonic level count and reports the fit; the other grows the screen at fixed sampling to
-test whether the residual shortfall against theory is a bug or the finite screen. Section 7
-reports both.
+**`core/make_evidence.py`** — renders tracked frames under four disturbance regimes to one
+sheet.
 
-### `core/ai_scorer.py` — the learned candidate scorer and its A/B
+**`reporting/performance_log.py`** — the automatic performance log, one of the five mandatory
+deliverables. Writes `performance_log.json` and `performance_summary.txt` together at the end
+of a run, with all seven fields the problem statement names, each carrying its unit in the
+field name. The summary states each target beside the measured value and a verdict, so a
+reader sees pass or fail without parsing JSON. `write_performance_log(results, outdir)` is
+the entry point other components call.
 
-Trains the scorer and runs all eleven scenarios twice, once with the classical detector and
-once with the learned one, so every improvement has its baseline beside it.
+**`verify.py`** — the acceptance gate. Runs the suite, compares every scenario against the
+committed baseline exactly, checks the claims this report makes and the dependency allowlist,
+compiles everything, and checks a branch stayed inside its own directories. CI runs this same
+file, so a green local run is a green CI run.
 
-### `core/acquisition_cdf.py` — full-screen acquisition
+**`docs/check_provenance.py`** — parses the provenance table, confirms every cited file
+exists, fails if planned and traced claims ever differ, and reports any decimal in the prose
+that no cited source accounts for.
 
-Measures acquisition from many random spawns across a search area much larger than one field
-of view. This is deliberately a separate experiment from the eleven scenarios, for reasons
-section 6 explains.
-
-### `core/make_evidence.py` — evidence panels
-
-Renders tracked frames under four disturbance regimes to a single sheet.
-
-### `reporting/performance_log.py` — the automatic performance log
-
-One of the five mandatory deliverables. Writes `performance_log.json` and
-`performance_summary.txt` together at the end of a run, with all seven fields the problem
-statement names, each carrying its unit in the field name. The summary states each of the
-five targets beside the measured value and a verdict, so a reader sees pass or fail without
-parsing JSON. `write_performance_log(results, outdir)` is the entry point other components
-call.
-
-### `verify.py` — the acceptance gate
-
-Runs the suite, compares every scenario against the committed baseline exactly, checks the
-claims this report makes, checks the dependency allowlist, compiles everything, and checks
-that a branch stayed inside the directories it owns. CI runs this same file, so a green local
-run is a green CI run.
-
-### `docs/check_provenance.py` — the report's own check
-
-Parses the provenance table in this document, confirms every cited file exists, and fails if
-the count of planned claims ever differs from the count of traced ones.
-
-Module line counts and file counts are deliberately not stated. They change with every
-commit and would be stale before this report is read.
+Module line counts and file counts are deliberately not stated: they change with every commit
+and would be stale before this report is read.
 
 ---
 
