@@ -1,0 +1,13 @@
+# Every pull request automatically requests review from Nilay.
+#
+# This does not *enforce* review: GitHub Free cannot protect a branch on a private repo,
+# so "require review from Code Owners" is unavailable. What it does do is make sure the
+# review request actually reaches him instead of a PR sitting unnoticed.
+
+*                       @nilaymastaadmi
+
+# The algorithm and the record of what it measures are lane A's alone.
+/core/                  @nilaymastaadmi
+/baseline/              @nilaymastaadmi
+/verify.py              @nilaymastaadmi
+/.github/               @nilaymastaadmi

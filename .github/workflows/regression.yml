@@ -1,9 +1,9 @@
 name: regression
 
-# Branch protection is not available on GitHub Free for private repositories
-# (both the branch-protection and the rulesets API return 403 "Upgrade to GitHub Pro").
-# This workflow is the substitute: it cannot stop a push to main, but it does make any
-# change that moves a measured number visible and red, on every pull request and push.
+# Branch protection is not available on GitHub Free for private repositories: both the
+# branch-protection API and the rulesets API return 403 "Upgrade to GitHub Pro" (measured
+# 2026-09-18). This workflow is the substitute. It cannot stop a push to main, but it runs
+# the same verify.py a contributor runs locally, so nothing gets merged silently broken.
 
 on:
   pull_request:
@@ -11,11 +11,13 @@ on:
     branches: [main]
 
 jobs:
-  scenarios:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the lane check diffs against origin/main
 
       - uses: actions/setup-python@v5
         with:
@@ -24,55 +26,60 @@ jobs:
       - name: Install the only two runtime dependencies
         run: python -m pip install --quiet numpy pillow
 
-      - name: Run the 11 disturbance scenarios
-        working-directory: core
-        run: python fsoc_spike.py | tee ../scenario_run.txt
-
-      - name: Assert the scenario grid has not moved
+      - name: Work out which lane this branch belongs to
+        id: lane
         run: |
-          echo "--- checking the headline result ---"
-          if ! grep -q "scenarios meeting all 5 published targets: 7 of 11" scenario_run.txt; then
-            echo "FAIL: the scenario grid changed."
-            echo "Expected: 'scenarios meeting all 5 published targets: 7 of 11'"
-            echo "Got:"
-            grep "scenarios meeting" scenario_run.txt || echo "  (the line is missing entirely)"
+          REF="${{ github.head_ref || github.ref_name }}"
+          case "$REF" in
+            lane-a/*) echo "lane=a" >> "$GITHUB_OUTPUT" ;;
+            lane-b/*) echo "lane=b" >> "$GITHUB_OUTPUT" ;;
+            lane-c/*) echo "lane=c" >> "$GITHUB_OUTPUT" ;;
+            *)        echo "lane=" >> "$GITHUB_OUTPUT"
+                      echo "::notice::Branch '$REF' has no lane- prefix, so the lane"\
+                           "boundary check is skipped. Name branches lane-b/... or lane-c/..." ;;
+          esac
+
+      # The FPS floor is 60 here, not ISRO's 20. The runner measured 84 to 100 FPS on
+      # 2026-09-18, so 60 leaves real headroom while still catching a serious slowdown.
+      # A laptop under load sits nearer 20, which is why the floor is only enforced here.
+      - name: Verify
+        run: |
+          if [ -n "${{ steps.lane.outputs.lane }}" ]; then
+            python verify.py --enforce-fps --fps-floor 60 \
+              --lane "${{ steps.lane.outputs.lane }}" --base origin/main | tee verify.txt
+          else
+            python verify.py --enforce-fps --fps-floor 60 | tee verify.txt
+          fi
+
+      - name: Refuse a pull request that edits the baseline without saying so
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --name-only origin/main...HEAD | grep -q '^baseline/scenario_baseline.json$'; then
+            echo "This pull request edits baseline/scenario_baseline.json."
             echo ""
-            echo "If you moved this deliberately, say so in the PR description and update"
-            echo "this assertion in the same PR. Do not update it silently."
-            exit 1
+            echo "That file is the record of what the software measurably does. Changing it"
+            echo "changes what we claim to ISRO. It is only legitimate when a measured value"
+            echo "moved on purpose, and then the pull request has to say so in words."
+            echo ""
+            echo "Add the line 'BASELINE CHANGE:' followed by the reason to the PR body,"
+            echo "or revert the file."
+            BODY=$(cat <<'PRBODY'
+          ${{ github.event.pull_request.body }}
+          PRBODY
+            )
+            if echo "$BODY" | grep -q 'BASELINE CHANGE:'; then
+              echo "Found a declared BASELINE CHANGE. Allowed."
+            else
+              exit 1
+            fi
           fi
-          echo "OK: 7 of 11 holds."
 
-      - name: Assert the external frame source path still passes 5 of 5
-        run: |
-          if ! grep -q "prerendered handoff" scenario_run.txt; then
-            echo "FAIL: the Benchmark Performance-2 path did not run. That path is 30% of the marks."
-            exit 1
-          fi
-          grep "prerendered handoff" scenario_run.txt
-          if ! grep "prerendered handoff" scenario_run.txt | grep -q "\[5/5\]"; then
-            echo "FAIL: the external frame source path no longer meets 5 of 5 targets."
-            exit 1
-          fi
-          echo "OK: external frame source still 5 of 5."
-
-      - name: Assert the published failure boundary is still published
-        run: |
-          # The compound worst case is supposed to fail. A run where it silently starts
-          # passing means the disturbances stopped being applied, not that we got better.
-          if ! grep -q "WORST CASE all-max" scenario_run.txt; then
-            echo "FAIL: the worst-case scenario is missing. It is published deliberately."
-            exit 1
-          fi
-          grep "WORST CASE all-max" scenario_run.txt
-          echo "OK: the boundary is still reported."
-
-      - name: Upload the run output
+      - name: Upload the verification output
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: scenario-run
-          path: scenario_run.txt
+          name: verify-output
+          path: verify.txt
 
   turbulence:
     runs-on: ubuntu-latest

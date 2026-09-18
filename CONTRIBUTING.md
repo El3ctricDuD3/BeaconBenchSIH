@@ -14,11 +14,35 @@ published worst case stops being reported. A red tick is not a suggestion.
 
 ## The loop
 
-1. Branch from `main`. Name it `lane-b/<thing>` or `lane-c/<thing>`.
-2. Work only inside the directories your brief says you own.
-3. Open a pull request against `main`.
-4. Paste the acceptance-check evidence from your brief into the PR description.
-5. Nilay runs the checks and merges, or sends it back.
+1. Pick the next task from [TASKS.md](TASKS.md).
+2. Branch from `main`. Name it `lane-b/<thing>` or `lane-c/<thing>`. **The prefix matters:**
+   CI reads it to decide which directories you were allowed to touch.
+3. Work only inside the directories your task file says you own.
+4. Run `python verify.py --lane b` (or `--lane c`). It must print `RESULT: PASS`.
+5. Open a pull request against `main`.
+6. Paste the `verify.py` output plus the evidence your task file asks for.
+7. Nilay re-runs the checks and merges, or sends it back.
+
+## The one command
+
+```bash
+python verify.py --lane b
+```
+
+CI runs this same file, so green locally means green in CI. It checks, in order: the suite
+runs at all; every scenario's measured values against the committed baseline, exactly; the
+claims the deck makes (7 of 11, the external frame source path, the published failure
+boundary); throughput; that no unapproved or banned dependency crept in; that everything
+compiles; and that you stayed inside your lane.
+
+Two notes on what it does and does not enforce:
+
+- **Throughput is reported locally, enforced in CI.** FPS moves with machine load, so a busy
+  laptop would fail a floor that means nothing. The numbers always print. CI runs on a quiet
+  machine and enforces 60 FPS, measured against 84 to 100 on the runner.
+- **Everything else is exact.** The simulation is seeded and deterministic; the same eleven
+  scenarios produced identical values on Windows and on Ubuntu, to the last decimal. So any
+  drift is a real behavioural change, not noise.
 
 ## What gets a PR sent back without review
 
@@ -40,16 +64,16 @@ published worst case stops being reported. A red tick is not a suggestion.
 Run the acceptance checks. Do not read the diff and approve on impression. A PR that cannot
 demonstrate its own acceptance check does not get merged because the code looked reasonable.
 
-## Baseline regression
+## The baseline
 
-`baseline/` holds committed reference outputs. Before opening a PR:
+`baseline/scenario_baseline.json` is the record of what the software measurably does. Every
+scenario's acquisition time, mean error, p95, max, loss, re-acquisition, saturation and
+target count live there and are compared exactly.
 
-```bash
-cd core && python fsoc_spike.py
-```
-
-Then confirm the scenario table still reads 7 of 11 with the same per-scenario numbers. If it
-does not, say so in the PR rather than updating the baseline.
+**Changing that file changes what we claim to ISRO.** CI blocks any pull request that edits
+it unless the description contains a line starting `BASELINE CHANGE:` explaining which value
+moved and why. Never edit it to make a red check go green; that is the one action that turns
+a verification layer into decoration.
 
 ## Commit messages
 

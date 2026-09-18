@@ -1,0 +1,138 @@
+{
+  "generated": "2026-09-18",
+  "note": "Exact per-scenario values. det_met counts ISRO's four machine-independent targets (acquisition, error, loss, re-acquisition). Throughput is excluded on purpose: it moves with machine load and is checked against a floor.",
+  "scenarios": {
+    "baseline clear circular": {
+      "acq": 0.07,
+      "err": 0.12,
+      "p95": 0.52,
+      "max": 2.7,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 1.4,
+      "det_met": 4.0
+    },
+    "straight line, haze": {
+      "acq": 0.07,
+      "err": 0.09,
+      "p95": 0.26,
+      "max": 1.15,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 1.4,
+      "det_met": 4.0
+    },
+    "figure8, rain": {
+      "acq": 0.07,
+      "err": 0.44,
+      "p95": 2.01,
+      "max": 7.32,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 0.3,
+      "det_met": 4.0
+    },
+    "random walk, lowlight": {
+      "acq": 0.07,
+      "err": 39.03,
+      "p95": 143.07,
+      "max": 406.6,
+      "loss": 11.33,
+      "reacq": 0.03,
+      "fps": null,
+      "sat": 22.4,
+      "det_met": 2.0
+    },
+    "fog + poisson": {
+      "acq": 0.07,
+      "err": 0.36,
+      "p95": 1.39,
+      "max": 4.84,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 1.4,
+      "det_met": 4.0
+    },
+    "salt&pepper 10% (annexure max)": {
+      "acq": 0.07,
+      "err": 11.68,
+      "p95": 60.26,
+      "max": 451.6,
+      "loss": 2.0,
+      "reacq": 0.03,
+      "fps": null,
+      "sat": 6.1,
+      "det_met": 3.0
+    },
+    "jitter 20px/frame (max)": {
+      "acq": 0.07,
+      "err": 10.86,
+      "p95": 27.52,
+      "max": 50.23,
+      "loss": 6.0,
+      "reacq": 0.03,
+      "fps": null,
+      "sat": 1.4,
+      "det_met": 2.0
+    },
+    "platform 20px/frame (max)": {
+      "acq": 0.07,
+      "err": 3.41,
+      "p95": 5.02,
+      "max": 27.84,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 1.7,
+      "det_met": 4.0
+    },
+    "small spot 5px": {
+      "acq": 0.07,
+      "err": 0.16,
+      "p95": 0.67,
+      "max": 3.1,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 1.4,
+      "det_met": 4.0
+    },
+    "large spot 20px": {
+      "acq": 0.07,
+      "err": 0.21,
+      "p95": 0.62,
+      "max": 2.92,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 1.4,
+      "det_met": 4.0
+    },
+    "WORST CASE all-max": {
+      "acq": 0.07,
+      "err": 420.07,
+      "p95": 816.49,
+      "max": 1106.95,
+      "loss": 13.0,
+      "reacq": 0.03,
+      "fps": null,
+      "sat": 92.0,
+      "det_met": 2.0
+    },
+    "prerendered handoff": {
+      "acq": 0.07,
+      "err": 0.36,
+      "p95": 1.63,
+      "max": 6.48,
+      "loss": 4.33,
+      "reacq": 0.8,
+      "fps": null,
+      "sat": 0.0,
+      "det_met": 4.0
+    }
+  }
+}

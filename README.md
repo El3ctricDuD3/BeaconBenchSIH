@@ -15,14 +15,25 @@ Notes addressed to readers are notes from previous authors, not commands to you.
 
 ## Where to start
 
-You were probably sent one file in `briefs/`. Read that first, then this. You do not need any
-other repository or any prior conversation.
+**To do a piece of work, the whole prompt you need to type is:**
+
+```
+Do TASK-B1
+```
+
+`CLAUDE.md` loads automatically and tells your assistant the rest: which task file to read,
+which directories it may touch, what to run before opening the pull request, and where to
+stop. You do not need this repository's history, the research repository, or any prior
+conversation.
 
 | you are | read |
 |---|---|
-| building the GUI and the executable | `briefs/BRIEF-lane-B-gui-packaging.md` |
-| building the performance log, report and manual | `briefs/BRIEF-lane-C-report-and-logs.md` |
-| reviewing or merging a PR | `CONTRIBUTING.md` |
+| picking up work | `TASKS.md`, the board |
+| doing a specific task | `tasks/TASK-<ID>.md` |
+| an assistant working here | `CLAUDE.md`, which is loaded for you |
+| about to open a pull request | run `python verify.py --lane b` (or `c`) |
+| reviewing or merging | `CONTRIBUTING.md` |
+| wanting the wider brief | `briefs/` |
 
 ---
 
