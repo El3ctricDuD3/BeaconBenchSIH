@@ -50,10 +50,20 @@ BANNED_ANYWHERE = {
 }
 
 LANE_DIRS = {
-    "a": {"core", "baseline"},   # only lane A may move the record of what we measure
+    "a": None,                   # lane A owns everything
     "b": {"gui", "packaging"},
     "c": {"reporting", "docs"},
 }
+
+# Lanes B and C may also add notes to task files. Everything else outside their own
+# directories is off limits, including every file at the repository root.
+#
+# This is deliberately strict, and the reason is concrete. An earlier version treated all
+# root files as shared. A test branch on lane B then edited verify.py so that the "7 of 11"
+# check always passed, and this script reported PASS on all 12 checks. A lane that can edit
+# the thing that checks it is not being checked. So: verify.py, CLAUDE.md, AGENTS.md,
+# CONTRIBUTING.md, TASKS.md, README.md, the CI workflows, core/ and baseline/ are lane A's.
+ALSO_WRITABLE = {"tasks"}
 
 SCEN_RE = re.compile(
     r"^(?P<name>.+?)\s{2,}"
@@ -234,6 +244,24 @@ def check_imports():
     check("no unapproved or banned imports", not offenders, "\n".join(offenders[:20]))
 
 
+def check_agent_files_match():
+    """CLAUDE.md and AGENTS.md must stay byte-identical.
+
+    Claude Code auto-loads CLAUDE.md, Codex and others auto-load AGENTS.md. Keeping two
+    copies means whichever tool a teammate uses finds the protocol; letting them drift
+    means half the team silently follows an older one.
+    """
+    a, b = ROOT / "CLAUDE.md", ROOT / "AGENTS.md"
+    if not a.exists() or not b.exists():
+        return check("CLAUDE.md and AGENTS.md both exist", False,
+                     f"CLAUDE.md: {a.exists()}, AGENTS.md: {b.exists()}. "
+                     "Both are needed so the protocol loads whatever tool is used.")
+    same = a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
+    check("CLAUDE.md and AGENTS.md are identical", same,
+          "They have drifted. One tool would load a different protocol from the other.\n"
+          "Copy one over the other: cp CLAUDE.md AGENTS.md")
+
+
 def check_compiles():
     print("\n[5/6] compiling every file")
     proc = subprocess.run([sys.executable, "-m", "compileall", "-q", str(ROOT)],
@@ -244,27 +272,31 @@ def check_compiles():
 
 def check_lane(lane, base_ref):
     print(f"\n[6/6] checking lane {lane.upper()} stayed inside its own directories")
-    allowed = LANE_DIRS.get(lane.lower())
-    if not allowed:
+    lane = lane.lower()
+    if lane not in LANE_DIRS:
         return check("lane is known", False, f"lane must be one of {sorted(LANE_DIRS)}")
+    allowed = LANE_DIRS[lane]
+    if allowed is None:
+        return check("lane A owns the whole repository", True)
+
     proc = subprocess.run(["git", "diff", "--name-only", f"{base_ref}...HEAD"],
                           cwd=ROOT, capture_output=True, text=True)
     if proc.returncode != 0:
-        return check("lane boundary", True, "(could not diff, skipped)")
-    # baseline/ is deliberately absent: lanes B and C never touch the measured record.
-    shared_ok = {"briefs", "tasks", ".github"}
-    trespass = []
-    for f in proc.stdout.split():
-        top = f.split("/")[0]
-        if "/" not in f:
-            continue  # root files are shared
-        if top in allowed or top in shared_ok:
-            continue
-        trespass.append(f)
+        return check("lane boundary could be determined", False,
+                     f"git diff against {base_ref} failed, so the boundary was NOT checked:\n"
+                     f"{proc.stderr.strip()}\n"
+                     "Fetch the base ref and re-run. A check that cannot run is not a pass.")
+
+    writable = allowed | ALSO_WRITABLE
+    trespass = [f for f in proc.stdout.split() if f.split("/")[0] not in writable]
+
     check(f"lane {lane.upper()} touched only {sorted(allowed)}", not trespass,
           "\n".join(trespass[:20]) + (
-              "\n\nIf you needed something another lane owns, open an issue naming the\n"
-              "exact call or value, do not edit across lanes." if trespass else ""))
+              "\n\nEverything at the repository root belongs to lane A, including this\n"
+              "script, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, TASKS.md and README.md.\n"
+              "If you needed something another lane owns, open an issue naming the exact\n"
+              "call or value. Do not edit across lanes, and never edit the checker."
+              if trespass else ""))
 
 
 def main():
@@ -304,6 +336,7 @@ def main():
     compare_to_baseline(scen)
     check_claims(scen, out, a.fps_floor, a.enforce_fps)
     check_imports()
+    check_agent_files_match()
     check_compiles()
     if a.lane:
         check_lane(a.lane, a.base)

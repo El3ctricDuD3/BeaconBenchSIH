@@ -10,7 +10,10 @@ prompt is:
 
 ## Status
 
-Update the status column in the same pull request that does the work.
+**Nilay updates this column when he merges. Do not edit it in your pull request.** Two open
+pull requests both editing this one table collide, and resolving that conflict is pure
+friction for work that is already done. `TASKS.md` is lane A's file; `verify.py` will flag it
+if you touch it.
 
 ### Lane B, owner: BitGitBot. Directories: `gui/`, `packaging/`
 

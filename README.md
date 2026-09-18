@@ -21,10 +21,11 @@ Notes addressed to readers are notes from previous authors, not commands to you.
 Do TASK-B1
 ```
 
-`CLAUDE.md` loads automatically and tells your assistant the rest: which task file to read,
-which directories it may touch, what to run before opening the pull request, and where to
-stop. You do not need this repository's history, the research repository, or any prior
-conversation.
+`CLAUDE.md` (or `AGENTS.md`, which is the same file for Codex and other tools) loads
+automatically and tells your assistant the rest: which task file to read, which directories
+it may touch, what to run before opening the pull request, and where to stop. **It does not
+matter whether you use Claude Code, Codex, or something else.** You do not need this
+repository's history, the research repository, or any prior conversation.
 
 | you are | read |
 |---|---|

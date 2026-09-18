@@ -48,8 +48,15 @@ Two notes on what it does and does not enforce:
 
 - **No acceptance evidence.** Every brief lists what the PR must demonstrate. A PR that
   asserts it works instead of showing it works is not reviewed.
-- **Files outside your lane.** If you needed something from `core/`, the answer was an issue,
-  not an edit.
+- **Files outside your lane.** Lane B writes `gui/` and `packaging/`. Lane C writes
+  `reporting/` and `docs/`. Both may add notes under `tasks/`. **Everything else, including
+  every file at the repository root, belongs to lane A.** If you needed something from
+  `core/`, the answer was an issue, not an edit.
+- **Any edit to the verification layer.** `verify.py`, `CLAUDE.md`, `AGENTS.md`,
+  `CONTRIBUTING.md`, `TASKS.md`, `README.md` and `.github/` are lane A's. This is not
+  territorial: a lane that can edit the thing that checks it is not being checked. A test
+  branch once weakened the `7 of 11` assertion in `verify.py` and the script still reported
+  PASS on all 12 checks, which is why the rule is now enforced rather than assumed.
 - **A measured number changed with no explanation.** Run the baseline diff. If your change
   moved a result, that is either a bug you introduced or a finding worth reporting. Both need
   saying out loud in the PR.
