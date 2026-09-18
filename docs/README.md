@@ -7,11 +7,14 @@ Holds the 10 to 15 page technical report and the user manual, both mandatory del
 | file | what |
 |---|---|
 | `technical-report.md` | the report, written in full as of TASK-C3. ISRO's eight sections in ISRO's order, plus the provenance table as Appendix A |
+| `user-manual.md` | installation, running, every parameter with unit and range, and how to read the performance log. The GUI section is a placeholder pending TASK-B3 |
 | `check_provenance.py` | verifies every numeric claim has a source file that exists |
 | `page_count.py` | renders the report to a paginated PDF and checks the count is 10 to 15 |
 | `sources/` | committed script output for numbers that have no file in `baseline/` |
 
-The user manual is TASK-C4 and is not here yet.
+The user manual is TASK-C4. Sections 1 to 4 and 6 are complete; section 5, the GUI
+description, is a placeholder because it is blocked on lane B's TASK-B3 and the task file
+requires it to describe the interface as merged rather than as planned.
 
 ## Checking the report
 
