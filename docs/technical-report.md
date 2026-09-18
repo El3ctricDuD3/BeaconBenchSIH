@@ -633,8 +633,11 @@ than marked TODO; see [Appendix B](#appendix-b-claims-dropped-for-want-of-a-sour
 python docs/check_provenance.py
 ```
 
-confirms every cited file exists and that the count of planned claims equals the count of
-traced ones.
+confirms every cited file exists, that the count of planned claims equals the count of traced
+ones, and that every decimal value written in sections 1 to 8 appears either in this table or
+in a file this table cites. That last check is what stops a number being typed into the prose
+and never recorded here; it covers decimals only, because integers in ordinary prose would
+produce more false alarms than findings.
 
 ### Specification constants
 
@@ -722,6 +725,7 @@ traced ones.
 | TUR-5 | Fitted exponent within 0.9% of theory | `docs/sources/turbulence-finite-screen.txt` | derived from TUR-3 and TUR-4 |
 | TUR-6 | Subharmonic level sweep, 0 to 8 levels, ratio and exponent | `docs/sources/turbulence-subharmonics.txt` | `core/tune_subharmonics.py` |
 | TUR-7 | 5 subharmonic levels closest to unity, ratio 0.923, exponent 1.643 | `docs/sources/turbulence-subharmonics.txt` | `core/tune_subharmonics.py` |
+| TUR-8 | Kolmogorov structure-function constant 6.88 in D(r) = 6.88 (r/r0)^(5/3) | `core/turbulence.py` | `theoretical_D()`, the literature value |
 
 ### Hardware dependence of the throughput target
 

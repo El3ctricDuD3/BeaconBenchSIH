@@ -29,6 +29,8 @@ END = "## Appendix B: claims dropped for want of a source"
 
 ROW = re.compile(r"^\|\s*([A-Z]+-[A-Z0-9]+)\s*\|(.+?)\|(.+?)\|(.+?)\|\s*$")
 BACKTICKED = re.compile(r"`([^`]+)`")
+DECIMAL = re.compile(r"\d+\.\d+")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def rows(text):
@@ -38,6 +40,49 @@ def rows(text):
         m = ROW.match(line.strip())
         if m:
             yield tuple(g.strip() for g in m.groups())
+
+
+def prose(text):
+    """The written body of sections 1 to 8: no code fences, no table rows, no appendices."""
+    out, in_code = [], False
+    for line in text.split(START, 1)[0].splitlines():
+        s = line.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or s.startswith("|"):
+            continue
+        out.append(s)
+    return DATE.sub("", "\n".join(out))
+
+
+def untraced_prose_numbers(text, cited):
+    """Decimal values written in the prose that no source accounts for.
+
+    The table check proves every *listed* claim has a real source file. On its own that is
+    a weaker guarantee than it sounds, because it cannot prove the reverse: a number typed
+    into the prose and never listed would leave the counts equal and the check green. This
+    closes that direction.
+
+    A prose value counts as traced if it appears in the provenance table, or in the
+    contents of a file the table cites. The second case is what lets a figure quoted from
+    the scenario table be covered by the table-level PERF-TABLE claim without needing a row
+    of its own, rather than requiring an allowlist that would rot.
+
+    Only decimals are checked. Integers are not, because section numbers, counts and
+    ordinary prose ("nine frames in ten") would drown a real finding in false positives.
+    That limit is real and is why this is a net rather than a proof.
+    """
+    haystack = [text.split(START, 1)[1]]
+    for rel in sorted(cited):
+        p = ROOT / rel
+        try:
+            if p.is_file() and p.stat().st_size <= 4_000_000:
+                haystack.append(p.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+    blob = "\n".join(haystack)
+    return [n for n in sorted(set(DECIMAL.findall(prose(text)))) if n not in blob]
 
 
 def main():
@@ -50,7 +95,7 @@ def main():
         return 1
 
     claims = list(rows(text))
-    problems, seen, traced = [], {}, 0
+    problems, seen, traced, cited = [], {}, 0, set()
 
     for cid, claim, source, generator in claims:
         if cid in seen:
@@ -68,12 +113,18 @@ def main():
         if not generator:
             problems.append(f"{cid}: no generating script named")
             continue
+        cited.add(path.group(1))
         traced += 1
+
+    stray = untraced_prose_numbers(text, cited)
+    for n in stray:
+        problems.append(f"prose states {n}, which appears in no cited source. "
+                        f"Give it a row, or remove it from the report.")
 
     print(f"numeric claims planned:        {len(claims)}")
     print(f"claims with a traced source:   {traced}")
-    print(f"distinct source files cited:   "
-          f"{len({BACKTICKED.search(s).group(1) for _, _, s, _ in claims if BACKTICKED.search(s)})}")
+    print(f"distinct source files cited:   {len(cited)}")
+    print(f"decimals in prose, unaccounted:{len(stray):>3}")
 
     if problems:
         print(f"\n{len(problems)} problem(s):")

@@ -24,6 +24,16 @@ python docs/page_count.py           # rendered page count, must be 10 to 15
 traced source. Those two must be equal; it exits non-zero if they are not, if a cited file is
 missing, or if a claim ID is reused. Run it after adding any number to the report.
 
+It also checks the other direction, which is the one that matters more. Counting rows only
+proves that every claim *you listed* has a source; it cannot catch a number typed straight
+into the prose and never listed, because that leaves the counts equal and the check green.
+So it scans sections 1 to 8 and reports any decimal value that appears neither in the
+provenance table nor in a file the table cites. A figure quoted from the scenario table is
+therefore covered by the table-level `PERF-TABLE` claim without needing its own row, because
+the value is in `baseline/scenario_baseline.json`. Integers are not scanned: section numbers
+and ordinary counts would drown a real finding. It is a net, not a proof, and the docstring
+says so.
+
 `page_count.py` lays the document out at A4 with Pillow, which measures real glyph advances,
 and writes `docs/out/technical-report.pdf`. No PDF toolchain is installed and none is worth a
 dependency argument, so this is the paginator: faithful enough that the page count is
