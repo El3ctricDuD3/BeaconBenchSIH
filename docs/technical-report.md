@@ -404,9 +404,11 @@ machine-independent targets, and on hardware fast enough to sustain 20 FPS they 
 fifth as well. Stated that way it is reproducible on any machine. Stated as a bare "7 of 11"
 it is not, which is why this report does not state it that way.
 
-No throughput figure measured on a developer laptop appears anywhere in this report as a
-result. Such figures are not comparable between machines, and quoting one would invite
-exactly the discrepancy this section exists to prevent.
+The single developer-laptop measurement in this report is the 13.8 FPS in the table above,
+and it appears there as a warning about hardware dependence rather than as a performance
+result. No laptop figure is used anywhere to support a claim about how well the system
+performs. Such figures are not comparable between machines, and quoting one as a result
+would invite exactly the discrepancy this section exists to prevent.
 
 ### The acceptance gate
 

@@ -184,18 +184,19 @@ def layout(md, write_pdf=True):
             continue
 
         if kind == "row":
-            # one table row on one line, clipped rather than wrapped, which is how a
-            # rendered table behaves once column widths are fixed
+            # Table rows WRAP. An earlier version clipped them to the measure, which lost
+            # the end of every long Appendix A row and, worse, understated the page count:
+            # a clipped row occupies one line where a real render takes two or three. The
+            # page count is the number this script exists to produce, so the layout must
+            # not be the thing that shortens it.
             lh = int((BODY_PT - 1) * DPI / 72.0 * 1.3)
-            if not room(lh):
-                new_page()
-            cells = [strip_md(c.strip()) for c in payload.strip("|").split("|")]
-            text = "  ".join(cells)
             f = font("regular", BODY_PT - 1)
-            while f.getlength(text) > BODY_W and len(text) > 4:
-                text = text[:-2]
-            d.text((MARGIN, y), text, font=f, fill="black")
-            y += lh
+            cells = [strip_md(c.strip()) for c in payload.strip("|").split("|")]
+            for ln in wrap("  ".join(c for c in cells if c), f, BODY_W):
+                if not room(lh):
+                    new_page()
+                d.text((MARGIN, y), ln, font=f, fill="black")
+                y += lh
             continue
 
         indent = 14 if kind == "li" else 0
