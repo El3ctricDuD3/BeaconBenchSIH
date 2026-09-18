@@ -26,6 +26,7 @@ stdlib only. numpy and Pillow are not needed here.
 
 import argparse
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -51,6 +52,27 @@ ISRO_REQUIRED_FIELDS = {
 }
 
 
+def _finite(v):
+    """The value, or None when JSON cannot represent it.
+
+    `core.fsoc_spike.run()` yields NaN for its error metrics when a run never locks: `errs`
+    stays empty, so it falls back to an all-NaN array and nanmean of that is NaN. Left
+    alone, `json.dumps` writes a bare `NaN` token, which is not valid JSON and which strict
+    parsers reject. The conversion happens here, at the reporting boundary, so `core/` does
+    not have to change.
+
+    Target comparisons deliberately keep using the raw value: `NaN <= 10` is False, which
+    is exactly what `core.verdict()` scores, so a run with no lock fails the error target
+    in both places.
+    """
+    return None if v is None or (isinstance(v, float) and not math.isfinite(v)) else v
+
+
+def _show(v, spec, unit):
+    """Format a measured value, or say it is unavailable rather than printing 'nan'."""
+    return "unavailable" if _finite(v) is None else f"{v:{spec}} {unit}"
+
+
 def _targets(r):
     """ISRO's five targets for one run: (name, measured, required, met).
 
@@ -62,23 +84,23 @@ def _targets(r):
     acq, reacq = r["acq_s"], r["reacq_s"]
     return [
         ("acquisition time",
-         "never acquired" if acq is None else f"{acq:.2f} s",
+         "never acquired" if acq is None else _show(acq, ".2f", "s"),
          f"<= {t['acq_s']:g} s",
          acq is not None and acq <= t["acq_s"]),
         ("mean tracking error",
-         f"{r['err_mean_px']:.2f} px",
+         _show(r["err_mean_px"], ".2f", "px"),
          f"<= {t['err_mean_px']:g} px",
          r["err_mean_px"] <= t["err_mean_px"]),
         ("target loss",
-         f"{r['loss_pct']:.2f} %",
+         _show(r["loss_pct"], ".2f", "%"),
          f"< {t['loss_pct']:g} %",
          r["loss_pct"] < t["loss_pct"]),
         ("re-acquisition time",
-         "no dropout" if reacq is None else f"{reacq:.2f} s",
+         "no dropout" if reacq is None else _show(reacq, ".2f", "s"),
          f"<= {t['reacq_s']:g} s",
          reacq is None or reacq <= t["reacq_s"]),
         ("throughput",
-         f"{r['fps']:.1f} FPS",
+         _show(r["fps"], ".1f", "FPS"),
          f">= {t['fps']:g} FPS",
          r["fps"] >= t["fps"]),
     ]
@@ -103,24 +125,28 @@ def record(r):
         f"{fs.verdict(r)[0]}/5. The target comparisons have drifted apart."
     )
 
+    # Every float goes through _finite, so a run that never locked emits null rather than a
+    # bare NaN token. The field is always present either way; an evaluator reading the log
+    # sees the key and an explicit null, not a hole where a measurement should be.
     return {
         "scenario": r["scenario"],
         # --- the seven fields ISRO names ---
-        "simulation_duration_s": frames / fs.FPS_NOMINAL,
-        "frames_per_second": fps,
-        "acquisition_time_s": r["acq_s"],
-        "mean_tracking_error_px": r["err_mean_px"],
-        "max_tracking_error_px": r["err_max_px"],
-        "lock_retention_rate_pct": 100.0 - r["loss_pct"],
-        "processing_time_s": processing_s,
+        "simulation_duration_s": _finite(frames / fs.FPS_NOMINAL),
+        "frames_per_second": _finite(fps),
+        "acquisition_time_s": _finite(r["acq_s"]),
+        "mean_tracking_error_px": _finite(r["err_mean_px"]),
+        "max_tracking_error_px": _finite(r["err_max_px"]),
+        "lock_retention_rate_pct": _finite(100.0 - r["loss_pct"]),
+        "processing_time_s": _finite(processing_s),
         # --- supporting values, kept from the original schema ---
-        "processing_time_per_frame_ms": 1000.0 * processing_s / frames if frames else None,
+        "processing_time_per_frame_ms": _finite(
+            1000.0 * processing_s / frames if frames else None),
         "frames": frames,
-        "reacquisition_time_s": r["reacq_s"],
-        "p95_tracking_error_px": r["err_p95_px"],
-        "target_loss_pct": r["loss_pct"],
-        "controller_saturation_pct": r["sat_pct"],
-        "mean_tracking_error_mrad": r["err_mean_px"] * fs.URAD_PER_PX / 1000.0,
+        "reacquisition_time_s": _finite(r["reacq_s"]),
+        "p95_tracking_error_px": _finite(r["err_p95_px"]),
+        "target_loss_pct": _finite(r["loss_pct"]),
+        "controller_saturation_pct": _finite(r["sat_pct"]),
+        "mean_tracking_error_mrad": _finite(r["err_mean_px"] * fs.URAD_PER_PX / 1000.0),
         # --- verdict ---
         "targets_met": f"{met}/5",
         "verdict": "PASS" if met == 5 else "FAIL",
@@ -165,27 +191,32 @@ def _summary_block(x):
     for t in x["targets"]:
         out.append(f"  {t['target']:<22}{t['measured']:>16}{t['required']:>16}   {t['verdict']}")
     reacq = x["reacquisition_time_s"]
+    proc, per_frame = x["processing_time_s"], x["processing_time_per_frame_ms"]
+    processing = ("unavailable" if proc is None or per_frame is None
+                  else f"{proc:.3f} s total, {per_frame:.2f} ms/frame")
     out += [
         "",
         "  fields named in the problem statement",
-        f"    simulation duration      {x['simulation_duration_s']:.2f} s "
-        f"({x['frames']} frames at {x['frames_per_second']:.1f} FPS)",
-        f"    FPS                      {x['frames_per_second']:.2f}",
+        # The annotation states the NOMINAL rate, because the duration is frames divided by
+        # it. frames_per_second is measured processing throughput and is a different number;
+        # printing it here made the line contradict itself.
+        f"    simulation duration      {_show(x['simulation_duration_s'], '.2f', 's')} "
+        f"({x['frames']} frames at {fs.FPS_NOMINAL:.0f} FPS nominal)",
+        f"    FPS                      {_show(x['frames_per_second'], '.2f', '(measured)')}",
         f"    acquisition time         "
         + ("never acquired" if x["acquisition_time_s"] is None
-           else f"{x['acquisition_time_s']:.4f} s"),
-        f"    average tracking error   {x['mean_tracking_error_px']:.2f} px "
-        f"({x['mean_tracking_error_mrad']:.3f} mrad)",
-        f"    maximum tracking error   {x['max_tracking_error_px']:.2f} px",
-        f"    lock retention rate      {x['lock_retention_rate_pct']:.2f} %",
-        f"    processing time          {x['processing_time_s']:.3f} s total, "
-        f"{x['processing_time_per_frame_ms']:.2f} ms/frame",
+           else _show(x["acquisition_time_s"], ".4f", "s")),
+        f"    average tracking error   {_show(x['mean_tracking_error_px'], '.2f', 'px')} "
+        f"({_show(x['mean_tracking_error_mrad'], '.3f', 'mrad')})",
+        f"    maximum tracking error   {_show(x['max_tracking_error_px'], '.2f', 'px')}",
+        f"    lock retention rate      {_show(x['lock_retention_rate_pct'], '.2f', '%')}",
+        f"    processing time          {processing}",
         "",
         "  supporting",
-        f"    p95 tracking error       {x['p95_tracking_error_px']:.2f} px",
+        f"    p95 tracking error       {_show(x['p95_tracking_error_px'], '.2f', 'px')}",
         f"    re-acquisition time      "
-        + ("no dropout" if reacq is None else f"{reacq:.2f} s"),
-        f"    controller saturation    {x['controller_saturation_pct']:.2f} %",
+        + ("no dropout" if reacq is None else _show(reacq, ".2f", "s")),
+        f"    controller saturation    {_show(x['controller_saturation_pct'], '.2f', '%')}",
     ]
     return "\n".join(out)
 
@@ -207,12 +238,16 @@ def summarise(log):
         f"{'loss %':>9}{'FPS':>8}",
         f"  {'-' * 80}",
     ]
+    def col(v, spec, w):
+        return (("n/a" if v is None else f"{v:{spec}}")).rjust(w)
+
     for x in runs:
-        acq = "none" if x["acquisition_time_s"] is None else f"{x['acquisition_time_s']:.2f}"
         head.append(
             f"  {x['scenario']:<34}{x['verdict']:>8}"
-            f"{x['mean_tracking_error_px']:>13.2f}{acq:>8}"
-            f"{x['target_loss_pct']:>9.2f}{x['frames_per_second']:>8.1f}"
+            f"{col(x['mean_tracking_error_px'], '.2f', 13)}"
+            f"{col(x['acquisition_time_s'], '.2f', 8)}"
+            f"{col(x['target_loss_pct'], '.2f', 9)}"
+            f"{col(x['frames_per_second'], '.1f', 8)}"
         )
 
     failing = [x for x in runs if x["verdict"] == "FAIL"]
@@ -244,7 +279,10 @@ def write_performance_log(results, outdir=None):
     outdir.mkdir(parents=True, exist_ok=True)
     log = build_log(results)
     jp, sp = outdir / "performance_log.json", outdir / "performance_summary.txt"
-    jp.write_text(json.dumps(log, indent=2) + "\n", encoding="utf-8")
+    # allow_nan=False makes this raise rather than emit NaN or Infinity, which are not valid
+    # JSON. record() already converts them to null, so this is the backstop that keeps a
+    # future change from quietly shipping an artefact a strict parser would reject.
+    jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     sp.write_text(summarise(log), encoding="utf-8")
     return jp, sp
 
