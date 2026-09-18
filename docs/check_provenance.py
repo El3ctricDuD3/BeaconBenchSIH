@@ -56,8 +56,18 @@ def prose(text):
     return DATE.sub("", "\n".join(out))
 
 
-def untraced_prose_numbers(text, cited):
-    """Decimal values written in the prose that no source accounts for.
+def trace_prose_numbers(text, cited):
+    """Classify every decimal in the prose by how strong its evidence is.
+
+    Returns (untraced, weak). `untraced` is a failure: nothing accounts for the value.
+    `weak` is a prompt, not a failure: the value is not in the provenance table but does
+    appear somewhere in a cited file, which is how a figure covered by the table-level
+    PERF-TABLE claim passes without a row of its own.
+
+    Weak matches are printed because content matching cannot tell a real citation from a
+    coincidence. A derived "1.8 points" once passed this check against the 1.8 in a rain
+    scenario tuple in core/fsoc_spike.py, which is not a source for it in any sense. Listing
+    them turns a silent spurious pass into one a reader can see and judge.
 
     The table check proves every *listed* claim has a real source file. On its own that is
     a weaker guarantee than it sounds, because it cannot prove the reverse: a number typed
@@ -76,19 +86,24 @@ def untraced_prose_numbers(text, cited):
     # Appendix A only. The slice must stop at END: Appendix B is the record of claims
     # dropped *for having no source*, so counting its numbers as evidence would invert its
     # meaning and let exactly the untraceable figures it documents pass as traced.
-    haystack = [text.split(START, 1)[1].split(END, 1)[0]]
+    # Compare whole decimals, not substrings. Membership on the raw text would accept an
+    # untraced 6.8 because some source contains 6.88, and an untraced 0.12 because another
+    # contains 10.125.
+    in_table = set(DECIMAL.findall(text.split(START, 1)[1].split(END, 1)[0]))
+    in_files = set()
     for rel in sorted(cited):
         p = ROOT / rel
         try:
             if p.is_file() and p.stat().st_size <= 4_000_000:
-                haystack.append(p.read_text(encoding="utf-8", errors="replace"))
+                in_files |= set(DECIMAL.findall(
+                    p.read_text(encoding="utf-8", errors="replace")))
         except OSError:
             continue
-    # Compare whole decimals, not substrings. `n in blob` would accept an untraced 6.8
-    # because some source happens to contain 6.88, and an untraced 0.12 because another
-    # contains 10.125.
-    traced = set(DECIMAL.findall("\n".join(haystack)))
-    return [n for n in sorted(set(DECIMAL.findall(prose(text)))) if n not in traced]
+
+    found = sorted(set(DECIMAL.findall(prose(text))))
+    untraced = [n for n in found if n not in in_table and n not in in_files]
+    weak = [n for n in found if n not in in_table and n in in_files]
+    return untraced, weak
 
 
 # A self-contained document exercising both ways this check has been wrong, plus the case
@@ -119,18 +134,18 @@ def self_test():
     Both were found in review rather than by me, which is why they are pinned rather than
     fixed and forgotten. No file is read: the fixture carries its own evidence.
     """
-    stray = untraced_prose_numbers(FIXTURE, set())
+    untraced, weak = trace_prose_numbers(FIXTURE, set())
 
     # 1. whole-token matching: 6.8 is not traced merely because the evidence holds 6.88
-    assert "6.8" in stray, \
+    assert "6.8" in untraced, \
         "substring regression: an untraced decimal passed because a longer one exists"
 
     # 2. Appendix B records claims with NO source, so it is never evidence of one
-    assert "113.95" in stray, \
+    assert "113.95" in untraced, \
         "Appendix B regression: a dropped claim's number counted as traced"
 
     # 3. and the check still clears a decimal that really is in Appendix A
-    assert "6.88" not in stray, \
+    assert "6.88" not in untraced and "6.88" not in weak, \
         "false positive: a decimal present in the provenance table was reported untraced"
 
     print("  ok  untraced decimals are matched whole, not as substrings")
@@ -174,7 +189,7 @@ def main():
         cited.add(path.group(1))
         traced += 1
 
-    stray = untraced_prose_numbers(text, cited)
+    stray, weak = trace_prose_numbers(text, cited)
     for n in stray:
         problems.append(f"prose states {n}, which appears in no cited source. "
                         f"Give it a row, or remove it from the report.")
@@ -183,6 +198,12 @@ def main():
     print(f"claims with a traced source:   {traced}")
     print(f"distinct source files cited:   {len(cited)}")
     print(f"decimals in prose, unaccounted:{len(stray):>3}")
+    if weak:
+        print(f"\n{len(weak)} decimal(s) traced to a cited file but not listed in the table.")
+        print("Content matching cannot tell a real citation from a coincidence, so read "
+              "these and confirm each one:")
+        for n in weak:
+            print(f"  {n}")
 
     if problems:
         print(f"\n{len(problems)} problem(s):")

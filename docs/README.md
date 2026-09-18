@@ -52,6 +52,12 @@ dependency argument, so this is the paginator: faithful enough that the page cou
 measured rather than assumed, and it prints its page geometry so the number can be checked. A
 LaTeX build would differ by about a page either way.
 
+It prints two counts: ISRO's eight sections alone, and the full document including the
+provenance appendices. **The gate uses the full document**, which is the conservative choice,
+but both are shown so nobody has to take on trust which one is being checked. Table rows wrap
+rather than being clipped; an earlier version trimmed them, which lost text from the PDF and
+understated the count by a page.
+
 ## Why `sources/` exists
 
 The lane C brief requires every number in the report to be regenerated from a committed

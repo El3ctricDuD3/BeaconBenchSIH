@@ -229,12 +229,19 @@ def main():
         return 1
     md = REPORT.read_text(encoding="utf-8")
     n = layout(md, write_pdf=not a.no_pdf)
+    # The provenance appendices are this project's own apparatus, not one of ISRO's eight
+    # sections. Both counts are printed so nobody has to take on trust which one is being
+    # gated. The gate uses the FULL document, which is the conservative choice.
+    sections = layout(md.split("## Appendix A", 1)[0], write_pdf=False)
 
     words = len(strip_md(md).split())
     print(f"\ngeometry: A4 at {DPI} DPI, {PAGE_W}x{PAGE_H} px, {MARGIN} px margins")
     print(f"body:     {BODY_PT} pt, {LEADING} leading, {BODY_W} px measure")
     print(f"words:    {words}")
-    print(f"\nrendered page count: {n}   (required {a.min} to {a.max} inclusive)")
+    print(f"\nISRO sections 1-8:   {sections} pages")
+    print(f"appendices A and B:  {n - sections} pages")
+    print(f"\nrendered page count: {n}   (required {a.min} to {a.max} inclusive, "
+          f"gated on the full document)")
     if not a.min <= n <= a.max:
         print(f"RESULT: FAIL  ({n} pages is outside {a.min} to {a.max})")
         return 1

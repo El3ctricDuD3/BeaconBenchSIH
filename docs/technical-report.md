@@ -315,23 +315,46 @@ Both arms run all eleven scenarios. Eight of the eleven are unchanged to three d
 places, which is itself a useful finding: the scorer does not perturb cases the classical
 detector already handles. Three change.
 
-| Scenario | Classical | Learned | Target |
-|---|---|---|---|
-| Salt and pepper 10% (annexure maximum) | 11.685 px | **3.585 px** | 10 px |
-| Random walk, lowlight | 39.032 px | **28.273 px** | 10 px |
-| Compound worst case | 420.074 px | **41.814 px** | 10 px |
-| Scenarios meeting all targets | **7 of 11** | **8 of 11** | — |
+**Tracking error alone would misrepresent this result, so target loss is shown beside it.**
+Mean error is computed over locked frames only, so a scorer that declines to lock reports a
+smaller error over a smaller sample. Reading the two columns together is the only way to tell
+an accuracy gain from a shrinking denominator.
 
-Read honestly, that is one scenario converted. Salt and pepper at the annexure maximum moves
-from failing at 11.685 px to passing at 3.585 px, and that is a real gain in exactly the
-regime the annexure calls out. The other two improve substantially and **still fail**: random
-walk at 28.273 px and the compound worst case at 41.814 px are both far outside the 10 px
-target. A ten-fold improvement that ends above the threshold is an improvement, not a pass,
-and this report does not present it as one.
+| Scenario | Classical err | Learned err | Classical loss | Learned loss | Targets |
+|---|---|---|---|---|---|
+| Salt and pepper 10% (annexure maximum) | 11.685 px | **3.585 px** | 2.0% | **3.8%** | 10 px, under 5% |
+| Random walk, lowlight | 39.032 px | 28.273 px | 11.3% | **22.0%** | 10 px, under 5% |
+| Compound worst case | 420.074 px | 41.814 px | 13.0% | **94.7%** | 10 px, under 5% |
+| Scenarios meeting all targets | **7 of 11** | **8 of 11** | — | — | — |
+
+**One scenario is genuinely converted, and it is the first row.** Salt and pepper at the
+annexure maximum goes from failing at 11.685 px to passing at 3.585 px while target loss
+rises only from 2.0% to 3.8%, staying inside the 5% target. Error down threefold on a sample
+that barely moved is a real gain, in exactly the regime the annexure singles out.
+
+**The compound worst case is not a tenfold improvement, and must not be read as one.** Target
+loss rises from 13.0% to **94.7%**, which means the learned arm holds lock on roughly **32 of
+600 frames**. The 41.814 px is the error over those 32 frames. It fell because the sample
+shrank, not because tracking improved. Re-acquisition on that scenario is **10.433 s** against
+a 1 s target, ten times over. By every measure other than the one the error column reports,
+the learned arm does worse here than the classical one.
+
+What it actually is, stated as the engineering decision it is: **designed abstention.** A
+coarse-alignment stage exists to hand fine tracking a target that is already close. One that
+is confidently wrong is worse than one that declines to lock, because a confident wrong
+position is acted on. The classical arm at 420.074 px and 13.0% loss is exactly confidently
+wrong: it keeps lock and reports a position most of a frame from the truth. The learned arm
+mostly refuses. That is defensible behaviour at the edge of the envelope and arguably the
+safer failure mode, but it is abstention, not accuracy, and this report does not bank it as
+accuracy.
+
+Random walk under low light is the same shape at smaller scale: error down 28% while loss
+nearly doubles, 11.3% to 22.0%. Both remain failures against the 10 px and 5% targets.
 
 The pattern is consistent with what the scorer does. It helps where the classical detector is
-confused by impulsive noise into selecting the wrong candidate, and it changes nothing where
-candidate selection was never the limiting factor.
+confused by impulsive noise into picking the wrong candidate, it changes nothing in the eight
+scenarios where candidate selection was never the limiting factor, and where the scene is
+degraded past the point of reliable detection it declines rather than guesses.
 
 ---
 
@@ -514,8 +537,10 @@ at its slew cap for nine frames in ten. The controller is no longer regulating; 
 commanding maximum correction almost continuously and still not keeping up. Mean error of
 420.07 px on a 640 px wide sensor means the estimate is most of a frame away from the truth,
 so the system is not tracking the beacon in that scenario in any useful sense. It is the
-boundary of the operating envelope, and it is reported as such. The learned scorer improves
-it to 41.814 px, as section 5 records, which is a large improvement that remains a failure.
+boundary of the operating envelope, and it is reported as such. The learned scorer reports
+41.814 px on this scenario, which looks like a tenfold improvement and is not one: its target
+loss is 94.7%, so that error is measured over roughly 32 of 600 frames. Section 5 sets out
+why that is abstention rather than accuracy.
 
 ### Turbulence: validated, not asserted
 
@@ -566,6 +591,7 @@ that as the outstanding work it is.
 | Survives all disturbances at maximum simultaneously | 420.07 px, 92.0% saturation | **not supported** |
 | Turbulence model matches Kolmogorov theory | exponent 1.652 vs 1.667 | supported, model not yet in use |
 | Sustains 20 FPS | hardware-dependent, see section 6 | conditional |
+| The learned scorer improves on the classical baseline | 1 of 11 scenarios converted, 8 unchanged; the worst-case error drop is abstention at 94.7% loss, not accuracy | **partially supported** |
 
 ---
 
@@ -712,7 +738,12 @@ produce more false alarms than findings.
 | AI-7 | Compound worst case, learned 41.814 px, still failing | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
 | AI-8 | Random walk lowlight, classical 39.032 px | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
 | AI-9 | Random walk lowlight, learned 28.273 px, still failing | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-10 | Eight of eleven scenarios unchanged by the scorer | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-10 | Eight of eleven scenarios unchanged by the scorer, on error, loss and re-acquisition | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-11 | Salt and pepper 10% target loss, classical 2.0%, learned 3.8% | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-12 | Random walk lowlight target loss, classical 11.3%, learned 22.0% | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-13 | Compound worst case target loss, classical 13.0%, learned 94.7% | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-14 | Compound worst case re-acquisition, learned arm 10.433 s against a 1 s target | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-15 | The learned arm holds lock on roughly 32 of 600 frames in the worst case | `baseline/ai_scorer_results.json` | derived from AI-13 at 600 frames per scenario |
 
 ### Turbulence validation
 
