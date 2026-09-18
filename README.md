@@ -31,7 +31,7 @@ repository's history, the research repository, or any prior conversation.
 |---|---|
 | picking up work | `TASKS.md`, the board |
 | doing a specific task | `tasks/TASK-<ID>.md` |
-| an assistant working here | `CLAUDE.md`, which is loaded for you |
+| an assistant working here | `CLAUDE.md` or `AGENTS.md`, whichever your tool loads. They are identical |
 | about to open a pull request | run `python verify.py --lane b` (or `c`) |
 | reviewing or merging | `CONTRIBUTING.md` |
 | wanting the wider brief | `briefs/` |
