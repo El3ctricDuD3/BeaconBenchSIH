@@ -16,8 +16,9 @@ The user manual is TASK-C4 and is not here yet.
 ## Checking the report
 
 ```bash
-python docs/check_provenance.py     # every number has a source
-python docs/page_count.py           # rendered page count, must be 10 to 15
+python docs/check_provenance.py              # every number has a source
+python docs/check_provenance.py --self-test  # the checker's own two regressions
+python docs/page_count.py                    # rendered page count, must be 10 to 15
 ```
 
 `check_provenance.py` prints how many numeric claims the report makes and how many have a
@@ -33,6 +34,12 @@ therefore covered by the table-level `PERF-TABLE` claim without needing its own 
 the value is in `baseline/scenario_baseline.json`. Integers are not scanned: section numbers
 and ordinary counts would drown a real finding. It is a net, not a proof, and the docstring
 says so.
+
+Two subtleties in that scan have already been wrong once each, so `--self-test` pins them:
+decimals are matched **whole** rather than as substrings, since an untraced `6.8` would
+otherwise pass on the strength of a `6.88` somewhere in the sources; and the evidence slice
+stops at Appendix B, because Appendix B lists claims dropped **for having no source** and
+counting its numbers as evidence would invert its meaning.
 
 `page_count.py` lays the document out at A4 with Pillow, which measures real glyph advances,
 and writes `docs/out/technical-report.pdf`. No PDF toolchain is installed and none is worth a

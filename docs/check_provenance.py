@@ -73,7 +73,10 @@ def untraced_prose_numbers(text, cited):
     ordinary prose ("nine frames in ten") would drown a real finding in false positives.
     That limit is real and is why this is a net rather than a proof.
     """
-    haystack = [text.split(START, 1)[1]]
+    # Appendix A only. The slice must stop at END: Appendix B is the record of claims
+    # dropped *for having no source*, so counting its numbers as evidence would invert its
+    # meaning and let exactly the untraceable figures it documents pass as traced.
+    haystack = [text.split(START, 1)[1].split(END, 1)[0]]
     for rel in sorted(cited):
         p = ROOT / rel
         try:
@@ -81,8 +84,36 @@ def untraced_prose_numbers(text, cited):
                 haystack.append(p.read_text(encoding="utf-8", errors="replace"))
         except OSError:
             continue
-    blob = "\n".join(haystack)
-    return [n for n in sorted(set(DECIMAL.findall(prose(text)))) if n not in blob]
+    # Compare whole decimals, not substrings. `n in blob` would accept an untraced 6.8
+    # because some source happens to contain 6.88, and an untraced 0.12 because another
+    # contains 10.125.
+    traced = set(DECIMAL.findall("\n".join(haystack)))
+    return [n for n in sorted(set(DECIMAL.findall(prose(text)))) if n not in traced]
+
+
+def self_test(text):
+    """Pin the two ways this check has already been wrong.
+
+    Both were found in review rather than by me, which is the reason they are pinned here
+    instead of being fixed and forgotten.
+    """
+    cited = {"baseline/scenario_baseline.json", "core/turbulence.py"}
+    anchor = "boundary of the operating envelope"
+    assert anchor in text, "self-test anchor text moved; update it"
+
+    # 1. substring matching: 6.8 is not traced merely because some source contains 6.88
+    probe = text.replace(anchor, "boundary of the 6.8 px envelope", 1)
+    assert "6.8" in untraced_prose_numbers(probe, cited), \
+        "substring match regression: an untraced decimal passed because a longer one exists"
+
+    # 2. Appendix B is the record of claims with NO source, never evidence of one
+    probe = text.replace(anchor, "boundary at 113.95 px", 1)
+    assert "113.95" in untraced_prose_numbers(probe, cited), \
+        "Appendix B regression: a dropped claim's number counted as traced"
+
+    print("  ok  untraced decimals are matched whole, not as substrings")
+    print("  ok  Appendix B does not count as evidence")
+    return 0
 
 
 def main():
@@ -93,6 +124,8 @@ def main():
     if START not in text or END not in text:
         print(f"FAIL  {REPORT.name} is missing the provenance or dropped-claims heading")
         return 1
+    if "--self-test" in sys.argv:
+        return self_test(text)
 
     claims = list(rows(text))
     problems, seen, traced, cited = [], {}, 0, set()
