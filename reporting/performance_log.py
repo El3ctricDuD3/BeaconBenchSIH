@@ -203,15 +203,16 @@ def summarise(log):
         "",
         f"Scenarios meeting all five ISRO targets: {log['scenarios_meeting_all_targets']}",
         "",
-        f"  {'scenario':<34}{'verdict':>8}{'mean err':>11}{'acq':>8}{'loss':>8}{'FPS':>8}",
-        f"  {'-' * 75}",
+        f"  {'scenario':<34}{'verdict':>8}{'mean err px':>13}{'acq s':>8}"
+        f"{'loss %':>9}{'FPS':>8}",
+        f"  {'-' * 80}",
     ]
     for x in runs:
-        acq = "none" if x["acquisition_time_s"] is None else f"{x['acquisition_time_s']:.2f}s"
+        acq = "none" if x["acquisition_time_s"] is None else f"{x['acquisition_time_s']:.2f}"
         head.append(
             f"  {x['scenario']:<34}{x['verdict']:>8}"
-            f"{x['mean_tracking_error_px']:>10.2f}p{acq:>8}"
-            f"{x['target_loss_pct']:>7.2f}%{x['frames_per_second']:>8.1f}"
+            f"{x['mean_tracking_error_px']:>13.2f}{acq:>8}"
+            f"{x['target_loss_pct']:>9.2f}{x['frames_per_second']:>8.1f}"
         )
 
     failing = [x for x in runs if x["verdict"] == "FAIL"]
