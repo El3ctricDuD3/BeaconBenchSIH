@@ -28,16 +28,16 @@ jobs:
 
       - name: Work out which lane this branch belongs to
         id: lane
+        env:
+          REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          REF="${{ github.head_ref || github.ref_name }}"
           case "$REF" in
-            lane-a/*) echo "lane=a" >> "$GITHUB_OUTPUT" ;;
-            lane-b/*) echo "lane=b" >> "$GITHUB_OUTPUT" ;;
-            lane-c/*) echo "lane=c" >> "$GITHUB_OUTPUT" ;;
-            *)        echo "lane=" >> "$GITHUB_OUTPUT"
-                      echo "::notice::Branch '$REF' has no lane- prefix, so the lane"\
-                           "boundary check is skipped. Name branches lane-b/... or lane-c/..." ;;
+            lane-a/*) LANE=a ;;
+            lane-b/*) LANE=b ;;
+            lane-c/*) LANE=c ;;
+            *) LANE=""; echo "::notice::Branch '$REF' has no lane- prefix, so the lane boundary check is skipped. Name branches lane-b/... or lane-c/..." ;;
           esac
+          echo "lane=$LANE" >> "$GITHUB_OUTPUT"
 
       # The FPS floor is 60 here, not ISRO's 20. The runner measured 84 to 100 FPS on
       # 2026-09-18, so 60 leaves real headroom while still catching a serious slowdown.
@@ -51,28 +51,32 @@ jobs:
             python verify.py --enforce-fps --fps-floor 60 | tee verify.txt
           fi
 
+      # PR_BODY goes through env, never inline ${{ }} in the script. Interpolating a pull
+      # request body straight into a shell line lets anyone who can open a PR run commands
+      # on the runner.
       - name: Refuse a pull request that edits the baseline without saying so
         if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          if git diff --name-only origin/main...HEAD | grep -q '^baseline/scenario_baseline.json$'; then
-            echo "This pull request edits baseline/scenario_baseline.json."
-            echo ""
-            echo "That file is the record of what the software measurably does. Changing it"
-            echo "changes what we claim to ISRO. It is only legitimate when a measured value"
-            echo "moved on purpose, and then the pull request has to say so in words."
-            echo ""
-            echo "Add the line 'BASELINE CHANGE:' followed by the reason to the PR body,"
-            echo "or revert the file."
-            BODY=$(cat <<'PRBODY'
-          ${{ github.event.pull_request.body }}
-          PRBODY
-            )
-            if echo "$BODY" | grep -q 'BASELINE CHANGE:'; then
-              echo "Found a declared BASELINE CHANGE. Allowed."
-            else
-              exit 1
-            fi
+          if ! git diff --name-only origin/main...HEAD | grep -q '^baseline/scenario_baseline\.json$'; then
+            echo "Baseline untouched."
+            exit 0
           fi
+          if printf '%s' "$PR_BODY" | grep -q 'BASELINE CHANGE:'; then
+            echo "This pull request edits the baseline and declares why. Allowed."
+            printf '%s' "$PR_BODY" | grep 'BASELINE CHANGE:'
+            exit 0
+          fi
+          echo "This pull request edits baseline/scenario_baseline.json without saying why."
+          echo ""
+          echo "That file is the record of what the software measurably does. Changing it"
+          echo "changes what we claim to ISRO. It is legitimate only when a measured value"
+          echo "moved on purpose, and then the pull request has to say so in words."
+          echo ""
+          echo "Either revert the file, or add a line to the PR description beginning:"
+          echo "  BASELINE CHANGE: <which value moved, and why>"
+          exit 1
 
       - name: Upload the verification output
         if: always()
