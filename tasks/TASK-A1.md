@@ -84,3 +84,64 @@ solid angle grows with the square of the field ratio and the sky background per 
 with it, while dark and read noise do not. Guessing that split would produce a number that
 cannot be defended. Do the free, configuration-level wins first, measure them, and open that
 as TASK-A4 with its noise model stated if it is still needed.
+
+---
+
+# RESULT, 2026-09-19
+
+## The headline
+
+| | baseline, 5 deg/s | improved, 10 deg/s + offset passes |
+|---|---|---|
+| acquired within 2 s | 29.8% | **49.4%** |
+| median | 3.750 s | **2.033 s** |
+| p90 | 12.603 s | **6.867 s** |
+| p95 | 13.800 s | **7.267 s** |
+| never acquired within 25 s | 0% | 0% |
+
+500 seeded spawns, both arms on identical seeds. Paired: 429 faster, 10 slower, 61 unchanged.
+
+**49.4% still does not meet ISRO's 2 second target.** This is a large improvement on a number
+that continues to fail, and it must not be written up as a pass.
+
+## What actually produced it, and what did not
+
+Three of the four ideas in this task were wrong and are recorded here because they were
+measured, not guessed.
+
+**Serpentine ordering: rejected.** Total slew path over the 25 tiles is 72.2 degrees for the
+existing expanding square, 86.7 for a row-major serpentine and 100.3 for a serpentine with
+rows ordered centre-outward. The expanding square starts at boresight and grows outward, so it
+never pays the long return leg a raster pays at the end of every row. On 40 held-out seeds
+every serpentine variant scored at or below the baseline.
+
+**Dwell (step and stare): rejected.** Holding still at each tile to accumulate confirmations
+cost more than it bought, at both 8 and 16 frames.
+
+**Slew rate: this is the whole win.** A full sweep costs 14.4 s at 5 deg/s and 7.2 s at
+10 deg/s, and the annexure's parameter table gives Max Pan and Tilt Speed as 5 to 10 deg/s,
+user-defined, with 5 as the default. The half-tile offset on alternate passes contributes the
+rest.
+
+## The defect this uncovered
+
+The published 2026-09-02 figure of **169 of 500 spawns never acquiring within 25 s** was not a
+property of the search. The grid generated 25 waypoints, 10 of them at plus or minus 6.800
+degrees, against a pan and tilt travel limit of plus or minus 6.250 degrees. The search
+advanced only on arriving within 0.05 degrees of its current waypoint, so an unreachable
+waypoint stalled it permanently.
+
+Isolated by changing exactly one thing in otherwise identical code, over 40 seeds:
+
+| | timeouts | within 2 s |
+|---|---|---|
+| original waypoints, 10 of 25 unreachable | 13 of 40 | 16 of 40 |
+| identical code, waypoints clamped to the travel limit | **0 of 40** | **16 of 40** |
+
+Timeouts vanish and the fast path is untouched, which is what makes it a cause and not a
+correlation.
+
+**Second correction, and it cuts against us.** The 2026-09-02 median of 2.37 s, p90 of 5.10 s
+and p95 of 5.63 s were computed over acquired runs only. They excluded the third of runs that
+never finished, so they described the best two thirds. The honest baseline median over all
+500 runs is 3.75 s, not 2.37 s. Anything quoting the old figures needs TASK-C5.

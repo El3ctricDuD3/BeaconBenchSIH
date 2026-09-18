@@ -39,6 +39,7 @@ mandatory deliverable in its own right.
 | [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | **DONE** #3 |
 | [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **DONE** #4, 14 pages |
 | [TASK-C4](tasks/TASK-C4.md) | user manual, including the GUI description | C2, B3 | **NEXT** (write all but the GUI section; B3 has not started) |
+| [TASK-C5](tasks/TASK-C5.md) | correct the acquisition section: the 169 timeouts were a defect, and the old median/p90/p95 were computed over acquired runs only | A1 merged | QUEUED |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
@@ -52,7 +53,7 @@ because December is short if the shortlist lands.
 
 | task | what | blocked by | status |
 |---|---|---|---|
-| [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: beat 30% within 2 s and cut the 34% timeout tail | nothing | **IN PROGRESS** |
+| [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: 29.8% -> **49.4%** within 2 s, and the 34% timeout tail was a defect and is now 0% | nothing | **IN REVIEW** |
 | TASK-A2 | wire the validated `turbulence.py` into the scenario table and re-emit the 11 rows | nothing | TODO |
 | TASK-A3 | multi-target support. **Upside, not a hole**: the parameter table says *Number of Targets: 1, mandatory*, remark *multiple optional*, so one target already satisfies the requirement | nothing | TODO, lowest priority of the three |
 | TASK-A4 | acquire at a wide field of view, hand over to the 4 x 3 tracking field. The annexure lists Camera FOV as **User-defined**, default 4 x 3, so this is permitted outright | A1 | HELD, needs a sensor model |
