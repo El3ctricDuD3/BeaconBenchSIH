@@ -41,6 +41,11 @@ otherwise pass on the strength of a `6.88` somewhere in the sources; and the evi
 stops at Appendix B, because Appendix B lists claims dropped **for having no source** and
 counting its numbers as evidence would invert its meaning.
 
+`--self-test` runs against a fixed fixture inside the script, not against the report. That
+matters: an earlier version injected into the live report, so the probes depended on `6.88`
+and `113.95` staying where they were, and an unrelated edit could have left the assertions
+passing while they tested nothing. It needs no files and works while the report is mid-edit.
+
 `page_count.py` lays the document out at A4 with Pillow, which measures real glyph advances,
 and writes `docs/out/technical-report.pdf`. No PDF toolchain is installed and none is worth a
 dependency argument, so this is the paginator: faithful enough that the page count is
