@@ -1,7 +1,16 @@
 # How work gets in
 
-`main` is protected. Nobody pushes to it, including the repo owner. Everything arrives as a
-pull request that Nilay reviews and merges.
+Everything arrives as a pull request that Nilay reviews and merges. Nobody pushes to `main`.
+
+**Read this part, because the rule is not enforced by the server.** GitHub Free does not
+allow branch protection on a private repository. Both the branch-protection API and the
+rulesets API return `403 Upgrade to GitHub Pro`, measured 2026-09-18. So `main` is protected
+by agreement, not by a check that will stop you.
+
+What does run automatically is `.github/workflows/regression.yml`. On every pull request and
+every push to `main`, it re-runs the 11 disturbance scenarios and fails if the headline result
+moves off 7 of 11, if the external-frame-source path stops passing 5 of 5, or if the
+published worst case stops being reported. A red tick is not a suggestion.
 
 ## The loop
 
