@@ -379,6 +379,15 @@ search configurations paired on the same 500 seeds so that a change in the searc
 confused with luck in the spawns. This is the harder and more honest question, and section 7
 reports that the system does not meet ISRO's acquisition target under either.
 
+**Searching at a wider field is a third experiment**, 120 seeded spawns per cell, because it
+changes the optics rather than the search pattern. It reports the lock in the 4 deg tracking
+configuration **after handover**, not the detection at the wide field. One unknown in it was
+swept rather than assumed: the 18-count background pedestal splits between sky, which scales
+with pixel solid angle as the field widens, and dark plus read noise, which does not. Nothing
+in the code states that split, so it was swept from all-dark to all-sky in every cell instead
+of being invented. It proved inert, and "we swept it and it did not matter" is a stronger
+answer than any single assumed value.
+
 ### The hardware caveat, stated before the results
 
 **Four of ISRO's five targets are machine-independent. The fifth is not.** Acquisition time,
@@ -486,18 +495,20 @@ These are published deliberately. A stated limit is a design specification; an u
 is a failure discovered on stage.
 
 **Full-screen acquisition does not meet the 2 s target.** Over 500 random spawns across the
-full 2000 px search area, in two search configurations paired on identical seeds:
+full 2000 px search area, in two search configurations paired on identical seeds, and then at
+a search field wider than the tracking field:
 
-| Search configuration | Within 2 s | Median | p90 | p95 | Slowest | Timed out |
+| Search configuration | Within 2 s | Median | p90 | p95 | Timed out | Spawns |
 |---|---|---|---|---|---|---|
-| Baseline: 5 deg/s, fixed grid | **29.8%** (149 of 500) | **3.750 s** | 12.603 s | 13.800 s | 22.767 s | 0 |
-| 10 deg/s, half-tile offset on alternate passes | **49.4%** (247 of 500) | **2.033 s** | 6.867 s | 7.267 s | 11.833 s | 0 |
+| Baseline: 5 deg/s, fixed grid | **29.8%** | **3.750 s** | 12.603 s | 13.800 s | 0 | 500 |
+| 10 deg/s, half-tile offset on alternate passes | **49.4%** | **2.033 s** | 6.867 s | 7.267 s | 0 | 500 |
+| **12.5 deg search field, then handover to 4 deg** | **89.2%** | **0.167 s** | — | — | 0 | 120 per cell |
 
 The faster search is one configuration change the annexure permits outright: its parameter
 table gives max pan and tilt speed as 5 to 10 deg/s, user-defined, with 5 as the default.
-Paired over the same spawns it made 429 faster, 10 slower and 61 unchanged. **It still fails
-the target:** half the spawns miss 2 s and the median is still above it. A large improvement
-on a number that does not pass is reported as one.
+Paired over the same spawns it made 429 faster, 10 slower and 61 unchanged. **At a single
+field it still fails the target:** half those spawns miss 2 s and the median is still above
+it. A large improvement on a number that does not pass is reported as one.
 
 **Two figures published here on 2026-09-02 were wrong, one of them in our favour.** They are
 corrected rather than dropped, so that a reader of that version can see what moved.
@@ -527,8 +538,27 @@ The distribution is **bimodal**, and splitting it explains why:
 If the beacon is already in frame, acquisition is immediate and neither configuration changes
 that. If it is not, the expanding square search dominates, because the field of view is 4 deg
 inside a 12.5 deg area. That is where the faster slew and the offset passes buy their
-improvement, and it is a search-strategy limit rather than a detection limit, which is what
-makes the remaining work in section 8 specific rather than a hope.
+improvement, and it is a search-strategy limit rather than a detection limit.
+
+**The third row is the one that changes the answer.** The annexure lists camera field of view
+as user-defined, with 4 x 3 deg only the default, so the coarse stage may search wide and
+narrow to the 4 deg tracking field once locked. At 12.5 deg the whole screen is one frame and
+acquisition stops being a search and becomes a detection.
+
+Its time is the lock in the 4 deg tracking configuration **after handover**, not the detection
+at the wide field: a detection that cannot be reproduced once narrowed is not an acquisition,
+because handing over to fine pointing is what the coarse stage is for. **It still does not meet
+the target for every spawn**, and roughly one spawn in nine misses 2 s. The 4 deg control in
+that experiment reads 42.5% against the 49.4% above; the sample is smaller and the two-stage
+runner re-initialises the tracker at handover even when neither field changes, so it is a
+consistency check and not a reproduction.
+
+The sky background was swept rather than assumed, and it did not move the result: at 4, 8 and
+12.5 deg alike the figures are identical from an all-dark pedestal to an all-sky one. What it
+costs is margin rather than acquisition. An all-sky pedestal at 12.5 deg drives the background
+to 176 counts, leaving 79 below saturation and cutting usable contrast from 39.5 to 13.2 SNR
+against a detector floor of 5.0. The margin shrinks threefold and the conclusion survives its
+own worst case.
 
 **The compound worst case fails.** With every disturbance at its annexure maximum
 simultaneously, mean tracking error is **420.07 px** against a 10 px target, target loss is
@@ -589,7 +619,7 @@ that as the outstanding work it is.
 | Tracks to well within 10 px in benign and moderate conditions | 7 of 11 scenarios, best 0.09 px | supported |
 | Works on externally supplied video | 0.36 px, 4 of 4 targets, open-loop | supported |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
-| Acquires within 2 s from an arbitrary position | baseline 29.8%, median 3.750 s; at 10 deg/s 49.4%, median 2.033 s | **not supported**, improving |
+| Acquires within 2 s from an arbitrary position | 29.8% to 49.4% at a single field; 89.2%, median 0.167 s, searching at 12.5 deg and handing over | **not met for every spawn**, one in nine misses |
 | Survives all disturbances at maximum simultaneously | 420.07 px, 92.0% saturation | **not supported** |
 | Turbulence model matches Kolmogorov theory | exponent 1.652 vs 1.667 | supported, model not yet in use |
 | Sustains 20 FPS | hardware-dependent, see section 6 | conditional |
@@ -601,23 +631,12 @@ that as the outstanding work it is.
 
 Ordered by marks at stake rather than by ease.
 
-### Wide-field acquisition and a directed sweep
+### The last ninth of the acquisition gap
 
-The acquisition result in section 7 is still the largest gap between what this system does and
-what the problem statement asks for, and the bimodal split identifies the cause precisely:
-spawns inside the initial field of view acquire in 0.067 s, spawns outside take a median of
-4.600 s at the 5 deg/s cap. The search, not the detector, is the limit.
-
-The first half of this work is done, and it is the second row of that table: the directed
-sweep at the annexure's 10 deg/s with a half-tile offset on alternate passes, which took 29.8%
-to 49.4% within 2 s and the outside-field median to 2.533 s. It was republished rather than
-asserted, and it still does not reach the target.
-
-The second half is a genuinely wide search field, one that inspects the whole 12.5 deg screen
-at once and hands over to the 4 deg tracking configuration after lock. That work is open as a
-pull request at the time of writing; its numbers are not quoted here, because nothing enters
-this report before it is merged and its output file is committed. The table in section 7 gains
-a third row when it is.
+Acquisition was the largest gap in this report and is no longer, but 89.2% is not 100%: about
+one spawn in nine still takes longer than 2 s to lock after handover. At a 12.5 deg search
+field the whole screen is in frame, so the search is no longer the limit, and where that last
+ninth goes has not been measured. Naming it needs an instrumented run, not an argument.
 
 ### Wiring the validated turbulence model into the scenario table
 
@@ -722,22 +741,25 @@ produce more false alarms than findings.
 
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
-| CDF-1 | 500 random spawns, both arms paired on identical seeds | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-2 | All 500 acquired, in both arms | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-3 | 0 timed out beyond 25 s, in both arms | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-4 | Baseline arm, 5 deg/s: 29.8% acquired within the 2 s target, 149 of 500 | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-5 | Baseline arm, median acquisition 3.750 s over all 500 runs | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-6 | Baseline arm, 90th percentile 12.603 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-7 | Baseline arm, 95th percentile 13.800 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-8 | Baseline arm, slowest acquisition 22.767 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-9 | Spawned inside the initial FOV: 53 runs, median 0.067 s in both arms | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-10 | Spawned outside the initial FOV: 447 runs, median 4.600 s baseline and 2.533 s improved | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-11 | Search area 2000 px, 12.5 deg, expanding square with 15% tile overlap | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-12 | Improved arm, 10 deg/s with a half-tile offset on alternate passes: 49.4% within 2 s, 247 of 500 | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-13 | Improved arm, median 2.033 s, 90th percentile 6.867 s, 95th percentile 7.267 s, slowest 11.833 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-14 | Paired over the same 500 spawns: 429 faster, 10 slower, 61 unchanged | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-15 | The waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg travel limit, advancing only within 0.05 deg of the waypoint; clamped, 13 of 40 timeouts become 0 of 40 with 16 of 40 within 2 s unchanged | `tasks/TASK-C5.md` | measured and recorded by lane A under TASK-A1 |
-| CDF-16 | Superseded 2026-09-02 figures, computed over acquired runs only: median 2.367 s, 90th percentile 5.1 s, 95th percentile 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | withdrawn; that run is superseded and not regenerable |
+| CDF-1 | 500 random spawns, both arms paired on identical seeds; all 500 acquired and 0 timed out beyond 25 s, in both arms | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-2 | Search area 2000 px, 12.5 deg, expanding square with 15% tile overlap | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-3 | Baseline arm, 5 deg/s: 29.8% within the 2 s target, 149 of 500 | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-4 | Baseline arm, over all 500 runs: median 3.750 s, 90th percentile 12.603 s, 95th percentile 13.800 s, slowest 22.767 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-5 | Improved arm, 10 deg/s with a half-tile offset on alternate passes: 49.4% within 2 s, 247 of 500 | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-6 | Improved arm: median 2.033 s, 90th percentile 6.867 s, 95th percentile 7.267 s, slowest 11.833 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-7 | Paired over the same 500 spawns: 429 faster, 10 slower, 61 unchanged | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-8 | Spawned inside the initial FOV: 53 runs, median 0.067 s in both arms. Outside: 447 runs, median 4.600 s baseline and 2.533 s improved | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-9 | The waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg travel limit, arrival tolerance 0.05 deg; clamped, 13 of 40 timeouts become 0 of 40 with 16 of 40 within 2 s unchanged | `tasks/TASK-C5.md` | measured and recorded by lane A under TASK-A1 |
+| CDF-10 | Superseded 2026-09-02 figures, computed over acquired runs only: median 2.367 s, 90th percentile 5.1 s, 95th percentile 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | withdrawn; that run is superseded and not regenerable |
+
+### Searching at a wider field, then handing over
+
+| ID | Claim | Source file | Generated by |
+|---|---|---|---|
+| WFA-1 | Nine cells, 120 seeded spawns each, no timeouts | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
+| WFA-2 | 12.5 deg field: 89.2% within 2 s, median 0.167 s, timed after handover to the 4 deg tracking field | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
+| WFA-3 | 8.0 deg field: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
+| WFA-4 | Sky fraction swept 0.0 to 1.0, identical in every cell; all-sky at 12.5 deg gives background 176 counts and usable contrast 13.2 SNR against 39.5 all-dark, detector floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
 
 ### Learned scorer, always beside its classical baseline
 
