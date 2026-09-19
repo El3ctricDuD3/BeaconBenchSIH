@@ -95,8 +95,9 @@ pedestal is dark-dominated, and we do not know that it is", which is a weaker cl
 > 91.7% at the 12.5 degree field. Both runs use seeds 0..N-1, so the 60-seed run is a strict
 > subset of this one, not an independent sample. It is superseded, not replicated, and the
 > number to quote is **89.2%**. The smaller sample was also the more flattering one, which is
-> the direction that matters. Acquisition time is the lock in the
-**4 degree tracking configuration**, after handover.
+> the direction that matters.
+
+Acquisition time is the lock in the **4 degree tracking configuration**, after handover.
 
 | search field | sky fraction | background | usable contrast SNR | within 2 s | median |
 |---|---|---|---|---|---|
