@@ -1,0 +1,114 @@
+{
+ "note": "Additional to the annexure's eleven, not a replacement. Rytov variances from atmosphere_scales.py at 1550 nm, 100 mm aperture. Irradiance is log-normal with mean preserved; log-amplitude evolves as an Ornstein-Uhlenbeck process so fades have duration rather than being white.",
+ "reference_no_scintillation": {
+  "err_mean_px": 0.11614904103493448,
+  "loss_pct": 4.333333333333334,
+  "targets_met": 5
+ },
+ "rows": [
+  {
+   "scenario": "scint weak,     Rytov 0.02",
+   "rytov": 0.02,
+   "tau_s": 0.01,
+   "conditions": "Cn2 1e-15, 1 km",
+   "targets_met": 5,
+   "err_mean_px": 0.11625348158158785,
+   "err_p95_px": 0.47075334507687744,
+   "loss_pct": 4.333333333333334,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.8000000000000007,
+   "fps": 26.257077841509275
+  },
+  {
+   "scenario": "scint weak,     Rytov 0.02",
+   "rytov": 0.02,
+   "tau_s": 0.04,
+   "conditions": "Cn2 1e-15, 1 km",
+   "targets_met": 5,
+   "err_mean_px": 0.11605731292316691,
+   "err_p95_px": 0.4703642146450964,
+   "loss_pct": 4.333333333333334,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.8000000000000007,
+   "fps": 26.34206510575079
+  },
+  {
+   "scenario": "scint moderate, Rytov 0.20",
+   "rytov": 0.199,
+   "tau_s": 0.01,
+   "conditions": "Cn2 1e-14, 1 km",
+   "targets_met": 5,
+   "err_mean_px": 0.13446831742497362,
+   "err_p95_px": 0.4494781198883029,
+   "loss_pct": 4.333333333333334,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.8000000000000007,
+   "fps": 26.129581594550423
+  },
+  {
+   "scenario": "scint moderate, Rytov 0.20",
+   "rytov": 0.199,
+   "tau_s": 0.04,
+   "conditions": "Cn2 1e-14, 1 km",
+   "targets_met": 5,
+   "err_mean_px": 0.13283073794893205,
+   "err_p95_px": 0.47469493600801593,
+   "loss_pct": 4.333333333333334,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.8000000000000007,
+   "fps": 26.152003490459112
+  },
+  {
+   "scenario": "scint strong,   Rytov 0.38",
+   "rytov": 0.381,
+   "tau_s": 0.01,
+   "conditions": "Cn2 1e-15, 5 km",
+   "targets_met": 5,
+   "err_mean_px": 0.15368877304653614,
+   "err_p95_px": 0.5028111290007178,
+   "loss_pct": 4.333333333333334,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.8000000000000007,
+   "fps": 43.21007565644496
+  },
+  {
+   "scenario": "scint strong,   Rytov 0.38",
+   "rytov": 0.381,
+   "tau_s": 0.04,
+   "conditions": "Cn2 1e-15, 5 km",
+   "targets_met": 5,
+   "err_mean_px": 0.1512373156279434,
+   "err_p95_px": 0.4728983038423494,
+   "loss_pct": 4.333333333333334,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.8000000000000007,
+   "fps": 37.93717016620858
+  },
+  {
+   "scenario": "scint severe,   Rytov 3.81",
+   "rytov": 3.806,
+   "tau_s": 0.01,
+   "conditions": "Cn2 1e-14, 5 km (beyond weak-fluctuation)",
+   "targets_met": 4,
+   "err_mean_px": 0.5039653461713837,
+   "err_p95_px": 1.9443496473470103,
+   "loss_pct": 6.999999999999995,
+   "acq_s": 0.4,
+   "reacq_s": 0.8333333333333339,
+   "fps": 40.96220660206291
+  },
+  {
+   "scenario": "scint severe,   Rytov 3.81",
+   "rytov": 3.806,
+   "tau_s": 0.04,
+   "conditions": "Cn2 1e-14, 5 km (beyond weak-fluctuation)",
+   "targets_met": 4,
+   "err_mean_px": 0.5130074035528638,
+   "err_p95_px": 1.7483952241660397,
+   "loss_pct": 6.833333333333336,
+   "acq_s": 0.06666666666666667,
+   "reacq_s": 0.09999999999999964,
+   "fps": 41.78012756672224
+  }
+ ]
+}

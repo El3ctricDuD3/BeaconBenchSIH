@@ -65,6 +65,17 @@ class Scenario:
     induce_loss_at_s: float = 10.0  # force an occlusion to measure re-acquisition
     seed: int = 0
 
+    # Scintillation. OFF by default, so every annexure scenario above is unaffected.
+    #
+    # Why intensity and not blur: see core/atmosphere_scales.py. At the annexure's 640x480
+    # over 4x3 deg, one pixel is 109 microradians. The seeing disc lambda/r0 is 0.05 px in
+    # typical turbulence and 0.48 px in the strongest case in that table, and angle-of-arrival
+    # jitter is under 0.08 px. Every angular effect of turbulence is sub-pixel here, so
+    # blurring or displacing the beacon would model something a centroider cannot see.
+    # Rytov variance meanwhile reaches 3.8. Turbulence makes this beacon flicker, not smear.
+    scint_rytov: float = 0.0        # log-intensity variance; 0 disables scintillation
+    scint_tau_s: float = 0.010      # intensity coherence time, seconds
+
 
 # ----------------------------------------------------------------------------
 # Beacon truth, in world angular coordinates (degrees).
@@ -126,6 +137,39 @@ class SceneFrameSource(FrameSource):
         yy, xx = np.mgrid[0:H, 0:W]
         self._xx = xx.astype(np.float32)
         self._yy = yy.astype(np.float32)
+        # log-amplitude state for scintillation, held between frames so the flicker is
+        # temporally correlated rather than redrawn white each frame
+        self._chi = 0.0
+        self._scint_last_t = None
+
+    def _scintillation(self, t):
+        """Irradiance multiplier from atmospheric scintillation, mean 1.
+
+        Standard weak-to-moderate model: irradiance is log-normal,
+            I / I0 = exp(2*chi - 2*var_chi),
+        where chi is the log-amplitude and the Rytov variance is sigma_R^2 = 4*var_chi.
+        Subtracting 2*var_chi in the exponent keeps the mean irradiance at I0, so turning
+        scintillation on does not secretly brighten or dim the beacon; it only makes it vary.
+
+        chi is evolved as an Ornstein-Uhlenbeck process rather than redrawn per frame:
+            chi <- a*chi + sqrt(1 - a^2)*sigma_chi*N(0,1),   a = exp(-dt/tau).
+        Scintillation has a coherence time of order milliseconds to tens of milliseconds. At
+        30 fps a frame is 33 ms, so with the default tau of 10 ms consecutive frames are
+        nearly independent, while a slower atmosphere would give visibly correlated fades.
+        White noise would be the tau -> 0 limit and would understate fade duration, which is
+        exactly what costs a tracker its lock.
+        """
+        sc = self.sc
+        if sc.scint_rytov <= 0.0:
+            return 1.0
+        var_chi = sc.scint_rytov / 4.0
+        dt = DT if self._scint_last_t is None else max(1e-6, t - self._scint_last_t)
+        self._scint_last_t = t
+        a = math.exp(-dt / max(1e-6, sc.scint_tau_s))
+        self._chi = (a * self._chi
+                     + math.sqrt(max(0.0, 1.0 - a * a)) * math.sqrt(var_chi)
+                     * float(self.rng.normal()))
+        return math.exp(2.0 * self._chi - 2.0 * var_chi)
 
     def _world_to_px(self, az, el, pan, tilt):
         x = (az - pan) / DEG_PER_PX + W / 2.0
@@ -154,11 +198,15 @@ class SceneFrameSource(FrameSource):
         # render the beacon only in a local window, for speed
         x0, x1 = int(max(0, cx - 6 * sigma)), int(min(W, cx + 6 * sigma + 1))
         y0, y1 = int(max(0, cy - 6 * sigma)), int(min(H, cy + 6 * sigma + 1))
+        # the atmosphere keeps evolving whether or not the beacon is rendered this frame,
+        # so advance the scintillation state before the occlusion test, not inside it
+        scint = self._scintillation(t)
+
         occluded = abs(t - sc.induce_loss_at_s) < 0.45      # forced dropout
         if x1 > x0 and y1 > y0 and not occluded:
             sx = self._xx[y0:y1, x0:x1] - cx
             sy = self._yy[y0:y1, x0:x1] - cy
-            peak = 210.0
+            peak = 210.0 * scint
             img[y0:y1, x0:x1] += peak * np.exp(-(sx * sx + sy * sy) / (2 * sigma * sigma))
 
         # atmosphere: contrast and brightness, per the annexure description
