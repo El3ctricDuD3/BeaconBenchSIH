@@ -76,6 +76,17 @@ class Scenario:
     scint_rytov: float = 0.0        # log-intensity variance; 0 disables scintillation
     scint_tau_s: float = 0.010      # intensity coherence time, seconds
 
+    # Distractors. n_targets = 1 by default, so every annexure scenario is unaffected.
+    #
+    # The parameter table says "Number of Targets: 1, mandatory", remark "multiple optional",
+    # so one target satisfies the spec. The reason to support more is the Functional
+    # Objective's wording: the system "identifies" and tracks a "designated" target. Those
+    # words only bite when something else is on screen to confuse it. Target 0 is always the
+    # designated one; the rest are distractors of identical brightness and size, because a
+    # dimmer distractor would make the test meaningless.
+    n_targets: int = 1
+    distractor_sep_deg: float = 0.8   # how close a distractor passes to the designated target
+
 
 # ----------------------------------------------------------------------------
 # Beacon truth, in world angular coordinates (degrees).
@@ -134,6 +145,7 @@ class SceneFrameSource(FrameSource):
         self._rs = {"az": 0.0, "el": 0.0, "vaz": 0.0, "vel": 0.0,
                     "rng": np.random.default_rng(sc.seed + 1)}
         self._last_truth_px = None
+        self._all_truth_px = []
         yy, xx = np.mgrid[0:H, 0:W]
         self._xx = xx.astype(np.float32)
         self._yy = yy.astype(np.float32)
@@ -191,23 +203,41 @@ class SceneFrameSource(FrameSource):
         cy += jit_y + plat_y
         self._last_truth_px = (cx, cy)
 
+        # Distractor truth positions. Each one shadows the designated target at a fixed
+        # angular separation on a slowly rotating bearing, so over a run it sweeps through
+        # every relative geometry including a close pass, rather than sitting at one angle
+        # where the answer would depend on which angle was picked.
+        self._all_truth_px = [(cx, cy)]
+        for k in range(1, max(1, sc.n_targets)):
+            bearing = 2 * math.pi * (0.07 * t + k / max(1, sc.n_targets - 1) * 0.5)
+            dx = sc.distractor_sep_deg * math.cos(bearing)
+            dy = sc.distractor_sep_deg * math.sin(bearing)
+            dxp, dyp = self._world_to_px(az + dx, el + dy, pan, tilt)
+            self._all_truth_px.append((dxp + jit_x + plat_x, dyp + jit_y + plat_y))
+
         gain, offset, blur = ATMOSPHERE[sc.atmosphere]
         sigma = max(0.7, sc.spot_px / 4.0) + blur
 
         img = np.full((H, W), 18.0, dtype=np.float32)          # sky background
-        # render the beacon only in a local window, for speed
-        x0, x1 = int(max(0, cx - 6 * sigma)), int(min(W, cx + 6 * sigma + 1))
-        y0, y1 = int(max(0, cy - 6 * sigma)), int(min(H, cy + 6 * sigma + 1))
         # the atmosphere keeps evolving whether or not the beacon is rendered this frame,
         # so advance the scintillation state before the occlusion test, not inside it
         scint = self._scintillation(t)
 
         occluded = abs(t - sc.induce_loss_at_s) < 0.45      # forced dropout
-        if x1 > x0 and y1 > y0 and not occluded:
-            sx = self._xx[y0:y1, x0:x1] - cx
-            sy = self._yy[y0:y1, x0:x1] - cy
-            peak = 210.0 * scint
-            img[y0:y1, x0:x1] += peak * np.exp(-(sx * sx + sy * sy) / (2 * sigma * sigma))
+        if not occluded:
+            # render every target, designated first, each only in a local window for speed.
+            # Distractors are identical in brightness and size: a dimmer one would make the
+            # identity test easy and therefore meaningless.
+            for (tx_px, ty_px) in self._all_truth_px:
+                x0, x1 = int(max(0, tx_px - 6 * sigma)), int(min(W, tx_px + 6 * sigma + 1))
+                y0, y1 = int(max(0, ty_px - 6 * sigma)), int(min(H, ty_px + 6 * sigma + 1))
+                if x1 <= x0 or y1 <= y0:
+                    continue
+                sx = self._xx[y0:y1, x0:x1] - tx_px
+                sy = self._yy[y0:y1, x0:x1] - ty_px
+                peak = 210.0 * scint
+                img[y0:y1, x0:x1] += peak * np.exp(-(sx * sx + sy * sy)
+                                                   / (2 * sigma * sigma))
 
         # atmosphere: contrast and brightness, per the annexure description
         img = img * gain + offset
@@ -228,6 +258,10 @@ class SceneFrameSource(FrameSource):
 
     def truth(self, t):
         return self._last_truth_px
+
+    def all_truth_px(self):
+        """Truth positions of every target this frame, designated one first."""
+        return list(self._all_truth_px)
 
 
 class ArrayFrameSource(FrameSource):
