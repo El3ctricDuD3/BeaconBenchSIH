@@ -54,9 +54,9 @@ because December is short if the shortlist lands.
 | task | what | blocked by | status |
 |---|---|---|---|
 | [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: 29.8% -> **49.4%** within 2 s, and the 34% timeout tail was a defect and is now 0% | nothing | **DONE** #6 |
-| [TASK-A2](tasks/TASK-A2.md) | atmospheric physics. Reframed: turbulence is **sub-pixel in angle** at this sensor, so the effect modelled is scintillation, not blur | nothing | **IN REVIEW** |
+| [TASK-A2](tasks/TASK-A2.md) | atmospheric physics. Reframed: turbulence is **sub-pixel in angle** at this sensor, so the effect modelled is scintillation, not blur | nothing | **DONE** #7 |
 | TASK-A3 | multi-target support. **Upside, not a hole**: the parameter table says *Number of Targets: 1, mandatory*, remark *multiple optional*, so one target already satisfies the requirement | nothing | TODO, lowest priority of the three |
-| TASK-A4 | acquire at a wide field of view, hand over to the 4 x 3 tracking field. The annexure lists Camera FOV as **User-defined**, default 4 x 3, so this is permitted outright | A1 | HELD, needs a sensor model |
+| [TASK-A4](tasks/TASK-A4.md) | wide-field search then handover: **89.2% within 2 s, median 0.167 s**, and the sky-fraction unknown proved irrelevant | A1 | **IN REVIEW** |
 
 A4 is held on purpose, not forgotten. Widening the field grows pixel solid angle with the
 square of the field ratio, so sky background per pixel grows with it while dark and read
