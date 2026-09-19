@@ -1,0 +1,254 @@
+"""Two-stage acquisition: search wide, track narrow.
+
+The annexure lists Camera FOV as "User-defined" with a 4 x 3 degree default, so nothing
+stops the search stage using a wider field than the tracking stage. That is the standard
+answer to a search problem: a wide field sees the whole screen at once, so acquisition stops
+being a search and becomes a detection, and the system then narrows to the tracking field
+for the accuracy the 10 px error target needs.
+
+It is not free, and the cost is why TASK-A4 was held until the radiometry was written down
+rather than guessed.
+
+WHAT CHANGES WHEN THE FIELD WIDENS, at fixed sensor and fixed aperture
+
+1. Angular scale. deg_per_px = FOV_x / W, so a 12.5 deg field over 640 px gives 0.01953
+   deg/px against the tracking field's 0.00625. Every angular quantity scales with it.
+
+2. The beacon shrinks in pixels. The annexure specifies target size in pixels at the default
+   field (10 x 10 default, 5 to 20 range), which corresponds to a fixed angular size of
+   10 * 0.00625 = 0.0625 deg. Widen the field and the same angle covers fewer pixels. A
+   floor of 0.7 px sigma is kept: a point source cannot image smaller than roughly a pixel.
+
+3. The beacon gets BRIGHTER per pixel. Same aperture collects the same photons; a smaller
+   image concentrates them. Peak scales as 1/sigma^2 with total flux conserved, clipped at
+   the sensor's 255-count saturation.
+
+4. The sky gets brighter per pixel too, and this is the cost. Sky radiance is per unit solid
+   angle, and pixel solid angle grows with the square of the field ratio. At 12.5 against
+   4 degrees that is 9.77x.
+
+5. Dark current and read noise do not scale. They are properties of the sensor, not of how
+   much sky each pixel sees.
+
+THE UNKNOWN, AND WHY IT IS SWEPT RATHER THAN GUESSED
+
+The spike's 18-count pedestal is not split into sky and dark anywhere, and inventing a split
+would produce an acquisition number that collapses the moment someone asks where it came
+from. So `sky_fraction` is a parameter and the runner sweeps it from 0 to 1. If the
+conclusion holds across the whole range, the unknown does not matter and that can be said
+plainly. If it does not, the honest output is the range, not a single number.
+
+    python wide_fov_acquisition.py
+
+Dependencies: numpy, PIL. Writes wide_fov_acquisition.json.
+"""
+
+import json
+import math
+
+import numpy as np
+
+from fsoc_spike import (W, H, DEG_PER_PX, DT, FPS_NOMINAL, Detector, Tracker, Controller)
+from acquisition_cdf import (SCREEN_PX, HALF_DEG, TIMEOUT_S, TARGET_S, SPAWN_MARGIN_DEG,
+                             SearchConfig, search_waypoints)
+
+TRACK_FOV_X = W * DEG_PER_PX          # 4.0, the annexure default
+BEACON_ANG_DEG = 10.0 * DEG_PER_PX    # 0.0625, the default 10 px target at the default field
+PEDESTAL = 18.0                        # the spike's background level, sky + dark combined
+SAT = 255.0                            # 8-bit sensor saturation
+BASE_SIGMA_PX = max(0.7, 10.0 / 4.0) + 0.8      # 3.3 px at the tracking field
+BASE_PEAK = 210.0
+TOTAL_FLUX = BASE_PEAK * 2.0 * math.pi * BASE_SIGMA_PX ** 2
+
+
+class FovScene:
+    """The acquisition scene at an arbitrary camera field of view."""
+
+    def __init__(self, seed, fov_x_deg, sky_fraction, noise_sigma=6.0):
+        self.rng = np.random.default_rng(seed)
+        self.fov_x = fov_x_deg
+        self.deg_per_px = fov_x_deg / W
+        ratio = self.deg_per_px / DEG_PER_PX          # >1 when the field is wider
+
+        # beacon: fixed angular size, so fewer pixels at a wider field
+        spot_px = BEACON_ANG_DEG / self.deg_per_px
+        self.sigma = max(0.7, spot_px / 4.0) + 0.8 / ratio
+        # flux conserved, concentrated into fewer pixels, clipped at saturation
+        self.peak = min(SAT - PEDESTAL, TOTAL_FLUX / (2.0 * math.pi * self.sigma ** 2))
+
+        # background: the sky part scales with pixel solid angle, dark and bias do not
+        sky = PEDESTAL * sky_fraction
+        dark = PEDESTAL * (1.0 - sky_fraction)
+        self.background = min(SAT - 1.0, dark + sky * ratio * ratio)
+        self.noise_sigma = noise_sigma
+
+        lim = HALF_DEG - SPAWN_MARGIN_DEG
+        self.az0 = float(self.rng.uniform(-lim, lim))
+        self.el0 = float(self.rng.uniform(-lim, lim))
+        ang = float(self.rng.uniform(0, 2 * math.pi))
+        self.vaz, self.vel = 0.15 * math.cos(ang), 0.15 * math.sin(ang)
+        yy, xx = np.mgrid[0:H, 0:W]
+        self._xx, self._yy = xx.astype(np.float32), yy.astype(np.float32)
+
+    def snr(self):
+        """Usable contrast over noise, after saturation clipping.
+
+        Not peak/noise. The sensor clips at 255, so when a bright sky pedestal and a bright
+        beacon both rise, what a detector actually sees is the headroom left between the
+        background and saturation. At a 12.5 degree field with an all-sky pedestal the
+        background alone reaches 176 counts, leaving 79 counts of usable contrast rather
+        than the 237 the unclipped peak would suggest. Reporting peak/noise there would
+        overstate detectability by a factor of three.
+        """
+        usable = min(SAT, self.background + self.peak) - self.background
+        return usable / self.noise_sigma
+
+    def beacon(self, t):
+        lim = HALF_DEG - SPAWN_MARGIN_DEG
+        az, el = self.az0 + self.vaz * t, self.el0 + self.vel * t
+        az = lim - abs((az + lim) % (4 * lim) - 2 * lim) if abs(az) > lim else az
+        el = lim - abs((el + lim) % (4 * lim) - 2 * lim) if abs(el) > lim else el
+        return az, el
+
+    def frame(self, t, pan, tilt):
+        az, el = self.beacon(t)
+        cx = (az - pan) / self.deg_per_px + W / 2.0
+        cy = (el - tilt) / self.deg_per_px + H / 2.0
+        img = np.full((H, W), self.background, dtype=np.float32)
+        s = self.sigma
+        x0, x1 = int(max(0, cx - 6 * s)), int(min(W, cx + 6 * s + 1))
+        y0, y1 = int(max(0, cy - 6 * s)), int(min(H, cy + 6 * s + 1))
+        if x1 > x0 and y1 > y0:
+            sx, sy = self._xx[y0:y1, x0:x1] - cx, self._yy[y0:y1, x0:x1] - cy
+            img[y0:y1, x0:x1] += self.peak * np.exp(-(sx * sx + sy * sy) / (2 * s * s))
+        img += self.rng.normal(0, self.noise_sigma, img.shape).astype(np.float32)
+        return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def run_two_stage(seed, search_fov_deg, sky_fraction, slew_cap=10.0):
+    """Search at `search_fov_deg`, then hand over to the 4 deg tracking field.
+
+    Returns the time at which the target is locked IN THE TRACKING CONFIGURATION, because
+    that is what handover to fine pointing actually requires. A lock at the wide field that
+    cannot be reproduced once narrowed is not an acquisition.
+    """
+    wide = FovScene(seed, search_fov_deg, sky_fraction)
+    det, trk, ctl = Detector(), Tracker(), Controller()
+    pan = tilt = 0.0
+    max_step = slew_cap * DT
+    cfg = SearchConfig("wide", slew_cap_deg_s=slew_cap)
+
+    # tile the screen with the WIDE field; often one tile covers everything
+    tile_x, tile_y = search_fov_deg * 0.85, (search_fov_deg * H / W) * 0.85
+    nx = max(1, math.ceil((2 * HALF_DEG) / tile_x))
+    ny = max(1, math.ceil((2 * HALF_DEG) / tile_y))
+    pts = [(ix * tile_x, iy * tile_y, max(abs(ix), abs(iy)))
+           for iy in range(-(ny // 2), ny // 2 + 1)
+           for ix in range(-(nx // 2), nx // 2 + 1)]
+    pts.sort(key=lambda p: (p[2], math.atan2(p[1], p[0])))
+    lim = HALF_DEG
+    waypoints = [(min(lim, max(-lim, x)), min(lim, max(-lim, y))) for x, y, _ in pts]
+
+    n = int(TIMEOUT_S * FPS_NOMINAL)
+    wp = 0
+    stage = "search"
+    narrow = None
+
+    for i in range(n):
+        t = i * DT
+        if stage == "search":
+            img = wide.frame(t, pan, tilt)
+            d = det.detect(img, predict=trk.pos if trk.locked else None)
+            trk.step((d[0], d[1]) if d else None, d[2] if d else 0.0)
+            if trk.locked:
+                # point at where the wide field says the beacon is, then narrow
+                pan += (trk.pos[0] - W / 2.0) * wide.deg_per_px
+                tilt += (trk.pos[1] - H / 2.0) * wide.deg_per_px
+                pan = max(-lim, min(lim, pan))
+                tilt = max(-lim, min(lim, tilt))
+                narrow = FovScene(seed, TRACK_FOV_X, sky_fraction)
+                det, trk, ctl = Detector(), Tracker(), Controller()
+                stage = "narrow"
+                continue
+            if trk.x is not None:
+                dpan, dtilt = ctl.update(trk.x[0] - W / 2.0, trk.x[1] - H / 2.0)
+            else:
+                tx, ty = waypoints[wp]
+                dx, dy = tx - pan, ty - tilt
+                dist = math.hypot(dx, dy)
+                if dist < 0.05:
+                    wp = (wp + 1) % len(waypoints)
+                    dpan = dtilt = 0.0
+                else:
+                    step = min(max_step, dist)
+                    dpan, dtilt = step * dx / dist, step * dy / dist
+        else:
+            img = narrow.frame(t, pan, tilt)
+            d = det.detect(img, predict=trk.pos if trk.locked else None)
+            trk.step((d[0], d[1]) if d else None, d[2] if d else 0.0)
+            if trk.locked:
+                return t, True           # locked in the tracking configuration
+            if trk.x is not None:
+                dpan, dtilt = ctl.update(trk.x[0] - W / 2.0, trk.x[1] - H / 2.0)
+            else:
+                dpan = dtilt = 0.0       # hold; the wide stage said it is here
+        pan = max(-lim, min(lim, pan + dpan))
+        tilt = max(-lim, min(lim, tilt + dtilt))
+        trk.ego_shift(dpan, dtilt)
+    return None, stage == "narrow"
+
+
+def main(n_runs=60):
+    # At the 4 deg tracking field the pixel-solid-angle ratio is 1, so sky_fraction cannot
+    # change the background and only one control row is needed. The sweep only matters where
+    # the field is actually wider.
+    cases = [(4.0, 0.0)] + [(f, s) for f in (8.0, 12.5) for s in (0.0, 0.5, 1.0)]
+    print(__doc__.strip().split("\n\n")[0])
+    print()
+    print(f"  {'search FOV':>11}{'deg/px':>9}{'spot sig':>10}{'peak':>8}{'bg':>8}"
+          f"{"contrast SNR":>13}{'sky frac':>10}{'<=2 s':>8}{'median':>9}{'timeout':>9}")
+    print("  " + "-" * 98)
+
+    rows = []
+    for fov, sky in cases:
+        if True:
+            probe = FovScene(0, fov, sky)
+            times, fails = [], 0
+            for seed in range(n_runs):
+                t, _ = run_two_stage(seed, fov, sky)
+                if t is None:
+                    fails += 1
+                else:
+                    times.append(t)
+            a = np.array(sorted(times))
+            within = float((a <= TARGET_S).sum()) / n_runs if len(a) else 0.0
+            med = float(np.median(a)) if len(a) else None
+            rows.append({"search_fov_deg": fov, "sky_fraction": sky,
+                         "deg_per_px": round(probe.deg_per_px, 6),
+                         "spot_sigma_px": round(probe.sigma, 3),
+                         "peak_counts": round(probe.peak, 1),
+                         "background_counts": round(probe.background, 1),
+                         "peak_snr": round(probe.snr(), 1),
+                         "runs": n_runs, "acquired": len(a), "timeouts": fails,
+                         "fraction_within_2s": round(within, 4),
+                         "median_s": round(med, 3) if med is not None else None})
+            print(f"  {fov:>9.1f} d{probe.deg_per_px:>9.5f}{probe.sigma:>10.2f}"
+                  f"{probe.peak:>8.0f}{probe.background:>8.0f}{probe.snr():>8.1f}"
+                  f"{sky:>10.1f}{within * 100:>7.1f}%"
+                  f"{(f'{med:.3f}' if med is not None else 'n/a'):>9}"
+                  f"{fails / n_runs * 100:>8.1f}%", flush=True)
+
+    with open("wide_fov_acquisition.json", "w") as f:
+        json.dump({"note": (
+            "Two-stage: search at the wide field, hand over to the 4 deg tracking field, and "
+            "the reported time is the lock in the TRACKING configuration. sky_fraction is the "
+            "unknown split of the 18-count pedestal between sky (scales with pixel solid "
+            "angle) and dark plus read (does not). It is swept rather than assumed."),
+            "tracking_fov_deg": TRACK_FOV_X, "target_s": TARGET_S,
+            "slew_cap_deg_s": 10.0, "rows": rows}, f, indent=1)
+    print("\nwrote wide_fov_acquisition.json")
+    return rows
+
+
+if __name__ == "__main__":
+    main()
