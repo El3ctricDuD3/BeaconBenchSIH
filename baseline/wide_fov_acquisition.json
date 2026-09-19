@@ -1,5 +1,5 @@
 {
- "note": "Two-stage: search at the wide field, hand over to the 4 deg tracking field, and the reported time is the lock in the TRACKING configuration. sky_fraction is the unknown split of the 18-count pedestal between sky (scales with pixel solid angle) and dark plus read (does not). It is swept rather than assumed.",
+ "note": "Two-stage: search at the wide field, hand over to the 4 deg tracking field, and the reported time is the lock in the TRACKING configuration. sky_fraction is the unknown split of the 18-count pedestal between sky (scales with pixel solid angle) and dark plus read (does not). It is swept rather than assumed. 120 seeds per cell. An earlier 60-seed run of the same code reported 91.7% at the 12.5 deg field; that run used seeds 0..59, a strict subset of these, so it is superseded rather than replicated and 89.2% is the figure to quote.",
  "tracking_fov_deg": 4.0,
  "target_s": 2.0,
  "slew_cap_deg_s": 10.0,
@@ -12,11 +12,39 @@
    "peak_counts": 210.0,
    "background_counts": 18.0,
    "peak_snr": 35.0,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.55,
-   "median_s": 1.85
+   "fraction_within_2s": 0.425,
+   "median_s": 2.6
+  },
+  {
+   "search_fov_deg": 4.0,
+   "sky_fraction": 0.5,
+   "deg_per_px": 0.00625,
+   "spot_sigma_px": 3.3,
+   "peak_counts": 210.0,
+   "background_counts": 18.0,
+   "peak_snr": 35.0,
+   "runs": 120,
+   "acquired": 120,
+   "timeouts": 0,
+   "fraction_within_2s": 0.425,
+   "median_s": 2.6
+  },
+  {
+   "search_fov_deg": 4.0,
+   "sky_fraction": 1.0,
+   "deg_per_px": 0.00625,
+   "spot_sigma_px": 3.3,
+   "peak_counts": 210.0,
+   "background_counts": 18.0,
+   "peak_snr": 35.0,
+   "runs": 120,
+   "acquired": 120,
+   "timeouts": 0,
+   "fraction_within_2s": 0.425,
+   "median_s": 2.6
   },
   {
    "search_fov_deg": 8.0,
@@ -26,11 +54,11 @@
    "peak_counts": 237.0,
    "background_counts": 18.0,
    "peak_snr": 39.5,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.6833,
-   "median_s": 0.317
+   "fraction_within_2s": 0.6083,
+   "median_s": 1.533
   },
   {
    "search_fov_deg": 8.0,
@@ -40,11 +68,11 @@
    "peak_counts": 237.0,
    "background_counts": 45.0,
    "peak_snr": 35.0,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.6833,
-   "median_s": 0.317
+   "fraction_within_2s": 0.6083,
+   "median_s": 1.533
   },
   {
    "search_fov_deg": 8.0,
@@ -54,11 +82,11 @@
    "peak_counts": 237.0,
    "background_counts": 72.0,
    "peak_snr": 30.5,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.6833,
-   "median_s": 0.317
+   "fraction_within_2s": 0.6083,
+   "median_s": 1.533
   },
   {
    "search_fov_deg": 12.5,
@@ -68,10 +96,10 @@
    "peak_counts": 237.0,
    "background_counts": 18.0,
    "peak_snr": 39.5,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.9167,
+   "fraction_within_2s": 0.8917,
    "median_s": 0.167
   },
   {
@@ -82,10 +110,10 @@
    "peak_counts": 237.0,
    "background_counts": 96.9,
    "peak_snr": 26.4,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.9167,
+   "fraction_within_2s": 0.8917,
    "median_s": 0.167
   },
   {
@@ -96,10 +124,10 @@
    "peak_counts": 237.0,
    "background_counts": 175.8,
    "peak_snr": 13.2,
-   "runs": 60,
-   "acquired": 60,
+   "runs": 120,
+   "acquired": 120,
    "timeouts": 0,
-   "fraction_within_2s": 0.9167,
+   "fraction_within_2s": 0.8917,
    "median_s": 0.167
   }
  ]

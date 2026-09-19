@@ -89,18 +89,28 @@ pedestal is dark-dominated, and we do not know that it is", which is a weaker cl
 
 # RESULT, 2026-09-19
 
-60 seeded spawns per cell, 10 deg/s slew throughout. Acquisition time is the lock in the
+**120** seeded spawns per cell, 10 deg/s slew throughout.
+
+> **Correction, same day.** These figures replace an earlier 60-seed table that reported
+> 91.7% at the 12.5 degree field. Both runs use seeds 0..N-1, so the 60-seed run is a strict
+> subset of this one, not an independent sample. It is superseded, not replicated, and the
+> number to quote is **89.2%**. The smaller sample was also the more flattering one, which is
+> the direction that matters. Acquisition time is the lock in the
 **4 degree tracking configuration**, after handover.
 
 | search field | sky fraction | background | usable contrast SNR | within 2 s | median |
 |---|---|---|---|---|---|
-| 4.0 deg (control) | n/a | 18 | 35.0 | 55.0% | 1.850 s |
-| 8.0 deg | 0.0 | 18 | 39.5 | 68.3% | 0.317 s |
-| 8.0 deg | 0.5 | 45 | 35.0 | 68.3% | 0.317 s |
-| 8.0 deg | 1.0 | 72 | 30.5 | 68.3% | 0.317 s |
-| **12.5 deg** | 0.0 | 18 | 39.5 | **91.7%** | **0.167 s** |
-| **12.5 deg** | 0.5 | 97 | 26.4 | **91.7%** | **0.167 s** |
-| **12.5 deg** | 1.0 | 176 | **13.2** | **91.7%** | **0.167 s** |
+| 4.0 deg (control) | 0.0 / 0.5 / 1.0 | 18 | 35.0 | 42.5% | 2.600 s |
+| 8.0 deg | 0.0 | 18 | 39.5 | 60.8% | 1.533 s |
+| 8.0 deg | 0.5 | 45 | 35.0 | 60.8% | 1.533 s |
+| 8.0 deg | 1.0 | 72 | 30.5 | 60.8% | 1.533 s |
+| **12.5 deg** | 0.0 | 18 | 39.5 | **89.2%** | **0.167 s** |
+| **12.5 deg** | 0.5 | 97 | 26.4 | **89.2%** | **0.167 s** |
+| **12.5 deg** | 1.0 | 176 | **13.2** | **89.2%** | **0.167 s** |
+
+The 4.0 degree row is now carried at all three sky fractions and is identical across them,
+which is the expected control: at the tracking field the pixel-solid-angle ratio is 1, so the
+sky split cannot move the background.
 
 ## The unknown turned out not to matter, and that is the useful part
 
@@ -123,16 +133,16 @@ works whether the pedestal is dark-dominated or sky-dominated.**
 |---|---|---|
 | original, 5 deg/s, single field | 29.8% | 3.750 s |
 | TASK-A1, 10 deg/s, single field | 49.4% | 2.033 s |
-| **TASK-A4, 12.5 deg search then handover** | **91.7%** | **0.167 s** |
+| **TASK-A4, 12.5 deg search then handover** | **89.2%** | **0.167 s** |
 
-**It is 91.7%, not 100%.** Roughly one spawn in twelve still misses the 2 second target, and
+**It is 89.2%, not 100%.** Roughly one spawn in nine still misses the 2 second target, and
 the median is an order of magnitude inside it because at 12.5 degrees the whole screen is one
 frame and acquisition has stopped being a search.
 
 ## Honest note on the control row
 
-The 4.0 degree control reads 55.0% here against TASK-A1's 49.4%. They are not the same
-measurement: this is 60 seeds rather than 500, and the two-stage runner re-initialises the
-tracker at handover even when both fields are 4 degrees, which adds a re-lock the
-single-stage path does not have. The gap sits inside sampling error at n = 60. It is a
-consistency check, not a reproduction, and should not be quoted as one.
+The 4.0 degree control reads 42.5% here against TASK-A1's 49.4% on 500 seeds. They are not
+the same measurement: 120 seeds rather than 500, and the two-stage runner re-initialises the
+tracker at handover even when both fields are 4 degrees, adding a re-lock the single-stage
+path does not have. The gap sits inside sampling error at n = 120. It is a consistency
+check, not a reproduction, and should not be quoted as one.
