@@ -23,7 +23,7 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 
 | task | what | blocked by | status |
 |---|---|---|---|
-| [TASK-B1](tasks/TASK-B1.md) | a window opens and shows the beacon being tracked, with a live FPS number | nothing | TODO |
+| [TASK-B1](tasks/TASK-B1.md) | a window opens and shows the beacon being tracked, with a live FPS number | nothing | **IN PROGRESS** |
 | [TASK-B2](tasks/TASK-B2.md) | full live statistics panel and detection overlay | B1 | TODO |
 | [TASK-B3](tasks/TASK-B3.md) | parameter controls, scenario picker, start/pause/reset | B2, and reads better after C1 | TODO |
 | [TASK-B4](tasks/TASK-B4.md) | one-file standalone executable via PyInstaller | B3 | TODO |
@@ -39,7 +39,8 @@ mandatory deliverable in its own right.
 | [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | **DONE** #3 |
 | [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **DONE** #4, 14 pages |
 | [TASK-C4](tasks/TASK-C4.md) | user manual, including the GUI description | C2, B3 | **NEXT** (write all but the GUI section; B3 has not started) |
-| [TASK-C5](tasks/TASK-C5.md) | correct the acquisition section: the 169 timeouts were a defect, and the old median/p90/p95 were computed over acquired runs only | A1 merged | QUEUED |
+| [TASK-C5](tasks/TASK-C5.md) | correct the acquisition section: the 169 timeouts were a defect, and the old median/p90/p95 were computed over acquired runs only | A1 merged | **DONE** #9 |
+| [TASK-C6](tasks/TASK-C6.md) | put the wide-field result (89.2% within 2 s) into the report, and write up the sky-fraction sweep as method | A4 merged | **NEXT** |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
@@ -55,14 +56,12 @@ because December is short if the shortlist lands.
 |---|---|---|---|
 | [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: 29.8% -> **49.4%** within 2 s, and the 34% timeout tail was a defect and is now 0% | nothing | **DONE** #6 |
 | [TASK-A2](tasks/TASK-A2.md) | atmospheric physics. Reframed: turbulence is **sub-pixel in angle** at this sensor, so the effect modelled is scintillation, not blur | nothing | **DONE** #7 |
-| TASK-A3 | multi-target support. **Upside, not a hole**: the parameter table says *Number of Targets: 1, mandatory*, remark *multiple optional*, so one target already satisfies the requirement | nothing | TODO, lowest priority of the three |
+| [TASK-A3](tasks/TASK-A3.md) | multi-target: the annexure's functional objective says the system *identifies* and tracks a *designated* target, so the real question is whether a distractor steals the lock | nothing | **IN PROGRESS** |
 | [TASK-A4](tasks/TASK-A4.md) | wide-field search then handover: **89.2% within 2 s, median 0.167 s**, and the sky-fraction unknown proved irrelevant | A1 | **IN REVIEW** |
 
-A4 is held on purpose, not forgotten. Widening the field grows pixel solid angle with the
-square of the field ratio, so sky background per pixel grows with it while dark and read
-noise do not. Guessing that split would produce an acquisition number that cannot be
-defended under one question. It opens when A1's cheaper wins are measured and the noise
-model is written down.
+Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
+second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in
+nine still misses, and every artefact says so.
 
 ## The only two places the lanes touch each other
 
