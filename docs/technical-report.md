@@ -736,8 +736,8 @@ produce more false alarms than findings.
 | CDF-12 | Improved arm, 10 deg/s with a half-tile offset on alternate passes: 49.4% within 2 s, 247 of 500 | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-13 | Improved arm, median 2.033 s, 90th percentile 6.867 s, 95th percentile 7.267 s, slowest 11.833 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-14 | Paired over the same 500 spawns: 429 faster, 10 slower, 61 unchanged | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-15 | The waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg travel limit, advancing only within 0.05 deg of the waypoint; clamped, 13 of 40 timeouts become 0 of 40 with 16 of 40 within 2 s unchanged | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py`, recorded in the file's `note` field |
-| CDF-16 | Superseded 2026-09-02 figures, computed over acquired runs only: median 2.367 s, 90th percentile 5.1 s, 95th percentile 5.633 s, 169 of 500 timed out | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py`, superseded run recorded in the file's `note` field |
+| CDF-15 | The waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg travel limit, advancing only within 0.05 deg of the waypoint; clamped, 13 of 40 timeouts become 0 of 40 with 16 of 40 within 2 s unchanged | `tasks/TASK-C5.md` | measured and recorded by lane A under TASK-A1 |
+| CDF-16 | Superseded 2026-09-02 figures, computed over acquired runs only: median 2.367 s, 90th percentile 5.1 s, 95th percentile 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | withdrawn; that run is superseded and not regenerable |
 
 ### Learned scorer, always beside its classical baseline
 
