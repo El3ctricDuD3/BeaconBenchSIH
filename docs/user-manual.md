@@ -4,13 +4,9 @@ Software testbed for SIH 2026 problem statement 26169, ISRO / Department of Spac
 AI-based virtual camera tracking system for coarse alignment of mobile free space optical
 communication terminals.
 
-This manual covers installation, running the software, every configurable parameter, and how
-to read the performance log. For what the system does and how well it does it, see
-[the technical report](technical-report.md).
-
-> **Section 5, the GUI, is not written yet.** The graphical interface is TASK-B3 and has not
-> merged. That section is a placeholder and says so rather than describing an interface that
-> does not exist. Everything else in this manual is complete and verified.
+This manual covers installation, running the software, the graphical interface, every
+configurable parameter, and how to read the performance log. For what the system does and how
+well it does it, see [the technical report](technical-report.md).
 
 ---
 
@@ -20,7 +16,7 @@ to read the performance log. For what the system does and how well it does it, s
 2. [Installation](#2-installation)
 3. [Running the software](#3-running-the-software)
 4. [Parameter configuration](#4-parameter-configuration)
-5. [The graphical interface](#5-the-graphical-interface) — *pending TASK-B3*
+5. [The graphical interface](#5-the-graphical-interface)
 6. [Reading the performance log](#6-reading-the-performance-log)
 7. [Troubleshooting](#7-troubleshooting)
 
@@ -31,7 +27,7 @@ to read the performance log. For what the system does and how well it does it, s
 | | |
 |---|---|
 | Python | 3.9 or later. Verified on 3.13 in CI and 3.14.6 locally |
-| Packages | NumPy and Pillow. Nothing else |
+| Packages | NumPy and Pillow. Nothing else. The graphical interface also needs `tkinter`, which ships with Python |
 | Disk | under 50 MB including the virtual environment |
 | Network | none, at runtime |
 | GPU | none |
@@ -102,6 +98,20 @@ resolved **NumPy 2.5.3 and Pillow 12.3.0**. Executed inside it:
 | `python verify.py` | `RESULT: PASS`, all 12 checks |
 | `python reporting/performance_log.py --only "baseline clear"` | wrote both artefacts |
 
+**Section 5 was checked the same way, later and in its own fresh environment.** Another
+`python -m venv` on the same Windows 11 host, Python 3.14.6, again with only `numpy` and
+`pillow` installed, resolving NumPy 2.5.3 and Pillow 12.3.0; Tk 8.6 came with Python. Inside
+it, `python gui/main.py --scenario 0 --exit-on-complete`, with `--outdir` and `--diagnostics`
+pointed at a scratch directory, opened the window, ran all 600 frames at **28.13 display
+FPS** and wrote both log files where `--outdir` put them.
+
+That run's performance log differs from the headless log for the same scenario **only in the
+throughput fields**. Acquisition time, mean tracking error, target loss and re-acquisition
+time are identical, which is the evidence for section 5's claim that the window runs the same
+tracker rather than a second copy of it. The check exercised the launch commands and the
+options in 5.5; it did not press the buttons, so the control descriptions in 5.1 are read
+from the merged `gui/` source rather than from a session with a human at the keyboard.
+
 One result from that run is worth more than the installation check itself. The clean
 environment resolved **NumPy 2.5.3**, while `baseline/` was produced on **2.5.2**, and the
 `no measured value moved` check still passed: every scenario matched the committed baseline
@@ -149,16 +159,35 @@ python reporting/performance_log.py --outdir some/other/directory
 
 ### The other experiments
 
+These are additional to the eleven scenarios rather than part of them. Each writes its own
+output file and none of them changes the committed baseline.
+
 ```bash
 cd core
-python test_finite_screen.py   # turbulence against Kolmogorov theory, about 30 s
-python tune_subharmonics.py    # how many subharmonic levels the generator needs
-python ai_scorer.py            # classical versus learned scorer across all scenarios
-python acquisition_cdf.py      # 500 random spawns on the full screen. Slow
-python make_evidence.py        # evidence_panels.png and a performance log
+python atmosphere_scales.py      # what turbulence does at this sensor. Arithmetic, instant
+python test_finite_screen.py     # turbulence against Kolmogorov theory, about 30 s
+python tune_subharmonics.py      # how many subharmonic levels the generator needs
+python scintillation_run.py      # four Rytov variances against two coherence times
+python multi_target_run.py       # a designated beacon beside one identical distractor
+python ai_scorer.py              # classical versus learned scorer across all scenarios
+python wide_fov_acquisition.py   # search at a wide field, then hand over to the tracking field
+python acquisition_cdf.py        # 500 random spawns on the full screen. Slow
+python make_evidence.py          # evidence_panels.png and a performance log
 ```
 
-`acquisition_cdf.py` is the slowest by a wide margin and prints progress as it goes.
+`atmosphere_scales.py` only prints; it is the argument behind modelling scintillation rather
+than blur, and section 6 of the technical report uses its output. `acquisition_cdf.py` is the
+slowest by a wide margin and prints progress as it goes; `wide_fov_acquisition.py` is the
+next slowest.
+
+### The graphical interface
+
+```bash
+python gui/main.py
+```
+
+Opens the desktop window and starts the baseline scenario. Section 5 describes the controls,
+the readouts and what the window does not do.
 
 ### The acceptance gate
 
@@ -283,23 +312,113 @@ Per-experiment settings, each in its own script.
 | `docs/page_count.py` | `--min N`, `--max N` | Acceptable page range. Default 10 and 15 |
 | | `--no-pdf` | Count pages without writing the PDF |
 | `docs/check_provenance.py` | `--self-test` | Run the checker's own regression tests |
+| `gui/main.py` | five options | Listed in [section 5.5](#55-command-line-options) beside the window they change |
 
 ---
 
 ## 5. The graphical interface
 
-**Not yet written. This section is blocked on TASK-B3.**
+The desktop window is the Functional Verification deliverable. It runs the same tracker the
+command line runs, one frame at a time, and shows what it is doing while it does it.
 
-The graphical interface does not exist in the merged software at the time of writing, so
-there is nothing to describe. This placeholder is deliberate: a manual that described a
-planned interface would be wrong on the day someone tried to follow it, and the task file
-requires this section to describe the GUI "as TASK-B3 actually merged it, not as planned".
+```bash
+python gui/main.py
+python gui/main.py --no-autostart
+```
 
-When TASK-B3 merges, this section will cover each control and readout, and the pull request
-will state the commit hash of the `gui/` it documents.
+The first starts the baseline scenario immediately; the second opens on the configuration
+controls with nothing running, which is what you want before changing parameters. It needs
+`tkinter`, which ships with Python, and no other UI package. Nothing reaches the network. A
+one-file Windows executable is built from the same source; see `packaging/README.md`.
 
-Until then the software is run from the command line, as section 3 describes. Nothing in
-sections 1 to 4 or 6 depends on the interface.
+### 5.1 The controls
+
+There are three buttons and a scenario list.
+
+| Control | What it does |
+|---|---|
+| Scenario list | Any of the 11 classical scenarios. Choosing one restores that preset's parameter values |
+| **Start** | Runs 600 frames, 20 s of simulation at the nominal 30 FPS. Every frame is processed and displayed; none are skipped. While paused this same button reads **Resume** and continues the run |
+| **Pause** | Freezes the frame counter, the random generators, the camera and the filter |
+| **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed. Your parameter edits are kept; choose the preset again to restore its defaults |
+
+Configuration is locked while a run is active or paused. A complete run writes both
+performance-log files and Reset re-enables the controls for another. Closing or resetting an
+incomplete run writes nothing, so a partial run cannot be mistaken for a finished one. Every
+run contains a forced dropout near 10 s, which is where the re-acquisition figure comes from.
+
+### 5.2 The parameter fields
+
+These are the quantities of section 4, exposed with validation. Every field rejects blanks,
+non-numbers, NaN, infinity and out-of-range values before a run starts.
+
+| Field | Range | Where the range comes from |
+|---|---|---|
+| Gaussian noise | 0 to 20 grey levels | `Scenario.noise_sigma`, the annexure maximum |
+| Impulse noise | 0 to 0.10 fraction | `Scenario.salt_pepper`, the annexure maximum |
+| Turbulence | 0 to 3.806 Rytov variance | `core/scintillation_run.py`; zero preserves the 11 presets exactly |
+| Platform vibration | 0 to 20 px/frame | `Scenario.platform_px`, the annexure maximum |
+| Camera jitter | 0 to 20 px/frame | `Scenario.jitter_px`, the annexure maximum |
+| Target speed | 0.25 to 2 x nominal | A GUI-chosen experimental range, not an annexure limit |
+| Horizontal FOV | 2 to 8 deg | A GUI-chosen range around the annexure's user-defined 4 deg default; vertical is horizontal x 3/4 |
+| Slew limit | 5 to 10 deg/s | The annexure's range, default 5 |
+
+Custom values appear in the scenario name written into the performance log, so a log from a
+modified run is never mistaken for a preset one. Target speed changes the trajectory clock
+only: dropout, vibration and scintillation keep simulation time, and on curved or random
+paths a 2x multiplier is not a constant angular velocity.
+
+**Two limits the window states for itself.** Changing the field of view changes geometry
+only — the pixel spot size and the sky background do not change with it — so those runs are
+exploratory and cannot establish wide-field acquisition performance. Setting Rytov variance
+above 1 leaves the weak-fluctuation regime in which the log-normal model is valid. The window
+displays a notice in both cases rather than leaving you to know it.
+
+### 5.3 The display
+
+The amber square is the detector's measurement, the mint ring is the filter's estimate and the
+blue cross is the simulated ground truth. They disagree in noisy scenes, which is the point of
+showing all three; a frame with no detection simply has no amber square. All three are
+captured before ego-motion compensation, so they belong to the frame you are looking at.
+
+Three tiles show display FPS, simulation time and mean error over locked frames. A panel
+beside the controls shows acquisition time, current error, maximum error, processing rate and
+camera pan/tilt, and the caption above the image reads searching, locked or lost. Error
+statistics count locked frames only, exactly as the headless runner does, and "locked" is the
+filter's own state including its short coasting period rather than a judgement made against
+ground truth.
+
+**Display FPS and processing rate are different measurements and neither substitutes for the
+other.** Processing rate is detection plus tracking only, the same definition as the headless
+log and the figure ISRO's 20 FPS target is scored against. Display FPS is wall-clock across
+the whole run including rendering and pacing, with pause time excluded. Lane B measured
+display FPS between 12.90 and 21.17 on its reference machine depending on load and on whether
+the window was in the foreground — the low end is below 20 — while the scored processing
+figure on that machine was 24.7 to 34.5 FPS. A quiet machine does better: the clean-environment
+run used to check this section measured 28.13 display FPS over 600 frames. Expect your own
+number to differ, and read it as a property of the machine rather than of the tracker.
+
+### 5.4 What the window does not do
+
+It runs the in-field-of-view, single-target classical tracking simulation. It is not the
+full-screen acquisition experiment, the learned scorer or the external video path, and it does
+not present its own in-field acquisition latency as a full-screen acquisition result. The
+compound worst case stays selectable and stays a failure, at the published 420.07 px mean
+error and 92.0% controller saturation.
+
+### 5.5 Command-line options
+
+| Option | Meaning |
+|---|---|
+| `--scenario N` | Start on scenario 0 to 10 instead of the baseline |
+| `--no-autostart` | Open on the configuration controls without running |
+| `--outdir PATH` | Write the performance log somewhere other than `reporting/out/` |
+| `--diagnostics PATH` | Write GUI timing evidence, separately from the performance log |
+| `--exit-on-complete` | Close after one run, for build smoke tests |
+
+The executable defaults its output to `%LOCALAPPDATA%/BeaconBench/reporting/out`, because a
+PyInstaller temporary extraction folder disappears when the program exits. Either way the
+window prints the path it actually wrote to when a run finishes.
 
 ---
 
@@ -415,6 +534,14 @@ or you are on the Windows Store `python3` stub. Activate the environment and use
 **`ModuleNotFoundError: No module named 'core'`** — run from the repository root, not from
 inside `core/`. The scripts in `core/` are the exception and expect `cd core` first, as
 section 3 shows.
+
+**`ModuleNotFoundError: No module named 'tkinter'`** — only the graphical interface needs it.
+It ships with Python on Windows and macOS; on Debian or Ubuntu install `python3-tk`. Nothing
+in sections 3, 4 or 6 depends on it.
+
+**The GUI window shows fewer than 20 display FPS** — that is display FPS, not the scored
+throughput. Section 5.3 explains the difference; the number ISRO's target applies to is the
+processing rate, and both are reported separately for that reason.
 
 **`verify.py` fails on "no measured value moved"** — a scenario produced a different number
 from the committed baseline. The simulation is deterministic, so this is a real behavioural
