@@ -1,0 +1,11 @@
+
+[4/6] checking dependencies against the allowlist
+  PASS  no unapproved or banned imports
+  PASS  CLAUDE.md and AGENTS.md are identical
+
+[5/6] compiling every file
+  PASS  everything compiles
+
+[6/6] checking lane B stayed inside its own directories
+  PASS  lane B touched only ['gui', 'packaging']
+FINAL STATIC CHECKS: PASS
