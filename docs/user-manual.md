@@ -75,6 +75,15 @@ source .venv/bin/activate       # Linux and macOS
 python -m pip install numpy pillow
 ```
 
+The graphical interface of section 5 also needs Tk, which is not a pip package. It ships with
+Python on Windows and macOS. On Debian or Ubuntu it is a separate system package:
+
+```bash
+sudo apt install python3-tk
+```
+
+Nothing outside section 5 needs it, so skip this if you are only running the command line.
+
 **5. Confirm it works.**
 
 ```bash
@@ -159,8 +168,8 @@ python reporting/performance_log.py --outdir some/other/directory
 
 ### The other experiments
 
-These are additional to the eleven scenarios rather than part of them. Each writes its own
-output file and none of them changes the committed baseline.
+These are additional to the eleven scenarios rather than part of them, and none of them
+changes the committed baseline.
 
 ```bash
 cd core
@@ -175,10 +184,23 @@ python acquisition_cdf.py        # 500 random spawns on the full screen. Slow
 python make_evidence.py          # evidence_panels.png and a performance log
 ```
 
-`atmosphere_scales.py` only prints; it is the argument behind modelling scintillation rather
-than blur, and section 6 of the technical report uses its output. `acquisition_cdf.py` is the
-slowest by a wide margin and prints progress as it goes; `wide_fov_acquisition.py` is the
-next slowest.
+**Three of them only print.** `atmosphere_scales.py`, `test_finite_screen.py` and
+`tune_subharmonics.py` write no file; their output is captured into `docs/sources/` when the
+technical report needs to cite it. The other six write into `core/` beside themselves:
+
+| Script | Writes |
+|---|---|
+| `scintillation_run.py` | `scintillation_results.json` |
+| `multi_target_run.py` | `multi_target_results.json` |
+| `ai_scorer.py` | `ai_scorer_results.json` |
+| `wide_fov_acquisition.py` | `wide_fov_acquisition.json` |
+| `acquisition_cdf.py` | `acquisition_cdf.json`, and `acquisition_cdf.png` if Matplotlib is installed |
+| `make_evidence.py` | `evidence_panels.png` and a `performance_log.json` |
+
+The committed copies of the six JSON files live in `baseline/`, and re-running a script
+writes beside the script rather than over the baseline, so comparing the two is a diff. The
+two images are not committed; regenerate them when you want them. `acquisition_cdf.py` is the
+slowest by a wide margin and prints progress as it goes; `wide_fov_acquisition.py` is next.
 
 ### The graphical interface
 
@@ -297,6 +319,24 @@ Per-experiment settings, each in its own script.
 | `DELTA` | `test_finite_screen.py` | m | 0.005 | Phase screen sample spacing |
 | `R0` | `test_finite_screen.py` | m | 0.05 | Fried parameter |
 | `LEVELS` | `test_finite_screen.py` | — | 5 | Subharmonic levels, chosen by measurement |
+| `WAVELENGTH_M` | `atmosphere_scales.py` | m | 1550e-9 | Telecom C-band |
+| `APERTURE_M` | `atmosphere_scales.py` | m | 0.10 | Receive aperture |
+| `CN2_CASES` | `atmosphere_scales.py` | m^-2/3 | 1e-16, 1e-15, 1e-14 | Turbulence strengths swept |
+| `PATHS_M` | `atmosphere_scales.py` | m | 1000, 5000 | Path lengths swept |
+| `CASES` | `scintillation_run.py` | Rytov variance | 0.020, 0.199, 0.381, 3.806 | The four conditions, taken from `atmosphere_scales.py` |
+| `TAUS` | `scintillation_run.py` | s | 0.010, 0.040 | Coherence times swept |
+| `SEPARATIONS_DEG` | `multi_target_run.py` | deg | 0.15, 0.30, 0.50, 0.80, 1.20 | Distractor separations swept |
+| `DURATION_S` | `multi_target_run.py` | s | 20.0 | Run length per cell |
+| `PEDESTAL` | `wide_fov_acquisition.py` | counts | 18.0 | Background level, sky plus dark combined |
+| `cases` | `wide_fov_acquisition.py` | deg, fraction | 4.0 once, then 8.0 and 12.5 against sky 0.0, 0.5, 1.0 | Seven cells, because sky fraction cannot move the background at the 4 deg tracking field |
+| `n_runs` | `wide_fov_acquisition.py` | — | 60 | Seeded spawns per cell |
+
+**Neither of those last two defaults reproduces the committed wide-field result.**
+`baseline/wide_fov_acquisition.json` holds **nine** cells at **120** runs each — 4.0 deg swept
+against all three sky fractions as well — and the script as merged runs seven at 60. Running
+it gives the same conclusion at a smaller sample and a shorter grid, not the published 89.2%.
+Use the committed file for that figure, or `main(n_runs=120)` with the 4 deg rows restored to
+regenerate it.
 
 ### 4.5 Command-line options
 
