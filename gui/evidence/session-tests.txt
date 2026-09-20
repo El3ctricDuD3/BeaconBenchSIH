@@ -1,0 +1,14 @@
+test_all_presets_round_trip_and_custom_parameters_are_named (gui.test_session.SessionTests.test_all_presets_round_trip_and_custom_parameters_are_named) ... ok
+test_custom_fov_projection_and_control_use_consistent_scale (gui.test_session.SessionTests.test_custom_fov_projection_and_control_use_consistent_scale) ... ok
+test_default_adapter_is_exactly_core_for_each_scenario (gui.test_session.SessionTests.test_default_adapter_is_exactly_core_for_each_scenario) ... ok
+test_external_source_remains_open_loop (gui.test_session.SessionTests.test_external_source_remains_open_loop) ... ok
+test_invalid_parameters_are_rejected (gui.test_session.SessionTests.test_invalid_parameters_are_rejected) ... ok
+test_no_lock_is_null_in_report_and_partial_runs_cannot_export (gui.test_session.SessionTests.test_no_lock_is_null_in_report_and_partial_runs_cannot_export) ... ok
+test_overlay_position_matches_displayed_frame_before_camera_moves (gui.test_session.SessionTests.test_overlay_position_matches_displayed_frame_before_camera_moves) ... ok
+test_target_speed_affects_every_motion_and_preserves_seed (gui.test_session.SessionTests.test_target_speed_affects_every_motion_and_preserves_seed) ... ok
+test_write_failure_is_not_silently_ignored (gui.test_session.SessionTests.test_write_failure_is_not_silently_ignored) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 49.097s
+
+OK

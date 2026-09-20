@@ -1,0 +1,14 @@
+{
+  "phase": "complete",
+  "frames_displayed": 600,
+  "active_wall_seconds": 32.64882579998812,
+  "display_fps": 18.377383728152893,
+  "window_ready_seconds": 0.14594519999809563,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "frozen": false,
+  "log_paths": [
+    "reporting\\out\\performance_log.json",
+    "reporting\\out\\performance_summary.txt"
+  ],
+  "error": null
+}

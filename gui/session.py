@@ -1,0 +1,231 @@
+"""Frame-at-a-time GUI adapter. Detection, tracking and control stay in core."""
+
+import json
+import math
+import os
+import sys
+import time
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import numpy as np
+
+from core import fsoc_spike as fs
+from reporting import performance_log as reporting
+
+
+# Label, unit, inclusive minimum, inclusive maximum. See gui/README.md for sources.
+FIELDS = {
+    "noise_sigma": ("Gaussian noise", "grey levels", 0.0, 20.0),
+    "salt_pepper": ("Impulse noise", "fraction", 0.0, 0.10),
+    "scint_rytov": ("Turbulence", "Rytov variance", 0.0, 3.806),
+    "platform_px": ("Platform vibration", "px/frame", 0.0, 20.0),
+    "jitter_px": ("Camera jitter", "px/frame", 0.0, 20.0),
+    "speed": ("Target speed", "x nominal", 0.25, 2.0),
+    "fov_x": ("Horizontal FOV", "deg", 2.0, 8.0),
+    "slew": ("Slew limit", "deg/s", 5.0, 10.0),
+}
+
+
+@dataclass(frozen=True)
+class Settings:
+    scenario: fs.Scenario
+    speed: float = 1.0
+    fov_x: float = fs.FOV_X_DEG
+    slew: float = fs.MAX_SLEW_DEG_S
+
+    @property
+    def deg_per_px(self):
+        return self.fov_x / fs.W
+
+    @classmethod
+    def parse(cls, scenario, values):
+        parsed = {}
+        for key, (label, unit, low, high) in FIELDS.items():
+            try:
+                value = float(values[key])
+            except (ValueError, TypeError, KeyError):
+                raise ValueError(f"{label}: enter a number from {low:g} to {high:g} {unit}.") from None
+            if not math.isfinite(value) or not low <= value <= high:
+                raise ValueError(f"{label}: use {low:g} to {high:g} {unit}.")
+            parsed[key] = value
+        camera = {key: parsed.pop(key) for key in ("speed", "fov_x", "slew")}
+        changes = [f"{key}={value:g}" for key, value in parsed.items()
+                   if value != getattr(scenario, key)]
+        changes += [f"{key}={value:g}" for key, value in camera.items()
+                    if value != {"speed": 1.0, "fov_x": fs.FOV_X_DEG,
+                                 "slew": fs.MAX_SLEW_DEG_S}[key]]
+        name = scenario.name + (" [custom: " + ", ".join(changes) + "]" if changes else "")
+        return cls(replace(scenario, name=name, **parsed), **camera)
+
+
+def default_values(scenario):
+    return {key: str({"speed": 1.0, "fov_x": fs.FOV_X_DEG,
+                      "slew": fs.MAX_SLEW_DEG_S}[key] if key in ("speed", "fov_x", "slew")
+                     else getattr(scenario, key)) for key in FIELDS}
+
+
+class ConfiguredSource(fs.SceneFrameSource):
+    """Adapt geometry and trajectory time, using core's renderer and truth function.
+
+    At default settings every call follows core's exact path. Custom target speed
+    changes trajectory time only: dropout, atmosphere and vibration retain real
+    simulation time. Random motion uses interpolation on the same seeded walk.
+    FOV is a geometric experiment; no new optical/noise model is implied.
+    """
+
+    def __init__(self, settings):
+        super().__init__(settings.scenario)
+        self.settings = settings
+        self._time = 0.0
+        self._speed_state = {"az": 0.0, "el": 0.0, "vaz": 0.0, "vel": 0.0,
+                             "rng": np.random.default_rng(self.sc.seed + 1)}
+        self._walk = []
+
+    def frame(self, t, pan, tilt):
+        self._time = t
+        return super().frame(t, pan, tilt)
+
+    def _world_to_px(self, az, el, pan, tilt):
+        settings = self.settings
+        if settings.speed != 1.0:
+            target_t = self._time * settings.speed
+            if self.sc.motion == "random":
+                tick = target_t * fs.FPS_NOMINAL
+                i = int(tick)
+                while len(self._walk) <= i + 1:
+                    self._walk.append(fs.beacon_truth(len(self._walk) * fs.DT,
+                                                      "random", self._speed_state))
+                fraction = tick - i
+                az, el = (a + fraction * (b - a)
+                          for a, b in zip(self._walk[i], self._walk[i + 1]))
+            else:
+                az, el = fs.beacon_truth(target_t, self.sc.motion, self._speed_state)
+        if settings.fov_x == fs.FOV_X_DEG:
+            return super()._world_to_px(az, el, pan, tilt)
+        return ((az - pan) / settings.deg_per_px + fs.W / 2.0,
+                (el - tilt) / settings.deg_per_px + fs.H / 2.0)
+
+
+class Session:
+    """The orchestration of core.run(), advanced one frame per Tk callback.
+
+    No detector/filter/controller math is reimplemented here. Snapshot positions
+    precede ego compensation, so overlays belong to the frame actually displayed.
+    Simulation time is frame based, independent of GUI delays and pause duration.
+    """
+
+    def __init__(self, settings, source=None):
+        self.settings = settings
+        self.scenario = settings.scenario
+        self.source = source if source is not None else ConfiguredSource(settings)
+        self.detector = fs.Detector()
+        self.tracker = fs.Tracker()
+        self.controller = fs.Controller(max_slew=settings.slew)
+        self.pan = self.tilt = 0.0
+        self.index = self.locked_frames = 0
+        self.total_frames = int(self.scenario.duration_s * fs.FPS_NOMINAL)
+        if self.total_frames < 1:
+            raise ValueError("A run must contain at least one frame.")
+        self.errors = []
+        self.acquisition = self.reacquisition = self.loss_started = None
+        self.was_locked = False
+        self.compute_seconds = 0.0
+        self.last = None
+
+    @property
+    def done(self):
+        return self.index >= self.total_frames
+
+    def step(self):
+        if self.done:
+            raise StopIteration("The run is complete.")
+        t = self.index * fs.DT
+        img = self.source.frame(t, self.pan, self.tilt)
+        started = time.perf_counter()
+        predicted = self.tracker.pos if self.tracker.locked else None
+        detection = self.detector.detect(img, predict=predicted)
+        z = (detection[0], detection[1]) if detection else None
+        self.tracker.step(z, detection[2] if detection else 0.0)
+        self.compute_seconds += time.perf_counter() - started
+        locked = self.tracker.locked
+        if locked and self.acquisition is None:
+            self.acquisition = t
+        if self.was_locked and not locked:
+            self.loss_started = t
+        if not self.was_locked and locked and self.loss_started is not None and self.reacquisition is None:
+            self.reacquisition = t - self.loss_started
+        self.was_locked = locked
+        truth = self.source.truth(t)
+        position = self.tracker.pos
+        error = None
+        if locked:
+            self.locked_frames += 1
+            if truth is not None:
+                error = math.hypot(position[0] - truth[0], position[1] - truth[1])
+                self.errors.append(error)
+        self.last = {
+            "image": img, "time": t, "truth": truth, "position": position,
+            "detection": z, "error": error,
+            "lock": "locked" if locked else ("lost" if self.acquisition is not None else "searching"),
+            "pan": self.pan, "tilt": self.tilt,
+        }
+        if locked and self.source.steerable:
+            # Convert through the existing controller's pixel scale. This preserves
+            # the angular slew cap and the tracker coordinate system for custom FOV.
+            scale = self.settings.deg_per_px / fs.DEG_PER_PX
+            dx, dy = self.controller.update((position[0] - fs.W / 2.0) * scale,
+                                             (position[1] - fs.H / 2.0) * scale)
+            pan = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, self.pan + dx))
+            tilt = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, self.tilt + dy))
+            self.tracker.ego_shift((pan - self.pan) / scale, (tilt - self.tilt) / scale)
+            self.pan, self.tilt = pan, tilt
+        self.index += 1
+        return self.last
+
+    def result(self):
+        if not self.done:
+            raise ValueError("Only completed runs can be exported.")
+        errors = np.asarray(self.errors)
+        return {
+            "scenario": self.scenario.name, "frames": self.index,
+            "acq_s": self.acquisition, "reacq_s": self.reacquisition,
+            "err_mean_px": float(np.mean(errors)) if errors.size else float("nan"),
+            "err_max_px": float(np.max(errors)) if errors.size else float("nan"),
+            "err_p95_px": float(np.percentile(errors, 95)) if errors.size else float("nan"),
+            "loss_pct": 100.0 * (1.0 - self.locked_frames / self.index),
+            "fps": self.index / self.compute_seconds if self.compute_seconds else float("inf"),
+            "sat_pct": 100.0 * self.controller.saturated_frames / max(1, self.locked_frames),
+        }
+
+
+def default_outdir():
+    if getattr(sys, "frozen", False):
+        # PyInstaller extracts to a temporary directory: logs must outlive that.
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home()))
+        return base / "BeaconBench" / "reporting" / "out"
+    return reporting.DEFAULT_OUTDIR
+
+
+def export_session(session, outdir=None):
+    """Use lane C's writer and schema, correcting its fixed camera metadata only.
+
+    Lane C currently hardcodes 4x3 in build_log(). Reuse its serializer/summary;
+    do not silently label a custom-camera result as the published geometry.
+    """
+    jp, sp = reporting.write_performance_log([session.result()], outdir or default_outdir())
+    settings = session.settings
+    if settings.fov_x != fs.FOV_X_DEG or settings.slew != fs.MAX_SLEW_DEG_S:
+        log = json.loads(jp.read_text(encoding="utf-8"))
+        urad = math.radians(settings.deg_per_px) * 1e6
+        log["geometry"].update(
+            fov_deg=[settings.fov_x, settings.fov_x * fs.H / fs.W],
+            deg_per_px=settings.deg_per_px, urad_per_px=round(urad, 2),
+            slew_cap_deg_s=settings.slew)
+        log["target_in_angle"]["tracking_error_10px_mrad"] = round(10 * urad / 1000, 3)
+        for run in log["runs"]:
+            mean = run["mean_tracking_error_px"]
+            run["mean_tracking_error_mrad"] = mean * urad / 1000 if mean is not None else None
+        jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        sp.write_text(reporting.summarise(log), encoding="utf-8")
+    return jp, sp

@@ -1,0 +1,137 @@
+"""Integration checks: GUI orchestration must produce core's exact measurements."""
+
+from dataclasses import replace
+import json
+import math
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+from core import fsoc_spike as fs
+from gui.session import ConfiguredSource, FIELDS, Session, Settings, default_values, export_session
+from reporting.performance_log import scenarios
+
+
+def complete(settings, source=None):
+    session = Session(settings, source)
+    while not session.done:
+        session.step()
+    return session
+
+
+class SessionTests(unittest.TestCase):
+    def test_default_adapter_is_exactly_core_for_each_scenario(self):
+        for scenario in scenarios():
+            with self.subTest(scenario=scenario.name):
+                # A short forced dropout covers acquisition, coasting, loss and recovery.
+                scenario = replace(scenario, duration_s=1.6, induce_loss_at_s=0.65)
+                expected = fs.run(scenario)
+                actual = complete(Settings(scenario)).result()
+                for key in expected.keys() - {"fps"}:
+                    self.assertEqual(expected[key], actual[key], key)
+
+    def test_overlay_position_matches_displayed_frame_before_camera_moves(self):
+        session = Session(Settings(scenarios()[0]))
+        while session.index < 6:
+            frame = session.step()
+        px, py = frame["position"]
+        self.assertAlmostEqual(frame["error"], math.hypot(px - frame["truth"][0], py - frame["truth"][1]))
+        self.assertNotEqual(frame["position"], session.tracker.pos)
+
+    def test_external_source_remains_open_loop(self):
+        scenario = replace(scenarios()[0], duration_s=0.2)
+        generator = fs.SceneFrameSource(scenario)
+        frames, truths = [], []
+        for i in range(6):
+            frames.append(generator.frame(i * fs.DT, 0, 0))
+            truths.append(generator.truth(i * fs.DT))
+        expected = fs.run(scenario, fs.ArrayFrameSource(frames, truths))
+        actual = complete(Settings(scenario), fs.ArrayFrameSource(frames, truths))
+        self.assertEqual(actual.pan, 0)
+        self.assertEqual(actual.tilt, 0)
+        for key in expected.keys() - {"fps"}:
+            self.assertEqual(expected[key], actual.result()[key])
+
+    def test_no_lock_is_null_in_report_and_partial_runs_cannot_export(self):
+        scenario = replace(scenarios()[0], duration_s=0.2, noise_sigma=0)
+        source = fs.ArrayFrameSource([np.zeros((fs.H, fs.W), dtype=np.uint8)] * 6)
+        session = Session(Settings(scenario), source)
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                export_session(session, directory)
+            while not session.done:
+                session.step()
+            jp, _ = export_session(session, directory)
+            run = json.loads(jp.read_text())["runs"][0]
+            self.assertIsNone(run["mean_tracking_error_px"])
+            self.assertIsNone(run["acquisition_time_s"])
+            self.assertEqual(run["target_loss_pct"], 100)
+            self.assertEqual(run["verdict"], "FAIL")
+
+    def test_invalid_parameters_are_rejected(self):
+        sc = scenarios()[0]
+        for key, (_, _, low, high) in FIELDS.items():
+            for value in ("", "abc", "nan", "inf", "-inf", str(low - 1), str(high + 1)):
+                with self.subTest(key=key, value=value):
+                    values = default_values(sc)
+                    values[key] = value
+                    with self.assertRaises(ValueError):
+                        Settings.parse(sc, values)
+
+    def test_all_presets_round_trip_and_custom_parameters_are_named(self):
+        for sc in scenarios():
+            self.assertEqual(Settings.parse(sc, default_values(sc)), Settings(sc))
+        values = default_values(scenarios()[0])
+        values["speed"] = "2"
+        self.assertIn("custom: speed=2", Settings.parse(scenarios()[0], values).scenario.name)
+
+    def test_custom_fov_projection_and_control_use_consistent_scale(self):
+        sc = replace(scenarios()[0], duration_s=1.0)
+        original = (fs.DEG_PER_PX, fs.FOV_X_DEG, fs.URAD_PER_PX, fs.MAX_SLEW_DEG_S)
+        normal = ConfiguredSource(Settings(sc))
+        wide = ConfiguredSource(Settings(sc, fov_x=8.0))
+        normal.frame(0, 0, 0)
+        wide.frame(0, 0, 0)
+        self.assertEqual(wide.truth(0)[0] - fs.W / 2, (normal.truth(0)[0] - fs.W / 2) / 2)
+        session = Session(Settings(sc, fov_x=8.0, slew=10.0))
+        while not session.done:
+            pan, tilt = session.pan, session.tilt
+            session.step()
+            self.assertLessEqual(math.hypot(session.pan - pan, session.tilt - tilt), 10 * fs.DT + 1e-12)
+        self.assertLess(session.result()["err_mean_px"], 1.0)
+        self.assertEqual(original, (fs.DEG_PER_PX, fs.FOV_X_DEG, fs.URAD_PER_PX, fs.MAX_SLEW_DEG_S))
+        with tempfile.TemporaryDirectory() as directory:
+            jp, sp = export_session(session, directory)
+            log = json.loads(jp.read_text())
+            self.assertEqual(log["geometry"]["fov_deg"], [8.0, 6.0])
+            self.assertEqual(log["geometry"]["slew_cap_deg_s"], 10.0)
+            expected = session.result()["err_mean_px"] * math.radians(8 / 640) * 1000
+            self.assertAlmostEqual(log["runs"][0]["mean_tracking_error_mrad"], expected)
+            self.assertIn("mrad", sp.read_text())
+
+    def test_target_speed_affects_every_motion_and_preserves_seed(self):
+        for motion in ("circular", "straight", "figure8", "random"):
+            with self.subTest(motion=motion):
+                sc = replace(scenarios()[0], motion=motion)
+                source = ConfiguredSource(Settings(sc, speed=2))
+                repeat = ConfiguredSource(Settings(sc, speed=2))
+                normal = ConfiguredSource(Settings(sc))
+                for i in range(5):
+                    image = source.frame(i * fs.DT, 0, 0)
+                    np.testing.assert_array_equal(image, repeat.frame(i * fs.DT, 0, 0))
+                    normal.frame(i * fs.DT, 0, 0)
+                self.assertNotEqual(source.truth(4 * fs.DT), normal.truth(4 * fs.DT))
+                self.assertEqual(source.sc.induce_loss_at_s, 10)
+
+    def test_write_failure_is_not_silently_ignored(self):
+        session = complete(Settings(replace(scenarios()[0], duration_s=0.1)))
+        with patch("gui.session.reporting.write_performance_log", side_effect=PermissionError("read only")):
+            with self.assertRaises(PermissionError):
+                export_session(session)
+
+
+if __name__ == "__main__":
+    unittest.main()

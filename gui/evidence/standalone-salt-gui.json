@@ -1,0 +1,14 @@
+{
+  "phase": "complete",
+  "frames_displayed": 600,
+  "active_wall_seconds": 28.344423200003803,
+  "display_fps": 21.168185211118338,
+  "window_ready_seconds": 0.11975120002171025,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "frozen": true,
+  "log_paths": [
+    "packaging\\out\\standalone-salt\\performance_log.json",
+    "packaging\\out\\standalone-salt\\performance_summary.txt"
+  ],
+  "error": null
+}
