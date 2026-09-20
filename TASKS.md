@@ -39,7 +39,7 @@ mandatory deliverable in its own right.
 | [TASK-C1](tasks/TASK-C1.md) | performance log emitting every field ISRO names, plus a readable summary | nothing | **DONE** #2 |
 | [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | **DONE** #3 |
 | [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **DONE** #4, 14 pages |
-| [TASK-C4](tasks/TASK-C4.md) | user manual, including the GUI description | C2, B3 | **NEXT** (write all but the GUI section; B3 has not started) |
+| [TASK-C4](tasks/TASK-C4.md) | user manual. Everything but the GUI section merged in #5; **the GUI section is now unblocked**, B3 shipped in #12 | C2, B3 | **REOPENED**, GUI section only |
 | [TASK-C5](tasks/TASK-C5.md) | correct the acquisition section: the 169 timeouts were a defect, and the old median/p90/p95 were computed over acquired runs only | A1 merged | **DONE** #9 |
 | [TASK-C6](tasks/TASK-C6.md) | put the wide-field result (89.2% within 2 s) into the report, and write up the sky-fraction sweep as method | A4 merged | **DONE** #10 |
 | [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **NEXT** |
@@ -59,7 +59,7 @@ because December is short if the shortlist lands.
 | [TASK-A1](tasks/TASK-A1.md) | full-screen acquisition: 29.8% -> **49.4%** within 2 s, and the 34% timeout tail was a defect and is now 0% | nothing | **DONE** #6 |
 | [TASK-A2](tasks/TASK-A2.md) | atmospheric physics. Reframed: turbulence is **sub-pixel in angle** at this sensor, so the effect modelled is scintillation, not blur | nothing | **DONE** #7 |
 | [TASK-A3](tasks/TASK-A3.md) | multi-target identity: stock tracker spent **46.26% of locked frames on the wrong target**, opt-in identity detector takes it to **0.00%** | nothing | **DONE** #11 |
-| [TASK-A4](tasks/TASK-A4.md) | wide-field search then handover: **89.2% within 2 s, median 0.167 s**, and the sky-fraction unknown proved irrelevant | A1 | **IN REVIEW** |
+| [TASK-A4](tasks/TASK-A4.md) | wide-field search then handover: **89.2% within 2 s, median 0.167 s**, and the sky-fraction unknown proved irrelevant | A1 | **DONE** #8 |
 
 Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
 second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in
@@ -70,12 +70,12 @@ nine still misses, and every artefact says so.
 Neither is a file conflict. The directories never overlap, and `verify.py` fails any branch
 that strays outside its own.
 
-1. **TASK-B3 writes the performance log that TASK-C1 defines.** If C1 has not merged by the
-   time B3 starts, B3 calls the existing behaviour and leaves a one-line comment naming the
-   function it will switch to. C1 is lane C's first task and B3 is lane B's third, so in
-   practice C1 lands first. Neither lane waits on the other.
-2. **TASK-C4 documents the GUI that TASK-B3 builds.** C4 writes everything except the GUI
-   section first, so lane C is never blocked; only that one section waits.
+1. **TASK-B3 writes the performance log that TASK-C1 defines.** RESOLVED: #12 imports
+   `reporting.performance_log` directly rather than inventing a second format, which is what
+   this touchpoint existed to prevent.
+2. **TASK-C4 documents the GUI that TASK-B3 builds.** Now live: the GUI landed in #12, so
+   C4's remaining section is unblocked and should be written against `gui/` as merged, not
+   as planned.
 
 ## Why the order is what it is
 
