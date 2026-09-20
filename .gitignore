@@ -12,3 +12,4 @@ core/acquisition_cdf.png
 core/_explore.py
 core/scintillation_results.json
 core/wide_fov_acquisition.json
+core/multi_target_results.json
