@@ -59,7 +59,7 @@ what was added and why. The allowlist is the mechanism that would otherwise let 
 
 The finale is **offline at a nodal centre**, so a decoder that shells out to a system ffmpeg
 is not safe: ffmpeg is on this machine's PATH and will not be on a judge's. Prefer one that
-ships its own binary and that PyInstaller can bundle, because TASK-B6 has to package it.
+ships its own binary and that PyInstaller can bundle, because TASK-B5 part 2 has to package it.
 State the choice and the reason in `core/`, and record the size cost.
 
 ## Verification checks the pull request must show
