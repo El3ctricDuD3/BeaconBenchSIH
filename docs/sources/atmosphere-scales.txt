@@ -1,0 +1,33 @@
+What atmospheric turbulence actually does at PS 26169's specified sensor.
+
+sensor            640 x 480 px over 4 x 3 deg
+one pixel         0.00625 deg = 109.1 microradians
+wavelength        1550 nm
+
+Diffraction limit, lambda/D:
+    aperture    lambda/D    pixels
+       50 mm      31.0 u      0.28
+      100 mm      15.5 u      0.14
+      200 mm       7.7 u      0.07
+
+Turbulence, aperture 100 mm:
+        Cn2    path       r0   D/r0    seeing     px     tilt     px    Rytov
+      1e-16     1 km   124.4cm   0.08      1.2u   0.01     0.8u  0.007    0.002
+      1e-16     5 km    47.4cm   0.21      3.3u   0.03     1.8u  0.017    0.038
+      1e-15     1 km    31.2cm   0.32      5.0u   0.05     2.6u  0.024    0.020
+      1e-15     5 km    11.9cm   0.84     13.0u   0.12     5.8u  0.053    0.381
+      1e-14     1 km     7.8cm   1.27     19.7u   0.18     8.2u  0.075    0.199
+      1e-14     5 km     3.0cm   3.35     51.9u   0.48    18.2u  0.167    3.806
+
+Conclusion
+  Largest angular effect anywhere in the table is 0.48 px,
+  against a 109 microradian pixel. Turbulence is SUB-PIXEL in angle
+  at this configuration, so blurring or displacing the beacon to represent it
+  would model something a centroider cannot see.
+
+  Rytov variance reaches 3.81, which is strong scintillation.
+  Intensity, not geometry, is what turbulence does to this system.
+
+  That is why the annexure specifies atmospheric disturbance as a 'reduction in
+  contrast and brightness' rather than a blur kernel, and why the scintillation
+  model in fsoc_spike.py modulates beacon intensity rather than its shape.
