@@ -55,9 +55,13 @@ a check fails for a reason you cannot fix.
   target in 30% of 500 random spawns, and the compound worst case fails at 420.07 px with
   92.0% controller saturation. These are published deliberately as the failure boundary.
   Never round them, soften them, or omit them from anything you write.
-- **No new runtime dependencies.** NumPy and Pillow only, plus `tkinter` for lane B, which
-  ships with Python. The deck claims "no GPU, no cloud, no internet, no external dataset",
-  and `verify.py` enforces it. Build-time tools are fine.
+- **No new runtime dependency without saying so.** The tracking path is NumPy and Pillow.
+  `av` is allowed for `.mp4` input only: it is 30% of the marks, NumPy cannot decode video,
+  and it is isolated inside a function in `core/video_io.py` so everything else still runs
+  without it. Lane B additionally has `tkinter`, which ships with Python. What the deck
+  still claims, and what remains true, is "no GPU, no cloud, no internet, no external
+  dataset". `verify.py` enforces the list; adding to it is a conversation, not a commit.
+  Build-time tools are fine.
 - **No network calls** anywhere in shipped code.
 
 ## Finishing and handing over

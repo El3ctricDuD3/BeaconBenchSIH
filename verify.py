@@ -33,10 +33,22 @@ ROOT = Path(__file__).resolve().parent
 CORE = ROOT / "core"
 BASELINE = ROOT / "baseline" / "scenario_baseline.json"
 
-# Runtime imports allowed in shipped code. The deck claims "NumPy and Pillow only,
-# no GPU, no cloud, no internet, no external dataset". Adding to this list changes
-# what we are allowed to say, so it is a conversation, not a commit.
-ALLOWED_THIRD_PARTY = {"numpy", "PIL"}
+# Runtime imports allowed in shipped code. Adding to this list changes what we are
+# allowed to say, so it is a conversation, not a commit.
+#
+# "av" was added by TASK-A5 on 2026-09-21, deliberately and with the claim corrected
+# everywhere rather than quietly widened. Benchmark Performance-2 is 30% of the marks
+# and supplies .mp4 files; NumPy and Pillow cannot decode video, so the choice was a
+# decoder or a zero in that band. PyAV links its own ffmpeg (69.9 MB) instead of calling
+# a system one, which matters because the finale is offline at a nodal centre where
+# ffmpeg will not be on the PATH. It is imported inside a function in core/video_io.py
+# and nowhere else, so the tracking path and all eleven simulated scenarios still run
+# with nothing but NumPy and Pillow installed.
+#
+# What we can no longer say: "NumPy and Pillow only".
+# What is still true, and is the part that carried the argument: no GPU, no cloud, no
+# internet, no external dataset, no downloaded model.
+ALLOWED_THIRD_PARTY = {"numpy", "PIL", "av"}
 # Lane B may add exactly one UI toolkit. tkinter ships with Python and needs nothing.
 ALLOWED_GUI = {"tkinter"}
 # Analysis-time only, never on the tracking path. matplotlib draws the acquisition CDF

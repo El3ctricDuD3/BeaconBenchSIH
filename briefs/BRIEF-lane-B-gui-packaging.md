@@ -77,7 +77,9 @@ yourself. Two people editing core in parallel is the one thing that will cost us
 
 ## Constraints
 
-- Dependencies: the core runs on NumPy and Pillow only, and "no GPU, no cloud, no internet,
+- Dependencies: **corrected 2026-09-21 by TASK-A5.** The core's *tracking path* runs on NumPy
+  and Pillow; `.mp4` input additionally needs `av`, isolated in `core/video_io.py`. The line
+  below is kept as it was written. What still holds is "no GPU, no cloud, no internet,
   no external dataset" is a claim we make on the deck. Your GUI may add exactly one UI
   dependency. Tkinter ships with Python and needs nothing, so prefer it; if you choose
   PyQt or similar, say why in the PR, because it changes both the executable size and that

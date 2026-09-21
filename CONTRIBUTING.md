@@ -60,9 +60,11 @@ Two notes on what it does and does not enforce:
 - **A measured number changed with no explanation.** Run the baseline diff. If your change
   moved a result, that is either a bug you introduced or a finding worth reporting. Both need
   saying out loud in the PR.
-- **A new runtime dependency that was not discussed.** The claim "NumPy and Pillow only, no
-  GPU, no cloud, no internet, no external dataset" is on the deck. Build-time tools are fine.
-  Runtime ones change what we can say.
+- **A new runtime dependency that was not discussed.** The claim on the deck is now "no GPU,
+  no cloud, no internet, no external dataset". "NumPy and Pillow only" was retired on
+  2026-09-21 when TASK-A5 added `av` for `.mp4` input, which is 30% of the marks; the
+  allowlist in `verify.py` carries the reason. Build-time tools are fine. Runtime ones change
+  what we can say, and the correction goes everywhere the old claim appeared.
 - **A failing result quietly dropped.** Two of our results miss ISRO's targets. They are
   published on purpose.
 

@@ -305,6 +305,12 @@ class Detector:
 
     def detect(self, img, predict=None, roi=70):
         f = img.astype(np.float32)
+        # Bound every window by the frame we were actually handed, not by the module's
+        # 640x480 sensor constants. They are identical for the simulated path, so no
+        # published number moves, but a supplied BP-2 video need not be 640x480 and the
+        # annexure says it "covers a complete screen". Clamping a 1920x1080 frame to W
+        # and H would have searched its top-left corner and nothing else.
+        fh, fw = f.shape[:2]
         med = float(np.median(f))
         mad = float(np.median(np.abs(f - med))) + 1e-6
         sigma = 1.4826 * mad
@@ -319,8 +325,8 @@ class Detector:
 
         if predict is not None:
             px, py = predict
-            rx0, rx1 = int(max(0, px - roi)), int(min(W, px + roi + 1))
-            ry0, ry1 = int(max(0, py - roi)), int(min(H, py + roi + 1))
+            rx0, rx1 = int(max(0, px - roi)), int(min(fw, px + roi + 1))
+            ry0, ry1 = int(max(0, py - roi)), int(min(fh, py + roi + 1))
             if rx1 - rx0 < 3 or ry1 - ry0 < 3:
                 return None
             sub = sm[ry0:ry1, rx0:rx1]
@@ -333,8 +339,8 @@ class Detector:
             return None
 
         w = self.win
-        y0, y1 = max(0, iy - w), min(H, iy + w + 1)
-        x0, x1 = max(0, ix - w), min(W, ix + w + 1)
+        y0, y1 = max(0, iy - w), min(fh, iy + w + 1)
+        x0, x1 = max(0, ix - w), min(fw, ix + w + 1)
         patch = sm[y0:y1, x0:x1] - med
         patch = np.clip(patch, 0, None)
         tot = float(patch.sum())
@@ -477,12 +483,22 @@ class Controller:
 # ----------------------------------------------------------------------------
 def run(sc: Scenario, source: FrameSource = None, verbose=False):
     src = source if source is not None else SceneFrameSource(sc)
+
+    # A frame source may declare its own timing, and a supplied .mp4 does. The annexure
+    # says 30 fps, but reading the rate out of the file costs one line and assuming it
+    # is how a 25 fps file reports an acquisition time that is silently 20% wrong.
+    # Sources that declare nothing keep the nominal rate and the scenario's duration, so
+    # every simulated number is unchanged.
+    src_fps = getattr(src, "fps", None)
+    src_n = getattr(src, "n_frames", None)
+    dt = 1.0 / float(src_fps) if src_fps else DT
+
     det = Detector()
-    trk = Tracker()
+    trk = Tracker(dt=dt)
     ctl = Controller()
 
     pan = tilt = 0.0
-    n = int(sc.duration_s * FPS_NOMINAL)
+    n = int(src_n) if src_n else int(sc.duration_s * FPS_NOMINAL)
     errs = []
     locked_frames = 0
     acq_time = None
@@ -492,7 +508,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False):
     t_compute = 0.0
 
     for i in range(n):
-        t = i * DT
+        t = i * dt
         img = src.frame(t, pan, tilt)
 
         t0 = time.perf_counter()
@@ -531,16 +547,28 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False):
             # motion we just commanded instead of letting it look like target motion
             trk.ego_shift(dpan, dtilt)
 
-    errs = np.array(errs) if errs else np.array([np.nan])
+    if errs:
+        errs = np.array(errs)
+        err_mean = float(np.nanmean(errs))
+        err_max = float(np.nanmax(errs))
+        err_p95 = float(np.nanpercentile(errs, 95))
+    else:
+        # No truth on this path, so there is no error to report. NaN, never 0.0: a zero
+        # would be a false claim of perfect tracking in a file an evaluator opens. Taken
+        # as an explicit branch rather than by letting nanmean warn over an empty slice,
+        # because a BP-2 run should not print three NumPy RuntimeWarnings to an
+        # evaluator's terminal. The eleven simulated scenarios always populate errs, so
+        # every published value is computed by exactly the code that computed it before.
+        err_mean = err_max = err_p95 = float("nan")
     fps = n / t_compute if t_compute > 0 else float("inf")
     return {
         "scenario": sc.name,
         "frames": n,
         "acq_s": acq_time,
         "reacq_s": reacq_time,
-        "err_mean_px": float(np.nanmean(errs)),
-        "err_max_px": float(np.nanmax(errs)),
-        "err_p95_px": float(np.nanpercentile(errs, 95)),
+        "err_mean_px": err_mean,
+        "err_max_px": err_max,
+        "err_p95_px": err_p95,
         "loss_pct": 100.0 * (1.0 - locked_frames / n),
         "fps": fps,
         "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),

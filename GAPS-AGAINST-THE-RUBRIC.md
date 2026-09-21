@@ -13,13 +13,17 @@ The project looked finished. It is not, and one of these is serious.
 | band | weight | what the annexure says it scores | our state |
 |---|---|---|---|
 | Functional Verification | 20% | implementation of all mandatory functions, operational success, GUI | GUI and executable ship. **Two listed parameters unimplemented**, see gaps 4 and 5 |
-| Benchmark Performance-1 | 30% | execution of the scenario, **log of centroiding error**, automatically generated performance logs | Performance logs ship. **No per-frame centroiding log**, gap 2. **Cannot load a supplied scenario**, gap 3 |
-| Benchmark Performance-2 | 30% | comparison of centroiding error with predefined error values, RMSE and timing parameters | **Cannot read an .mp4 at all**, gap 1 |
+| Benchmark Performance-1 | 30% | execution of the scenario, **log of centroiding error**, automatically generated performance logs | Performance logs ship. Per-frame centroiding log **closed**, gap 2, #15. **Cannot load a supplied scenario**, gap 3 |
+| Benchmark Performance-2 | 30% | comparison of centroiding error with predefined error values, RMSE and timing parameters | `.mp4` ingest and RMSE **closed**, gap 1, #17 and #15. Accuracy now depends on the encoder ISRO supplies, see gap 1 |
 | Technical Evaluation | 20% | problem understanding, architecture, algorithms, AI and CV, novelty, documentation, Q&A | Report 15 pages, manual complete |
 
 ---
 
-## Gap 1, critical: we cannot read an .mp4. This is 30% of the marks.
+## Gap 1, critical: we cannot read an .mp4. This is 30% of the marks. CLOSED 2026-09-21
+
+**Status: closed by #17.** The statement of the gap below is left exactly as it was
+written, because it was right and because the closing note depends on it. Read to the end
+of this section: closing it produced a worse finding than the gap itself.
 
 **What the annexure says**, verbatim, for Benchmark Performance-2:
 
@@ -51,6 +55,38 @@ error number we publish today is computed against a truth we generated. On a sup
 the software cannot compute its own error at all; it can only emit the centroid track, and
 ISRO compares that against values they hold. So the deliverable for BP-2 is **a per-frame
 centroid export**, not an error figure. We do not currently emit one. See gap 2.
+
+### Closed 2026-09-21 by TASK-A5, and it found something nobody was looking for
+
+`core/video_io.py` opens an `.mp4` and the tracker runs on it. Measured on the same
+scenario the 0.36 px claim came from, 600 frames, PyAV 18.1.0:
+
+| path | mean px | rmse px | max px | loss % |
+|---|---:|---:|---:|---:|
+| in-memory arrays, the published path | 0.362 | 0.882 | 6.479 | 4.33 |
+| `.mp4`, H.264 crf 18 | 0.363 | 0.883 | 6.509 | 4.33 |
+| `.mp4`, H.264 crf 23 | 0.595 | 3.505 | 54.075 | 4.50 |
+| `.mp4`, H.264 crf 28 | **20.138** | 102.462 | 794.705 | 2.17 |
+
+Compression at a quality a viewer would call excellent costs 0.001 px. Compression at a
+quality a viewer would still call watchable costs us the band: 20.1 px against a 10 px
+target. **We do not choose the encoder ISRO uses.**
+
+Read the loss column before concluding the tracker would tell us. At crf 28 loss is
+2.17%, *better* than crf 18's 4.33%. Nothing reports trouble. The tracker holds lock on
+compression artefacts and returns a confident wrong answer, which is the worst of the
+available failure modes. SNR is the one channel that visibly collapses, which is why
+TASK-B5 now requires SNR on screen for the video path.
+
+**A second defect surfaced on the way, and it was the more dangerous one.**
+`Detector.detect` bounded its search windows by the module's 640x480 sensor constants
+instead of by the frame it was handed. The annexure says the supplied video "covers a
+complete screen" and the parameter table's screen size is at least 2000x2000 px. On a
+1920x1080 frame with an unmissable beacon at (1500.7, 900.3) the detector returned
+`None`, on the cold search and on the predicted path alike. Fixed; `core/test_video_io.py`
+keeps it fixed; every simulated number is unchanged because the frame is 640x480 there.
+Had ISRO handed us anything other than a 640x480 file, this band would have scored zero
+and the live demonstration would have shown a tracker that never locked at all.
 
 ---
 
@@ -104,13 +140,18 @@ this is upside, not a deduction. Cheap to add once gap 3 makes motion loadable.
 
 | # | gap | band at risk | effort |
 |---|---|---|---|
-| 1 | `.mp4` ingest | **30%**, and it is the band we boast about | 1 day |
-| 2 | per-frame centroid log and BP-2 export | named in **60%** | half a day |
+| 1 | `.mp4` ingest | **30%**, and it is the band we boast about | ~~1 day~~ **DONE** #17 |
+| 2 | per-frame centroid log and BP-2 export | named in **60%** | ~~half a day~~ **DONE** #15 |
 | 3 | load an external scenario spec | 30% | half a day |
 | 4 | GUI opens a video, executable bundles the decoder | 20%, and it is the live demo | half a day |
 | 5 | square target shape | 20% | 2 hours |
 | 6 | display frame rate | demo quality, not a scored target | half a day |
 | 7 | spiral and sinusoidal motion | upside only | 1 hour |
 
-Seven days, three people. This fits with room to spare, which is the only reason gap 1 is
+Seven days, three people. This fits with room to spare, which is the only reason gap 1 was
 survivable.
+
+**Position on 2026-09-21, evening.** Gaps 1 and 2 are closed, which is both benchmark
+bands' hardest requirement. Gaps 3, 5 and 7 are lane A's remaining queue; gap 4 is lane B
+part 2, now unblocked; gap 6 is lane B part 1 and is in draft awaiting two measurements
+under realistic load.

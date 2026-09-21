@@ -58,8 +58,9 @@ need. Do not reach across.
 
 ## Running it
 
-Requires Python 3 with NumPy and Pillow. Nothing else. No GPU, no cloud, no internet, no
-external dataset.
+Requires Python 3 with NumPy and Pillow. Reading a supplied `.mp4`, which Benchmark
+Performance-2 needs, additionally requires `av`; everything else runs without it. No GPU, no
+cloud, no internet, no external dataset, no downloaded model.
 
 ```bash
 cd core

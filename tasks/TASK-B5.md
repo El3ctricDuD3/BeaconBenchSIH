@@ -88,12 +88,33 @@ it. If that needs a command line, we look like a script with a window attached.
   controller saturation and a meaningless score. The GUI must reflect that rather than
   offering a pan control that does nothing.
 - **The statistics panel adapts.** A supplied video has **no ground truth**, so tracking error
-  cannot be computed and **must not display as 0.00**. Show centroid, lock state, SNR and
+  cannot be computed and **must not display as 0.00**. `VideoFrameSource.truth()` returns
+  `None` on every frame by contract, and `core/test_video_io.py` asserts it.
+
+  **Show SNR prominently on the video path.** TASK-A5 measured what compression does: at
+  x264 crf 28 the mean error is 20.1 px against a 10 px target with a 794 px worst frame,
+  while the loss figure *improves* to 2.17%. The tracker holds lock on compression
+  artefacts and reports a confident wrong answer. SNR is the only thing on screen that
+  falls when that happens, so it is the field that tells an evaluator the file is the
+  problem rather than the tracker. Show centroid, lock state, SNR and
   FPS; show error as unavailable, with a one-line explanation visible in the window rather
   than buried in the manual.
 - **The executable bundles the decoder.** The finale is offline at a nodal centre. ffmpeg is
   on our development machines' PATH and **will not be on a judge's**. Verify on the clean
   virtual environment you built for B4, not on your own machine.
+
+  The decoder is **PyAV**, `pip install av`, chosen in TASK-A5 and measured there:
+
+  | | |
+  |---|---|
+  | package | `av` 18.1.0, pinned in `core/video_io.py`'s docstring with the reasoning |
+  | size | 69.9 MB installed, of which 65.6 MB is `av.libs` (ffmpeg 7.x shared libraries) |
+  | why not imageio-ffmpeg | 87.7 MB, and it spawns a child `ffmpeg.exe`, which inside a one-file executable means locating a binary in a temporary unpack directory and a console window appearing mid-demonstration |
+  | PyInstaller | `pyinstaller-hooks-contrib`, already pinned at 2026.7 in `packaging/requirements.txt`, carries a hook for `av` |
+  | import | inside a function in `core/video_io.py`. `core.video_io.decoder_available()` returns a bool, for greying out a menu item rather than raising |
+
+  Expect the executable to grow substantially against its current 30.75 MB. Record the
+  number; do not treat a large jump as a defect on its own.
 - **The per-frame centroid export is reachable from the GUI.** TASK-C8 builds it. An
   evaluator should be able to run a supplied video and get the export without a terminal.
 
