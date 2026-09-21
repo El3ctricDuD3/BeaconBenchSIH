@@ -27,8 +27,7 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 | [TASK-B2](tasks/TASK-B2.md) | full live statistics panel and detection overlay | B1 | **DONE** #12 |
 | [TASK-B3](tasks/TASK-B3.md) | parameter controls, scenario picker, start/pause/reset | B2, and reads better after C1 | **DONE** #12 |
 | [TASK-B4](tasks/TASK-B4.md) | one-file standalone executable via PyInstaller | B3 | **DONE** #12, 30.75 MB, starts in 5.33 s |
-| [TASK-B5](tasks/TASK-B5.md) | display frame rate for the live demo: 12.90 to 21.17 depending on load. **Not a spec failure**, the scored Processing Speed target passes at 24.7 to 34.5 FPS | B4 | **NEXT** |
-| [TASK-B6](tasks/TASK-B6.md) | **open an .mp4 in the GUI and bundle the decoder into the executable.** The finale is offline, so a system ffmpeg cannot be assumed | A5 | QUEUED |
+| [TASK-B5](tasks/TASK-B5.md) | **two parts.** Part 1, display frame rate for the live demo, 12.90 to 21.17 depending on load, unblocked now. Part 2, open an `.mp4` in the GUI and bundle the decoder into the offline executable, needs A5 | part 2 needs A5 | **NEXT** |
 
 ### Lane C, owner: El3ctricDuD3. Directories: `reporting/`, `docs/`
 
@@ -50,7 +49,7 @@ at the ceiling and anything added needs something cut.
 | [TASK-C6](tasks/TASK-C6.md) | put the wide-field result (89.2% within 2 s) into the report, and write up the sky-fraction sweep as method | A4 merged | **DONE** #10 |
 | [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **DONE** #13, report now **15 pages, at the ceiling** |
 | [TASK-C8](tasks/TASK-C8.md) | **per-frame centroiding log + BP-2 centroid export + RMSE.** "Log of Centroiding error" is a named criterion in bands worth **60%** and we emit summaries only | nothing | **NEXT** |
-| [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close, including replacing the BP-2 number | A5, A6, A7, B6, C8 | QUEUED |
+| [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close, including replacing the BP-2 number | A5, A6, A7, B5, C8 | QUEUED |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 

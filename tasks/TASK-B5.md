@@ -1,6 +1,13 @@
-# TASK-B5: make the display frame rate survive a live demonstration
+# TASK-B5: the demo frame rate, then video input and a bundled decoder
 
-Lane B. Unblocked, TASK-B1 through B4 merged in #12.
+Lane B. Two parts. **Part 1 is unblocked now. Part 2 needs TASK-A5 merged**, which builds the
+`.mp4` reader in `core/`. Start part 1 and check whether A5 has landed before part 2.
+
+Roughly half a day for part 1, half a day for part 2.
+
+---
+
+# Part 1: make the display frame rate survive a live demonstration
 
 ## First, the thing that changes how urgent this is
 
@@ -8,22 +15,22 @@ The annexure has **two** frame-rate numbers and they are not the same requiremen
 
 - **Processing Speed, 20 FPS or more** (Performance Specifications, row 20). This is the
   scored one. It measures the detect, track and control loop.
-- **Update Interval, 20 Hz or more** (Camera Motion Constraints, row 15). This is the
-  simulated camera's own cadence.
+- **Update Interval, 20 Hz or more** (Camera Motion Constraints, row 15). The simulated
+  camera's own cadence.
 
 Neither is "the rate at which a Tk window repaints". Your own evidence already reports
 headless processing throughput at **24.7 to 34.5 FPS**, which clears the scored target, and
 you were right to keep the two separate in `EVIDENCE.md`.
 
-**So this is a demonstration-quality problem, not a specification failure, and the brief
-should be read that way.** Do not let it be written up as a failed target, and do not let
-anyone quote the display number as though it were the ISRO one.
+**So this is a demonstration-quality problem, not a specification failure.** Do not let it be
+written up as a failed target, and do not let anyone quote the display number as the ISRO
+one.
 
 ## Why it still matters
 
 Functional Verification is 20% of the marks and the annexure describes it as *"Teams are
-given 10-15 minutes to demonstrate the software and its functionality"*. It is a live demo
-in a room. Your measured display rates:
+given 10-15 minutes to demonstrate the software and its functionality"*. It is a live demo in
+a room. Your measured display rates:
 
 | run | display FPS | context |
 |---|---:|---|
@@ -33,38 +40,83 @@ in a room. Your measured display rates:
 | EXE, salt-and-pepper, foreground | 21.17 | foreground, nothing else running |
 
 A window updating at 12.90 FPS looks like a program struggling, whatever the log says. The
-gap between 12.90 and 21.17 is also load-dependent, and a demonstration machine is never as
-quiet as a test machine.
+spread is also load-dependent, and a demonstration machine is never as quiet as a test
+machine.
 
-## Goal
-
-A display rate that holds at or above 20 FPS in the foreground on a laptop doing other
-things, and never degrades the processing loop to get there.
-
-## Definition of done
+## Definition of done, part 1
 
 - **Profile first, and commit the profile.** Split the per-frame cost into simulation,
-  detection and tracking, array-to-image conversion, and Tk blit. Guessing which one
-  dominates is how the wrong thing gets optimised. In this kind of loop the array-to-
-  PhotoImage conversion is usually the largest single cost, but measure it rather than
-  assume it.
+  detection and tracking, array-to-image conversion, and Tk blit. Guessing which dominates is
+  how the wrong thing gets optimised. Array-to-PhotoImage conversion is usually the largest
+  single cost in this kind of loop, but measure it rather than assume it.
 - **Decouple display cadence from processing cadence** if the profile supports it. The
-  processing loop is what is scored and it must keep its rate; the display may drop frames
-  without affecting any measured number. Dropping display frames is legitimate and should be
-  stated in the manual. Dropping *processing* frames is not.
-- Re-measure all four rows of the table above, plus one new row: **foreground, with a
-  browser and a video call running**, which is what a demonstration laptop actually looks
-  like.
+  processing loop is what is scored and must keep its rate; the display may drop frames
+  without affecting any measured number. Dropping display frames is legitimate and belongs in
+  the manual. Dropping *processing* frames is not.
+- Re-measure all four rows above, plus one new row: **foreground, with a browser and a video
+  call running**, which is what a demonstration laptop actually looks like.
 - If the target still cannot be held, say so with the number. A known 17 FPS that is
-  explained is better than an unexplained stutter in the room.
+  explained beats an unexplained stutter in the room.
+
+---
+
+# Part 2: open an .mp4, and bundle the decoder into the executable
+
+## Why this exists, and why it is urgent
+
+Benchmark Performance-2 is **30% of the marks**:
+
+> "Each team will be given a few video files (.mp4) @30 fps, covering a complete screen with
+> noise and moving beacon spot. The software needs to bypass its PTZ camera and take this
+> video as an input to the coarse pointing system."
+
+Until TASK-A5 lands, **the application cannot read a video file at all.** What we called the
+"external frame source" takes NumPy arrays generated in the same process. A5 builds the real
+reader; this part makes it usable and makes it survive packaging.
+
+At the finale an evaluator hands over a file. The realistic version of that moment is
+somebody putting an `.mp4` on the demonstration machine and expecting the application to open
+it. If that needs a command line, we look like a script with a window attached.
+
+## Definition of done, part 2
+
+- **File open in the GUI.** A control that opens a standard Windows file dialog, accepts an
+  `.mp4`, and runs the tracking loop against it.
+- **The pointing controls disable themselves on a video.** A recording cannot be steered.
+  `FrameSource.steerable` is already `False` for external sources and the docstring in
+  `core/fsoc_spike.py` says why: closing a loop around a recording produces permanent
+  controller saturation and a meaningless score. The GUI must reflect that rather than
+  offering a pan control that does nothing.
+- **The statistics panel adapts.** A supplied video has **no ground truth**, so tracking error
+  cannot be computed and **must not display as 0.00**. Show centroid, lock state, SNR and
+  FPS; show error as unavailable, with a one-line explanation visible in the window rather
+  than buried in the manual.
+- **The executable bundles the decoder.** The finale is offline at a nodal centre. ffmpeg is
+  on our development machines' PATH and **will not be on a judge's**. Verify on the clean
+  virtual environment you built for B4, not on your own machine.
+- **The per-frame centroid export is reachable from the GUI.** TASK-C8 builds it. An
+  evaluator should be able to run a supplied video and get the export without a terminal.
 
 ## Verification checks the pull request must show
+
+Part 1:
 
 1. `python verify.py --lane b` ending in `RESULT: PASS`, with **no measured value moved**.
 2. The per-frame profile, before and after, as a breakdown not a total.
 3. The re-measured display FPS table including the loaded-machine row.
-4. Explicit confirmation that **processing throughput did not fall**. If display improved by
-   starving the loop that is scored, that is a regression dressed as a fix.
+4. Explicit confirmation that **processing throughput did not fall**. Improving display by
+   starving the loop that is scored is a regression dressed as a fix.
+
+Part 2:
+
+5. A screenshot of the GUI tracking a beacon in an `.mp4`, pointing controls visibly
+   disabled, error field showing unavailable rather than 0.00.
+6. The executable running the same video on the **clean environment**. State plainly whether
+   ffmpeg was present there; if it was, the test does not prove bundling and needs redoing.
+7. Executable size before and after. Bundling a decoder is not free and the number belongs in
+   the record.
+8. Display FPS on the video path, which will differ from the simulated path because decoding
+   costs frames.
 
 ## You own
 
@@ -72,12 +124,16 @@ things, and never degrades the processing loop to get there.
 
 ## Notes
 
-Two traps worth naming.
+**Two traps on part 1.** Do not raise the display rate by reducing what is drawn until the
+profile says drawing is the cost; removing the detection overlay would help the number and
+hurt the demo, which is backwards, since the overlay disagreeing with the beacon under
+salt-and-pepper noise is one of the more persuasive things a juror can watch. And do not tune
+on an idle machine: your 21.17 FPS row is the best case, not the room.
 
-**Do not raise the display rate by reducing what is drawn** until the profile says the
-drawing is the cost. Removing the detection overlay would help the number and hurt the demo,
-which is backwards: the overlay disagreeing with the beacon under salt-and-pepper noise is
-one of the more persuasive things a juror can watch.
+**Two traps on part 2.** Make your own test video rather than waiting for one: render a
+scenario, write the frames to `.mp4`, then open that file through the same path an evaluator
+would. Keep the file out of git; a script that regenerates it belongs in the repo instead.
 
-**Do not tune on an idle machine.** Your 21.17 FPS row was measured foreground with nothing
-else running. That is the best case and it is not the room.
+And do not let the video path quietly reuse the simulator's truth because both exist in your
+process during testing. That produces a beautiful error number measuring nothing, and it is
+exactly the mistake the truth-free design in TASK-C8 exists to prevent.
