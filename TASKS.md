@@ -28,15 +28,17 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 | [TASK-B3](tasks/TASK-B3.md) | parameter controls, scenario picker, start/pause/reset | B2, and reads better after C1 | **DONE** #12 |
 | [TASK-B4](tasks/TASK-B4.md) | one-file standalone executable via PyInstaller | B3 | **DONE** #12, 30.75 MB, starts in 5.33 s |
 | [TASK-B5](tasks/TASK-B5.md) | display frame rate for the live demo: 12.90 to 21.17 depending on load. **Not a spec failure**, the scored Processing Speed target passes at 24.7 to 34.5 FPS | B4 | **NEXT** |
+| [TASK-B6](tasks/TASK-B6.md) | **open an .mp4 in the GUI and bundle the decoder into the executable.** The finale is offline, so a system ffmpeg cannot be assumed | A5 | QUEUED |
 
 ### Lane C, owner: El3ctricDuD3. Directories: `reporting/`, `docs/`
 
 ISRO band: Technical Evaluation, 20% of the total, plus the performance log, which is a
 mandatory deliverable in its own right.
 
-**Lane C is complete.** One standing constraint: the technical report renders at **15 pages
-against a 10 to 15 limit**, so it is at the ceiling. Anything added now requires something
-cut, and caveats are the last thing to go.
+**Round 1 complete. Round 2 opened 2026-09-21** after re-reading the annexure against the
+merged code: see [GAPS-AGAINST-THE-RUBRIC.md](GAPS-AGAINST-THE-RUBRIC.md). Standing
+constraint: the technical report renders at **15 pages against a 10 to 15 limit**, so it is
+at the ceiling and anything added needs something cut.
 
 | task | what | blocked by | status |
 |---|---|---|---|
@@ -47,6 +49,8 @@ cut, and caveats are the last thing to go.
 | [TASK-C5](tasks/TASK-C5.md) | correct the acquisition section: the 169 timeouts were a defect, and the old median/p90/p95 were computed over acquired runs only | A1 merged | **DONE** #9 |
 | [TASK-C6](tasks/TASK-C6.md) | put the wide-field result (89.2% within 2 s) into the report, and write up the sky-fraction sweep as method | A4 merged | **DONE** #10 |
 | [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **DONE** #13, report now **15 pages, at the ceiling** |
+| [TASK-C8](tasks/TASK-C8.md) | **per-frame centroiding log + BP-2 centroid export + RMSE.** "Log of Centroiding error" is a named criterion in bands worth **60%** and we emit summaries only | nothing | **NEXT** |
+| [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close, including replacing the BP-2 number | A5, A6, A7, B6, C8 | QUEUED |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
@@ -64,6 +68,9 @@ because December is short if the shortlist lands.
 | [TASK-A2](tasks/TASK-A2.md) | atmospheric physics. Reframed: turbulence is **sub-pixel in angle** at this sensor, so the effect modelled is scintillation, not blur | nothing | **DONE** #7 |
 | [TASK-A3](tasks/TASK-A3.md) | multi-target identity: stock tracker spent **46.26% of locked frames on the wrong target**, opt-in identity detector takes it to **0.00%** | nothing | **DONE** #11 |
 | [TASK-A4](tasks/TASK-A4.md) | wide-field search then handover: **89.2% within 2 s, median 0.167 s**, and the sky-fraction unknown proved irrelevant | A1 | **DONE** #8 |
+| [TASK-A5](tasks/TASK-A5.md) | **read an actual .mp4.** `ArrayFrameSource` takes arrays we generated; the 30% band has never been run against a real video file | nothing | **IN PROGRESS** |
+| [TASK-A6](tasks/TASK-A6.md) | load a scenario from a file. BP-1 says "each team will be given few scenarios"; ours are hardcoded | nothing | QUEUED |
+| [TASK-A7](tasks/TASK-A7.md) | square target shape (the annexure's default) plus spiral and sinusoidal motion | A6 | QUEUED |
 
 Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
 second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in
