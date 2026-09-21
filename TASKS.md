@@ -34,15 +34,19 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 ISRO band: Technical Evaluation, 20% of the total, plus the performance log, which is a
 mandatory deliverable in its own right.
 
+**Lane C is complete.** One standing constraint: the technical report renders at **15 pages
+against a 10 to 15 limit**, so it is at the ceiling. Anything added now requires something
+cut, and caveats are the last thing to go.
+
 | task | what | blocked by | status |
 |---|---|---|---|
 | [TASK-C1](tasks/TASK-C1.md) | performance log emitting every field ISRO names, plus a readable summary | nothing | **DONE** #2 |
 | [TASK-C2](tasks/TASK-C2.md) | technical report skeleton: all 8 ISRO sections, every number traced to a source file | C1 | **DONE** #3 |
 | [TASK-C3](tasks/TASK-C3.md) | technical report complete, 10 to 15 pages | C2 | **DONE** #4, 14 pages |
-| [TASK-C4](tasks/TASK-C4.md) | user manual. Everything but the GUI section merged in #5; **the GUI section is now unblocked**, B3 shipped in #12 | C2, B3 | **REOPENED**, GUI section only |
+| [TASK-C4](tasks/TASK-C4.md) | user manual, all seven sections | C2, B3 | **DONE** #5 and #14 |
 | [TASK-C5](tasks/TASK-C5.md) | correct the acquisition section: the 169 timeouts were a defect, and the old median/p90/p95 were computed over acquired runs only | A1 merged | **DONE** #9 |
 | [TASK-C6](tasks/TASK-C6.md) | put the wide-field result (89.2% within 2 s) into the report, and write up the sky-fraction sweep as method | A4 merged | **DONE** #10 |
-| [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **NEXT** |
+| [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **DONE** #13, report now **15 pages, at the ceiling** |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
