@@ -2,15 +2,23 @@
 
     python reporting/test_performance_log.py
 
-Uses synthetic run dicts in the shape `core.fsoc_spike.run()` returns, so it proves the
-schema and the verdict logic in under a second instead of re-running the 15-second-per-
-scenario simulation. The real numbers are proved by `verify.py`, which runs the suite.
+Most checks use synthetic run dicts in the shape `core.fsoc_spike.run()` returns, so they
+prove the schema and the verdict logic without re-running the simulation. The per-frame
+checks cannot: they have to prove `trace()` is `run()` frame for frame, so they run every
+scenario, shortened to 2 s with the forced dropout moved to 1 s so acquisition, loss and
+re-acquisition are all exercised. That takes tens of seconds, not the minutes a full suite
+takes. The full-length numbers are proved by `verify.py`, which runs the suite.
 """
 
+import csv
+import dataclasses
 import json
+import math
 import sys
 import tempfile
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -18,7 +26,8 @@ if str(ROOT) not in sys.path:
 
 import core.fsoc_spike as fs  # noqa: E402
 from reporting.performance_log import (  # noqa: E402
-    ISRO_REQUIRED_FIELDS, build_log, record, summarise, write_performance_log,
+    ISRO_REQUIRED_FIELDS, TRUTH_COLUMNS, build_log, export_centroid_track, record, scenarios,
+    summarise, trace, write_frame_log, write_performance_log,
 )
 
 # A run meeting all five targets, and the published compound failure, values taken from
@@ -130,6 +139,142 @@ def test_simulation_duration_annotation_uses_the_nominal_rate():
     text = summarise(build_log([PASSING]))
     assert f"600 frames at {fs.FPS_NOMINAL:.0f} FPS nominal" in text, text
     assert f"at {PASSING['fps']:.1f} FPS)" not in text
+
+
+def _short(sc):
+    # 2 s leaves room for the forced dropout at 1 s to drop lock and re-acquire, so the
+    # comparison covers the transitions as well as steady tracking
+    return dataclasses.replace(sc, duration_s=2.0, induce_loss_at_s=1.0)
+
+
+def _handoff(truths=True):
+    """The external-frame-source run, shortened: pre-rendered frames, with or without truth."""
+    sc = _short(fs.Scenario("prerendered handoff", motion="figure8", atmosphere="haze",
+                            noise_sigma=10, seed=7))
+    gen = fs.SceneFrameSource(sc)
+    frames, gts = [], []
+    for i in range(int(sc.duration_s * fs.FPS_NOMINAL)):
+        t = i * fs.DT
+        frames.append(gen.frame(t, 0.0, 0.0))
+        gts.append(gen.truth(t))
+    return sc, frames, (gts if truths else None)
+
+
+def _same(a, b):
+    return a == b or (isinstance(a, float) and isinstance(b, float)
+                      and math.isnan(a) and math.isnan(b))
+
+
+def _read_csv(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    return rows[0], rows[1:]
+
+
+def test_trace_matches_core_run():
+    # The per-frame log is only a log of the published numbers if trace() IS run(). Compare
+    # every value but throughput, on every scenario and the external-source path.
+    cases = [(_short(sc), None) for sc in scenarios()]
+    sc, frames, gts = _handoff()
+    cases.append((sc, (frames, gts)))
+    reacquired = 0
+    for sc, external in cases:
+        src = (lambda: fs.ArrayFrameSource(*external)) if external else (lambda: None)
+        want, got = fs.run(sc, source=src()), trace(sc, source=src())
+        for k in want:
+            if k != "fps":
+                assert _same(got[k], want[k]), f"{sc.name}: {k} {got[k]!r} != run()'s {want[k]!r}"
+        assert len(got["rows"]) == want["frames"]
+        reacquired += want["reacq_s"] is not None
+    assert reacquired >= 6, f"only {reacquired} runs exercised re-acquisition"
+
+
+def test_frame_log_reconciles_with_the_summary():
+    r = trace(_short(scenarios()[0]))
+    with tempfile.TemporaryDirectory() as d:
+        header, rows = _read_csv(write_frame_log(r, Path(d) / "f.csv"))
+    col = {c: i for i, c in enumerate(header)}
+    errs = np.array([float(x[col["error_px"]]) for x in rows if x[col["error_px"]]])
+    # full precision in the file, so the summary recomputes from it exactly
+    assert errs.mean() == r["err_mean_px"]
+    assert np.percentile(errs, 95) == r["err_p95_px"]
+    assert errs.max() == r["err_max_px"]
+    assert math.sqrt(np.mean(errs ** 2)) == r["rmse_px"]
+    assert r["err_mean_px"] <= r["rmse_px"] <= r["err_max_px"], "RMSE outside [mean, max]"
+    # an error only where the tracker is locked, and every locked frame has a track
+    for x in rows:
+        locked = x[col["locked"]] == "1"
+        assert bool(x[col["error_px"]]) == locked, x
+        assert bool(x[col["track_x_px"]]) == locked, x
+
+
+def test_truth_free_run_writes_no_truth_or_error_columns():
+    # ISRO's video carries no ground truth. The export must not crash, must not invent a
+    # truth, and must not fill an error column with zeros or leave it standing empty.
+    sc, frames, _ = _handoff(truths=False)
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "track.csv"
+        r = export_centroid_track(fs.ArrayFrameSource(frames), path, n_frames=len(frames))
+        header, rows = _read_csv(path)
+    for c in TRUTH_COLUMNS:
+        assert c not in header, f"{c} written for a run with no truth"
+    assert len(rows) == len(frames)
+    col = {c: i for i, c in enumerate(header)}
+    tracked = [x for x in rows if x[col["locked"]] == "1"]
+    assert tracked and all(x[col["track_x_px"]] and x[col["track_y_px"]] for x in tracked)
+    # no truth means no error at all, not an error of zero
+    assert math.isnan(r["err_mean_px"]) and math.isnan(r["rmse_px"])
+
+
+def test_empty_source_is_refused_by_name_not_divided_by_zero():
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "track.csv"
+        try:
+            export_centroid_track(fs.ArrayFrameSource([]), path, n_frames=0)
+        except ValueError as e:
+            assert "at least one frame" in str(e), e
+        else:
+            raise AssertionError("an empty source was accepted")
+        assert not path.exists(), "a log was written for a run with no frames"
+
+
+def test_names_that_collide_get_their_own_files():
+    # "fog + poisson" and "fog poisson" reduce to one file name, and a scenario can be
+    # logged twice. Each run must keep its own file, or an earlier record points at data
+    # a later run wrote over it.
+    r = trace(_short(scenarios()[0]))
+    runs = [{**r, "scenario": "fog + poisson"}, {**r, "scenario": "fog poisson"},
+            {**r, "scenario": "fog + poisson"}]
+    with tempfile.TemporaryDirectory() as d:
+        jp, _ = write_performance_log(runs, d)
+        names = [x["per_frame_log"] for x in _strict(jp.read_text(encoding="utf-8"))["runs"]]
+        assert names == ["frames_fog-poisson.csv", "frames_fog-poisson-2.csv",
+                         "frames_fog-poisson-3.csv"], names
+        assert all((Path(d) / n).exists() for n in names)
+
+
+def test_plain_run_dicts_get_null_rmse_and_no_frame_log():
+    # lane B's GUI passes run()-shaped dicts with no rows: they must still write, and must
+    # say RMSE is unavailable rather than guessing one
+    with tempfile.TemporaryDirectory() as d:
+        jp, sp = write_performance_log([PASSING], d)
+        x = _strict(jp.read_text(encoding="utf-8"))["runs"][0]
+        assert x["rmse_tracking_error_px"] is None and x["per_frame_log"] is None
+        assert not list(Path(d).glob("frames_*.csv"))
+        assert "not written for this run" in sp.read_text(encoding="utf-8")
+
+
+def test_frame_series_lives_beside_the_summary_not_inside_it():
+    r = trace(_short(scenarios()[0]))
+    with tempfile.TemporaryDirectory() as d:
+        jp, sp = write_performance_log([r], d)
+        raw = jp.read_text(encoding="utf-8")
+        x = _strict(raw)["runs"][0]
+        assert x["per_frame_log"] == "frames_baseline-clear-circular.csv"
+        assert (Path(d) / x["per_frame_log"]).exists()
+        assert '"rows"' not in raw, "the per-frame series leaked into the summary JSON"
+        assert x["rmse_tracking_error_px"] == r["rmse_px"]
+        assert "RMSE tracking error" in sp.read_text(encoding="utf-8")
 
 
 def main():

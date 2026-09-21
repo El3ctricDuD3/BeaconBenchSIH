@@ -1,9 +1,11 @@
 """Automatic performance log for PS 26169.
 
-Writes two artefacts side by side at the end of a run:
+Writes two artefacts side by side at the end of a run, plus one per-frame CSV per run:
 
     performance_log.json      machine-readable, a superset of ISRO's named fields
     performance_summary.txt   human-readable, pass or fail visible without parsing JSON
+    frames_<scenario>.csv     one row per frame: the centroiding log both Benchmark bands
+                              name, referenced by filename from performance_log.json
 
 ISRO's problem statement names seven fields:
 
@@ -19,17 +21,28 @@ our code, and carrying units in the name. Three of them are not returned by
     processing time       frames / fps, exact because run() defines fps as n / t_compute
 
 Entry point for other lanes: `write_performance_log(results, outdir)`. Lane B's GUI can
-hand it a list of `core.fsoc_spike.run()` dicts and get both artefacts written.
+hand it a list of `core.fsoc_spike.run()` dicts and get both artefacts written. A result
+that also carries per-frame `rows`, as `trace()` returns, gets its CSV and its RMSE too; one
+without them gets neither, and says so with an explicit null rather than an invented value.
 
-stdlib only. numpy and Pillow are not needed here.
+Per-frame data needs `trace()`, because `run()` returns a summary only and `core/` is not
+this lane's to change. `trace()` drives the same classes in the same order, so its summary
+is `run()`'s exactly; `test_performance_log.py` proves that on every scenario.
+
+numpy for the percentile, so p95 is computed exactly as core computes it.
 """
 
 import argparse
+import csv
 import json
 import math
+import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -51,6 +64,30 @@ ISRO_REQUIRED_FIELDS = {
     "processing time": "processing_time_s",
 }
 
+# The per-frame CSV, column by column. Written into performance_log.json as well, so an
+# evaluator who opens the summary first learns what the CSV holds without reading this file.
+FRAME_COLUMNS = {
+    "frame": "frame index, from 0",
+    "time_s": "simulation time of the frame",
+    "locked": "1 when the tracker holds lock, 0 when it does not",
+    "snr": "detector signal-to-noise of this frame's centroid; empty when nothing was detected",
+    "centroid_x_px": "the detector's measured centroid; empty when nothing was detected",
+    "centroid_y_px": "the detector's measured centroid; empty when nothing was detected",
+    "track_x_px": "the position the tracker reports, which error is measured from; "
+                  "empty when not locked",
+    "track_y_px": "the position the tracker reports, which error is measured from; "
+                  "empty when not locked",
+    "truth_x_px": "ground truth; the column is omitted when the source has none",
+    "truth_y_px": "ground truth; the column is omitted when the source has none",
+    "error_px": "distance from track to truth on locked frames, the population the summary's "
+                "mean, p95, max and RMSE are computed over; the column is omitted when the "
+                "source has no truth",
+}
+# A supplied video has no ground truth, so on that path these three columns cannot be
+# computed. They are left out of the file entirely: a column of zeros would claim an error
+# of zero, and a column of blanks would look like a measurement that went missing.
+TRUTH_COLUMNS = ("truth_x_px", "truth_y_px", "error_px")
+
 
 def _finite(v):
     """The value, or None when JSON cannot represent it.
@@ -71,6 +108,164 @@ def _finite(v):
 def _show(v, spec, unit):
     """Format a measured value, or say it is unavailable rather than printing 'nan'."""
     return "unavailable" if _finite(v) is None else f"{v:{spec}} {unit}"
+
+
+def trace(sc, source=None, n_frames=None):
+    """`core.fsoc_spike.run()`, recording every frame as it goes.
+
+    Returns run()'s summary dict with two keys added: `rmse_px`, and `rows`, one dict per
+    frame. The loop is run()'s, call for call and in the same order, so the random streams
+    are consumed identically and every non-timing value is run()'s to the last bit. The one
+    call added, `source.truth()` on unlocked frames, reads state and draws no random number.
+
+    If core's loop changes, this copy must change with it. `test_trace_matches_core_run`
+    fails the moment the two disagree on any scenario, so the drift cannot go unnoticed.
+
+    `n_frames` overrides `sc.duration_s` for an external source whose length is a frame
+    count: `int(n / 30 * 30)` can land one frame short in floating point.
+    """
+    src = source if source is not None else fs.SceneFrameSource(sc)
+    det, trk, ctl = fs.Detector(), fs.Tracker(), fs.Controller()
+
+    pan = tilt = 0.0
+    n = n_frames if n_frames is not None else int(sc.duration_s * fs.FPS_NOMINAL)
+    if n <= 0:
+        # An empty video has nothing to track. Refuse it by name rather than divide by zero
+        # computing target loss, and rather than write a log with no frames in it.
+        raise ValueError(f"{sc.name}: need at least one frame to track, got {n}")
+    errs, rows = [], []
+    locked_frames = 0
+    acq_time = reacq_time = loss_started = None
+    was_locked = False
+    t_compute = 0.0
+
+    for i in range(n):
+        t = i * fs.DT
+        img = src.frame(t, pan, tilt)
+
+        t0 = time.perf_counter()
+        pred = trk.pos if trk.locked else None
+        d = det.detect(img, predict=pred)
+        z = (d[0], d[1]) if d else None
+        snr = d[2] if d else 0.0
+        trk.step(z, snr)
+        t_compute += time.perf_counter() - t0
+
+        if trk.locked and acq_time is None:
+            acq_time = t
+        if was_locked and not trk.locked:
+            loss_started = t
+        if (not was_locked) and trk.locked and loss_started is not None and reacq_time is None:
+            reacq_time = t - loss_started
+        was_locked = trk.locked
+
+        # Captured before the controller moves the camera, which is when run() measures
+        # error, so the track, the centroid and the truth all belong to this frame.
+        gt = src.truth(t)
+        track = (float(trk.pos[0]), float(trk.pos[1])) if trk.locked else None
+        err = None
+        if trk.locked:
+            locked_frames += 1
+            if gt is not None:
+                err = math.hypot(track[0] - gt[0], track[1] - gt[1])
+                errs.append(err)
+        rows.append({"frame": i, "time_s": t, "locked": trk.locked,
+                     "snr": float(d[2]) if d else None,
+                     "centroid": (float(d[0]), float(d[1])) if d else None,
+                     "track": track,
+                     "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
+                     "error_px": err})
+
+        if trk.locked and src.steerable:
+            ex = trk.pos[0] - fs.W / 2.0
+            ey = trk.pos[1] - fs.H / 2.0
+            dpan, dtilt = ctl.update(ex, ey)
+            new_pan = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, pan + dpan))
+            new_tilt = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, tilt + dtilt))
+            dpan, dtilt = new_pan - pan, new_tilt - tilt
+            pan, tilt = new_pan, new_tilt
+            trk.ego_shift(dpan, dtilt)
+
+    if errs:
+        e = np.array(errs)
+        mean, mx, p95 = float(np.nanmean(e)), float(np.nanmax(e)), float(np.nanpercentile(e, 95))
+        # Over the same population as the mean, so mean <= RMSE <= max always holds.
+        rmse = float(np.sqrt(np.mean(np.square(e))))
+    else:
+        # Nothing was measured: a truth-free source, or a run that never locked. run() reaches
+        # the same NaN through nanmean of an all-NaN array and warns three times on the way;
+        # on the video path that would be every run, so the NaN is set directly instead.
+        mean = mx = p95 = rmse = float("nan")
+    fps = n / t_compute if t_compute > 0 else float("inf")
+    return {
+        "scenario": sc.name,
+        "frames": n,
+        "acq_s": acq_time,
+        "reacq_s": reacq_time,
+        "err_mean_px": mean,
+        "err_max_px": mx,
+        "err_p95_px": p95,
+        "loss_pct": 100.0 * (1.0 - locked_frames / n),
+        "fps": fps,
+        "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),
+        "rmse_px": rmse,
+        "rows": rows,
+    }
+
+
+def _cell(v):
+    """One CSV cell. Floats at full precision, so the summary recomputes from the file."""
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    return repr(v) if isinstance(v, float) else str(v)
+
+
+def write_frame_log(result, path):
+    """Write one CSV row per frame from a `trace()` result. Returns the path.
+
+    The truth and error columns are written only when the run had a ground truth on at least
+    one frame. On a truth-free run, such as ISRO's supplied video, they are not in the file
+    at all: nothing is filled in, and nothing is zero.
+    """
+    rows = result["rows"]
+    has_truth = any(r["truth"] is not None for r in rows)
+    cols = [c for c in FRAME_COLUMNS if has_truth or c not in TRUTH_COLUMNS]
+
+    def values(r):
+        c, k, g = r["centroid"], r["track"], r["truth"]
+        return {"frame": r["frame"], "time_s": round(r["time_s"], 6), "locked": r["locked"],
+                "snr": r["snr"],
+                "centroid_x_px": c and c[0], "centroid_y_px": c and c[1],
+                "track_x_px": k and k[0], "track_y_px": k and k[1],
+                "truth_x_px": g and g[0], "truth_y_px": g and g[1],
+                "error_px": r["error_px"]}
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        for r in rows:
+            v = values(r)
+            w.writerow([_cell(v[col]) for col in cols])
+    return path
+
+
+def export_centroid_track(source, path, n_frames, name="external video"):
+    """Benchmark Performance-2: track over an external frame source and write the centroid
+    track, frame by frame, in the per-frame CSV schema. Returns the `trace()` result.
+
+    A supplied video has no ground truth, so the software cannot measure its own error on
+    it. It can only say where it found the beacon, frame by frame, for ISRO to compare with
+    the values they hold. When `source.truth()` returns None, which `ArrayFrameSource` does
+    when built without truths, the file carries the centroid and track columns and leaves
+    truth and error out entirely.
+    """
+    r = trace(fs.Scenario(name), source=source, n_frames=n_frames)
+    write_frame_log(r, path)
+    return r
 
 
 def _targets(r):
@@ -144,6 +339,10 @@ def record(r):
         "frames": frames,
         "reacquisition_time_s": _finite(r["reacq_s"]),
         "p95_tracking_error_px": _finite(r["err_p95_px"]),
+        # Benchmark Performance-2 names RMSE. It needs the per-frame errors, which only a
+        # trace() result carries; a bare run() dict gets null, not an estimate.
+        "rmse_tracking_error_px": _finite(r.get("rmse_px")),
+        "per_frame_log": r.get("per_frame_log"),
         "target_loss_pct": _finite(r["loss_pct"]),
         "controller_saturation_pct": _finite(r["sat_pct"]),
         "mean_tracking_error_mrad": _finite(r["err_mean_px"] * fs.URAD_PER_PX / 1000.0),
@@ -176,6 +375,7 @@ def build_log(results):
         },
         "targets": fs.TARGETS,
         "target_in_angle": {"tracking_error_10px_mrad": round(10 * fs.URAD_PER_PX / 1000, 3)},
+        "per_frame_log_columns": FRAME_COLUMNS,
         "scenarios_meeting_all_targets": f"{passing}/{len(runs)}",
         "runs": runs,
     }
@@ -214,6 +414,8 @@ def _summary_block(x):
         "",
         "  supporting",
         f"    p95 tracking error       {_show(x['p95_tracking_error_px'], '.2f', 'px')}",
+        f"    RMSE tracking error      {_show(x.get('rmse_tracking_error_px'), '.2f', 'px')}",
+        f"    per-frame log            {x.get('per_frame_log') or 'not written for this run'}",
         f"    re-acquisition time      "
         + ("no dropout" if reacq is None else _show(reacq, ".2f", "s")),
         f"    controller saturation    {_show(x['controller_saturation_pct'], '.2f', '%')}",
@@ -269,15 +471,39 @@ def summarise(log):
     return "\n".join(head + body)
 
 
+def _frame_log_name(scenario, taken=()):
+    """frames_<scenario>.csv, stable per scenario so a re-run replaces its own file.
+
+    Different names can reduce to the same file, "fog + poisson" and "fog poisson" both to
+    frames_fog-poisson.csv, and one scenario can be logged twice. A later run must not
+    overwrite an earlier one's file, or the earlier run's JSON record would point at data
+    that is not its own, so a name already `taken` in this write gets -2, -3 and so on.
+    """
+    stem = "frames_" + re.sub(r"[^a-z0-9]+", "-", scenario.lower()).strip("-")
+    name, k = stem + ".csv", 2
+    while name in taken:
+        name, k = f"{stem}-{k}.csv", k + 1
+    return name
+
+
 def write_performance_log(results, outdir=None):
     """Entry point. Write both artefacts from a list of `core.fsoc_spike.run()` dicts.
 
     Lane B: call this from the GUI with the runs you have; it needs nothing else.
+    Results from `trace()` also get a per-frame CSV each, named in the JSON; the per-frame
+    series is kept out of the JSON itself so the summary stays readable.
     Returns (json_path, summary_path).
     """
     outdir = Path(outdir) if outdir else DEFAULT_OUTDIR
     outdir.mkdir(parents=True, exist_ok=True)
-    log = build_log(results)
+    named, taken = [], set()
+    for r in results:
+        if r.get("rows"):
+            name = _frame_log_name(r["scenario"], taken)
+            taken.add(name)
+            r = {**r, "per_frame_log": write_frame_log(r, outdir / name).name}
+        named.append(r)
+    log = build_log(named)
     jp, sp = outdir / "performance_log.json", outdir / "performance_summary.txt"
     # allow_nan=False makes this raise rather than emit NaN or Infinity, which are not valid
     # JSON. record() already converts them to null, so this is the backstop that keeps a
@@ -324,7 +550,7 @@ def main(argv=None):
     results = []
     for sc in todo:
         print(f"running {sc.name} ...", flush=True)
-        results.append(fs.run(sc))
+        results.append(trace(sc))
 
     # the external frame source path, Benchmark Performance-2, 30% of the marks
     if not a.only:
@@ -337,7 +563,7 @@ def main(argv=None):
             t = i * fs.DT
             frames.append(gen.frame(t, 0.0, 0.0))
             truths.append(gen.truth(t))
-        results.append(fs.run(sc, source=fs.ArrayFrameSource(frames, truths)))
+        results.append(trace(sc, source=fs.ArrayFrameSource(frames, truths)))
 
     jp, sp = write_performance_log(results, a.outdir)
     print(f"\nwrote {jp}")
