@@ -110,6 +110,25 @@ def test_an_unknown_field_is_refused_by_name():
     _expect(d, "unknown field(s) in target: target_colour", "an invented field")
 
 
+def test_our_own_knobs_may_be_left_out_but_the_annexure_s_may_not():
+    """A hand-written file should not have to take a position on our rendering choices."""
+    from core.scenario_io import OPTIONAL_WITH_DEFAULT
+
+    for (section, key), default in OPTIONAL_WITH_DEFAULT.items():
+        d = to_dict(fs.scenarios()[0])
+        del d[section][key]
+        sc = from_dict(d, source="test.json")
+        attr = next(a for s_, k, a, *_ in FIELDS if (s_, k) == (section, key))
+        assert getattr(sc, attr) == default, (section, key, getattr(sc, attr))
+        print(f"        {section}.{key} may be omitted, defaults to {default!r}")
+
+    # and an annexure parameter still may not be
+    d = to_dict(fs.scenarios()[0])
+    del d["disturbances"]["noise_std_dev"]
+    _expect(d, "missing required field(s): disturbances.noise_std_dev",
+            "an annexure parameter left out")
+
+
 def test_a_missing_field_is_refused_by_name():
     d = to_dict(fs.scenarios()[0])
     del d["camera"]["max_pan_tilt_speed_deg_s"]

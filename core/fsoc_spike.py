@@ -46,6 +46,18 @@ GIMBAL_LIMIT_DEG = 2.5              # travel limit; scene spans about +/-1.6 deg
 #: the same list beacon_truth() implements, rather than a copy of it.
 MOTIONS = ("straight", "circular", "figure8", "random")
 
+#: The annexure's optional extras: "Optional: Spiral, Sinusoidal, User-defined". Kept in
+#: their own tuple so the distinction between what is required and what is upside survives
+#: in the code, and so a scenario file can say which it is using.
+OPTIONAL_MOTIONS = ("spiral", "sinusoidal")
+ALL_MOTIONS = MOTIONS + OPTIONAL_MOTIONS
+
+#: Target shapes. "Target Shape: User-defined. Remarks: Default Square."
+#: The Gaussian stays the shape our own published results use, because a beacon at this
+#: sensor scale is a point source and that is the physically correct model; the report
+#: argues it. Square exists because the parameter table lists it and an evaluator may ask.
+SHAPES = ("gaussian", "square")
+
 ATMOSPHERE = {
     # name: (contrast_gain, brightness_offset, extra_blur_sigma_px)
     "clear":    (1.00, 0.0, 0.8),
@@ -99,6 +111,17 @@ class Scenario:
     # team will be given few scenarios" and editing Python in front of an evaluator is
     # not an answer.
     target_shape: str = "gaussian"          # annexure default is Square; TASK-A7 adds it
+    # How a square is scaled against the Gaussian of the same size.
+    #
+    # False, the default, gives both the same PEAK brightness. That is the obvious
+    # comparison and it is not a fair one: a square of side s integrates to s^2 times its
+    # amplitude while a Gaussian integrates to 2*pi*sigma^2 times its peak, so at equal
+    # peak a 10 px square carries about 2.5 times the total signal. Any accuracy
+    # difference measured that way is partly a signal-level difference, not a shape one.
+    #
+    # True matches the integrated signal instead, which is the physical comparison: a
+    # beacon has a fixed output and spreading it differently does not create photons.
+    target_flux_match: bool = False
     fov_x_deg: float = FOV_X_DEG            # "Camera FOV: User-defined", default 4x3 deg
     width: int = W                          # sensor columns
     height: int = H                         # sensor rows
@@ -124,6 +147,17 @@ def beacon_truth(t, motion, rng_state):
     if motion == "figure8":
         w = 2 * math.pi / 14.0
         return (amp * math.sin(w * t), 0.7 * amp * math.sin(2 * w * t))
+    if motion == "spiral":
+        # Radius breathes 0 -> 1.2 -> 0 over 16 s while the bearing turns every 5 s. A
+        # spiral that reset its radius would put a jump in the truth, and a jump is a
+        # discontinuity the tracker would be unfairly punished for rather than a motion.
+        r = 0.6 * amp * (1.0 - math.cos(2 * math.pi * t / 16.0))
+        w = 2 * math.pi / 5.0
+        return (r * math.cos(w * t), 0.7 * r * math.sin(w * t))
+    if motion == "sinusoidal":
+        # A linear sweep in azimuth with a real oscillation in elevation. Distinct from
+        # "straight", whose elevation term is nearly flat at 0.35*sin(0.05t).
+        return (-1.5 + 0.15 * t, 0.9 * math.sin(2 * math.pi * t / 6.0))
     if motion == "random":
         # smooth random walk, deterministic in t via the supplied state
         az, el = rng_state["az"], rng_state["el"]
@@ -134,7 +168,28 @@ def beacon_truth(t, motion, rng_state):
         el = max(-1.1, min(1.1, el + rng_state["vel"]))
         rng_state["az"], rng_state["el"] = az, el
         return (az, el)
-    raise ValueError(f"motion must be one of {', '.join(MOTIONS)}, got {motion!r}")
+    raise ValueError(f"motion must be one of {', '.join(ALL_MOTIONS)}, got {motion!r}")
+
+
+def _blurred_edge_profile(lo, hi, centre, half_width, sigma):
+    """One axis of a uniform square seen through a blur, sampled at pixel centres.
+
+    A square convolved with a Gaussian has a closed form, so there is no supersampling
+    and no aliasing to argue about:
+
+        f(x) = 1/2 [ erf((x - c + w) / (sigma*sqrt2)) - erf((x - c - w) / (sigma*sqrt2)) ]
+
+    for a square of half-width w centred at c. It is separable in x and y, so a 20 px
+    square costs about 40 `erf` calls per axis rather than an area of them, and the edge
+    pixels come out at intermediate values. That is what lets a sub-pixel position move
+    the centroid: a hard-edged square snapping to integer pixels would quantise the
+    centroid and make the tracker look worse than it is, which would not be a fair test.
+    """
+    k = 1.0 / (sigma * math.sqrt(2.0))
+    return np.array(
+        [0.5 * (math.erf((i - centre + half_width) * k)
+                - math.erf((i - centre - half_width) * k))
+         for i in range(lo, hi)], dtype=np.float32)
 
 
 # ----------------------------------------------------------------------------
@@ -245,6 +300,15 @@ class SceneFrameSource(FrameSource):
         gain, offset, blur = ATMOSPHERE[sc.atmosphere]
         sigma = max(0.7, sc.spot_px / 4.0) + blur
 
+        # How far from the centre a target still contributes, and therefore how big a
+        # window to render it in. The Gaussian branch computes exactly `6 * sigma` as it
+        # always did, so the eleven are untouched. A square reaches its own half-width
+        # plus the blur that softens its edge.
+        square = sc.target_shape == "square"
+        edge_sigma = max(0.5, blur)     # a blur of 0 would give a hard edge and alias
+        half_px = sc.spot_px / 2.0
+        reach = (half_px + 6.0 * edge_sigma) if square else 6 * sigma
+
         img = np.full((self._h, self._w), 18.0, dtype=np.float32)   # sky background
         # the atmosphere keeps evolving whether or not the beacon is rendered this frame,
         # so advance the scintillation state before the occlusion test, not inside it
@@ -256,17 +320,27 @@ class SceneFrameSource(FrameSource):
             # Distractors are identical in brightness and size: a dimmer one would make the
             # identity test easy and therefore meaningless.
             for (tx_px, ty_px) in self._all_truth_px:
-                x0 = int(max(0, tx_px - 6 * sigma))
-                x1 = int(min(self._w, tx_px + 6 * sigma + 1))
-                y0 = int(max(0, ty_px - 6 * sigma))
-                y1 = int(min(self._h, ty_px + 6 * sigma + 1))
+                x0 = int(max(0, tx_px - reach))
+                x1 = int(min(self._w, tx_px + reach + 1))
+                y0 = int(max(0, ty_px - reach))
+                y1 = int(min(self._h, ty_px + reach + 1))
                 if x1 <= x0 or y1 <= y0:
                     continue
-                sx = self._xx[y0:y1, x0:x1] - tx_px
-                sy = self._yy[y0:y1, x0:x1] - ty_px
                 peak = 210.0 * scint
-                img[y0:y1, x0:x1] += peak * np.exp(-(sx * sx + sy * sy)
-                                                   / (2 * sigma * sigma))
+                if square:
+                    if sc.target_flux_match:
+                        # Integrated signal equal to the Gaussian of the same size:
+                        #   gaussian  = peak * 2*pi*sigma^2
+                        #   square    = amplitude * side^2
+                        peak *= (2.0 * math.pi * sigma * sigma) / (sc.spot_px ** 2)
+                    fx = _blurred_edge_profile(x0, x1, tx_px, half_px, edge_sigma)
+                    fy = _blurred_edge_profile(y0, y1, ty_px, half_px, edge_sigma)
+                    img[y0:y1, x0:x1] += peak * np.outer(fy, fx)
+                else:
+                    sx = self._xx[y0:y1, x0:x1] - tx_px
+                    sy = self._yy[y0:y1, x0:x1] - ty_px
+                    img[y0:y1, x0:x1] += peak * np.exp(-(sx * sx + sy * sy)
+                                                       / (2 * sigma * sigma))
 
         # atmosphere: contrast and brightness, per the annexure description
         img = img * gain + offset
@@ -328,9 +402,18 @@ class Detector:
     to a region of interest around the prediction, which is what stops a
     salt-and-pepper spike at the frame edge from capturing the track."""
 
-    def __init__(self, k=6.0, win=9):
+    def __init__(self, k=6.0, win=9, flat_top=False):
         self.k = k
         self.win = win
+        # A point source has one brightest pixel and `argmax` finds it. A uniform square
+        # has a plateau of equally bright pixels, and `argmax` returns the first of them,
+        # which is a corner. The centroid window then sits off-centre over the target and
+        # truncates it asymmetrically, which biases the answer: measured at -2.29 px in
+        # both axes on a 20 x 20 square, the top of the annexure's size range.
+        #
+        # Off by default, so the Gaussian path this project publishes is untouched by
+        # construction rather than by argument. run() turns it on for a square target.
+        self.flat_top = flat_top
 
     def detect(self, img, predict=None, roi=70):
         f = img.astype(np.float32)
@@ -368,6 +451,21 @@ class Detector:
             return None
 
         w = self.win
+        if self.flat_top:
+            # Re-centre on the middle of the bright region rather than its first pixel,
+            # and widen the window to cover the whole of it. Both are measured from the
+            # image, so nothing has to be told the target's size.
+            pad = 3 * self.win
+            by0, by1 = max(0, iy - pad), min(fh, iy + pad + 1)
+            bx0, bx1 = max(0, ix - pad), min(fw, ix + pad + 1)
+            box = sm[by0:by1, bx0:bx1]
+            strong = box >= med + 0.5 * (float(sm[iy, ix]) - med)
+            ys, xs = np.nonzero(strong)
+            if ys.size:
+                iy = int(round(float(ys.mean()))) + by0
+                ix = int(round(float(xs.mean()))) + bx0
+                half = max(int(ys.max() - ys.min()), int(xs.max() - xs.min())) // 2
+                w = max(w, half + 3)
         y0, y1 = max(0, iy - w), min(fh, iy + w + 1)
         x0, x1 = max(0, ix - w), min(fw, ix + w + 1)
         patch = sm[y0:y1, x0:x1] - med
@@ -527,7 +625,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False):
     src_n = getattr(src, "n_frames", None)
     dt = 1.0 / float(src_fps) if src_fps else DT
 
-    det = Detector()
+    det = Detector(flat_top=(sc.target_shape == "square"))
     trk = Tracker(dt=dt, deg_per_px=sc.deg_per_px)
     ctl = Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
 

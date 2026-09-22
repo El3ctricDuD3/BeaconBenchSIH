@@ -30,11 +30,8 @@ import json
 import sys
 from pathlib import Path
 
-from .fsoc_spike import (ATMOSPHERE, FPS_NOMINAL, MOTIONS, TARGETS, Scenario, run,
-                         scenarios)
-
-#: Target shapes. Only the Gaussian exists today; TASK-A7 adds the annexure's square.
-SHAPES = ("gaussian",)
+from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, FPS_NOMINAL, OPTIONAL_MOTIONS, SHAPES,
+                         TARGETS, Scenario, run, scenarios)
 
 FORMAT_VERSION = 1
 
@@ -53,10 +50,14 @@ class ScenarioFileError(ValueError):
 # validation and conversion.
 # ----------------------------------------------------------------------------
 FIELDS = [
-    ("target", "motion", "motion", "choice", MOTIONS,
-     'Motion: "Selectable, at least four: Straight Line, Circular, Figure of 8, Random"'),
+    ("target", "motion", "motion", "choice", ALL_MOTIONS,
+     'Motion: "Selectable, at least four: Straight Line, Circular, Figure of 8, Random. '
+     'Optional: Spiral, Sinusoidal, User-defined"'),
     ("target", "shape", "target_shape", "choice", SHAPES,
-     'Target Shape: "User-defined. Default Square" (square arrives with TASK-A7)'),
+     'Target Shape: "User-defined. Remarks: Default Square"'),
+    ("target", "match_gaussian_flux", "target_flux_match", "bool", None,
+     "Ours, not the annexure's. Square only: carry the same total signal as the "
+     "Gaussian of this size rather than the same peak. See the Scenario docstring."),
     ("target", "size_px", "spot_px", "float", (5.0, 20.0),
      'Target Size: "5-20 x 5-20 pixels (user-defined). Default 10 x 10"'),
     ("target", "number_of_targets", "n_targets", "int", (1, 8),
@@ -99,6 +100,16 @@ FIELDS = [
 ]
 
 SECTIONS = ("target", "disturbances", "camera", "run")
+
+# Fields a hand-written file may leave out, with the value used when it does.
+#
+# Everything the annexure's parameter table names stays REQUIRED, because a scenario that
+# silently defaults the noise level or the field of view is not the scenario anybody
+# described. This is only for knobs that are ours: an evaluator writing a file should not
+# have to take a position on how we scale a square against a Gaussian.
+OPTIONAL_WITH_DEFAULT = {
+    ("target", "match_gaussian_flux"): False,
+}
 
 
 def _fail(msg):
@@ -188,7 +199,10 @@ def from_dict(d, source="<dict>"):
     for section, key, attr, kind, limit, note in FIELDS:
         body = d.get(section, {})
         if key not in body:
-            missing.append(f"{section}.{key}")
+            if (section, key) in OPTIONAL_WITH_DEFAULT:
+                kwargs[attr] = OPTIONAL_WITH_DEFAULT[(section, key)]
+            else:
+                missing.append(f"{section}.{key}")
             continue
         kwargs[attr] = _check_one(section, key, attr, kind, limit, note, body[key])
     if missing:
@@ -200,15 +214,34 @@ def from_dict(d, source="<dict>"):
     return sc
 
 
-#: Angular half-amplitude of the beacon trajectories in `beacon_truth()`, degrees.
-#: Straight line runs from -1.5 deg, the random walk is clamped to 1.6 by 1.1, and the
-#: circular and figure-of-eight paths reach 1.2 by 0.84.
-TRAJECTORY_HALF_AMPLITUDE_DEG = {
-    "straight": (1.5, 0.35),
+#: Angular half-amplitude reached by each trajectory in `beacon_truth()`, in degrees.
+#: Fixed for the closed trajectories; computed for the two that sweep.
+_FIXED_HALF_AMPLITUDE_DEG = {
     "circular": (1.2, 0.84),
     "figure8": (1.2, 0.84),
     "random": (1.6, 1.1),
+    "spiral": (1.44, 1.01),
 }
+
+#: Elevation amplitude of the two motions whose azimuth is a linear sweep.
+_SWEEP_ELEVATION_DEG = {"straight": 0.35, "sinusoidal": 0.9}
+
+
+def trajectory_half_amplitude(sc: Scenario):
+    """How far from boresight this scenario's trajectory actually goes.
+
+    `straight` and `sinusoidal` sweep azimuth linearly, `-1.5 + 0.15 t`, so how far they
+    reach depends on how long the run is: 1.5 deg at the default 20 s, 3.0 deg at 40 s.
+    A fixed number here was right for the eleven and wrong for anything longer, which
+    would have silently withheld the field-of-view warning from exactly the long scenario
+    that most needed it.
+    """
+    if sc.motion in _FIXED_HALF_AMPLITUDE_DEG:
+        return _FIXED_HALF_AMPLITUDE_DEG[sc.motion]
+    if sc.motion in _SWEEP_ELEVATION_DEG:
+        reach = max(1.5, abs(-1.5 + 0.15 * sc.duration_s))
+        return (reach, _SWEEP_ELEVATION_DEG[sc.motion])
+    return (0.0, 0.0)
 
 
 def geometry_warnings(sc: Scenario):
@@ -231,7 +264,7 @@ def geometry_warnings(sc: Scenario):
     for. An evaluator who asks for it should get it, with the consequence stated.
     """
     out = []
-    amp_x, amp_y = TRAJECTORY_HALF_AMPLITUDE_DEG.get(sc.motion, (0.0, 0.0))
+    amp_x, amp_y = trajectory_half_amplitude(sc)
     half_x = sc.fov_x_deg / 2.0
     half_y = sc.fov_x_deg / 2.0 * sc.height / sc.width
     if amp_x > half_x or amp_y > half_y:
@@ -319,7 +352,10 @@ def main(argv=None):
         return 1 if bad else 0
 
     sc = load(args.run)
+    optional = " (an optional motion, not one of the mandatory four)"         if is_optional_motion(sc.motion) else ""
     print(f"loaded {sc.name} from {args.run}")
+    print(f"  motion {sc.motion}{optional}, target {sc.target_shape} "
+          f"{sc.spot_px:g} px, sensor {sc.width}x{sc.height} over {sc.fov_x_deg:g} deg")
     for w in geometry_warnings(sc):
         print(f"  WARNING: {w}")
     r = run(sc)
