@@ -1,9 +1,59 @@
 # TASK-B5: the demo frame rate, then video input and a bundled decoder
 
-Lane B. Two parts. **Part 1 is unblocked now. Part 2 needs TASK-A5 merged**, which builds the
-`.mp4` reader in `core/`. Start part 1 and check whether A5 has landed before part 2.
-
-Roughly half a day for part 1, half a day for part 2.
+> ## STOP. READ THIS BOX FIRST. Updated 2026-09-22.
+>
+> **This task is almost finished. Do not start it from the beginning, and do not create a
+> new branch.** Both parts are built and pushed. Everything below this box is the original
+> brief, kept because it explains *why* each requirement exists, not because the work is
+> outstanding.
+>
+> ### Where the work is
+>
+> Branch `lane-b/demo-frame-rate`, pull request **#16**, currently a **draft**. CI is green:
+> `verify` and `turbulence` both pass. Continue on that branch.
+>
+> ```
+> git checkout lane-b/demo-frame-rate
+> git pull
+> git merge origin/main        # if main has moved; keep to gui/ and packaging/
+> ```
+>
+> ### What is already done, and must not be redone
+>
+> | | |
+> |---|---|
+> | Part 1, display cadence | **done.** Persistent Tk image, independent latest-frame display schedule. Median display FPS 22.70 to 29.65 under matched verifier load; processing throughput did not fall, 47.08 to 50.40 |
+> | Part 2, `.mp4` in the GUI | **done.** File dialog, tracking loop, aspect-preserving overlays, reset and reopen |
+> | Decoder bundled into the executable | **done.** 58,156,460 bytes. Verified on a clean environment with no `av`, no NumPy, no Pillow, and ffmpeg absent from the tested PATH |
+> | Pointing controls disabled on a recording | **done** |
+> | Error shown as unavailable, never 0.00 | **done** |
+> | Centroid export reachable without a terminal | **done.** 600 of 600 rows |
+> | Decoder tests | **done.** 1280x720 with a centroid past x=640, 25 fps, 30000/1001 fps, core parity |
+>
+> ### The ONLY thing left to do
+>
+> **One measurement.** The evidence table in the pull request has a row reading `Foreground
+> browser + real video call | Pending`. Fill it in:
+>
+> 1. Open a browser and start a real video call on this machine.
+> 2. Run the packaged executable in the foreground against the simulator, 600 frames.
+> 3. Record display FPS and processing FPS from the same run.
+> 4. Add the row to `gui/B5-EVIDENCE.md` and to the pull request body, replacing the word
+>    `Pending`.
+>
+> **Report whatever it measures.** A known 17 FPS that is explained beats an unexplained
+> stutter in a room. Do not tune anything to improve this number, and do not omit the row if
+> it is unflattering: the scored Processing Speed target is a different number and passes
+> regardless. If a real video call genuinely cannot be arranged, say so in one line and state
+> exactly what load you used instead; do not describe a substitute as a video call.
+>
+> ### Then finish
+>
+> 5. `python verify.py --lane b` must still end in `RESULT: PASS`.
+> 6. `gh pr ready 16` to take it out of draft.
+> 7. Report the pull request URL and stop. Nilay merges.
+>
+> Roughly 30 minutes. This is the last task in lane B.
 
 ---
 
