@@ -1,5 +1,9 @@
 # The board
 
+**Before this file, read [SUBMISSION-CHECKLIST.md](SUBMISSION-CHECKLIST.md).** This board
+tracks engineering and every task on it is merged or in review. The 30 September cutoff is
+a portal form, not a build, and the checklist tracks that instead.
+
 One task at a time, in order, per lane. Each task file states its goal, its definition of
 done, and the exact evidence its pull request must carry. To start any of them, the whole
 prompt is:
