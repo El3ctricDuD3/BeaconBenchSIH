@@ -27,16 +27,18 @@ well it does it, see [the technical report](technical-report.md).
 | | |
 |---|---|
 | Python | 3.9 or later. Verified on 3.13 in CI and 3.14.6 locally |
-| Packages | NumPy and Pillow. Nothing else. The graphical interface also needs `tkinter`, which ships with Python |
-| Disk | under 50 MB including the virtual environment |
+| Packages | NumPy and Pillow for everything except reading a video. A supplied `.mp4` also needs PyAV (`av`). The graphical interface needs `tkinter`, which ships with Python |
+| Disk | under 50 MB including the virtual environment; PyAV adds about 70 MB |
 | Network | none, at runtime |
 | GPU | none |
 | Dataset | none. Every scene is generated |
 
 The dependency list is deliberately this short, and `verify.py` enforces it: a run fails if
-any module outside NumPy, Pillow, `tkinter` and the standard library is imported by shipped
-code. Matplotlib is permitted inside a guarded block in `core/acquisition_cdf.py` for drawing
-a chart, and that script runs without it.
+any module outside NumPy, Pillow, `av`, `tkinter` and the standard library is imported by
+shipped code, with one exception. Matplotlib may be imported inside a guarded block in
+`core/acquisition_cdf.py` to draw a chart, and that script runs without it. `av` is imported
+inside one function in `core/video_io.py`, so only video input needs it installed. What holds
+without exception: no GPU, no cloud, no network, no external dataset, no downloaded model.
 
 Windows, Linux and macOS all work. The eleven scenarios produce identical values on Windows
 and Linux to the last decimal.
@@ -84,6 +86,16 @@ sudo apt install python3-tk
 
 Nothing outside section 5 needs it, so skip this if you are only running the command line.
 
+Reading a supplied `.mp4`, which Benchmark Performance-2 needs, also needs the PyAV decoder. It
+ships its own build of ffmpeg, so nothing else has to be installed on the machine:
+
+```bash
+python -m pip install av
+```
+
+Two things need it: *Tracking a supplied video* in section 3, and `core/video_roundtrip.py`.
+Everything else runs without it.
+
 **5. Confirm it works.**
 
 ```bash
@@ -128,6 +140,11 @@ exactly across that version change. **A fresh install reproduces the published n
 merely runs.** That is the property the determinism argument in the technical report depends
 on, and it had not previously been tested against a different NumPy build.
 
+**The `av` step was not part of either run.** Its size and behaviour come from lane A's
+measurement under TASK-A5, PyAV 18.1.0 on Windows x86_64 with Python 3.13.5. The video command
+in section 3 was checked here only without the decoder, where it stops with the message
+section 7 quotes and writes nothing.
+
 ---
 
 ## 3. Running the software
@@ -158,13 +175,35 @@ machine-readable log and a human-readable summary.
 python reporting/performance_log.py
 ```
 
-Writes `reporting/out/performance_log.json` and `reporting/out/performance_summary.txt`.
-Section 6 explains how to read them. To run a single scenario instead of all twelve:
+Writes `reporting/out/performance_log.json` and `reporting/out/performance_summary.txt`,
+plus one `frames_<scenario>.csv` per scenario, the per-frame centroiding log. Section 6 explains
+how to read all three. To run a single scenario instead of all twelve:
 
 ```bash
 python reporting/performance_log.py --only worst
 python reporting/performance_log.py --outdir some/other/directory
 ```
+
+### Tracking a supplied video
+
+Benchmark Performance-2 supplies `.mp4` files. This tracks one and writes its centroid track:
+
+```bash
+python reporting/performance_log.py --video path/to/file.mp4
+```
+
+It first prints what it read from the file — resolution, frame rate and frame count — then
+tracks every frame and writes `reporting/out/frames_<file>.csv`. Frame rate and length are read
+from the file rather than assumed to be 30 fps, so a 25 fps file reports correct times.
+
+**A recording carries no ground truth, so the software cannot compute its own error on it.** The
+CSV has the centroid, the tracked position, lock state and SNR for every frame and **no truth or
+error columns**; the comparison against true positions is made by whoever holds them. For the
+same reason no pass-or-fail summary is written. Section 6.5 describes the columns.
+
+The pointing loop stays open, because a recording cannot be steered. If the file is not
+640 x 480, positions are in the file's own pixels and the printed header says so. Without the
+decoder the command stops with one sentence saying how to install it, and writes nothing.
 
 ### The other experiments
 
@@ -180,13 +219,16 @@ python scintillation_run.py      # four Rytov variances against two coherence ti
 python multi_target_run.py       # a designated beacon beside one identical distractor
 python ai_scorer.py              # classical versus learned scorer across all scenarios
 python wide_fov_acquisition.py   # search at a wide field, then hand over to the tracking field
-python acquisition_cdf.py        # 500 random spawns on the full screen. Slow
+python acquisition_cdf.py        # 500 random spawns on the full screen. Hours, not minutes
+python video_roundtrip.py        # the BP-2 scenario through H.264 and back. Needs av
 python make_evidence.py          # evidence_panels.png and a performance log
 ```
 
-**Three of them only print.** `atmosphere_scales.py`, `test_finite_screen.py` and
+**Four of them only print.** `atmosphere_scales.py`, `test_finite_screen.py` and
 `tune_subharmonics.py` write no file; their output is captured into `docs/sources/` when the
-technical report needs to cite it. The other six write into `core/` beside themselves:
+technical report needs to cite it. `video_roundtrip.py` encodes its test videos into a
+temporary directory and deletes them unless given `--keep`. The other six write into `core/`
+beside themselves:
 
 | Script | Writes |
 |---|---|
@@ -347,8 +389,11 @@ regenerate it.
 | | `--enforce-fps` | Fail on the floor instead of warning. CI passes this |
 | | `--base REF` | Git ref to diff against for the lane check. Default `origin/main` |
 | | `--update-baseline` | Rewrite the committed baseline. Lane A only, and deliberately |
-| `reporting/performance_log.py` | `--outdir DIR` | Where to write both artefacts |
+| `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary and the per-frame CSVs |
 | | `--only TEXT` | Run only scenarios whose name contains this |
+| | `--video FILE` | Track a supplied `.mp4` and write its centroid track instead of running the scenarios. Needs `av` |
+| `core/video_roundtrip.py` | `--crf N [N ...]` | H.264 quality settings to measure, lower is better. Default 18 23 28 |
+| | `--out DIR`, `--keep` | Where the encoded files go, and keep them instead of deleting them |
 | `docs/page_count.py` | `--min N`, `--max N` | Acceptable page range. Default 10 and 15 |
 | | `--no-pdf` | Count pages without writing the PDF |
 | `docs/check_provenance.py` | `--self-test` | Run the checker's own regression tests |
@@ -444,7 +489,8 @@ It runs the in-field-of-view, single-target classical tracking simulation. It is
 full-screen acquisition experiment, the learned scorer or the external video path, and it does
 not present its own in-field acquisition latency as a full-screen acquisition result. The
 compound worst case stays selectable and stays a failure, at the published 420.07 px mean
-error and 92.0% controller saturation.
+error and 92.0% controller saturation. Opening a video in the window is not available yet; to
+track a supplied `.mp4`, use the command in section 3.
 
 ### 5.5 Command-line options
 
@@ -498,6 +544,13 @@ VERDICT:  PASS  (5/5 ISRO targets met)
     maximum tracking error   2.70 px
     lock retention rate      95.67 %
     processing time          10.663 s total, 17.77 ms/frame
+
+  supporting
+    p95 tracking error       0.52 px
+    RMSE tracking error      0.32 px
+    per-frame log            frames_baseline-clear-circular.csv
+    re-acquisition time      0.80 s
+    controller saturation    1.39 %
 ```
 
 **Read the verdict line, not the error alone.** Mean error is computed over locked frames
@@ -562,7 +615,45 @@ json_path, summary_path = write_performance_log(results)
 ```
 
 `build_log(results)` returns the document and `summarise(log)` returns the text, if you want
-either without writing files.
+either without writing files. `run()` returns a summary only. `trace(Scenario(...))` from
+`reporting.performance_log` returns `run()`'s values exactly plus `rows` and `rmse_px`, and
+writes nothing itself; pass its results to `write_performance_log()`, and that call writes a
+per-frame CSV for each and fills in RMSE. `export_centroid_track(source, path)` traces an
+external source and writes its own CSV, with no summary.
+
+### 6.5 The per-frame log
+
+Every run of `python reporting/performance_log.py` also writes one CSV per scenario,
+`frames_<scenario>.csv`, beside the two files above: one row per frame, the centroiding log both
+Benchmark bands name. So does any `trace()` result passed to `write_performance_log()`. A plain
+`run()` result gets none, and that includes the runs the window saves. `performance_log.json` names each run's
+file under `per_frame_log` and describes every column under `per_frame_log_columns`, so the
+summary explains the CSV without this manual.
+
+| Column | Meaning |
+|---|---|
+| `frame`, `time_s` | frame index from 0, and its time in seconds |
+| `locked` | 1 when the tracker holds lock, 0 when it does not |
+| `snr` | detector signal-to-noise; empty when nothing was detected |
+| `centroid_x_px`, `centroid_y_px` | what the detector measured; empty when nothing was detected |
+| `track_x_px`, `track_y_px` | the position the tracker reports; empty when not locked |
+| `truth_x_px`, `truth_y_px` | ground truth; **the columns are absent** when there is none |
+| `error_px` | track to truth on locked frames; **absent** when there is no truth |
+
+Three things to read carefully:
+
+- **A missing centroid means different things depending on `locked`.** On a locked row the
+  tracker is coasting through a frame with no detection; on an unlocked row the beacon is lost.
+- **Error is measured from the track, not the centroid**, because the track is what the system
+  reports and hands on. `error_px` is exactly the distance from `track` to `truth`.
+- **On a supplied video the truth and error columns are not in the file at all** — not zeros,
+  not blanks — because nothing in a recording says where the beacon really was.
+
+The summary's **RMSE** is computed from the same `error_px` values as the mean, so it always
+sits between the mean and the maximum. It is often well above the mean: across the twelve
+published runs it is 1.1 to 4.3 times the mean, because the errors are small most of the time
+with transients on top, and RMSE weights the transients. Watch `snr` on a video: if the file is
+heavily compressed, SNR is the field that falls while lock and loss still look healthy.
 
 ---
 
@@ -574,6 +665,9 @@ or you are on the Windows Store `python3` stub. Activate the environment and use
 **`ModuleNotFoundError: No module named 'core'`** — run from the repository root, not from
 inside `core/`. The scripts in `core/` are the exception and expect `cd core` first, as
 section 3 shows.
+
+**`cannot track FILE.mp4: No video decoder is installed`** — install it with
+`python -m pip install av`. Only video input needs it; everything else runs without it.
 
 **`ModuleNotFoundError: No module named 'tkinter'`** — only the graphical interface needs it.
 It ships with Python on Windows and macOS; on Debian or Ubuntu install `python3-tk`. Nothing

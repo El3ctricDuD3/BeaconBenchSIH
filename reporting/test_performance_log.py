@@ -226,6 +226,42 @@ def test_truth_free_run_writes_no_truth_or_error_columns():
     assert math.isnan(r["err_mean_px"]) and math.isnan(r["rmse_px"])
 
 
+def test_trace_follows_a_source_that_declares_its_own_timing():
+    # A supplied .mp4 declares its frame rate and length and run() uses both. A 25 fps file
+    # traced at 30 fps timing would put a wrong timestamp on every row and step the filter
+    # at the wrong interval. This is the drift the copied loop was always going to risk.
+    sc, frames, gts = _handoff()
+
+    class Declared(fs.ArrayFrameSource):
+        fps = 25.0
+
+        def __init__(self):
+            super().__init__(frames, gts)
+            self.n_frames = len(frames) - 7        # not the scenario's own duration
+
+    want, got = fs.run(sc, source=Declared()), trace(sc, source=Declared())
+    for k in want:
+        if k != "fps":
+            assert _same(got[k], want[k]), f"{k}: {got[k]!r} != run()'s {want[k]!r}"
+    assert got["frames"] == len(frames) - 7
+    assert got["rows"][25]["time_s"] == 25 * (1.0 / 25.0)
+
+
+def test_video_without_a_decoder_says_so_and_writes_nothing():
+    # On a machine without av, or given a file that is not a video, the command must stop
+    # with a sentence and a non-zero exit, not a traceback and not an empty track.
+    import contextlib
+    import io
+    from reporting.performance_log import main
+    with tempfile.TemporaryDirectory() as d:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = main(["--video", str(Path(d) / "no-such-file.mp4"), "--outdir", d])
+        assert code == 2, code
+        assert "cannot track" in err.getvalue(), err.getvalue()
+        assert not list(Path(d).glob("frames_*.csv"))
+
+
 def test_empty_source_is_refused_by_name_not_divided_by_zero():
     with tempfile.TemporaryDirectory() as d:
         path = Path(d) / "track.csv"

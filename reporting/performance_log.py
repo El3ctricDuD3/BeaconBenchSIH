@@ -121,14 +121,24 @@ def trace(sc, source=None, n_frames=None):
     If core's loop changes, this copy must change with it. `test_trace_matches_core_run`
     fails the moment the two disagree on any scenario, so the drift cannot go unnoticed.
 
-    `n_frames` overrides `sc.duration_s` for an external source whose length is a frame
-    count: `int(n / 30 * 30)` can land one frame short in floating point.
+    `n_frames` overrides everything else. Otherwise the length is the source's own
+    `n_frames` when it declares one, as a supplied .mp4 does, and `sc.duration_s` when it
+    does not; `int(n / 30 * 30)` can land one frame short in floating point, which is why a
+    frame count is taken as a count.
     """
     src = source if source is not None else fs.SceneFrameSource(sc)
-    det, trk, ctl = fs.Detector(), fs.Tracker(), fs.Controller()
+    # run() takes its timing from a source that declares it, as a supplied .mp4 does, and
+    # so must this: otherwise a 25 fps file gets 30 fps timestamps in every row and a
+    # filter stepping at the wrong interval. Sources that declare nothing are unchanged.
+    src_fps = getattr(src, "fps", None)
+    src_n = getattr(src, "n_frames", None)
+    dt = 1.0 / float(src_fps) if src_fps else fs.DT
+    det, trk, ctl = fs.Detector(), fs.Tracker(dt=dt), fs.Controller()
 
     pan = tilt = 0.0
-    n = n_frames if n_frames is not None else int(sc.duration_s * fs.FPS_NOMINAL)
+    if n_frames is None:
+        n_frames = int(src_n) if src_n else int(sc.duration_s * fs.FPS_NOMINAL)
+    n = n_frames
     if n <= 0:
         # An empty video has nothing to track. Refuse it by name rather than divide by zero
         # computing target loss, and rather than write a log with no frames in it.
@@ -140,7 +150,7 @@ def trace(sc, source=None, n_frames=None):
     t_compute = 0.0
 
     for i in range(n):
-        t = i * fs.DT
+        t = i * dt
         img = src.frame(t, pan, tilt)
 
         t0 = time.perf_counter()
@@ -253,7 +263,7 @@ def write_frame_log(result, path):
     return path
 
 
-def export_centroid_track(source, path, n_frames, name="external video"):
+def export_centroid_track(source, path, n_frames=None, name="external video"):
     """Benchmark Performance-2: track over an external frame source and write the centroid
     track, frame by frame, in the per-frame CSV schema. Returns the `trace()` result.
 
@@ -532,13 +542,43 @@ def scenarios():
     ]
 
 
+def track_video(path, outdir=None):
+    """Benchmark Performance-2 from the command line: a supplied .mp4 in, its per-frame
+    centroid track out, as frames_<file>.csv. Returns an exit code.
+
+    A recording carries no ground truth, so the track has no truth or error columns and no
+    summary verdict is written: a pass or fail against targets this run cannot measure
+    would be invented. The frame rate and length come from the file, not from 30 fps.
+    """
+    from core.video_io import VideoDecoderUnavailable, VideoFrameSource, VideoReadError
+    out = (Path(outdir) if outdir else DEFAULT_OUTDIR) / _frame_log_name(Path(path).stem)
+    try:
+        with VideoFrameSource(path) as src:
+            print(src.describe(), flush=True)
+            r = export_centroid_track(src, out, name=Path(path).name)
+    except (VideoDecoderUnavailable, VideoReadError) as e:
+        print(f"cannot track {path}: {e}", file=sys.stderr)
+        return 2
+    locked = sum(1 for x in r["rows"] if x["locked"])
+    acq = "never" if r["acq_s"] is None else f"{r['acq_s']:.3f} s"
+    print(f"\ntracked {r['frames']} frames, locked on {locked}, acquisition {acq}")
+    print(f"wrote {out}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--outdir", default=None,
                     help=f"where to write both artefacts (default {DEFAULT_OUTDIR})")
     ap.add_argument("--only", default=None,
                     help="run just the scenarios whose name contains this substring")
+    ap.add_argument("--video", default=None, metavar="FILE",
+                    help="track a supplied .mp4 and write its per-frame centroid track "
+                         "instead of running the scenarios; needs the av package")
     a = ap.parse_args(argv)
+
+    if a.video:
+        return track_video(a.video, a.outdir)
 
     todo = scenarios()
     if a.only:

@@ -75,7 +75,7 @@ The system is a closed loop around a single moving estimate of where the beacon 
 
 ```
    frame source    SceneFrameSource (rendered scene, steerable)
-                   ArrayFrameSource (external video, not steerable)
+                   VideoFrameSource (supplied .mp4, not steerable)
         |          640 x 480 grayscale frame
         v
    detector        candidate search, narrowed by the previous estimate
@@ -93,17 +93,17 @@ The system is a closed loop around a single moving estimate of where the beacon 
 ### The decision that shaped everything else
 
 The frame source is an interface, not a function. `SceneFrameSource` renders the scene and
-responds to pan and tilt commands; `ArrayFrameSource` replays supplied frames and does not.
-The detector, tracker and controller are written against the interface and cannot tell which
-one they are running on.
+responds to pan and tilt commands; `VideoFrameSource` reads a supplied `.mp4` and does not. The
+detector, tracker and controller are written against the interface and cannot tell which one
+they are running on.
 
 That matters because Benchmark Performance-2 is 30% of the marks and supplies pre-recorded
 video. Without this split that band would need a second system; with it the same tracker runs
 unmodified, and the only difference is that the loop is left open because a recording does not
-respond to pan commands. Section 7 reports 0.36 px mean error on that path, meeting every
-accuracy target. The property the interface carries is `steerable`, the controller runs only
-when the source is steerable, and that single flag is what makes one codebase serve both
-bands.
+respond to pan commands. Section 7 reports what that path measures through a real `.mp4`, and
+why the answer depends on the encoder. The property the interface carries is `steerable`, the
+controller runs only when the source is steerable, and that single flag is what makes one
+codebase serve both bands.
 
 ### Sensor and optical geometry
 
@@ -140,28 +140,32 @@ detection, tracking, control and the scenario sweep. `run()` executes one scenar
 its measured values, `main()` runs all eleven plus the external frame source path, and
 everything else in the repository reads from this.
 
-**Physics.** `core/turbulence.py` holds Kolmogorov and von Karman phase screens with
-subharmonic augmentation, validated by `core/test_finite_screen.py` and
-`core/tune_subharmonics.py`, which set its parameters by measurement instead of assertion. It
-is **not wired into the scenario sweep**, for the measured reason section 6 gives:
-`core/atmosphere_scales.py` computes angular scales and Rytov variance at this sensor and
-finds every angular effect sub-pixel, so `core/scintillation_run.py` models the effect that
-survives instead, over four Rytov variances and two coherence times.
+**Physics.** `core/turbulence.py` holds Kolmogorov and von Karman phase screens, validated by
+`core/test_finite_screen.py` and `core/tune_subharmonics.py`. It is **not wired into the
+scenario sweep**, for the measured reason section 6 gives: `core/atmosphere_scales.py` finds
+every angular effect sub-pixel at this sensor, so `core/scintillation_run.py` models the effect
+that survives instead, over four Rytov variances and two coherence times.
 
-**Experiments beside the eleven.** `core/ai_scorer.py` trains the learned candidate scorer and
-runs all eleven scenarios twice, classical and learned, so every improvement has its baseline
-beside it. `core/multi_target_run.py` puts one identical distractor beside a designated beacon
-at five separations, counts the frames spent on the wrong target, and holds `IdentityDetector`,
-an opt-in subclass the eleven do not use. `core/acquisition_cdf.py` and
-`core/wide_fov_acquisition.py` measure acquisition from random spawns over an area much larger
-than one field of view, the second searching wide and handing over to the tracking field.
-`core/make_evidence.py` renders tracked frames under four disturbance regimes to one sheet.
+**Experiments beside the eleven.** `core/ai_scorer.py` runs all eleven twice, classical and
+learned, so every improvement has its baseline beside it. `core/multi_target_run.py` sweeps one
+identical distractor across five separations and holds the opt-in `IdentityDetector`.
+`core/acquisition_cdf.py` and `core/wide_fov_acquisition.py` measure acquisition from random
+spawns over an area much larger than one field of view, the second searching wide and handing
+over. `core/make_evidence.py` renders tracked frames under four disturbance regimes.
+
+**Video.** `core/video_io.py` reads a supplied `.mp4` as `VideoFrameSource`, frame rate and
+length from the file, and its `truth()` returns nothing: a recording carries none.
+`core/video_roundtrip.py` writes the BP-2 scenario to H.264 and back, which is what section 7
+measures. The tracking path is NumPy and Pillow; video adds PyAV, imported inside one function,
+and the window adds `tkinter`. No GPU, cloud, network, external dataset or downloaded model.
 
 **`reporting/performance_log.py`** — the automatic performance log, one of the five mandatory
-deliverables. Writes `performance_log.json` and `performance_summary.txt` at the end of a run
-with all seven fields the problem statement names, each carrying its unit in the field name,
-and states every target beside its measured value and a verdict, so a reader sees pass or fail
-without parsing JSON.
+deliverables. Writes `performance_log.json` and `performance_summary.txt` with all seven fields
+the problem statement names, units in the field names, and every target beside its measured
+value and a verdict, so pass or fail is visible without parsing JSON. Each simulated run also
+gets a per-frame CSV of centroid, track, truth, error, lock and SNR, the centroiding log both
+Benchmark bands name, with RMSE in the summary. `--video FILE` writes the centroid and track
+alone for a supplied `.mp4`, with no truth, error, RMSE or verdict: a recording has no truth.
 
 **`verify.py`** — the acceptance gate: runs the suite, compares every scenario against the
 committed baseline exactly, checks the claims this report makes and the dependency allowlist,
@@ -304,8 +308,9 @@ vibration, frame jitter and beacon spot size. Where the annexure specifies a max
 scenario uses the annexure's maximum rather than a value we chose: salt and pepper at 10%,
 jitter at 20 px/frame, platform motion at 20 px/frame. One scenario, `WORST CASE all-max`,
 applies every maximum simultaneously; it is not expected to pass, and section 7 reports that
-it does not. A twelfth run, `prerendered handoff`, drives the tracker from `ArrayFrameSource`
-to exercise the Benchmark Performance-2 path. Each scenario runs 600 frames, 20 s of simulated
+it does not. A twelfth run, `prerendered handoff`, drives the tracker from `ArrayFrameSource`,
+frames held in memory and never encoded, which exercises the interface and not a video file;
+section 7 keeps the two apart. Each scenario runs 600 frames, 20 s of simulated
 time at the nominal 30 FPS.
 
 ### Why the atmosphere is a contrast change and not a phase screen
@@ -354,16 +359,13 @@ configurations paired on the same 500 seeds so a change in the search is not con
 luck in the spawns. Section 7 reports that the system does not meet ISRO's acquisition target
 under either.
 
-**Searching at a wider field is a third experiment**, 120 seeded spawns per cell, every cell at
-the 10 deg/s cap. Widening the field changes the optics and the search path together, because
-the tiling is derived from the field: 25 waypoints at 4 deg become 9 at 12.5 deg, where the
-first tile already covers the screen and the rest are never walked. It reports the lock in the
-4 deg tracking configuration **after handover**, not the detection at the wide field. One
-unknown in it was swept rather than assumed: the 18-count background pedestal splits between
-sky, which scales with pixel solid angle as the field widens, and dark plus read noise, which
-does not. Nothing states that split, so it was swept from all-dark to all-sky in every cell
-rather than invented, and it proved inert. "We swept it and it did not matter" is a stronger
-answer than any assumed value.
+**Searching at a wider field is a third experiment**, 120 seeded spawns per cell at the
+10 deg/s cap. Widening the field changes the optics and the search path together, because the
+tiling follows the field: 25 waypoints at 4 deg become 9 at 12.5 deg, where the first tile
+already covers the screen. One unknown was swept rather than assumed: the 18-count pedestal
+splits between sky, which scales with pixel solid angle, and dark plus read noise, which does
+not. Nothing states that split, so it was swept from all-dark to all-sky in every cell, and it
+proved inert — a stronger answer than any assumed value.
 
 ### The hardware caveat, stated before the results
 
@@ -424,7 +426,7 @@ in seconds, loss and saturation in percent; "Met" counts the four machine-indepe
 | small spot 5px | 0.07 | 0.16 | 0.67 | 3.10 | 4.33 | 0.80 | 1.4 | 4/4 |
 | large spot 20px | 0.07 | 0.21 | 0.62 | 2.92 | 4.33 | 0.80 | 1.4 | 4/4 |
 | **WORST CASE all-max** | 0.07 | ***420.07*** | 816.49 | 1106.95 | ***13.00*** | 0.03 | ***92.0*** | 2/4 |
-| prerendered handoff (external) | 0.07 | 0.36 | 1.63 | 6.48 | 4.33 | 0.80 | 0.0 | 4/4 |
+| prerendered handoff (arrays, not video) | 0.07 | 0.36 | 1.63 | 6.48 | 4.33 | 0.80 | 0.0 | 4/4 |
 
 Seven of the eleven grid scenarios meet all four machine-independent targets. Four do not, and
 they are discussed below rather than averaged away.
@@ -438,17 +440,33 @@ straight-line motion under haze against a 10 px target, roughly 10 microradian a
 1.091 mrad. Re-acquisition after a forced dropout is **0.80 s** against a 1 s target, a 20%
 margin measured on a single dropout per run.
 
-### Benchmark Performance-2, the external frame source
+### Benchmark Performance-2, a supplied video
 
-The `prerendered handoff` row is the tracker driven by `ArrayFrameSource`: the same detector,
-filter and logging, consuming frames it did not render. Mean error **0.36 px**, p95 1.63 px,
-max 6.48 px, loss 4.33%, all four machine-independent targets met.
+**A supplied video carries no ground truth.** On ISRO's file the software cannot measure its
+own error: it emits a per-frame centroid track, and ISRO compares it with values they hold.
+Every error below comes from our own round trip — a rendered scenario written to `.mp4`, read
+back through `VideoFrameSource`, then scored against the simulator's truth — never ISRO's files.
 
-Controller saturation there is **0.0%**, which is a finding rather than a good result: the
-path runs **open-loop**. A pointing loop cannot be closed around pre-recorded video, because
-the recording does not respond to pan commands — commanding the gimbal changes nothing in the
-next frame, the error does not fall, and the controller drives to its limit. Running it
-open-loop is the correct handling and the reason this band produces a usable number at all.
+The 0.36 px this report used to quote was the `prerendered handoff` row: frames held in memory
+and never encoded, so it proved the interface and not a file format. It is replaced by the same
+scenario, seed and 600 frames through H.264, decoded by PyAV:
+
+| Input | Mean | RMSE | Max | Loss |
+|---|---|---|---|---|
+| in-memory arrays, the old figure | 0.362 px | 0.882 px | 6.479 px | 4.33% |
+| `.mp4`, H.264 crf 18 | **0.363 px** | 0.883 px | 6.509 px | 4.33% |
+| `.mp4`, H.264 crf 23 | **0.595 px** | 3.505 px | 54.075 px | 4.50% |
+| `.mp4`, H.264 crf 28 | **20.138 px** | 102.462 px | 794.705 px | 2.17% |
+
+**The answer depends on an encoder we do not choose.** At crf 18 compression costs 0.001 px; at
+crf 28, still watchable, it costs the band — 20.138 px against a 10 px target — and loss
+*improves* to 2.17% meanwhile, because the tracker holds lock on compression artefacts and
+reports a confident wrong position; SNR, which the per-frame log carries, is the one field that
+falls. Building the reader also found the detector bounding its search by the 640 x 480 sensor,
+not the frame it was handed, so larger video never locked; fixed, simulated numbers unchanged.
+
+Saturation on this path is **0.0%**, a finding rather than a good result: it runs **open-loop**,
+because a recording ignores pan commands and closing a loop around one only saturates the gimbal.
 
 ### The two results that miss ISRO's targets
 
@@ -523,22 +541,16 @@ The phase screen generator is checked against Kolmogorov theory, D(r) = 6.88 (r/
 two seeded and reproducible experiments. The subharmonic sweep sets the level count by
 measurement: the mean ratio to theory rises 0.574, 0.796, **0.923** and the fitted exponent
 1.444, 1.586, **1.643** at 0, 2 and **5** levels, five coming closest to the theoretical
-exponent of 5/3, or 1.667. The finite-screen experiment then asks whether the residual shortfall is a bug. Kolmogorov
-theory assumes an infinite outer scale, so a screen of finite extent cannot carry power beyond
-its own size: it *must* fall short, and the shortfall *must* shrink as the screen grows.
-Growing the screen at fixed sampling and a fixed evaluation band:
-
-| Screen | L/r0 | Mean ratio | Fitted exponent |
-|---|---|---|---|
-| 0.64 m | 12.8 | 0.832 | 1.610 |
-| 1.28 m | 25.6 | 0.843 | 1.601 |
-| 2.56 m | 51.2 | 0.861 | 1.616 |
-| **5.12 m** | **102.4** | **0.950** | **1.652** |
-
-It does. The fitted exponent reaches **1.652** against a theoretical **1.667**, within
-**0.9%** — the signature of a finite outer scale in a bounded simulation, not an error in the
-generator. Had the ratio stayed flat as the screen grew the conclusion would have been the
-opposite, and the experiment was designed so that it could have come out that way.
+exponent of 5/3, or 1.667. The finite-screen experiment then asks whether the residual
+shortfall is a bug. Kolmogorov theory assumes an infinite outer scale, so a screen of finite
+extent cannot carry power beyond its own size: it *must* fall short, and the shortfall *must*
+shrink as the screen grows. Growing it at fixed sampling and a fixed evaluation band, through
+0.64, 1.28, 2.56 and **5.12 m** (L/r0 12.8, 25.6, 51.2, **102.4**), the mean ratio rises 0.832,
+0.843, 0.861, **0.950** and the fitted exponent runs 1.610, 1.601, 1.616, **1.652** — within
+**0.9%** of the theoretical **1.667**. That is the signature of a finite outer scale in a
+bounded simulation, not an error in the generator. Had the ratio stayed flat as the screen grew
+the conclusion would have been the opposite, and the experiment was designed so that it could
+have come out that way.
 
 **This generator is not wired into the scenario table**, and section 6 gives the measured
 reason rather than a scheduling one: every angular effect it produces is sub-pixel here. It is
@@ -625,12 +637,12 @@ number is exactly what gets written up as a finding if nobody checks.
 | Claim | Evidence | Verdict |
 |---|---|---|
 | Tracks to well within 10 px in benign and moderate conditions | 7 of 11 scenarios, best 0.09 px | supported |
-| Works on externally supplied video | 0.36 px, 4 of 4 targets, open-loop | supported |
+| Works on a supplied video | H.264 round trip: 0.363 px at crf 18, **20.138 px at crf 28** | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | 29.8% to 49.4% at a single field; 89.2%, median 0.167 s, searching at 12.5 deg and handing over | **not met for every spawn**, one in nine misses |
 | Survives all disturbances at maximum simultaneously | 420.07 px, 92.0% saturation | **not supported** |
 | Turbulence model matches theory | exponent 1.652 vs 1.667 | supported; screens not in use |
-| Tracks through scintillation | 0.504 px at Rytov 3.81, but loss 7.00% against a 5% limit | accuracy holds, **loss target missed** at the severe row |
+| Tracks through scintillation | 0.504 px at Rytov 3.81, loss 7.00% over a 5% limit | accuracy holds, **loss missed** when severe |
 | Identifies and holds a designated target among distractors | stock 46.26% of locked frames on the wrong one; identity detector 0.00% at every separation | supported, with the opt-in detector |
 | Sustains 20 FPS | hardware-dependent, see section 6 | conditional |
 | The learned scorer improves on the classical baseline | 1 of 11 converted, 8 unchanged; the worst-case error drop is abstention at 94.7% loss | **partially supported** |
@@ -648,34 +660,31 @@ has not been measured. Naming it needs an instrumented run, not an argument.
 
 ### What the phase screens would still buy
 
-`turbulence.py` is validated to within 0.9% of the theoretical exponent and imported by its
-two validation experiments and by `atmosphere_scales.py`, which calls its `r0_from_cn2()` and
+`turbulence.py` is validated to within 0.9% of the theoretical exponent and imported by its two
+validation experiments and by `atmosphere_scales.py`, for `r0_from_cn2()` and
 `rytov_variance()` — nothing on the measured tracking path. That is a measured decision rather
-than unfinished work: section 6 shows every angular effect it produces is sub-pixel at this
-sensor, so convolving a screen into the frame would change the rendered image without changing
-what a centroider measures. What a screen would capture and a log-normal draw does not is
-aperture averaging and the saturation of scintillation in strong turbulence — exactly the
-regime the Rytov 3.806 row sits in, and why that row is labelled rather than trusted. A larger
-aperture or a longer path than the ones specified would make it worth doing.
+than unfinished work: section 6 shows its angular effects are sub-pixel here, so a screen in the
+frame would change the image without changing what a centroider measures. What a screen would
+capture and a log-normal draw does not is aperture averaging and saturated scintillation, the
+regime the Rytov 3.806 row sits in and why it is labelled rather than trusted. A larger aperture
+or a longer path than those specified would make it worth doing.
 
 ### More than one distractor, and where the bearing hint comes from
 
-Identity is implemented and measured, so what is left is narrower than it was. The sweep uses
-exactly one distractor of identical brightness; three of them, or one brighter than the
-designated target, are not measured. Nor is the hint itself: the experiment supplies a bearing
-carrying a stated 20 px error, and on a real terminal that hint comes from an ephemeris or a
-prior acquisition, with an error nobody here has bounded. A designation rule is only as good
-as the hint it is given, which the boresight failure in section 7 demonstrates.
+Identity is implemented and measured, so what is left is narrower. The sweep uses exactly one
+distractor of identical brightness; three, or one brighter than the designated target, are not
+measured. Nor is the hint: the experiment supplies a bearing with a stated 20 px error, and on a
+real terminal it comes from an ephemeris or a prior acquisition, with an error nobody here has
+bounded. A designation rule is only as good as its hint, as the boresight failure in section 7
+shows.
 
 ### Hardware in the loop
 
 Everything here is measured against a simulator, with disturbances injected at known
 statistics and a gimbal that is a model. The honest next step is a physical camera on a real
-mount observing a real beacon, testing what a simulation cannot: optical vignetting,
-fixed-pattern sensor noise, gimbal backlash and resonance, and an atmosphere that is not
-stationary for the length of a run. We expect worse tracking errors and different failure
-modes; publishing the simulated numbers first, with their limits stated, is what will make
-that comparison meaningful.
+mount observing a real beacon, testing what a simulation cannot: vignetting, fixed-pattern
+noise, gimbal backlash and resonance, and a non-stationary atmosphere. We expect worse errors
+and different failure modes, and publishing the simulated limits first makes that comparison.
 
 ### What would change our minds
 
@@ -702,7 +711,7 @@ more false alarms than findings.
 |---|---|---|---|
 | SPEC-1 | The five targets: acquisition 2 s, tracking error 10 px, target loss under 5%, re-acquisition 1 s, throughput 20 FPS | `core/fsoc_spike.py` | problem statement, encoded as `TARGETS` |
 | SPEC-2 | Four scored bands and weights, 20 / 30 / 30 / 20 | `README.md` | specification annexure, transcribed |
-| SPEC-3 | Five mandatory deliverables, report 10 to 15 pages | `briefs/BRIEF-lane-C-report-and-logs.md` | problem statement, quoted verbatim |
+| SPEC-3 | Five mandatory deliverables, report 10 to 15 pages | `briefs/BRIEF-lane-C-report-and-logs.md` | quoted |
 | GEO-1 | Sensor 640 x 480 px over a 4.0 x 3.0 deg field: 0.00625 deg and 109.08 microradian per pixel, so the 10 px target is 1.091 mrad | `baseline/performance_log.json` | `core/make_evidence.py` |
 | GEO-2 | Slew cap 5.0 deg/s | `baseline/performance_log.json` | `core/make_evidence.py` |
 | GEO-3 | Nominal frame rate 30 FPS | `core/fsoc_spike.py` | `FPS_NOMINAL`, a declared constant |
@@ -717,25 +726,26 @@ more false alarms than findings.
 |---|---|---|---|
 | PERF-TABLE | The full 12-scenario table, every field, verbatim | `baseline/scenario_baseline.json` | as above |
 | PERF-1 | 7 of 11 scenarios meet all four machine-independent targets | `baseline/scenario_baseline.json` | as above |
-| PERF-2 | Best mean error 0.09 px; acquisition 0.07 s in every scenario; re-acquisition 0.80 s against a 1 s target | `baseline/scenario_baseline.json` | as above |
-| PERF-3 | External frame source: 0.36 px mean error, all four deterministic targets met, controller saturation 0.0% because the path is open-loop | `baseline/scenario_baseline.json` | as above |
-| PERF-4 | Compound worst case: 420.07 px mean error, 13.00% target loss, 92.0% controller saturation | `baseline/scenario_baseline.json` | as above |
+| PERF-2 | Best mean error 0.09 px; acquisition 0.07 s everywhere; re-acquisition 0.80 s | `baseline/scenario_baseline.json` | as above |
+| PERF-3 | In-memory frame source, never encoded: 0.36 px mean error, all four deterministic targets met, controller saturation 0.0% because the path is open-loop | `baseline/scenario_baseline.json` | as above |
+| VID-1 | Round trip on the same scenario, seed and 600 frames, PyAV 18.1.0: arrays 0.362 px mean, 0.882 px RMSE, 6.479 px max, 4.33% loss; H.264 crf 18 0.363, 0.883, 6.509, 4.33%; compression at crf 18 costs 0.001 px | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5 |
+| VID-2 | crf 23: 0.595 px mean, 3.505 RMSE, 54.075 max, 4.50% loss. crf 28: 20.138 px, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5 |
+| PERF-4 | Worst case: 420.07 px mean error, 13.00% loss, 92.0% saturation | `baseline/scenario_baseline.json` | as above |
 | PERF-5 | Salt and pepper at the annexure maximum, 11.68 px classical; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json` | as above |
 
 ### Acquisition: over the full screen, and searching wider before handover
 
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
-| CDF-1 | 500 random spawns over a 2000 px, 12.5 deg area, expanding square with 15% tile overlap; arms paired on identical seeds, all 500 acquired, 0 timed out beyond 25 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
+| CDF-1 | 500 spawns over a 2000 px, 12.5 deg area, expanding square, 15% tile overlap; arms paired on seeds; all 500 acquired, 0 past 25 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-2 | Baseline arm, 5 deg/s: 29.8% within 2 s, 149 of 500; median 3.750 s, p90 12.603 s, p95 13.800 s, slowest 22.767 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-3 | Improved arm, 10 deg/s, half-tile offset on alternate passes: 49.4%, 247 of 500; median 2.033 s, p90 6.867 s, p95 7.267 s, slowest 11.833 s; paired over the same spawns, 429 faster, 10 slower, 61 unchanged | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-4 | Inside the initial FOV: 53 runs, median 0.067 s in both arms. Outside: 447 runs, median 4.600 s baseline, 2.533 s improved | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-5 | Waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg limit, arrival tolerance 0.05 deg; clamped, timeouts 13 of 40 to 0 of 40, within-2 s unchanged at 16 of 40 | `tasks/TASK-C5.md` | measured by lane A under TASK-A1 |
 | CDF-6 | Superseded 2026-09-02 figures, over acquired runs only: median 2.367 s, p90 5.1 s, p95 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | withdrawn; superseded and not regenerable |
 | WFA-1 | Nine cells, 120 seeded spawns each at a 10 deg/s cap, no timeouts; tiling follows the field, 25 waypoints at 4 deg and 9 at 12.5 deg | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
-| WFA-2 | 12.5 deg field: 89.2% within 2 s, median 0.167 s, timed after handover to the 4 deg tracking field | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
-| WFA-3 | 8.0 deg field: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
-| WFA-4 | Sky fraction swept 0.0 to 1.0, identical in every cell; all-sky at 12.5 deg gives background 176 counts and usable contrast 13.2 SNR against 39.5 all-dark, detector floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
+| WFA-2 | 12.5 deg: 89.2% within 2 s, median 0.167 s, timed after handover to 4 deg. 8.0 deg: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
+| WFA-3 | Sky fraction 0.0 to 1.0, same result in every cell; all-sky at 12.5 deg: background 176 counts, contrast 13.2 SNR against 39.5 all-dark, floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
 
 ### Learned scorer, always beside its classical baseline
 
@@ -746,19 +756,19 @@ more false alarms than findings.
 | AI-3 | Salt and pepper 10%: classical 11.685 px at 2.0% loss, learned 3.585 px at 3.8% loss | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
 | AI-4 | Random walk lowlight: classical 39.032 px at 11.3% loss, learned 28.273 px at 22.0% loss, both still failing | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
 | AI-5 | Compound worst case: classical 420.074 px at 13.0% loss, learned 41.814 px at 94.7% loss, learned re-acquisition 10.433 s against a 1 s target | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-6 | The learned arm holds lock on roughly 32 of 600 frames in the worst case | `baseline/ai_scorer_results.json` | derived from AI-5 at 600 frames per scenario |
+| AI-6 | The learned arm locks on roughly 32 of 600 worst-case frames | `baseline/ai_scorer_results.json` | derived from AI-5 |
 
 ### Turbulence, atmospheric scale and scintillation
 
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
-| TUR-1 | Finite-screen table, four grid sizes; at 5.12 m the mean ratio to theory is 0.950 and the fitted exponent 1.652, within 0.9% of the theoretical 5/3, or 1.667 | `docs/sources/turbulence-finite-screen.txt` | `core/test_finite_screen.py` |
+| TUR-1 | Finite screen at 0.64, 1.28, 2.56 and 5.12 m, L/r0 12.8, 25.6, 51.2, 102.4: mean ratio 0.832, 0.843, 0.861, 0.950, fitted exponent 1.610, 1.601, 1.616, 1.652, within 0.9% of the theoretical 5/3, or 1.667 | `docs/sources/turbulence-finite-screen.txt` | `core/test_finite_screen.py` |
 | TUR-2 | Subharmonic level sweep, 0 to 8 levels: ratio 0.574, 0.796, 0.923 and exponent 1.444, 1.586, 1.643 at 0, 2 and 5 levels, 5 closest to unity | `docs/sources/turbulence-subharmonics.txt` | `core/tune_subharmonics.py` |
-| TUR-3 | Kolmogorov structure-function constant 6.88 in D(r) = 6.88 (r/r0)^(5/3) | `core/turbulence.py` | `theoretical_D()`, the literature value |
+| TUR-3 | Constant 6.88 in D(r) = 6.88 (r/r0)^(5/3), the literature value | `core/turbulence.py` | `theoretical_D()` |
 | ATM-1 | One pixel is 109.1 microradian at 640 x 480 over 4 x 3 deg; diffraction limit 15.5 urad, 0.14 px, at 1550 nm through a 100 mm aperture | `docs/sources/atmosphere-scales.txt` | `core/atmosphere_scales.py` |
 | ATM-2 | Worst case in the sweep, Cn2 1e-14 over 5 km: seeing 51.9 urad, 0.48 px; angle-of-arrival jitter 18.2 urad, 0.167 px | `docs/sources/atmosphere-scales.txt` | `core/atmosphere_scales.py` |
 | ATM-3 | Cn2 swept 1e-16 to 1e-14 over 1 km and 5 km; no row exceeds 0.48 px, and Rytov variance reaches 3.806 | `docs/sources/atmosphere-scales.txt` | `core/atmosphere_scales.py` |
-| SCI-1 | Eight runs, two coherence times of 10 ms and 40 ms; reference with scintillation off 0.116 px, 4.33% loss, 5 of 5, and the met count is out of five, including throughput | `baseline/scintillation_results.json` | `core/scintillation_run.py` |
+| SCI-1 | Eight runs, coherence times 10 and 40 ms; scintillation off 0.116 px, 4.33% loss, 5 of 5; met count out of five, throughput included | `baseline/scintillation_results.json` | `core/scintillation_run.py` |
 | SCI-2 | Rytov 0.020: 0.116 px. Rytov 0.199: 0.133 to 0.134 px. Rytov 0.381: 0.151 to 0.154 px. All 4.33% loss, 5 of 5 | `baseline/scintillation_results.json` | `core/scintillation_run.py` |
 | SCI-3 | Rytov 3.806, written 3.81 in prose: 0.504 to 0.513 px, loss 6.83 to 7.00%, 4 of 5. Across coherence times mean error moves by under 0.01 px, 0.009 at this row, where acquisition is 0.400 s against 0.067 s and re-acquisition 0.833 s against 0.100 s | `baseline/scintillation_results.json` | `core/scintillation_run.py` |
 
@@ -777,13 +787,12 @@ more false alarms than findings.
 
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
-| HW-1 | Four of five targets are machine-independent; the baseline counts four, stores throughput as null per scenario and never compares it | `baseline/scenario_baseline.json` | `core/fsoc_spike.py` via `verify.py --update-baseline` |
-| HW-2 | CI runner measured 84 to 100 FPS, 2026-09-18 | `.github/workflows/regression.yml` | in the workflow |
-| HW-3 | A loaded laptop dropped to 13.8 FPS on two scenarios, 2026-09-18, moving the headline from 7 of 11 to 6 of 11 | `tasks/TASK-C3.md` | measured and recorded by lane A |
-| TST-1 | 11 disturbance scenarios plus the external-frame-source path, 600 frames and 20 s each | `baseline/scenario_baseline.json` | `core/fsoc_spike.py` via `verify.py --update-baseline` |
-| TST-2 | Acquisition measured over 500 spawns, separately from tracking | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| TST-3 | The acceptance gate and the checks it runs, in order; CI enforces a 60 FPS floor | `verify.py`, `.github/workflows/regression.yml` | the script and the workflow |
+| HW-1 | Four of five targets are machine-independent; the baseline counts four and stores throughput as null | `baseline/scenario_baseline.json` | `core/fsoc_spike.py` via `verify.py --update-baseline` |
+| HW-2 | A loaded laptop dropped to 13.8 FPS on two scenarios, 2026-09-18, moving the headline from 7 of 11 to 6 of 11 | `tasks/TASK-C3.md` | measured and recorded by lane A |
+| TST-1 | 11 disturbance scenarios plus the in-memory frame source path, 600 frames and 20 s each | `baseline/scenario_baseline.json` | `core/fsoc_spike.py` via `verify.py --update-baseline` |
+| TST-2 | The acceptance gate and its checks; CI measured 84 to 100 FPS on 2026-09-18 and enforces a 60 FPS floor | `verify.py`, `.github/workflows/regression.yml` | the script and the workflow |
 | LOG-1 | Emits all seven ISRO-named fields | `reporting/performance_log.py` | `ISRO_REQUIRED_FIELDS` |
+| LOG-2 | A per-frame CSV per run, RMSE in the summary; truth and error columns omitted when the source has no truth | `reporting/performance_log.py` | `trace()`, `write_frame_log()` |
 | GAP-1 | Six known gaps, recorded and numbered | `README.md` | maintained by lane A |
 
 ---
@@ -798,7 +807,7 @@ Listed so the decision is visible and reversible rather than silent.
 | Mean error fell from 113.95 px to 0.12 px with ego-motion compensation | As above. The 0.12 px end point is traceable (`PERF-5`); the 113.95 px start is not. |
 | Circular-path error fell from 33.90 px to 0.12 px with a constant-acceleration state | As above, so section 4 describes the defect qualitatively and quotes only traceable end points. |
 | Closing the loop around pre-recorded video gave 87% saturation | `core/README.md` prose only. The open-loop result is traceable (`PERF-3`); the comparison is not. |
-| Throughput of 22 to 41 FPS, or any figure measured on a developer laptop | Not comparable between machines; section 6 cites `HW-2` and `HW-3` instead. |
+| Throughput of 22 to 41 FPS on a developer laptop | Not comparable between machines. Section 6 cites CI (`TST-2`); the one laptop figure kept, `HW-2`, is a warning, not a result. |
 | Module line counts or a count of files in `core/` | Changes with every commit; stale before it is read. |
 
 Recovering the first four means committing the output that produces them, and three are
