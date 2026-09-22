@@ -36,6 +36,12 @@ BASELINE = ROOT / "baseline" / "scenario_baseline.json"
 # Runtime imports allowed in shipped code. Adding to this list changes what we are
 # allowed to say, so it is a conversation, not a commit.
 #
+# The list below is about third-party packages. Modules inside this repository are local
+# and are skipped further down; that rule used to recognise a package at the root and a
+# file beside the importer, but not a module at the root imported from a subdirectory,
+# which is what `core/test_scenario_io.py` importing `verify` is. Widened on 2026-09-21 to
+# cover it. It permits nothing that is not already in this repository.
+#
 # "av" was added by TASK-A5 on 2026-09-21, deliberately and with the claim corrected
 # everywhere rather than quietly widened. Benchmark Performance-2 is 30% of the marks
 # and supplies .mp4 files; NumPy and Pillow cannot decode video, so the choice was a
@@ -246,8 +252,9 @@ def check_imports():
                                  f"(no network, no GPU frameworks)")
             elif m in ALLOWED_THIRD_PARTY or m in ALLOWED_GUI or m in ANALYSIS_ONLY:
                 continue
-            elif (ROOT / m).exists() or (py.parent / f"{m}.py").exists():
-                continue  # local sibling module
+            elif (ROOT / m).exists() or (py.parent / f"{m}.py").exists() \
+                    or (ROOT / f"{m}.py").exists():
+                continue  # local module: a package at the root, a sibling, or a root module
             elif m in sys.stdlib_module_names:
                 continue
             else:

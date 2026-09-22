@@ -133,7 +133,16 @@ def trace(sc, source=None, n_frames=None):
     src_fps = getattr(src, "fps", None)
     src_n = getattr(src, "n_frames", None)
     dt = 1.0 / float(src_fps) if src_fps else fs.DT
-    det, trk, ctl = fs.Detector(), fs.Tracker(dt=dt), fs.Controller()
+    # Geometry from the scenario, the same way run() now takes it. TASK-A6 made camera
+    # FOV, sensor size and slew cap per-scenario instead of module constants, so a loaded
+    # scenario with a different sensor would otherwise have its filter and its controller
+    # converting pixels to degrees at the wrong scale here while run() used the right one.
+    # Changed by lane A in the A6 pull request, because test_trace_matches_core_run cannot
+    # catch it: all eleven use the default geometry, so the two loops would agree on every
+    # scenario it runs while disagreeing on any file an evaluator hands us.
+    det = fs.Detector()
+    trk = fs.Tracker(dt=dt, deg_per_px=sc.deg_per_px)
+    ctl = fs.Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
 
     pan = tilt = 0.0
     if n_frames is None:
@@ -187,8 +196,9 @@ def trace(sc, source=None, n_frames=None):
                      "error_px": err})
 
         if trk.locked and src.steerable:
-            ex = trk.pos[0] - fs.W / 2.0
-            ey = trk.pos[1] - fs.H / 2.0
+            fh, fw = img.shape[:2]
+            ex = trk.pos[0] - fw / 2.0
+            ey = trk.pos[1] - fh / 2.0
             dpan, dtilt = ctl.update(ex, ey)
             new_pan = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, pan + dpan))
             new_tilt = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, tilt + dtilt))

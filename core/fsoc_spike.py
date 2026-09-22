@@ -40,6 +40,12 @@ DT = 1.0 / FPS_NOMINAL
 MAX_SLEW_DEG_S = 5.0                # annexure allows 5 to 10; use the tight end
 GIMBAL_LIMIT_DEG = 2.5              # travel limit; scene spans about +/-1.6 deg
 
+#: The four the annexure makes mandatory. "Motion: Selectable, at least four: Straight
+#: Line, Circular, Figure of 8, Random." Spiral and Sinusoidal are listed as optional and
+#: arrive with TASK-A7. Kept as a constant so the scenario file loader validates against
+#: the same list beacon_truth() implements, rather than a copy of it.
+MOTIONS = ("straight", "circular", "figure8", "random")
+
 ATMOSPHERE = {
     # name: (contrast_gain, brightness_offset, extra_blur_sigma_px)
     "clear":    (1.00, 0.0, 0.8),
@@ -87,6 +93,22 @@ class Scenario:
     n_targets: int = 1
     distractor_sep_deg: float = 0.8   # how close a distractor passes to the designated target
 
+    # Parameters the annexure's table calls user-defined and we had hardcoded as module
+    # constants. Defaults are exactly those constants, so every published number is
+    # unchanged; TASK-A6 made them loadable because Benchmark Performance-1 says "each
+    # team will be given few scenarios" and editing Python in front of an evaluator is
+    # not an answer.
+    target_shape: str = "gaussian"          # annexure default is Square; TASK-A7 adds it
+    fov_x_deg: float = FOV_X_DEG            # "Camera FOV: User-defined", default 4x3 deg
+    width: int = W                          # sensor columns
+    height: int = H                         # sensor rows
+    max_slew_deg_s: float = MAX_SLEW_DEG_S  # "Max Pan/Tilt Speed: 5-10 deg/sec"
+
+    @property
+    def deg_per_px(self):
+        """Angular scale of one pixel for this scenario, not for the module default."""
+        return self.fov_x_deg / self.width
+
 
 # ----------------------------------------------------------------------------
 # Beacon truth, in world angular coordinates (degrees).
@@ -112,7 +134,7 @@ def beacon_truth(t, motion, rng_state):
         el = max(-1.1, min(1.1, el + rng_state["vel"]))
         rng_state["az"], rng_state["el"] = az, el
         return (az, el)
-    raise ValueError(motion)
+    raise ValueError(f"motion must be one of {', '.join(MOTIONS)}, got {motion!r}")
 
 
 # ----------------------------------------------------------------------------
@@ -146,7 +168,12 @@ class SceneFrameSource(FrameSource):
                     "rng": np.random.default_rng(sc.seed + 1)}
         self._last_truth_px = None
         self._all_truth_px = []
-        yy, xx = np.mgrid[0:H, 0:W]
+        # Geometry from the scenario, not from the module constants. Identical for the
+        # eleven, which all use the annexure's 640x480 over 4 deg, and different the
+        # moment an evaluator hands us a scenario file with another sensor in it.
+        self._w, self._h = sc.width, sc.height
+        self._deg_per_px = sc.deg_per_px
+        yy, xx = np.mgrid[0:sc.height, 0:sc.width]
         self._xx = xx.astype(np.float32)
         self._yy = yy.astype(np.float32)
         # log-amplitude state for scintillation, held between frames so the flicker is
@@ -184,8 +211,8 @@ class SceneFrameSource(FrameSource):
         return math.exp(2.0 * self._chi - 2.0 * var_chi)
 
     def _world_to_px(self, az, el, pan, tilt):
-        x = (az - pan) / DEG_PER_PX + W / 2.0
-        y = (el - tilt) / DEG_PER_PX + H / 2.0
+        x = (az - pan) / self._deg_per_px + self._w / 2.0
+        y = (el - tilt) / self._deg_per_px + self._h / 2.0
         return x, y
 
     def frame(self, t, pan, tilt):
@@ -218,7 +245,7 @@ class SceneFrameSource(FrameSource):
         gain, offset, blur = ATMOSPHERE[sc.atmosphere]
         sigma = max(0.7, sc.spot_px / 4.0) + blur
 
-        img = np.full((H, W), 18.0, dtype=np.float32)          # sky background
+        img = np.full((self._h, self._w), 18.0, dtype=np.float32)   # sky background
         # the atmosphere keeps evolving whether or not the beacon is rendered this frame,
         # so advance the scintillation state before the occlusion test, not inside it
         scint = self._scintillation(t)
@@ -229,8 +256,10 @@ class SceneFrameSource(FrameSource):
             # Distractors are identical in brightness and size: a dimmer one would make the
             # identity test easy and therefore meaningless.
             for (tx_px, ty_px) in self._all_truth_px:
-                x0, x1 = int(max(0, tx_px - 6 * sigma)), int(min(W, tx_px + 6 * sigma + 1))
-                y0, y1 = int(max(0, ty_px - 6 * sigma)), int(min(H, ty_px + 6 * sigma + 1))
+                x0 = int(max(0, tx_px - 6 * sigma))
+                x1 = int(min(self._w, tx_px + 6 * sigma + 1))
+                y0 = int(max(0, ty_px - 6 * sigma))
+                y1 = int(min(self._h, ty_px + 6 * sigma + 1))
                 if x1 <= x0 or y1 <= y0:
                     continue
                 sx = self._xx[y0:y1, x0:x1] - tx_px
@@ -366,8 +395,10 @@ class Tracker:
     CONFIRM = 3
     SNR_FLOOR = 5.0
 
-    def __init__(self, dt=DT, q=900.0, gate_chi2=13.8):   # chi2, 2 dof, ~99.9%
+    def __init__(self, dt=DT, q=900.0, gate_chi2=13.8,   # chi2, 2 dof, ~99.9%
+                 deg_per_px=DEG_PER_PX):
         self.dt = dt
+        self.deg_per_px = deg_per_px
         # constant-acceleration model: a constant-velocity filter lags badly on
         # curved trajectories, which is the figure-of-eight and circular cases
         self.F = np.array([
@@ -395,8 +426,8 @@ class Tracker:
         the target moves smoothly."""
         if self.x is None:
             return
-        self.x[0] -= dpan_deg / DEG_PER_PX
-        self.x[1] -= dtilt_deg / DEG_PER_PX
+        self.x[0] -= dpan_deg / self.deg_per_px
+        self.x[1] -= dtilt_deg / self.deg_per_px
 
     def start(self, z):
         self.x = np.array([z[0], z[1], 0.0, 0.0, 0.0, 0.0], float)
@@ -457,17 +488,20 @@ class Tracker:
 # Pan/tilt controller with an explicit slew-rate limit.
 # ----------------------------------------------------------------------------
 class Controller:
-    def __init__(self, kp=0.55, ki=0.05, max_slew=MAX_SLEW_DEG_S):
+    def __init__(self, kp=0.55, ki=0.05, max_slew=MAX_SLEW_DEG_S,
+                 deg_per_px=DEG_PER_PX, dt=DT):
         self.kp, self.ki = kp, ki
         self.ix = self.iy = 0.0
-        self.max_step = max_slew * DT       # degrees per frame
+        self.deg_per_px = deg_per_px
+        self.dt = dt
+        self.max_step = max_slew * dt       # degrees per frame
         self.saturated_frames = 0
 
     def update(self, err_px_x, err_px_y):
-        ex = err_px_x * DEG_PER_PX
-        ey = err_px_y * DEG_PER_PX
-        self.ix = max(-0.5, min(0.5, self.ix + ex * DT))
-        self.iy = max(-0.5, min(0.5, self.iy + ey * DT))
+        ex = err_px_x * self.deg_per_px
+        ey = err_px_y * self.deg_per_px
+        self.ix = max(-0.5, min(0.5, self.ix + ex * self.dt))
+        self.iy = max(-0.5, min(0.5, self.iy + ey * self.dt))
         dpan = self.kp * ex + self.ki * self.ix
         dtilt = self.kp * ey + self.ki * self.iy
         mag = math.hypot(dpan, dtilt)
@@ -494,8 +528,8 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False):
     dt = 1.0 / float(src_fps) if src_fps else DT
 
     det = Detector()
-    trk = Tracker(dt=dt)
-    ctl = Controller()
+    trk = Tracker(dt=dt, deg_per_px=sc.deg_per_px)
+    ctl = Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
 
     pan = tilt = 0.0
     n = int(src_n) if src_n else int(sc.duration_s * FPS_NOMINAL)
@@ -534,8 +568,11 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False):
                 px, py = trk.pos
                 errs.append(math.hypot(px - gt[0], py - gt[1]))
         if trk.locked and src.steerable:
-            ex = trk.pos[0] - W / 2.0
-            ey = trk.pos[1] - H / 2.0
+            # Centre of the frame we were handed, which is the scenario's sensor and not
+            # necessarily the module's 640x480.
+            fh, fw = img.shape[:2]
+            ex = trk.pos[0] - fw / 2.0
+            ey = trk.pos[1] - fh / 2.0
             dpan, dtilt = ctl.update(ex, ey)
             # a real gimbal has travel limits; without them a bad lock walks the
             # camera off the sky and the run never recovers
@@ -598,17 +635,14 @@ def fmt(r):
             f"sat {r['sat_pct']:>5.1f}%   [{p}/{q}]")
 
 
-def main():
-    print("PS 26169 feasibility spike")
-    print(f"geometry: {W}x{H}, FOV {FOV_X_DEG} deg, {DEG_PER_PX:.5f} deg/px = "
-          f"{URAD_PER_PX:.1f} urad/px, so the 10 px target = "
-          f"{10*URAD_PER_PX/1000:.2f} mrad")
-    print(f"slew cap {MAX_SLEW_DEG_S} deg/s = {MAX_SLEW_DEG_S*DT/DEG_PER_PX:.1f} px/frame "
-          f"of correction authority at {FPS_NOMINAL:.0f} fps")
-    print("targets: acq <=2s, err <=10px, loss <5%, reacq <=1s, fps >=20")
-    print("-" * 132)
+def scenarios():
+    """The eleven annexure scenarios. The single source of truth for that list.
 
-    scenarios = [
+    `core/scenario_io.py` exports these to files rather than retyping them, and
+    `core/test_scenario_io.py` fails if `reporting/performance_log.py`'s copy drifts
+    from this one.
+    """
+    return [
         Scenario("baseline clear circular", motion="circular"),
         Scenario("straight line, haze", motion="straight", atmosphere="haze", noise_sigma=10),
         Scenario("figure8, rain", motion="figure8", atmosphere="rain", noise_sigma=12),
@@ -621,10 +655,21 @@ def main():
         Scenario("large spot 20px", motion="circular", spot_px=20.0, noise_sigma=8),
         Scenario("WORST CASE all-max", motion="random", atmosphere="fog", noise_sigma=20,
                  salt_pepper=0.10, poisson=True, jitter_px=20.0, platform_px=20.0, spot_px=8.0),
-    ]
+        ]
+
+
+def main():
+    print("PS 26169 feasibility spike")
+    print(f"geometry: {W}x{H}, FOV {FOV_X_DEG} deg, {DEG_PER_PX:.5f} deg/px = "
+          f"{URAD_PER_PX:.1f} urad/px, so the 10 px target = "
+          f"{10*URAD_PER_PX/1000:.2f} mrad")
+    print(f"slew cap {MAX_SLEW_DEG_S} deg/s = {MAX_SLEW_DEG_S*DT/DEG_PER_PX:.1f} px/frame "
+          f"of correction authority at {FPS_NOMINAL:.0f} fps")
+    print("targets: acq <=2s, err <=10px, loss <5%, reacq <=1s, fps >=20")
+    print("-" * 132)
 
     results = []
-    for sc in scenarios:
+    for sc in scenarios():
         r = run(sc)
         results.append(r)
         print(fmt(r))

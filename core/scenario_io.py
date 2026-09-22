@@ -1,0 +1,349 @@
+"""
+A scenario is data, not code.
+
+    python -m core.scenario_io --export scenarios/     # write the eleven out
+    python -m core.scenario_io --check  scenarios/     # load them back and diff
+    python -m core.scenario_io --run    scenarios/baseline-clear-circular.json
+
+Benchmark Performance-1, verbatim: **"Each team will be given few scenarios."**
+
+Until now ours lived in a Python list and the only honest answer to "can you run the one
+we describe?" was to edit source code in front of the evaluator. This module makes the
+eleven a file format, and makes any file in that format run.
+
+TWO RULES THIS FILE EXISTS TO KEEP
+-----------------------------------
+1. **One source of truth.** The eleven are exported from `fsoc_spike.scenarios()`, never
+   retyped. If the two ever diverge, `core/test_scenario_io.py` fails and says where.
+2. **An error names the field and its allowed range.** An evaluator typing a value at a
+   finale should read `disturbances.noise_std_dev must be 0 to 20, got 35`, not a
+   `KeyError` and a traceback. Every range below is quoted from the annexure's own
+   parameter table, and the message carries the quote.
+
+The field names follow the annexure's parameter table rather than our internal attribute
+names, so a judge reading one of these files recognises their own document. The mapping
+between the two lives in `FIELDS` below and is the only place it exists.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .fsoc_spike import (ATMOSPHERE, FPS_NOMINAL, MOTIONS, TARGETS, Scenario, run,
+                         scenarios)
+
+#: Target shapes. Only the Gaussian exists today; TASK-A7 adds the annexure's square.
+SHAPES = ("gaussian",)
+
+FORMAT_VERSION = 1
+
+
+class ScenarioFileError(ValueError):
+    """A scenario file that cannot be run, with a message that says which field."""
+
+
+# ----------------------------------------------------------------------------
+# The mapping. Annexure name on the left, our attribute on the right, and the
+# limit the annexure puts on it. Nothing else knows both names.
+#
+#   (section, key, attribute, kind, low, high, annexure quote)
+#
+# low/high of None means unbounded on that side. `kind` is the constructor used for
+# validation and conversion.
+# ----------------------------------------------------------------------------
+FIELDS = [
+    ("target", "motion", "motion", "choice", MOTIONS,
+     'Motion: "Selectable, at least four: Straight Line, Circular, Figure of 8, Random"'),
+    ("target", "shape", "target_shape", "choice", SHAPES,
+     'Target Shape: "User-defined. Default Square" (square arrives with TASK-A7)'),
+    ("target", "size_px", "spot_px", "float", (5.0, 20.0),
+     'Target Size: "5-20 x 5-20 pixels (user-defined). Default 10 x 10"'),
+    ("target", "number_of_targets", "n_targets", "int", (1, 8),
+     'Number of Targets: "1" mandatory, remark "multiple optional"'),
+    ("target", "distractor_separation_deg", "distractor_sep_deg", "float", (0.0, 4.0),
+     "How close a distractor passes the designated target. Ours, not the annexure's."),
+
+    ("disturbances", "atmospheric_condition", "atmosphere", "choice", tuple(ATMOSPHERE),
+     'Atmospheric conditions: "Clear, Haze, Fog, Rain, Low light"'),
+    ("disturbances", "noise_std_dev", "noise_sigma", "float", (0.0, 20.0),
+     'Noise: "Standard deviation up to 20"'),
+    ("disturbances", "salt_pepper_fraction", "salt_pepper", "float", (0.0, 0.10),
+     'Salt and pepper: "~10% of image"'),
+    ("disturbances", "poisson_noise", "poisson", "bool", None,
+     'Noise types: "Gaussian, Poisson, Salt and Pepper"'),
+    ("disturbances", "camera_jitter_px_per_frame", "jitter_px", "float", (0.0, 20.0),
+     'Camera jitter: "up to +/- 20 pixels/frame"'),
+    ("disturbances", "platform_motion_px_per_frame", "platform_px", "float", (0.0, 20.0),
+     'Platform motion: "up to +/- 20 pixels/frame"'),
+    ("disturbances", "scintillation_rytov_variance", "scint_rytov", "float", (0.0, 5.0),
+     "Ours, not the annexure's. 0 disables scintillation, which is the default."),
+    ("disturbances", "scintillation_coherence_time_s", "scint_tau_s", "float", (1e-4, 1.0),
+     "Ours, not the annexure's. Intensity coherence time."),
+
+    ("camera", "fov_x_deg", "fov_x_deg", "float", (0.5, 60.0),
+     'Camera FOV: "User-defined", remark "Default 4 deg x 3 deg"'),
+    ("camera", "screen_width_px", "width", "int", (64, 4096),
+     "Sensor width. The annexure's default focal plane array is 640 x 480."),
+    ("camera", "screen_height_px", "height", "int", (64, 4096),
+     "Sensor height. The annexure's default focal plane array is 640 x 480."),
+    ("camera", "max_pan_tilt_speed_deg_s", "max_slew_deg_s", "float", (5.0, 10.0),
+     'Max Pan/Tilt Speed: "5-10 deg/sec", remark "Default 5 deg/sec"'),
+
+    ("run", "duration_s", "duration_s", "float", (0.1, 600.0),
+     "How long the scenario runs. Ours; the annexure does not fix it."),
+    ("run", "induce_loss_at_s", "induce_loss_at_s", "float", (-1.0, 600.0),
+     "Forced occlusion, so re-acquisition time is measurable. Negative disables it."),
+    ("run", "seed", "seed", "int", (0, 2 ** 31 - 1),
+     "Random seed. The reason two runs of the same file give the same numbers."),
+]
+
+SECTIONS = ("target", "disturbances", "camera", "run")
+
+
+def _fail(msg):
+    raise ScenarioFileError(msg)
+
+
+def _check_one(section, key, attr, kind, limit, note, value):
+    """Validate one value and return it converted, or raise naming the field."""
+    where = f"{section}.{key}"
+
+    if kind == "bool":
+        if not isinstance(value, bool):
+            _fail(f"{where} must be true or false, got {value!r}\n    annexure: {note}")
+        return value
+
+    if kind == "choice":
+        if value not in limit:
+            _fail(f"{where} must be one of {', '.join(sorted(limit))}, got {value!r}"
+                  f"\n    annexure: {note}")
+        return value
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        _fail(f"{where} must be a number, got {value!r}\n    annexure: {note}")
+
+    lo, hi = limit
+    if not (lo <= value <= hi):
+        _fail(f"{where} must be {lo} to {hi}, got {value}\n    annexure: {note}")
+
+    if kind == "int":
+        if float(value) != int(value):
+            _fail(f"{where} must be a whole number, got {value}\n    annexure: {note}")
+        return int(value)
+    return float(value)
+
+
+def to_dict(sc: Scenario):
+    """A Scenario as the file format. The inverse of `from_dict`."""
+    out = {"format_version": FORMAT_VERSION, "name": sc.name}
+    for section in SECTIONS:
+        out[section] = {}
+    for section, key, attr, kind, limit, note in FIELDS:
+        value = getattr(sc, attr)
+        out[section][key] = value
+    return out
+
+
+def from_dict(d, source="<dict>"):
+    """A Scenario from the file format, or `ScenarioFileError` naming the field."""
+    if not isinstance(d, dict):
+        _fail(f"{source}: the file must contain a JSON object, got {type(d).__name__}")
+
+    # Required and strictly an integer. Python treats True == 1 and 1.0 == 1, so a file
+    # saying "format_version": true would otherwise be accepted as version 1, and a
+    # version field that accepts anything is not a version field.
+    if "format_version" not in d:
+        _fail(f"{source}: format_version is required, and this build reads version "
+              f"{FORMAT_VERSION}")
+    version = d["format_version"]
+    if type(version) is not int:
+        _fail(f"{source}: format_version must be a whole number, got {version!r}")
+    if version != FORMAT_VERSION:
+        _fail(f"{source}: format_version {version} is not supported, "
+              f"this build reads version {FORMAT_VERSION}")
+
+    name = d.get("name")
+    if not isinstance(name, str) or not name.strip():
+        _fail(f"{source}: name is required and must be a non-empty string")
+
+    known_top = {"format_version", "name", *SECTIONS}
+    extra_top = sorted(set(d) - known_top)
+    if extra_top:
+        _fail(f"{source}: unknown top-level field(s) {', '.join(extra_top)}. "
+              f"Allowed: {', '.join(sorted(known_top))}")
+
+    kwargs = {"name": name}
+    for section in SECTIONS:
+        body = d.get(section, {})
+        if not isinstance(body, dict):
+            _fail(f"{source}: {section} must be an object, got {type(body).__name__}")
+        allowed = {k for s, k, *_ in FIELDS if s == section}
+        extra = sorted(set(body) - allowed)
+        if extra:
+            _fail(f"{source}: unknown field(s) in {section}: {', '.join(extra)}. "
+                  f"Allowed there: {', '.join(sorted(allowed))}")
+
+    missing = []
+    for section, key, attr, kind, limit, note in FIELDS:
+        body = d.get(section, {})
+        if key not in body:
+            missing.append(f"{section}.{key}")
+            continue
+        kwargs[attr] = _check_one(section, key, attr, kind, limit, note, body[key])
+    if missing:
+        _fail(f"{source}: missing required field(s): {', '.join(missing)}")
+
+    # Square pixels. deg/px is derived from the horizontal FOV and the width, so a
+    # height that does not match would silently make the vertical scale wrong.
+    sc = Scenario(**kwargs)
+    return sc
+
+
+#: Angular half-amplitude of the beacon trajectories in `beacon_truth()`, degrees.
+#: Straight line runs from -1.5 deg, the random walk is clamped to 1.6 by 1.1, and the
+#: circular and figure-of-eight paths reach 1.2 by 0.84.
+TRAJECTORY_HALF_AMPLITUDE_DEG = {
+    "straight": (1.5, 0.35),
+    "circular": (1.2, 0.84),
+    "figure8": (1.2, 0.84),
+    "random": (1.6, 1.1),
+}
+
+
+def geometry_warnings(sc: Scenario):
+    """Things that will run but will not behave, said before the run rather than after.
+
+    A scenario is legal and still physically awkward. The one that matters: a field of
+    view narrower than the beacon's own trajectory. The target is then outside the frame
+    whenever the pointing loop is not holding it, and the loop only runs while locked.
+
+    Measured, figure-of-eight at 800x600, 6 s, forced dropout at 3 s, seed 42:
+
+        4.0 deg field, trajectory fits      mean 1.15 px, p95  4.29, max 28.13
+        2.0 deg field, trajectory does not  mean 3.21 px, p95 20.71, max 62.67
+
+    So it degrades rather than collapses: the loop re-acquires in 0.03 s either way. The
+    figure to watch is p95, which is roughly five times worse, not the mean.
+
+    This is a warning and not an error on purpose. A steering camera is allowed to follow
+    a target beyond its instantaneous field of view; that is what a pointing system is
+    for. An evaluator who asks for it should get it, with the consequence stated.
+    """
+    out = []
+    amp_x, amp_y = TRAJECTORY_HALF_AMPLITUDE_DEG.get(sc.motion, (0.0, 0.0))
+    half_x = sc.fov_x_deg / 2.0
+    half_y = sc.fov_x_deg / 2.0 * sc.height / sc.width
+    if amp_x > half_x or amp_y > half_y:
+        out.append(
+            f"the {sc.motion} trajectory reaches {amp_x:.2f} x {amp_y:.2f} deg from "
+            f"boresight and this field of view is {half_x:.2f} x {half_y:.2f} deg, so "
+            f"the target leaves the frame whenever the pointing loop is not holding it. "
+            f"Expect the 95th percentile error to degrade several times over; a measured "
+            f"case went from 4.29 px to 20.71 px. The run still completes.")
+    px_per_frame = sc.max_slew_deg_s / FPS_NOMINAL / sc.deg_per_px
+    if px_per_frame < 4.0:
+        out.append(
+            f"the slew cap gives only {px_per_frame:.1f} px/frame of correction at this "
+            f"angular scale, so the loop may not keep up with the target")
+    if sc.spot_px < 5.0 or sc.spot_px > 20.0:
+        out.append(f"target size {sc.spot_px} px is outside the annexure's 5 to 20")
+    return out
+
+
+def dump(sc: Scenario, path):
+    path = Path(path)
+    path.write_text(json.dumps(to_dict(sc), indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def load(path):
+    path = Path(path)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        _fail(f"cannot read {path}: {exc}")
+    try:
+        d = json.loads(text)
+    except json.JSONDecodeError as exc:
+        _fail(f"{path} is not valid JSON: line {exc.lineno}, column {exc.colno}: {exc.msg}")
+    return from_dict(d, source=str(path))
+
+
+def _slug(name):
+    keep = [c.lower() if c.isalnum() else "-" for c in name]
+    out = "".join(keep)
+    while "--" in out:
+        out = out.replace("--", "-")
+    return out.strip("-")
+
+
+def export_all(outdir):
+    """Write the eleven, generated from `scenarios()` and never retyped."""
+    outdir = Path(outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for sc in scenarios():
+        written.append(dump(sc, outdir / f"{_slug(sc.name)}.json"))
+    return written
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--export", metavar="DIR", help="write the eleven as files")
+    g.add_argument("--check", metavar="DIR", help="load files back and diff against code")
+    g.add_argument("--run", metavar="FILE", help="load one file and run it")
+    args = ap.parse_args(argv)
+
+    if args.export:
+        for p in export_all(args.export):
+            print(f"wrote {p}")
+        return 0
+
+    if args.check:
+        bad = 0
+        for sc in scenarios():
+            p = Path(args.check) / f"{_slug(sc.name)}.json"
+            loaded = load(p)
+            if loaded != sc:
+                bad += 1
+                print(f"DIFFERS  {p.name}")
+                for f in sc.__dataclass_fields__:
+                    a, b = getattr(sc, f), getattr(loaded, f)
+                    if a != b:
+                        print(f"           {f}: code={a!r} file={b!r}")
+            else:
+                print(f"ok       {p.name}")
+        print(f"\n{len(scenarios()) - bad} of {len(scenarios())} identical")
+        return 1 if bad else 0
+
+    sc = load(args.run)
+    print(f"loaded {sc.name} from {args.run}")
+    for w in geometry_warnings(sc):
+        print(f"  WARNING: {w}")
+    r = run(sc)
+    print(f"  acquisition  {r['acq_s']} s")
+    print(f"  error mean   {r['err_mean_px']:.5f} px")
+    print(f"  error p95    {r['err_p95_px']:.5f} px")
+    print(f"  error max    {r['err_max_px']:.5f} px")
+    print(f"  loss         {r['loss_pct']:.5f} %")
+    print(f"  re-acquire   {r['reacq_s']} s")
+    # Two different numbers, and conflating them is an easy mistake to make in a hurry.
+    # Processing Speed is the scored target at 20 FPS; the 30 fps nominal rate is the
+    # simulated camera's own cadence and is not a throughput requirement.
+    print(f"  throughput   {r['fps']:.1f} FPS, ISRO Processing Speed target "
+          f"{TARGETS['fps']:.0f}, camera rate {FPS_NOMINAL:.0f} fps")
+    return 0
+
+
+if __name__ == "__main__":
+    # A bad file must produce the one-line message this module exists to produce, not a
+    # traceback with that message at the bottom of it. Every error raised here already
+    # names its field and its allowed range; wrapping the exit is what gets that in front
+    # of an evaluator instead of a stack trace.
+    try:
+        sys.exit(main())
+    except ScenarioFileError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        sys.exit(2)
