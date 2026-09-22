@@ -68,8 +68,11 @@ because December is short if the shortlist lands.
 | [TASK-A3](tasks/TASK-A3.md) | multi-target identity: stock tracker spent **46.26% of locked frames on the wrong target**, opt-in identity detector takes it to **0.00%** | nothing | **DONE** #11 |
 | [TASK-A4](tasks/TASK-A4.md) | wide-field search then handover: **89.2% within 2 s, median 0.167 s**, and the sky-fraction unknown proved irrelevant | A1 | **DONE** #8 |
 | [TASK-A5](tasks/TASK-A5.md) | **read an actual .mp4.** `ArrayFrameSource` takes arrays we generated; the 30% band has never been run against a real video file | nothing | **DONE** #17. 0.363 px through H.264 at crf 18 against 0.362 on arrays, and **20.1 px at crf 28**. Fixed a detector defect that returned `None` on any frame larger than 640x480 |
-| [TASK-A6](tasks/TASK-A6.md) | load a scenario from a file. BP-1 says "each team will be given few scenarios"; ours are hardcoded | nothing | **IN PROGRESS** |
-| [TASK-A7](tasks/TASK-A7.md) | square target shape (the annexure's default) plus spiral and sinusoidal motion | A6 | QUEUED |
+| [TASK-A6](tasks/TASK-A6.md) | load a scenario from a file. BP-1 says "each team will be given few scenarios"; ours are hardcoded | nothing | **DONE** #21. The eleven live in `scenarios/` as data; a hand-written file found a boundary at **263.79 px** with 2% impulse noise in rain |
+| [TASK-A7](tasks/TASK-A7.md) | square target shape (the annexure's default) plus spiral and sinusoidal motion | A6 | **DONE** #22. Found a **3.24 px** centroid bias on a 20 px square: `argmax` on a flat top is a corner. Square measured flux-matched, not just equal-peak |
+
+**Lane A is complete.** A1 to A7 are all merged. Everything still open belongs to lane B
+(TASK-B5, both parts) or lane C (TASK-C9 part 2, which needs B5).
 
 Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
 second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in
