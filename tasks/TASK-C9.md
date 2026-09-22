@@ -94,14 +94,59 @@ paragraph, not a section. Source: `core/test_scenario_io.py`, the docstring of
 `test_impulse_noise_in_poor_contrast_is_a_boundary_we_had_not_characterised`, which holds
 the isolation table and the seed.
 
-## Then, when A6 and A7 merge
+## Then: A6 and A7 merged on 2026-09-22, so items 4 and 5 are ready now
 
-- **Item 4**, a line each: scenario files loaded from disk, square targets, spiral and
-  sinusoidal motion.
+- **Item 4**, a line each: scenario files loaded from disk (#21), square targets, spiral
+  and sinusoidal motion (#22).
 - **Item 5**, square-target results beside the Gaussian ones, with the Gaussian stated as
-  ours and why.
+  ours and why. **Read the next section before writing this one.**
 - **Item 6**, the manual: the scenario file format and how to write one, plus the disabled
-  pointing controls on a recording once B5 part 2 lands.
+  pointing controls on a recording once B5 lands.
+
+### The square comparison, and the one way to get it wrong
+
+`python -m core.shape_motion_results` prints the eleven three times: Gaussian, square at
+equal peak, and square carrying the same integrated signal.
+
+**Use the flux-matched column.** At equal peak a 10 px square carries **1.48x** the
+Gaussian's total signal, measured, because a square of side s integrates to s squared
+times its amplitude while a Gaussian integrates to 2 pi sigma squared times its peak. An
+equal-peak comparison therefore measures signal level, not shape, and the first version of
+the A7 script made exactly that mistake and said so in its own docstring.
+
+With the signal advantage removed:
+
+```
+all five targets met: 7 of 11 with a Gaussian, 8 of 11 with a flux-matched square.
+Mean error over the 8 scenarios where both shapes held the target to within
+1 percentage point of the same loss: square better on 6, worse on 2.
+```
+
+Three rows carry a caveat and the script prints it: on `WORST CASE all-max` and on
+`salt&pepper 10%` the square's mean is **lower** and that is not an improvement, because it
+held the target for less of the run and the mean then averages a smaller, easier set of
+frames. **Every published figure stays Gaussian, including 420.07 px.**
+
+### The defect A7 found, which deserves a line of its own
+
+`argmax` returns the first maximum. A Gaussian has one, at its centre; a uniform square has
+a plateau of them and the first is a corner, so the fixed centroid window sat off-centre
+and truncated the target asymmetrically. On a 20 x 20 px square, the top of the annexure's
+own size range, that was **3.24 px of error in a run that still passed the 10 px target**,
+which is why it would have reached the finale unnoticed. Fixed, and the fix is off by
+default so the Gaussian path is untouched by construction.
+
+This belongs in the report for the same reason the 640x480 detector bound did: both were
+found by implementing something the annexure asks for, and both would have cost marks
+silently.
+
+### Spiral and sinusoidal, measured
+
+Both meet all five targets. Spiral 0.65 px mean, sinusoidal 0.27 px, Gaussian targets. The
+tracker does not struggle on a spiral. Keep them labelled as the annexure's **optional**
+extras rather than folded in with the mandatory four: "at least four: Straight Line,
+Circular, Figure of 8, Random" is a requirement we meet, and claiming the optional ones as
+part of it is claiming credit that was not offered.
 
 ## Verification checks part 2 must show
 
