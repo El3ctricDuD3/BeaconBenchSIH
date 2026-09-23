@@ -77,20 +77,23 @@ because December is short if the shortlist lands.
 | [TASK-A6](tasks/TASK-A6.md) | load a scenario from a file. BP-1 says "each team will be given few scenarios"; ours are hardcoded | nothing | **DONE** #21. The eleven live in `scenarios/` as data; a hand-written file found a boundary at **263.79 px** with 2% impulse noise in rain |
 | [TASK-A7](tasks/TASK-A7.md) | square target shape (the annexure's default) plus spiral and sinusoidal motion | A6 | **DONE** #22. Found a **3.24 px** centroid bias on a 20 px square: `argmax` on a flat top is a corner. Square measured flux-matched, not just equal-peak |
 
-**Round 3 opened 2026-09-23** after an independent audit scored main 62.2 of 100 and main plus
+**Round 3 opened 2026-09-23.** Run order, calendar and the brief-update protocol that keeps
+lanes B and C busy are in [tasks/ROUND-3-PLAN.md](tasks/ROUND-3-PLAN.md); the whole prompt is
+`Do TASK-A8`. It opened after an independent audit scored main 62.2 of 100 and main plus
 PR #16 68.8 (`docs/submission/JUDGE-REPORT.md`). The decision is to fix everything now and
 keep improving after, rather than publish the weaknesses and stop. Two of the audit's findings
 were crashes introduced by TASK-A7, which is why A8 is first.
 
 | task | what | blocked by | status |
 |---|---|---|---|
-| TASK-A8 | the two crashes A7 introduced (`scenario_io --run`, `ai_scorer.py`), each with a test on its success path; `make_detector(sc)` so the GUI and `trace()` stop drifting from `run()`; README and GAPS drift; rerun the AI A/B and publish what it prints | nothing | **FIRST** |
-| TASK-A9 | random motion fails in clear air at default settings: commit the measurement, then retune the tracker and re-baseline | A8 | QUEUED |
-| TASK-A10 | 2000 x 2000 video at 5.44 FPS: region-of-interest processing once locked, decimated search, "locked" only with a measurement, velocity initialised from detections | A8 | QUEUED |
-| TASK-A11 | platform motion: relabel the 20 px wobble honestly, add linear +/-20 px/frame, then improve it | A8 | QUEUED |
-| TASK-A12 | low light, jitter 20, impulse noise: a detector prefilter, measured on the same scenarios | A9 | QUEUED |
-| TASK-A13 | coded beacon the terminal verifies before handover, rejecting a spoofed one. Answers the internal judges' encryption question with something real. Needs research first | research | PROPOSED |
-| TASK-A14 | full-screen search and random spawn inside the application, and the learned scorer as an opt-in in the shipped loop | A10 | QUEUED |
+| [TASK-A8](tasks/TASK-A8.md) | the two crashes A7 introduced, each with a success-path test; `make_detector(sc)`; a 14th check that runs every documented command; README and GAPS drift. Step 0 gives TASK-C10 a chain | nothing | **FIRST** |
+| [TASK-A11](tasks/TASK-A11.md) | platform motion as the annexure defines it: relabel the 20 px wobble, then linear at up to 20 px/frame (the mandatory default), measured and improved | A8 | QUEUED |
+| [TASK-A9](tasks/TASK-A9.md) | random motion fails in clear air at default settings: 20-seed measurement first (for lane C before the freeze), then four pre-registered hypotheses, including the generator pinning the beacon at its clamp for 317 of 600 frames | A8 | QUEUED |
+| [TASK-A10](tasks/TASK-A10.md) | supplied video at 2000 x 2000: 5.44 FPS to at least 20, no lock sustained by noise, velocity initialised from detections | A8 | QUEUED |
+| [TASK-A14](tasks/TASK-A14.md) | the annexure's default scenario inside the application: 2000 x 2000 screen, camera at centre, random initial target, search then handover in `run()` | A10 | QUEUED |
+| [TASK-A12](tasks/TASK-A12.md) | low light, jitter 20, impulse noise: median prefilter, matched filter, jitter in the measurement noise, each tested alone first | A9 | QUEUED |
+| [TASK-A13](tasks/TASK-A13.md) | a coded beacon the terminal verifies before handover: authentication of the pointing target, never called encryption | research | **BLOCKED on research** |
+| [TASK-A15](tasks/TASK-A15.md) | the learned scorer inside the shipped loop as an opt-in through `make_detector`, A/B rerun on the final tracker | A12 | QUEUED |
 
 Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
 second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in
