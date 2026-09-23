@@ -291,6 +291,27 @@ alone is better" conclusion withdrawn because it reversed with the tracker.
 from `python shape_motion_results.py`, which moved for spiral, random walk, salt and pepper,
 jitter and the worst case in both shapes. `reporting/README.md` quotes 420.07 px and 92.0%.
 
+### Decision 8, merged #35 (2026-09-24): the compound worst case is every annexure maximum
+
+Its platform motion is now the annexure's **linear 20 px/frame**, not the 20 px wobble, so
+"every disturbance at its annexure maximum" is true of it again. Retire the "except platform
+motion" wording everywhere.
+
+| | before (#26) | now (#35) |
+|---|---|---|
+| mean error | 411.60 px | **449.33 px** |
+| p95 | 818.15 | 971.87 |
+| max | 980.39 | 1187.78 |
+| loss | 13.00% | 13.50% |
+| controller saturation | 92.5% | **90.2%** |
+
+It still fails, and stays the published boundary. Nothing else in the grid moved; the
+headline is still 9 of 12. The learned scorer on it: 76.80 px at **93.67% loss** (was 41.81 px
+at 94.67%), so the abstention clause stays. `scenarios/worst-case-all-max.json` carries the
+new fields. `baseline/performance_log.json` is not regenerated yet: its per-run FPS fields need
+a quiet machine, and an unrelated local model held the CPU at 100% when it was due. Lane A
+does it; the report cites only its geometry block, which is unchanged.
+
 ## You own
 
 `reporting/`, `docs/`.
