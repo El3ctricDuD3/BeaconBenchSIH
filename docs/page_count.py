@@ -53,11 +53,12 @@ _cache = {}
 def font(kind, pt):
     key = round(pt, 1)
     if key not in _cache:
-        f = ImageFont.load_default(size=int(round(pt * DPI / 72.0)))
-        if not isinstance(f, ImageFont.FreeTypeFont):
+        # Checked first: given a size, load_default() goes straight to FreeType and, on a
+        # build without it, raises an ImportError of its own before any later check could run.
+        if not features.check("freetype2"):
             raise SystemExit("this Pillow was built without FreeType, so it has no scalable "
                              "font to measure with and any page count would be meaningless")
-        _cache[key] = f
+        _cache[key] = ImageFont.load_default(size=int(round(pt * DPI / 72.0)))
     return _cache[key]
 
 

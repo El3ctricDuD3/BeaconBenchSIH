@@ -29,8 +29,9 @@ camera; one without it is taken to be the default 640 x 480 over 4 x 3 deg.
 
 Per-frame data needs `trace()`, because `run()` returns a summary only and `core/` is not
 this lane's to change. `trace()` drives the same classes in the same order, with the detector
-`core.fsoc_spike.make_detector()` picks, so its summary is `run()`'s exactly;
-`test_performance_log.py` proves that on every scenario and on a 20 px square target.
+`core.fsoc_spike.make_detector()` picks, so every value of its summary is `run()`'s exactly
+except FPS, which each measures for itself; `test_performance_log.py` proves that on every
+scenario and on a 20 px square target.
 
 numpy for the percentile, so p95 is computed exactly as core computes it.
 """

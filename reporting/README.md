@@ -9,9 +9,9 @@ retention rate, processing time.
 ## Running it
 
 ```bash
-python reporting/performance_log.py              # all 11 scenarios + the external path
+python reporting/performance_log.py              # all 12 scenarios, then the external path
 python reporting/performance_log.py --only worst # one scenario, for a quick look
-python reporting/test_performance_log.py         # schema self-check, under a second
+python reporting/test_performance_log.py         # schema and trace()-is-run() check, except FPS, about a minute
 ```
 
 Both artefacts are written together at the end of the run, into `reporting/out/`
