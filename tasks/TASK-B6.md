@@ -92,7 +92,23 @@ the PR shows each screenshot inline.
 to 0.11 px. It is the third time a copy of the loop has drifted from `run()`.
 
 TASK-A8 adds `core.fsoc_spike.make_detector(sc)` so there is one place that decides which
-detector a scenario gets. Then:
+detector a scenario gets.
+
+**Landed in #25, 2026-09-23.** The interface, exactly:
+
+```python
+from core.fsoc_spike import make_detector
+
+det = make_detector(sc)               # sc is a core.fsoc_spike.Scenario; returns a Detector
+d = det.detect(img, predict=pred)     # unchanged: (cx, cy, snr) or None
+```
+
+It returns `Detector(flat_top=(sc.target_shape == "square"))` today, and TASK-A15 may make it
+return the learned detector for a scenario that asks for one, so call it and never construct
+a `Detector` yourself. `core.fsoc_spike.run(sc, detector=...)` also accepts an override; the
+GUI and `trace()` should not need it.
+
+Then:
 
 - Replace the GUI's `Detector()` construction with `make_detector(sc)`.
 - Add a test that runs a 20 px square scenario through the GUI session and through `run()`

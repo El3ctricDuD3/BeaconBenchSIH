@@ -86,6 +86,41 @@ For the last row, once TASK-A8 adds `core.fsoc_spike.make_detector(sc)`: use it 
 `trace()`, and add a 20 px square scenario to `test_trace_matches_core_run`, which today
 checks only Gaussians. The new case must fail against the current code; say so in the PR.
 
+**Landed in #25, 2026-09-23.** The interface, exactly:
+
+```python
+from core.fsoc_spike import make_detector
+
+det = make_detector(sc)               # sc is a core.fsoc_spike.Scenario; returns a Detector
+d = det.detect(img, predict=pred)     # unchanged: (cx, cy, snr) or None
+```
+
+It returns `Detector(flat_top=(sc.target_shape == "square"))` today, and TASK-A15 may make it
+return the learned detector for a scenario that asks for one, so call it and never construct
+a `Detector` yourself. `core.fsoc_spike.run(sc, detector=...)` also accepts an override; the
+GUI and `trace()` should not need it.
+
+**Row 3, the learned-scorer figure: re-verified by TASK-A8 (#25).** `python ai_scorer.py`
+runs again, and the full A/B reproduced `baseline/ai_scorer_results.json` in every field
+except FPS. Quote it as printed:
+
+```
+  training accuracy: 0.9970 on 16,000 synthetic patches
+--- classical ---
+  passing all 5 targets: 7 of 11
+--- ai ---
+  passing all 5 targets: 8 of 11
+salt&pepper 10% (annexure max): mean 11.685 -> 3.585 px, max 451.605 -> 212.166 px, loss 2.0 -> 3.833 %
+WORST CASE all-max: mean 420.074 -> 41.814 px, max 1106.952 -> 118.318 px, loss 13.0 -> 94.667 %
+random walk, lowlight: mean 39.032 -> 28.273 px, max 406.601 -> 170.72 px, loss 11.333 -> 22.0 %
+```
+
+So "8 of 11 with the learned scorer" is restored, with its conditions attached: the scorer
+converts one scenario (salt and pepper), leaves eight unchanged, and on the compound worst
+case lowers error only by declining to lock, at 94.67% target loss. That last clause is not
+optional wherever the 8 of 11 appears. The audit's other point stands: the learned scorer is
+in this A/B only, not in the shipped loop (TASK-A15).
+
 ---
 
 ## Part 2: the submission deck and portal text. Start now; freeze Saturday 26 September.
