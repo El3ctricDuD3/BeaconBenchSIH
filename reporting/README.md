@@ -59,7 +59,11 @@ before where they were already self-describing.
 ## The rule this module exists to respect
 
 The log reports what the run measured. It does not round a failure up, drop a scenario that
-looks bad, or summarise eleven scenarios as "mostly passing". Two of our published results
-miss ISRO's targets — full-screen acquisition at 30% within 2 s, and the compound worst case
-at 420.07 px with 92.0% controller saturation — and both appear in the summary, named, with
-the targets they missed listed. A log that hides a failure is worth less than no log.
+looks bad, or summarise twelve scenarios as "mostly passing". Two of our published results
+miss ISRO's targets. The compound worst case, 411.60 px with 92.5% controller saturation, is
+one of the scenarios logged here, and the summary shows it failing with the targets it missed
+listed. Full-screen acquisition, within 2 s in 29.8% of 500 random spawns at 5 deg/s and in
+89.2% of 120 when the search runs at a 12.5 deg field, so missed at every configuration
+measured, is a separate study (`core/acquisition_cdf.py`, `core/wide_fov_acquisition.py`)
+and is reported in `docs/technical-report.md`, not in this log. A log that hides a failure is
+worth less than no log.

@@ -40,8 +40,8 @@ PASSING = {
 }
 FAILING = {
     "scenario": "WORST CASE all-max", "frames": 600, "acq_s": 0.06666666666666667,
-    "reacq_s": 0.03333333333333499, "err_mean_px": 420.07, "err_max_px": 1106.95,
-    "err_p95_px": 967.91, "loss_pct": 13.0, "fps": 33.98, "sat_pct": 92.0,
+    "reacq_s": 0.03333333333333499, "err_mean_px": 411.6, "err_max_px": 980.39,
+    "err_p95_px": 818.15, "loss_pct": 13.0, "fps": 33.98, "sat_pct": 92.5,
 }
 # A run that never locks. core.fsoc_spike.run() leaves `errs` empty, falls back to an
 # all-NaN array, and nanmean of that is NaN. No committed scenario reaches this, but lane
@@ -98,7 +98,7 @@ def test_failing_run_names_which_targets_it_missed():
     text = summarise(build_log([PASSING, FAILING]))
     assert "WORST CASE all-max" in text
     assert "FAIL" in text
-    assert "420.07" in text, "the published failure boundary must appear unrounded"
+    assert "411.60" in text, "the published failure boundary must appear unrounded"
     assert "1/2" in text, "the header must state how many scenarios met every target"
 
 
@@ -329,7 +329,7 @@ def test_each_run_logs_its_own_geometry_not_the_module_default():
 
 def test_scenario_files_get_the_log_the_eleven_get():
     # Benchmark Performance-1: "Each team will be given few scenarios." Handed as files,
-    # they get the same artefacts the eleven get, with the values trace() gives the loaded
+    # they get the same artefacts the twelve get, with the values trace() gives the loaded
     # scenario, and a bad file is refused by name before anything is written.
     import contextlib
     import io

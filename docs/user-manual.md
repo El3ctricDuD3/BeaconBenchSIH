@@ -40,7 +40,7 @@ shipped code, with one exception. Matplotlib may be imported inside a guarded bl
 inside one function in `core/video_io.py`, so only video input needs it installed. What holds
 without exception: no GPU, no cloud, no network, no external dataset, no downloaded model.
 
-Windows, Linux and macOS all work. The eleven scenarios produce identical values on Windows
+Windows, Linux and macOS all work. The twelve scenarios produce identical values on Windows
 and Linux to the last decimal.
 
 ---
@@ -155,9 +155,9 @@ decoder, the command stops with the message section 7 quotes and writes nothing.
 Every command below is run from the repository root with the virtual environment active,
 unless it says otherwise.
 
-### The eleven disturbance scenarios
+### The twelve disturbance scenarios
 
-This is the main measurement. It runs the tracker against eleven disturbance combinations
+This is the main measurement. It runs the tracker against twelve disturbance combinations
 plus the external-frame-source path, and prints one line per scenario.
 
 ```bash
@@ -180,7 +180,7 @@ python reporting/performance_log.py
 
 Writes `reporting/out/performance_log.json` and `reporting/out/performance_summary.txt`,
 plus one `frames_<scenario>.csv` per scenario, the per-frame centroiding log. Section 6 explains
-how to read all three. To run a single scenario instead of all twelve:
+how to read all three. To run a single scenario instead of all of them:
 
 ```bash
 python reporting/performance_log.py --only worst
@@ -190,7 +190,7 @@ python reporting/performance_log.py --outdir some/other/directory
 ### Running a scenario file
 
 Benchmark Performance-1 says each team will be given scenarios. A scenario is a JSON file,
-section 4.1 describes the format, and the eleven are committed as such files in `scenarios/`. To
+section 4.1 describes the format, and the twelve are committed as such files in `scenarios/`. To
 run scenario files and write the performance log for them:
 
 ```bash
@@ -203,7 +203,7 @@ shell does not expand `*.json`. Several files can also be named at once, and all
 one log. Every file is checked before anything runs, so a file with a mistake in it stops the
 command with one sentence naming the field and its allowed range, and nothing is written.
 
-The log, the summary and a per-frame CSV per scenario are written exactly as for the eleven. Each
+The log, the summary and a per-frame CSV per scenario are written exactly as for the twelve. Each
 run is logged at its own camera, so an 800 x 600 file reports milliradians at its own angular
 scale, and a field of view narrower than the beacon's path draws a warning before the run.
 
@@ -214,7 +214,7 @@ python -m core.scenario_io --run path/to/scenario.json
 python -m core.scenario_io --check scenarios/
 ```
 
-`--run` prints the result. `--check` confirms the committed files still match the eleven in the
+`--run` prints the result. `--check` confirms the committed files still match the twelve in the
 code.
 
 ### Tracking a supplied video
@@ -240,7 +240,7 @@ decoder the command stops with one sentence saying how to install it, and writes
 
 ### The other experiments
 
-These are additional to the eleven scenarios rather than part of them, and none of them
+These are additional to the twelve scenarios rather than part of them, and none of them
 changes the committed baseline.
 
 ```bash
@@ -315,7 +315,7 @@ python docs/page_count.py                    # renders the report, checks it is 
 
 ### 4.1 Scenario files and parameters
 
-A scenario is a JSON file, and the eleven published ones are committed in `scenarios/`. The file
+A scenario is a JSON file, and the twelve published ones are committed in `scenarios/`. The file
 uses the annexure's own parameter names, so a judge working down the parameter table can write
 one without reading our code. `scenarios/baseline-clear-circular.json` in full:
 
@@ -409,7 +409,9 @@ number that is simply not comparable to the published results.
 
 Two things are legal but warned about before the run. A field of view narrower than the beacon's
 own path lets the target leave the frame whenever the loop is not holding it, which shows in the
-p95 error several times over while the mean barely moves. A slew cap that gives under 4 px of
+worst frames: in the measured case the largest error doubled, 14.51 to 29.34 px, and the mean
+rose from 0.56 to 0.90 px. Before TASK-A11's tracker change the cost was in the p95 instead,
+about five times worse. A slew cap that gives under 4 px of
 correction per frame at the scenario's angular scale may not keep up with the target.
 
 ### 4.2 Default camera and fixed constants
@@ -494,11 +496,11 @@ regenerate it.
 | | `--update-baseline` | Rewrite the committed baseline. Lane A only, and deliberately |
 | `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary and the per-frame CSVs |
 | | `--only TEXT` | Run only scenarios whose name contains this |
-| | `--scenario FILE ...` | Run scenario files, or every `.json` in a directory, instead of the eleven |
+| | `--scenario FILE ...` | Run scenario files, or every `.json` in a directory, instead of the twelve |
 | | `--video FILE` | Track a supplied `.mp4` and write its centroid track instead of running the scenarios. Needs `av`. Only one of `--only`, `--scenario` and `--video` at a time |
 | `core/scenario_io.py`, run as `python -m core.scenario_io` | `--run FILE` | Load one scenario file, print any warning, run it and print the result. Writes nothing |
-| | `--check DIR` | Load the committed files and confirm each still matches the eleven in the code |
-| | `--export DIR` | Write the eleven from the code as scenario files |
+| | `--check DIR` | Load the committed files and confirm each still matches the twelve in the code |
+| | `--export DIR` | Write the twelve from the code as scenario files |
 | `core/video_roundtrip.py` | `--crf N [N ...]` | H.264 quality settings to measure, lower is better. Default 18 23 28 |
 | | `--out DIR`, `--keep` | Where the encoded files go, and keep them instead of deleting them |
 | `docs/page_count.py` | `--min N`, `--max N` | Acceptable page range. Default 10 and 15 |
@@ -529,7 +531,7 @@ There are three buttons and a scenario list.
 
 | Control | What it does |
 |---|---|
-| Scenario list | Any of the 11 classical scenarios. Choosing one restores that preset's parameter values |
+| Scenario list | Any of the 12 classical scenarios. Choosing one restores that preset's parameter values |
 | **Start** | Runs 600 frames, 20 s of simulation at the nominal 30 FPS. Every frame is processed and displayed; none are skipped. While paused this same button reads **Resume** and continues the run |
 | **Pause** | Freezes the frame counter, the random generators, the camera and the filter |
 | **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed. Your parameter edits are kept; choose the preset again to restore its defaults |
@@ -548,7 +550,7 @@ non-numbers, NaN, infinity and out-of-range values before a run starts.
 |---|---|---|
 | Gaussian noise | 0 to 20 grey levels | `Scenario.noise_sigma`, the annexure maximum |
 | Impulse noise | 0 to 0.10 fraction | `Scenario.salt_pepper`, the annexure maximum |
-| Turbulence | 0 to 3.806 Rytov variance | `core/scintillation_run.py`; zero preserves the 11 presets exactly |
+| Turbulence | 0 to 3.806 Rytov variance | `core/scintillation_run.py`; zero preserves the 12 presets exactly |
 | Platform vibration | 0 to 20 px/frame | `Scenario.platform_px`, the annexure maximum. Since TASK-A11 this is the annexure's platform rate along a linear path, not a vibration; the label predates that change |
 | Camera jitter | 0 to 20 px/frame | `Scenario.jitter_px`, the annexure maximum |
 | Target speed | 0.25 to 2 x nominal | A GUI-chosen experimental range, not an annexure limit |
@@ -595,15 +597,15 @@ number to differ, and read it as a property of the machine rather than of the tr
 It runs the in-field-of-view, single-target classical tracking simulation. It is not the
 full-screen acquisition experiment, the learned scorer or the external video path, and it does
 not present its own in-field acquisition latency as a full-screen acquisition result. The
-compound worst case stays selectable and stays a failure, at the published 420.07 px mean
-error and 92.0% controller saturation. Opening a video in the window is not available yet, and
+compound worst case stays selectable and stays a failure, at the published 411.60 px mean
+error and 92.5% controller saturation. Opening a video in the window is not available yet, and
 the window does not open scenario files; section 3 has the commands for both.
 
 ### 5.5 Command-line options
 
 | Option | Meaning |
 |---|---|
-| `--scenario N` | Start on scenario 0 to 10 instead of the baseline |
+| `--scenario N` | Start on scenario 0 to 10 instead of the baseline. The twelfth, linear platform motion, is in the window's list but not accepted here yet: the option still allows 0 to 10 (`gui/main.py`) |
 | `--no-autostart` | Open on the configuration controls without running |
 | `--outdir PATH` | Write the performance log somewhere other than `reporting/out/` |
 | `--diagnostics PATH` | Write GUI timing evidence, separately from the performance log |
@@ -626,8 +628,9 @@ Running `python reporting/performance_log.py` writes two files side by side into
 fail directly.
 
 It opens with a table, one line per scenario, then a list naming every scenario that missed a
-target and which target it missed. Four of the twelve are expected to appear in that list;
-see the technical report for why they are published rather than removed.
+target and which target it missed. Three of the thirteen runs are expected to appear in that
+list, and more on a machine too slow for 20 FPS; see the technical report for why they are
+published rather than removed.
 
 Then one block per scenario:
 

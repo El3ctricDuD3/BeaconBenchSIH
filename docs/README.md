@@ -69,12 +69,13 @@ captured here:
 | `sources/turbulence-finite-screen.txt` | `core/test_finite_screen.py` | `default_rng(23)` |
 | `sources/turbulence-subharmonics.txt` | `core/tune_subharmonics.py` | `default_rng(11)` |
 | `sources/atmosphere-scales.txt` | `core/atmosphere_scales.py` | none; arithmetic |
-| `sources/shape-motion-results.txt` | `python -m core.shape_motion_results` | every scenario seeded |
+| `sources/shape-motion-results.txt` | `python -m core.shape_motion_results`, after TASK-A11 | every scenario seeded |
+| `sources/shape-motion-results-a7.txt` | the same, 2026-09-22, before TASK-A11 | kept for the figures A11 moved |
 
-All four are deterministic, so re-running a script reproduces its file. The throughput verdicts
-in the shape file are the one exception, and its header says so. Three files carry a header
-naming the script, the run date and the interpreter; `atmosphere-scales.txt` is the script's
-output verbatim.
+All five are deterministic, so re-running a script reproduces its file. The throughput verdicts
+in the two shape files are the one exception, and their headers say so. Four files carry a
+header naming the script, the run date and the interpreter; `atmosphere-scales.txt` is the
+script's output verbatim.
 
 If lane A would rather these lived in `baseline/` alongside the others, that is a better home
 and lane C will drop them; it needs a lane A commit, which is why they are here for now.

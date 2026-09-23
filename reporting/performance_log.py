@@ -156,7 +156,7 @@ def trace(sc, source=None, n_frames=None):
     # scenario with a different sensor would otherwise have its filter and its controller
     # converting pixels to degrees at the wrong scale here while run() used the right one.
     # Changed by lane A in the A6 pull request, because test_trace_matches_core_run cannot
-    # catch it: all eleven use the default geometry, so the two loops would agree on every
+    # catch it: all twelve use the default geometry, so the two loops would agree on every
     # scenario it runs while disagreeing on any file an evaluator hands us.
     # The detector is core's decision too, and make_detector() is the one place it is made:
     # a plain Detector() here read a 20 px square 1.79 to 1.89 px wrong where run() read it
@@ -568,7 +568,7 @@ def write_performance_log(results, outdir=None):
 
 
 def scenarios():
-    """The eleven, from core itself, so the two lists cannot drift.
+    """The twelve, from core itself, so the two lists cannot drift.
 
     A hand-typed copy lived here until TASK-A11 renamed a scenario in core. The guard in
     `core/test_scenario_io.py` would have caught the drift, and its message names this fix.
@@ -602,7 +602,7 @@ def track_video(path, outdir=None):
 
 def run_scenario_files(paths, outdir=None):
     """Benchmark Performance-1 from the command line: "Each team will be given few
-    scenarios." Scenario files in, the artefacts the eleven get out, each run on its own
+    scenarios." Scenario files in, the artefacts the twelve get out, each run on its own
     geometry. Returns an exit code.
 
     Every file is loaded before any is run, so a bad one stops the command before anything
@@ -645,7 +645,7 @@ def main(argv=None):
                       help="run just the scenarios whose name contains this substring")
     what.add_argument("--scenario", nargs="+", default=None, metavar="FILE",
                       help="run scenario files, or every .json in a directory, instead of "
-                           "the eleven; the format is core/scenario_io.py's")
+                           "the twelve; the format is core/scenario_io.py's")
     what.add_argument("--video", default=None, metavar="FILE",
                       help="track a supplied .mp4 and write its per-frame centroid track "
                            "instead of running the scenarios; needs the av package")
