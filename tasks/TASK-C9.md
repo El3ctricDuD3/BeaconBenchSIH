@@ -134,23 +134,16 @@ While you are in there, one finding from TASK-A6 that is ready now and does not 
 merge. The first scenario written by hand rather than exported from our own list hit a
 failure boundary we had not characterised:
 
-| scenario | mean | p95 | saturation |
-|---|---:|---:|---:|
-| `salt&pepper 10% (annexure max)`, clear air, published | 11.68 px | 60.26 px | 6.1% |
-| 2% salt and pepper, rain, noise 15, Poisson | **263.79 px** | 893.14 px | 24.7% |
-| the same scenario with the impulse noise removed | 3.16 px | 7.94 px | 0.6% |
-| the same scenario on the default 640x480 sensor | 312.86 px | 911.84 px | 48.5% |
-
-Read together these say something our published result does not: **what decides the outcome
-is not the impulse density, it is how much contrast the atmosphere has already removed
-before the impulses land.** A fifth of the density is twenty times worse once rain has
-scaled the beacon peak from 210 to 126. It is not the geometry either, since the default
-sensor is the worse of the two.
-
-This sharpens an existing published weakness rather than adding a new one, so it is a
-paragraph, not a section. Source: `core/test_scenario_io.py`, the docstring of
-`test_impulse_noise_in_poor_contrast_is_a_boundary_we_had_not_characterised`, which holds
-the isolation table and the seed.
+> **CORRECTED 2026-09-23. The table and reading that stood here were wrong, and lane C
+> caught it in #23 by re-running them instead of copying them.** The row labelled "the
+> default 640x480 sensor" changed the slew cap as well as the sensor, so "it is not the
+> geometry, the default sensor is worse" compared two variables at once; the sensor alone
+> is *better*, 232.06 px. And "what decides it is the contrast the atmosphere removed" does
+> not survive clear air still failing at 214.99 px. Both claims were lane A's, in this
+> brief. The one-variable-at-a-time table, and the only conclusion it supports, now live in
+> `core/test_scenario_io.py`,
+> `test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_characterised`,
+> with both corrections held as assertions so they cannot come back. Part 2 is merged.
 
 ## Then: A6 and A7 merged on 2026-09-22, so items 4 and 5 are ready now
 

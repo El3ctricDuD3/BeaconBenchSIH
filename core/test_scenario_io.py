@@ -212,48 +212,62 @@ def test_a_scenario_we_did_not_author_loads_and_runs():
           f"err {r['err_mean_px']:.3f} px, loss {r['loss_pct']:.2f}%")
 
 
-def test_impulse_noise_in_poor_contrast_is_a_boundary_we_had_not_characterised():
-    """The first scenario we did not author found a failure milder than our published one.
+def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_characterised():
+    """The first scenario we did not author found a failure our published grid understates.
 
     Our published impulse-noise result is `salt&pepper 10% (annexure max)`: the annexure's
     maximum density, in clear air, at **11.68 px**. It already misses the 10 px target and
     we publish it as a miss.
 
-    Take the density down by a factor of five, to 2%, and put it in rain with the noise at
-    15 and Poisson on, and it goes to **263.79 px**. Isolated by re-running the same
-    scenario with one disturbance removed at a time:
+    A fifth of that density, 2%, in rain with noise 15 and Poisson, on an 800x600 camera at
+    8 deg/s, goes to **263.79 px**. Isolated by changing ONE thing at a time:
 
-        800x600 @4deg, as written           err 263.79  p95 893.14  sat 24.7%
-        800x600 @4deg, no Poisson           err 109.60  p95 561.83  sat 14.5%
-        800x600 @4deg, clear not rain       err 214.99  p95 816.85  sat 31.7%
-        800x600 @4deg, NO SALT AND PEPPER   err   3.16  p95   7.94  sat  0.6%
-        640x480 @4deg, as written           err 312.86  p95 911.84  sat 48.5%
+        as written, 800x600, 8 deg/s, rain        err 263.79  sat 24.7%
+        no salt and pepper                        err   3.16  sat  0.6%   <- rescues it
+        no Poisson                                err 109.60  sat 14.5%
+        clear air instead of rain                 err 214.99  sat 31.7%
+        640x480, 8 deg/s    (the sensor alone)    err 232.06  sat 40.5%
+        800x600, 5 deg/s    (the slew cap alone)  err 132.59  sat 27.3%
+        640x480, 5 deg/s    (the default camera)  err 312.86  sat 48.5%
 
-    Two things follow. It is not the geometry: the default 640x480 sensor is worse, at
-    312.86 px. And it is not the density: what decides the outcome is how much contrast
-    the atmosphere has already taken away before the impulses land. A 255 spike competes
-    with a beacon peak that rain has scaled to 126, and it wins often enough to capture
-    the track, which is what the 24.7% controller saturation is.
+    What this supports, and only this: the impulse noise is necessary, since removing it
+    alone takes the run to 3.16 px, and no other single change rescues it.
 
-    This is recorded, not fixed. Fixing it is a detector change and belongs in its own
-    task with its own measurement.
+    CORRECTED 2026-09-23. An earlier version of this docstring drew two conclusions the
+    table does not support, and lane C refused to publish either (#23):
+
+      * "It is not the geometry: the default 640x480 sensor is worse." The 312.86 px row
+        it relied on changed the slew cap as well as the sensor. The sensor alone gives
+        232.06 px, which is BETTER than 800x600, not worse.
+      * "What decides the outcome is how much contrast the atmosphere has removed." In
+        clear air it still fails, at 214.99 px, and saturation rises. Contrast is not
+        what decides it.
+
+    Which combination makes it fatal is not isolated. Recorded, not fixed: fixing it is a
+    detector change and belongs in its own task with its own measurement.
     """
-    hard = fs.Scenario("evaluator scenario with impulse noise", motion="figure8",
-                       atmosphere="rain", noise_sigma=15.0, salt_pepper=0.02,
-                       poisson=True, jitter_px=6.0, platform_px=4.0, spot_px=7.0,
-                       duration_s=6.0, induce_loss_at_s=3.0, seed=42,
-                       fov_x_deg=4.0, width=800, height=600, max_slew_deg_s=8.0)
-    clean = fs.Scenario(**{**hard.__dict__, "salt_pepper": 0.0})
+    base = dict(motion="figure8", atmosphere="rain", noise_sigma=15.0, salt_pepper=0.02,
+                poisson=True, jitter_px=6.0, platform_px=4.0, spot_px=7.0,
+                duration_s=6.0, induce_loss_at_s=3.0, seed=42, fov_x_deg=4.0,
+                width=800, height=600, max_slew_deg_s=8.0)
+    hard = fs.run(fs.Scenario("as written", **base))
+    clean = fs.run(fs.Scenario("no impulse noise", **{**base, "salt_pepper": 0.0}))
+    sensor = fs.run(fs.Scenario("sensor alone", **{**base, "width": 640, "height": 480}))
+    clear = fs.run(fs.Scenario("clear air", **{**base, "atmosphere": "clear"}))
 
-    r_hard, r_clean = fs.run(hard), fs.run(clean)
-    assert r_clean["err_mean_px"] < 10.0, r_clean["err_mean_px"]
-    assert r_hard["err_mean_px"] > 100.0, (
+    assert clean["err_mean_px"] < 10.0, clean["err_mean_px"]
+    assert hard["err_mean_px"] > 100.0, (
         f"this is published as a failure boundary at 263.79 px and it came back at "
-        f"{r_hard['err_mean_px']:.2f} px. If something improved, re-measure and rewrite "
+        f"{hard['err_mean_px']:.2f} px. If something improved, re-measure and rewrite "
         f"the docstring; do not delete the test.")
-    print(f"        2% impulse noise in rain: {r_clean['err_mean_px']:.2f} px without it, "
-          f"{r_hard['err_mean_px']:.2f} px with it, saturation "
-          f"{r_clean['sat_pct']:.1f}% to {r_hard['sat_pct']:.1f}%")
+    # The two corrections, held as assertions so the wrong reading cannot come back.
+    assert sensor["err_mean_px"] < hard["err_mean_px"], (
+        "the 640x480 sensor on its own is supposed to be better than 800x600 here")
+    assert clear["err_mean_px"] > 100.0, (
+        "clear air is supposed to still fail; if it does not, contrast may matter after all")
+    print(f"        2% impulse noise: {clean['err_mean_px']:.2f} px without it, "
+          f"{hard['err_mean_px']:.2f} with it; sensor alone {sensor['err_mean_px']:.2f}, "
+          f"clear air {clear['err_mean_px']:.2f}")
 
 
 def test_a_field_of_view_narrower_than_the_trajectory_is_warned_about():
