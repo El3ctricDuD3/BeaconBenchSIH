@@ -98,7 +98,7 @@ that is a finding to report, not a number to quietly update.
 | throughput | 22 to 41 FPS on this machine | 20 FPS or more |
 | full-screen acquisition on the 2000 x 2000 px screen, 500 random spawns | 29.8% within 2 s at a 5 deg/s slew, median 3.750 s; 49.4% at 10 deg/s, median 2.033 s | 2 s or less |
 | the same, searching at a 12.5 deg field then handing over to the 4 deg tracking field, 120 spawns | 89.2% within 2 s, median 0.167 s | 2 s or less |
-| all disturbance maxima at once | fails at 411.60 px, 92.5% controller saturation (420.07 px before TASK-A11) | published as the boundary |
+| all disturbance maxima at once, platform motion linear at 20 px/frame | fails at 449.33 px, 90.2% controller saturation (411.60 px with the 20 px wobble before 2026-09-23; 420.07 px before TASK-A11) | published as the boundary |
 
 The full-screen acquisition rows and the compound worst case are the honest ones. Acquisition
 misses the target at every configuration measured, and the compound worst case fails. Both

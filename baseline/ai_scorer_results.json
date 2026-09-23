@@ -115,12 +115,12 @@
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 411.604,
-   "err_max_px": 980.387,
-   "err_p95_px": 818.146,
-   "loss_pct": 13.0,
-   "fps": 53.416,
-   "sat_pct": 92.529
+   "err_mean_px": 449.333,
+   "err_max_px": 1187.778,
+   "err_p95_px": 971.87,
+   "loss_pct": 13.5,
+   "fps": 13.325,
+   "sat_pct": 90.173
   },
   "platform linear, 20 px/frame": {
    "frames": 600,
@@ -248,14 +248,14 @@
   },
   "WORST CASE all-max": {
    "frames": 600,
-   "acq_s": 0.267,
-   "reacq_s": 10.433,
-   "err_mean_px": 41.814,
-   "err_max_px": 118.318,
-   "err_p95_px": 94.907,
-   "loss_pct": 94.667,
-   "fps": 52.005,
-   "sat_pct": 62.5
+   "acq_s": 1.0,
+   "reacq_s": 0.667,
+   "err_mean_px": 76.795,
+   "err_max_px": 240.61,
+   "err_p95_px": 194.679,
+   "loss_pct": 93.667,
+   "fps": 18.152,
+   "sat_pct": 89.474
   },
   "platform linear, 20 px/frame": {
    "frames": 600,

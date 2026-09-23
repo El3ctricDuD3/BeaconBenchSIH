@@ -24,6 +24,7 @@ PANELS = [
                                noise_sigma=14, poisson=True, seed=3)),
     ("salt & pepper 10%", Scenario("sp", motion="circular", salt_pepper=0.10,
                                    noise_sigma=8, seed=3)),
+    # Every maximum, as the grid's worst case is: platform motion linear at 20 px/frame.
     ("worst case, all maxima", Scenario("worst", motion="random", atmosphere="fog",
                                         noise_sigma=20, salt_pepper=0.10, poisson=True,
                                         jitter_px=20, platform_px=20, spot_px=8, seed=3)),

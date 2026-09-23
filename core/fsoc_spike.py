@@ -128,7 +128,7 @@ class Scenario:
     # Why intensity and not blur: see core/atmosphere_scales.py. At the annexure's 640x480
     # over 4x3 deg, one pixel is 109 microradians. The seeing disc lambda/r0 is 0.05 px in
     # typical turbulence and 0.48 px in the strongest case in that table, and angle-of-arrival
-    # jitter is under 0.08 px. Every angular effect of turbulence is sub-pixel here, so
+    # jitter at most 0.17 px. Every angular effect of turbulence is sub-pixel here, so
     # blurring or displacing the beacon would model something a centroider cannot see.
     # Rytov variance meanwhile reaches 3.8. Turbulence makes this beacon flicker, not smear.
     scint_rytov: float = 0.0        # log-intensity variance; 0 disables scintillation
@@ -901,9 +901,12 @@ def scenarios():
                  noise_sigma=8),
         Scenario("small spot 5px", motion="circular", spot_px=5.0, noise_sigma=8),
         Scenario("large spot 20px", motion="circular", spot_px=20.0, noise_sigma=8),
+        # Every annexure maximum at once. Its platform motion was the 20 px wobble until
+        # 2026-09-23, when it moved to the annexure's linear 20 px/frame (decision 8) so the
+        # name is true: 411.60 px before, re-measured after.
         Scenario("WORST CASE all-max", motion="random", atmosphere="fog", noise_sigma=20,
-                 salt_pepper=0.10, poisson=True, jitter_px=20.0, platform_wobble_px=20.0,
-                 spot_px=8.0),
+                 salt_pepper=0.10, poisson=True, jitter_px=20.0, platform_motion="linear",
+                 platform_px=20.0, spot_px=8.0),
         # The annexure's own platform motion at its maximum, TASK-A11: linear, 20 px/frame.
         # Last, so the GUI's scenario numbers 0 to 10 still mean what they meant.
         Scenario("platform linear, 20 px/frame", motion="circular", platform_motion="linear",

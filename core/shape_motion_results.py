@@ -75,7 +75,8 @@ def signal_carried():
 
 def squares_beside_gaussians(scs):
     """The eleven, three ways: as published, square at equal peak, square at equal flux."""
-    width = _head("The eleven with a square target, beside the Gaussian we publish")
+    width = _head(f"The {len(scs)} scenario{'s' if len(scs) != 1 else ''} with a square "
+                  f"target, beside the Gaussian we publish")
     rows, collapses = [], []
     for sc in scs:
         g = fs.run(sc)
@@ -156,7 +157,7 @@ def the_optional_motions(duration_s=20.0):
             print(_row(f"{motion}, {shape}", fs.run(sc)))
     print("-" * width)
     print("Both stay inside the angular bounds the mandatory four use, so these numbers\n"
-          "sit beside the eleven rather than in a category of their own.")
+          "sit beside the published grid rather than in a category of their own.")
 
 
 def the_square_is_really_a_square():

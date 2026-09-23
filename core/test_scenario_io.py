@@ -201,7 +201,7 @@ def test_a_turn_at_the_annexure_maximum_does_not_cost_the_lock():
     70 px search window lost it within two frames. Tuning seed 0: 68.07 px mean error and
     32.67% loss then. The only loss allowed now is the forced dropout, 4.33% of the run.
     """
-    sc = next(s for s in fs.scenarios() if s.platform_px)
+    sc = next(s for s in fs.scenarios() if s.name == "platform linear, 20 px/frame")
     assert sc.platform_motion == "linear" and sc.platform_px == 20.0, sc
     r = fs.run(sc)
     assert abs(r["loss_pct"] - 4.3333) < 0.01, r["loss_pct"]

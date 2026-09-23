@@ -41,7 +41,7 @@ FPS: on:
 - [ ] I added no runtime dependency beyond NumPy, Pillow and tkinter
 - [ ] No measured number moved. If one did, I said so above and did not edit the baseline to hide it
 - [ ] The headless path still works (`verify.py` proves this)
-- [ ] I did not soften or omit either published failure: full-screen acquisition at 29.8% within 2 s, and the 411.60 px compound worst case
+- [ ] I did not soften or omit either published failure: full-screen acquisition at 29.8% within 2 s, and the 449.33 px compound worst case
 
 <!--
 If you edited baseline/scenario_baseline.json, CI will fail unless this description

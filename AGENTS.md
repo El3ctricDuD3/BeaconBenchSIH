@@ -59,9 +59,9 @@ a check fails for a reason you cannot fix.
 - **Two results are supposed to look bad.** Full-screen acquisition reaches the 2 second
   target in 29.8% of 500 random spawns at a 5 deg/s slew, and in 89.2% of 120 when the
   search runs at a 12.5 deg field, so it misses at every configuration measured; and the
-  compound worst case fails at 411.60 px with 92.5% controller saturation. These are
-  published deliberately as the failure boundary. Never round them, soften them, or omit
-  them from anything you write.
+  compound worst case, every annexure maximum at once, fails at 449.33 px with 90.2%
+  controller saturation. These are published deliberately as the failure boundary. Never
+  round them, soften them, or omit them from anything you write.
 - **No new runtime dependency without saying so.** The tracking path is NumPy and Pillow.
   `av` is allowed for `.mp4` input only: it is 30% of the marks, NumPy cannot decode video,
   and it is isolated inside a function in `core/video_io.py` so everything else still runs
