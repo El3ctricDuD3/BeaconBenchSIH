@@ -87,8 +87,8 @@ were crashes introduced by TASK-A7, which is why A8 is first.
 | task | what | blocked by | status |
 |---|---|---|---|
 | [TASK-A8](tasks/TASK-A8.md) | the two crashes A7 introduced, each with a success-path test; `make_detector(sc)`; a 14th check that runs every documented command; README and GAPS drift. Step 0 gives TASK-C10 a chain | nothing | **DONE** #25 |
-| [TASK-A11](tasks/TASK-A11.md) | platform motion as the annexure defines it: relabel the 20 px wobble, then linear at up to 20 px/frame (the mandatory default), measured and improved | A8 | IN PROGRESS |
-| [TASK-A9](tasks/TASK-A9.md) | random motion fails in clear air at default settings: 20-seed measurement first (for lane C before the freeze), then four pre-registered hypotheses, including the generator pinning the beacon at its clamp for 317 of 600 frames | A8 | QUEUED |
+| [TASK-A11](tasks/TASK-A11.md) | platform motion as the annexure defines it: relabel the 20 px wobble, then linear at up to 20 px/frame (the mandatory default), measured and improved | A8 | **DONE** #26 |
+| [TASK-A9](tasks/TASK-A9.md) | random motion fails in clear air at default settings: 20-seed measurement first (for lane C before the freeze), then four pre-registered hypotheses, including the generator pinning the beacon at its clamp for 317 of 600 frames | A8 | IN PROGRESS: measurement in #27 |
 | [TASK-A10](tasks/TASK-A10.md) | supplied video at 2000 x 2000: 5.44 FPS to at least 20, no lock sustained by noise, velocity initialised from detections | A8 | QUEUED |
 | [TASK-A14](tasks/TASK-A14.md) | the annexure's default scenario inside the application: 2000 x 2000 screen, camera at centre, random initial target, search then handover in `run()` | A10 | QUEUED |
 | [TASK-A12](tasks/TASK-A12.md) | low light, jitter 20, impulse noise: median prefilter, matched filter, jitter in the measurement noise, each tested alone first | A9 | QUEUED |

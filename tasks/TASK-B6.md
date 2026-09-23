@@ -128,9 +128,24 @@ DONE. Do not wait for all of them.
 |---|---|---|---|
 | 3a | open a scenario file | A6, merged | a file-open control for `.json` scenarios. A bad file shows the loader's one-line message in the window, never a traceback. Test it with the three rejected files in `core/test_scenario_io.py` |
 | 3a | square target, spiral, sinusoidal | A7, merged | selectable in the scenario controls; spiral and sinusoidal labelled as the annexure's optional motions, not mixed in with the mandatory four |
-| 3b | linear platform motion at up to 20 px/frame | A11 | selectable, labelled with its real per-frame rate |
+| 3b | linear platform motion at up to 20 px/frame | A11, **merged #26** | selectable, labelled with its real per-frame rate. The fields are below the table |
 | 3b | lock shown only with a measurement | A10 | on the video path the lock indicator must follow core's new rule: "locked" only on frames with a detection. Coasting is shown as coasting |
 | 3b | wide-field acquisition | A14 | a search-then-handover mode in the application itself |
+
+**3b, linear platform motion: the interface A11 landed (#26).** Three `Scenario` fields:
+
+| field | values | what it is |
+|---|---|---|
+| `platform_motion` | `"linear"` (default, the annexure's mandatory one), `"circular"`, `"figure8"`, `"spiral"`, `"random"` | the path the platform drags the line of sight along; `core.fsoc_spike.PLATFORM_MOTIONS` |
+| `platform_px` | 0 to 20, px/frame | the peak rate along that path. **Your existing "Platform vibration, px/frame" slider already sets this field, and it now means what its unit says**: relabel it "Platform motion" and add a `platform_motion` selector beside it |
+| `platform_wobble_px` | 0 to 40, px of amplitude | ours, the old 20 px oscillation two of the eleven use. Not an annexure parameter; leave it off the main controls |
+
+A twelfth scenario, `platform linear, 20 px/frame`, is index 11. `gui/main.py` declares
+`--scenario` with `choices=range(11)`, so it cannot reach it: use `range(len(scenarios()))`.
+A11 also changed the tracker's search window, which reaches the GUI through
+`tracker.pos` with no change on your side; `gui/test_session.py` passed 14 of 14 with it.
+Your `gui/README.md` and `gui/EVIDENCE.md` quote the worst case at 420.07 px and 92.0%;
+it is now **411.60 px and 92.5%**.
 
 **Note on 3a's square target.** Until part 2 lands, the GUI detects squares with the plain
 detector, which the audit measured at 1.79 to 1.89 px on a 20 px square against `run()`'s

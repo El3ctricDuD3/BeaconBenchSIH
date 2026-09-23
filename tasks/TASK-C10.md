@@ -100,6 +100,8 @@ return the learned detector for a scenario that asks for one, so call it and nev
 a `Detector` yourself. `core.fsoc_spike.run(sc, detector=...)` also accepts an override; the
 GUI and `trace()` should not need it.
 
+**SUPERSEDED by TASK-A11 (#26): do not quote "8 of 11". Both arms now meet all five on 9 of 12; see the A11 section in part 3.** The A8 record follows, for the history.
+
 **Row 3, the learned-scorer figure: re-verified by TASK-A8 (#25).** `python ai_scorer.py`
 runs again, and the full A/B reproduced `baseline/ai_scorer_results.json` in every field
 except FPS. Quote it as printed:
@@ -208,6 +210,56 @@ TASK-A9 to A12 change measured numbers. When each merges, update the report and 
 the new figures, keep the page count inside 10 to 15, and keep the old figure beside the new
 one wherever the change is an improvement. The standing rule: **relabel honestly, then keep
 improving**, and the record shows both.
+
+
+### TASK-A11, merged #26: every published number it moved
+
+**Headline: 7 of 11 -> 9 of 12.** A twelfth scenario was added (the annexure's linear platform
+motion at 20 px/frame), and a tracker change let it and salt and pepper 10% meet all four
+deterministic targets.
+
+| scenario | mean error | p95 | max | loss | targets |
+|---|---|---|---|---|---|
+| random walk, lowlight | 39.03 -> 23.65 px | 143.07 -> 74.68 | 406.60 -> 630.13, **worse** | 11.33 -> 3.83% | still fails |
+| salt&pepper 10% (annexure max) | 11.68 -> 9.02 px | 60.26 -> 1.56 | 451.60 -> 450.39 | 2.00 -> 1.00% | **now meets all four** |
+| jitter 20px/frame (max) | 10.86 -> 11.04 px, **worse** | 27.52 -> 27.68 | 50.23 -> 46.20 | 6.00%, same | still fails |
+| WORST CASE all-max | 420.07 -> **411.60 px** | 816.49 -> 818.15 | 1106.95 -> 980.39 | 13.00%, same; saturation 92.0 -> **92.5%** | still fails, still the published boundary |
+| platform linear, 20 px/frame | new: 6.44 px | 50.66 | 80.63 | 4.33% | meets all four |
+
+The platform scenario is **renamed** `platform wobble, 20 px amplitude`, values unchanged. That
+closes part 1 row 1: say "a 20 px amplitude oscillation, at most 3.35 px/frame", and that
+the annexure's linear motion is now modelled separately and measured.
+
+**Linear platform motion, `baseline/platform_boundary.json`**, 10 seeds per rate, seeds 5-9
+reported: before A11 **0 of 20** report seeds held at 5 to 20 px/frame; after, **20 of 20**,
+mean error 0.78 / 1.77 / 3.58 / 6.44 px at 5 / 10 / 15 / 20 px/frame, loss 4.33% (the forced
+dropout). **The p95 at 20 px/frame is 50.6 px**, because each turn still costs a few frames;
+quote it with the mean. "Linear" is our interpretation, constant speed turning back at
+200 px, because the annexure gives a rate and no range; say so.
+
+**The learned scorer: "8 of 11 with AI" can no longer be quoted.** On a quiet machine,
+classical **9 of 12**, learned **9 of 12**: the scorer now adds no scenario, because the
+classical tracker passes salt and pepper by itself. It still lowers random walk lowlight to
+13.41 px (at 7.17% loss against 3.83%) and the worst case to 41.81 px only by declining to
+lock, at 94.67% loss. The honest line is that the shipped loop is classical and meets 9 of
+12; the learned scorer is an experiment that no longer changes the count (TASK-A15).
+
+**Innovation 2, identity:** the stock tracker's wrong-target share is now **46.67%**
+(was 46.26%); the identity detector stays at **0.00%**. Quote 46.67% -> 0.00%.
+
+**Unchanged, re-measured to prove it:** full-screen acquisition (40 of 40 spawns identical
+per seed in both arms: 29.8% and 49.4% stand), the wide-field handover (all 7 cells
+identical: 89.2% stands), scintillation (every error and loss identical), the external
+frame source (0.36 px).
+
+**Two claims the tests caught, now rewritten in core:** the too-narrow field of view
+penalty is now in the worst frame (14.51 -> 29.34 px), not the p95; and the 2% impulse-noise
+case in rain is **26.74 px** (was 263.79), still failing, with the old "the 640x480 sensor
+alone is better" conclusion withdrawn because it reversed with the tracker.
+
+**Yours to regenerate:** `baseline/performance_log.json` (lane C's record) and every figure
+from `python shape_motion_results.py`, which moved for spiral, random walk, salt and pepper,
+jitter and the worst case in both shapes. `reporting/README.md` quotes 420.07 px and 92.0%.
 
 ## You own
 
