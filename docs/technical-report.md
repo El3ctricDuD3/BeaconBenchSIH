@@ -226,7 +226,9 @@ It is a **candidate scorer**: when the detector produces possible beacon positio
 ranks them. It replaces neither detector, filter nor controller and produces no positions of
 its own. That scope is deliberate — the loop stays analysable and the learned part can be
 removed without the system ceasing to function — and the classical path is not a fallback left
-in but the baseline every learned number is reported against.
+in but the baseline every learned number is reported against. **It is in this A/B only:**
+`run()`, `trace()`, the window and the video path all use the classical detector, and making
+the scorer an opt-in there is TASK-A15.
 
 ### Training
 
@@ -237,53 +239,48 @@ fit the data, not whether it helps. The evidence that it helps is the A/B below.
 
 ### The A/B against the classical baseline
 
-Both arms run all eleven scenarios. Eight are unchanged to three decimal places, itself a
-useful finding — the scorer does not perturb cases the classical detector already handles.
-Three change. **Tracking error alone would misrepresent that, so target loss is shown beside
-it:** mean error is computed over locked frames only, so a scorer that declines to lock
-reports a smaller error over a smaller sample, and reading both columns together is the only
-way to tell an accuracy gain from a shrinking denominator.
+Both arms run all twelve scenarios. Nine are unchanged to three decimal places, so the scorer
+does not perturb cases the classical detector already handles. **For the three that change,
+target loss is shown beside error:** error is averaged over locked frames only, so a scorer
+that declines to lock reports a smaller error over a smaller sample.
 
 | Scenario | Classical err | Learned err | Classical loss | Learned loss | Targets |
 |---|---|---|---|---|---|
-| Salt and pepper 10% (annexure maximum) | 11.685 px | **3.585 px** | 2.0% | **3.8%** | 10 px, under 5% |
-| Random walk, lowlight | 39.032 px | 28.273 px | 11.3% | **22.0%** | 10 px, under 5% |
-| Compound worst case | 420.074 px | 41.814 px | 13.0% | **94.7%** | 10 px, under 5% |
-| Scenarios meeting all targets | **7 of 11** | **8 of 11** | — | — | — |
+| Salt and pepper 10% (annexure maximum) | 9.021 px | **2.000 px** | 1.0% | 2.7% | 10 px, under 5% |
+| Random walk, lowlight | 23.645 px | 13.409 px | 3.8% | **7.2%** | 10 px, under 5% |
+| Compound worst case | 411.604 px | 41.814 px | 13.0% | **94.7%** | 10 px, under 5% |
+| Scenarios meeting all five targets, quiet machine | **9 of 12** | **9 of 12** | — | — | — |
 
-**One scenario is genuinely converted, and it is the first row.** Salt and pepper at the
-annexure maximum goes from failing at 11.685 px to passing at 3.585 px while target loss rises
-only from 2.0% to 3.8%, inside the 5% target. Error down threefold on a sample that barely
-moved is a real gain, in exactly the regime the annexure singles out.
+**The scorer no longer changes the count.** It used to convert salt and pepper at the
+annexure maximum, 11.685 px to 3.585 px, for 7 of 11 against 8 of 11, which TASK-A8
+reproduced after the audit found the A/B script crashing. TASK-A11's tracker change then let
+the classical arm pass that scenario alone, at 9.021 px, so both arms meet 9 of 12. The scorer
+still lowers its error to 2.000 px at 2.7% loss: a real gain on a scenario that already passes.
 
 **The compound worst case is not a tenfold improvement and must not be read as one.** Target
 loss rises from 13.0% to **94.7%**, so the learned arm holds lock on roughly **32 of 600
-frames** and the 41.814 px is the error over those 32: it fell because the sample shrank, not
-because tracking improved. Re-acquisition there is **10.433 s** against a 1 s target. By every
-measure except the error column, the learned arm does worse here than the classical one.
+frames** and its 41.814 px is the error over those 32; re-acquisition there is **10.433 s**
+against a 1 s target. It is **designed abstention**: a confidently wrong position is acted on,
+and the classical arm at 411.604 px is exactly that, so declining to lock is arguably the
+safer failure at the edge of the envelope. It is not banked here as accuracy.
 
-What it is, stated as the engineering decision it is: **designed abstention.** A coarse stage
-that is confidently wrong is worse than one that declines to lock, because a confident wrong
-position is acted on. The classical arm at 420.074 px and 13.0% loss is exactly confidently
-wrong; the learned arm mostly refuses. That is arguably the safer failure mode at the edge of
-the envelope, but it is abstention, not accuracy, and is not banked here as accuracy.
-
-Random walk under low light is the same shape at smaller scale: error down 28% while loss
-nearly doubles, 11.3% to 22.0%, and both remain failures against the 10 px and 5% targets. The
-pattern fits what the scorer does — it helps where impulsive noise confuses candidate
-selection, changes nothing where selection was never the limit, and declines rather than
-guesses where the scene is degraded past reliable detection.
+Random walk under low light is the same shape at smaller scale: error down 43%, loss 3.8% to
+7.2%, past the 5% target, and both arms fail. The scorer helps where impulsive noise confuses
+candidate selection and declines where the scene is past reliable detection.
 
 ## 6. Test methodology
 
 ### The scenario grid
 
 Eleven scenarios vary motion type, atmosphere, sensor noise, impulsive noise, platform
-vibration, frame jitter and beacon spot size. Where the annexure specifies a maximum, the
+motion, frame jitter and beacon spot size. Where the annexure specifies a maximum, the
 scenario uses the annexure's maximum rather than a value we chose: salt and pepper at 10%,
-jitter at 20 px/frame, platform motion at 20 px/frame. One scenario, `WORST CASE all-max`,
-applies every maximum simultaneously; it is not expected to pass, and section 7 reports that
-it does not. A twelfth run, `prerendered handoff`, drives the tracker from `ArrayFrameSource`,
+jitter at 20 px/frame. **Platform motion was the exception, called the annexure maximum here
+until an independent audit showed otherwise:** `platform wobble, 20 px amplitude` oscillates
+at 0.8 Hz and peaks at 3.35 px/frame, a sixth of the annexure's rate, whose own linear motion
+TASK-A11 models separately. `WORST CASE all-max` applies every other maximum at once, with
+that wobble for platform motion; it is not expected to pass, and section 7 reports that it
+does not. A twelfth run, `prerendered handoff`, drives the tracker from `ArrayFrameSource`,
 frames held in memory and never encoded, which exercises the interface and not a video file;
 section 7 keeps the two apart. Each scenario runs 600 frames, 20 s of simulated
 time at the nominal 30 FPS.
@@ -396,7 +393,7 @@ in seconds, loss and saturation in percent; "Met" counts the four machine-indepe
 | fog + poisson | 0.07 | 0.36 | 1.39 | 4.84 | 4.33 | 0.80 | 1.4 | 4/4 |
 | salt&pepper 10% (annexure max) | 0.07 | *11.68* | 60.26 | 451.60 | 2.00 | 0.03 | 6.1 | 3/4 |
 | jitter 20px/frame (max) | 0.07 | *10.86* | 27.52 | 50.23 | *6.00* | 0.03 | 1.4 | 2/4 |
-| platform 20px/frame (max) | 0.07 | 3.41 | 5.02 | 27.84 | 4.33 | 0.80 | 1.7 | 4/4 |
+| platform wobble, 20 px amplitude | 0.07 | 3.41 | 5.02 | 27.84 | 4.33 | 0.80 | 1.7 | 4/4 |
 | small spot 5px | 0.07 | 0.16 | 0.67 | 3.10 | 4.33 | 0.80 | 1.4 | 4/4 |
 | large spot 20px | 0.07 | 0.21 | 0.62 | 2.92 | 4.33 | 0.80 | 1.4 | 4/4 |
 | **WORST CASE all-max** | 0.07 | ***420.07*** | 816.49 | 1106.95 | ***13.00*** | 0.03 | ***92.0*** | 2/4 |
@@ -487,16 +484,12 @@ field it still fails the target:** half those spawns miss 2 s and the median is 
 it. A large improvement on a number that does not pass is reported as one.
 
 **Two figures published here on 2026-09-02 were wrong, one of them in our favour**, and are
-corrected rather than dropped. The first was a defect reported as a property: 169 of 500
-spawns were said never to acquire inside the 25 s budget, when 10 of the 25 generated
-waypoints sat at plus or minus 6.800 deg, outside a plus or minus 6.250 deg travel limit, and
-the search advanced only on arriving within 0.05 deg of its waypoint, so it stalled there for
-the rest of the run. Clamping the waypoints and changing nothing else, over 40 seeds, timeouts
-fall from 13 of 40 to 0 of 40 while the count acquiring within 2 s stays at 16 of 40 — the
-tail goes and the fast path does not move, which makes this a cause rather than a correlation.
-The second was a true number over the wrong population: that version's median of 2.367 s, p90
-of 5.1 s and p95 of 5.633 s covered acquired runs only, excluding the third that never
-finished. Every figure above covers all 500, which is why the baseline median is 3.750 s.
+corrected rather than dropped. 169 of 500 spawns were said never to acquire inside 25 s, but
+10 of the 25 waypoints sat at plus or minus 6.800 deg, outside the 6.250 deg travel limit, and
+a search that advances only within 0.05 deg of its waypoint stalled there. Clamped, over 40
+seeds, timeouts fell from 13 of 40 to 0 of 40 while the within-2 s count stayed at 16 of 40:
+a cause, not a correlation. And that version's median of 2.367 s, p90 of 5.1 s and p95 of
+5.633 s covered acquired runs only; every figure above covers all 500.
 
 The distribution is **bimodal**: the 53 spawns inside the initial field of view acquire in a
 median **0.067 s** under both configurations, the 447 outside in **4.600 s** at 5 deg/s and
@@ -520,8 +513,8 @@ costs is margin — an all-sky pedestal at 12.5 deg drives the background to 176
 of 5.0. The margin shrinks threefold and the conclusion survives its own worst case.
 
 **The compound worst case fails.** With every disturbance at its annexure maximum
-simultaneously, mean tracking error is **420.07 px** against a 10 px target, target loss is
-**13.00%** against a 5% target, and controller saturation is **92.0%**. That saturation is the
+simultaneously, except platform motion, which is section 6's 20 px wobble, mean tracking error
+is **420.07 px** against a 10 px target, target loss is **13.00%** against a 5% target, and controller saturation is **92.0%**. That saturation is the
 explanation rather than an extra symptom: at 92% the gimbal is at its slew cap for nine frames
 in ten, so the controller is no longer regulating, it is commanding maximum correction almost
 continuously and still not keeping up. Mean error of 420.07 px on a 640 px wide sensor puts
@@ -625,12 +618,10 @@ frames on the wrong target and **0.116 px** mean error — exactly the single-ta
 every separation. A distractor then costs nothing measurable.
 
 **A self-inflicted failure, recorded.** The first designation rule used boresight as the hint
-and failed 5 of 5, holding the distractor perfectly: mean errors of 48.011, 80.008, 128.013
-and 192.017 px are the separations almost exactly, the signature of a solid lock on the wrong
-object. The cause was the scene, not the tracker — the distractor's initial bearing puts it
-between boresight and the target by construction, so a nearest-boresight rule picks it every
-time. It is recorded because a flaw in one's own test that produces a clean, confident, wrong
-number is exactly what gets written up as a finding if nobody checks.
+and held the distractor on 5 of 5; at the four widest separations the mean errors, 48.011,
+80.008, 128.013 and 192.017 px, are the separations almost exactly. The scene puts the
+distractor between boresight and target by construction. A flaw in one's own test that yields a clean, confident, wrong number is what
+gets written up as a finding if nobody checks.
 
 ### Summary of the evidence
 
@@ -641,13 +632,13 @@ number is exactly what gets written up as a finding if nobody checks.
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18, **20.138 px at crf 28** | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | 29.8% to 49.4% at a single field; 89.2%, median 0.167 s, searching at 12.5 deg and handing over | **not met for every spawn**, one in nine misses |
-| Survives all disturbances at maximum simultaneously | 420.07 px, 92.0% saturation | **not supported** |
+| Survives every disturbance maximum at once, platform motion as the 20 px wobble | 420.07 px, 92.0% saturation | **not supported** |
 | Tracks through impulse noise | 11.68 px at 10%, 263.79 px at 2% in rain | **not supported** in combination |
 | Turbulence model matches theory | exponent 1.652 vs 1.667 | supported; screens not in use |
 | Tracks through scintillation | 0.504 px at Rytov 3.81, but 7.00% loss | accuracy holds, **loss missed** when severe |
 | Identifies and holds a designated target among distractors | stock 46.26% of locked frames on the wrong one; identity detector 0.00% at every separation | supported, with the opt-in detector |
 | Sustains 20 FPS | hardware-dependent, see section 6 | conditional |
-| The learned scorer improves on the classical baseline | 1 of 11 converted, 8 unchanged; the worst-case error drop is abstention at 94.7% loss | **partially supported** |
+| The learned scorer improves on the classical baseline | 9 of 12 in both arms, 9 scenarios unchanged; the worst-case error drop is abstention at 94.7% loss | **not supported** as a count; A/B only |
 
 ## 8. Future improvements
 
@@ -712,6 +703,7 @@ ordinary prose they would produce more false alarms than findings.
 | GEO-1 | Sensor 640 x 480 px over a 4.0 x 3.0 deg field: 0.00625 deg and 109.08 microradian per pixel, so the 10 px target is 1.091 mrad; slew cap 5.0 deg/s | `baseline/performance_log.json` | `core/make_evidence.py` |
 | GEO-2 | Nominal frame rate 30 FPS | `core/fsoc_spike.py` | `FPS_NOMINAL`, a declared constant |
 | TRK-1 | 26.7 px per frame of correction authority at the slew cap; gimbal travel limit plus or minus 2.5 deg | `core/fsoc_spike.py` | printed by `main()`; `GIMBAL_LIMIT_DEG` |
+| PLT-1 | Wobble of 20 px amplitude at 0.8 Hz, peaking at 3.35 px/frame; the annexure's linear rate a separate attribute since TASK-A11 | `core/fsoc_spike.py` | comments on `platform_wobble_px`, `platform_px` |
 
 ### Measured tracking results
 
@@ -750,9 +742,10 @@ ordinary prose they would produce more false alarms than findings.
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
 | AI-1 | Training accuracy 0.997 | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-2 | Classical 7 of 11 and learned 8 of 11 scenarios meet all targets; eight of eleven unchanged by the scorer on error, loss and re-acquisition | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-3 | Salt and pepper 10%: classical 11.685 px at 2.0% loss, learned 3.585 px at 3.8% loss. Random walk lowlight: classical 39.032 px at 11.3% loss, learned 28.273 px at 22.0% loss, both still failing | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-4 | Compound worst case: classical 420.074 px at 13.0% loss, learned 41.814 px at 94.7% loss, learned re-acquisition 10.433 s against a 1 s target | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-2 | Classical 9 of 12 and learned 9 of 12 scenarios meet all five targets; nine of twelve unchanged by the scorer on error, loss and re-acquisition | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-3 | Salt and pepper 10%: classical 9.021 px at 1.0% loss, learned 2.000 px at 2.7% loss. Random walk lowlight: classical 23.645 px at 3.8% loss, learned 13.409 px at 7.2% loss, error down 43%, both failing | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-4 | Compound worst case: classical 411.604 px at 13.0% loss, learned 41.814 px at 94.7% loss, learned re-acquisition 10.433 s against a 1 s target | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-6 | Before TASK-A11: salt and pepper classical 11.685 px, learned 3.585 px; classical 7 of 11, learned 8 of 11, reproduced by TASK-A8's rerun | `tasks/TASK-C10.md` | `core/ai_scorer.py`, printed by TASK-A8 |
 | AI-5 | The learned arm locks on about 32 of 600 worst-case frames | `baseline/ai_scorer_results.json` | from AI-4 |
 
 ### Turbulence, atmospheric scale and scintillation

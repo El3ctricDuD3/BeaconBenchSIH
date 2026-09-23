@@ -28,8 +28,9 @@ A result carrying `geometry`, as `trace()`'s do, is logged and converted to mrad
 camera; one without it is taken to be the default 640 x 480 over 4 x 3 deg.
 
 Per-frame data needs `trace()`, because `run()` returns a summary only and `core/` is not
-this lane's to change. `trace()` drives the same classes in the same order, so its summary
-is `run()`'s exactly; `test_performance_log.py` proves that on every scenario.
+this lane's to change. `trace()` drives the same classes in the same order, with the detector
+`core.fsoc_spike.make_detector()` picks, so its summary is `run()`'s exactly;
+`test_performance_log.py` proves that on every scenario and on a 20 px square target.
 
 numpy for the percentile, so p95 is computed exactly as core computes it.
 """
@@ -157,7 +158,10 @@ def trace(sc, source=None, n_frames=None):
     # Changed by lane A in the A6 pull request, because test_trace_matches_core_run cannot
     # catch it: all eleven use the default geometry, so the two loops would agree on every
     # scenario it runs while disagreeing on any file an evaluator hands us.
-    det = fs.Detector()
+    # The detector is core's decision too, and make_detector() is the one place it is made:
+    # a plain Detector() here read a 20 px square 1.79 to 1.89 px wrong where run() read it
+    # at 0.03 to 0.11, found by the 2026-09-23 audit.
+    det = fs.make_detector(sc)
     trk = fs.Tracker(dt=dt, deg_per_px=sc.deg_per_px)
     ctl = fs.Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
 

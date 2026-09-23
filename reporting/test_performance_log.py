@@ -175,6 +175,12 @@ def test_trace_matches_core_run():
     # The per-frame log is only a log of the published numbers if trace() IS run(). Compare
     # every value but throughput, on every scenario and the external-source path.
     cases = [(_short(sc), None) for sc in scenarios()]
+    # A 20 px square, the top of the annexure's size range. Every published scenario is a
+    # Gaussian, on which the plain and the plateau-aware detector agree, so without this case
+    # the comparison could not see the two loops choosing different detectors: the audit of
+    # 2026-09-23 found trace() 1.79 to 1.89 px on this target against run()'s 0.03 to 0.11.
+    cases.append((_short(fs.Scenario("square 20 px", target_shape="square", spot_px=20.0)),
+                  None))
     sc, frames, gts = _handoff()
     cases.append((sc, (frames, gts)))
     reacquired = 0

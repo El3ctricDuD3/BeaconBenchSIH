@@ -321,7 +321,7 @@ one without reading our code. `scenarios/baseline-clear-circular.json` in full:
 
 ```json
 {
-  "format_version": 1,
+  "format_version": 2,
   "name": "baseline clear circular",
   "target": {
     "motion": "circular",
@@ -337,7 +337,9 @@ one without reading our code. `scenarios/baseline-clear-circular.json` in full:
     "salt_pepper_fraction": 0.0,
     "poisson_noise": false,
     "camera_jitter_px_per_frame": 0.0,
+    "platform_motion": "linear",
     "platform_motion_px_per_frame": 0.0,
+    "platform_wobble_amplitude_px": 0.0,
     "scintillation_rytov_variance": 0.0,
     "scintillation_coherence_time_s": 0.01
   },
@@ -355,9 +357,13 @@ one without reading our code. `scenarios/baseline-clear-circular.json` in full:
 }
 ```
 
-To write your own, copy one of these and change the values. `format_version` must be `1` and
-`name` must not be empty. Every other field below is required except `match_gaussian_flux`, which
-is ours rather than the annexure's and defaults to `false`. A file is checked when it is loaded:
+To write your own, copy one of these and change the values. `format_version` must be `2` and
+`name` must not be empty. A version 1 file still loads with the meaning it was written with:
+its `platform_motion_px_per_frame` was the amplitude of the wobble below, so it is read as
+`platform_wobble_amplitude_px`; when that amplitude is not zero, loading prints a note saying
+so. Every other field below
+is required except `match_gaussian_flux` and `platform_wobble_amplitude_px`, which are ours
+rather than the annexure's and default to `false` and 0. A file is checked when it is loaded:
 a missing field, a field that does not exist or a value outside its range stops the run with one
 sentence naming the field, quoting the annexure where the range is the annexure's.
 
@@ -388,7 +394,9 @@ number that is simply not comparable to the published results.
 | `disturbances.salt_pepper_fraction` | `salt_pepper` | 0.0 | 0 to 0.10 | Fraction of pixels set to black or white. 0.10 is the annexure maximum |
 | `disturbances.poisson_noise` | `poisson` | `false` | `true`, `false` | Adds shot noise |
 | `disturbances.camera_jitter_px_per_frame` | `jitter_px` | 0.0 | 0 to 20 px/frame | Camera jitter. 20 is the annexure maximum |
-| `disturbances.platform_motion_px_per_frame` | `platform_px` | 0.0 | 0 to 20 px/frame | Platform motion. 20 is the annexure maximum |
+| `disturbances.platform_motion` | `platform_motion` | `linear` | `linear`, `circular`, `figure8`, `spiral`, `random` | Path of the platform's motion. Linear is the annexure's default and mandatory one |
+| `disturbances.platform_motion_px_per_frame` | `platform_px` | 0.0 | 0 to 20 px/frame | Peak rate along that path; 20 is the annexure maximum. Linear runs at constant speed and turns back after 200 px: our reading, because the annexure gives a rate and no range |
+| `disturbances.platform_wobble_amplitude_px` | `platform_wobble_px` | 0.0 | 0 to 40 px | Ours, not the annexure's: an oscillation of this amplitude at 0.8 Hz across and 0.6 Hz down. At 20 px it peaks at 3.35 px/frame, a sixth of the annexure's rate. Two published scenarios use it, `platform wobble, 20 px amplitude` and `WORST CASE all-max`, so neither is the annexure's platform maximum |
 | `disturbances.scintillation_rytov_variance` | `scint_rytov` | 0.0 | 0 to 5 | Scintillation strength; 0 turns it off. Above 1 is outside the model's validity |
 | `disturbances.scintillation_coherence_time_s` | `scint_tau_s` | 0.01 | 0.0001 to 1 s | How long a fade lasts |
 | `camera.fov_x_deg` | `fov_x_deg` | 4.0 | 0.5 to 60 deg | Horizontal field of view. Vertical follows from the sensor's aspect |
@@ -541,7 +549,7 @@ non-numbers, NaN, infinity and out-of-range values before a run starts.
 | Gaussian noise | 0 to 20 grey levels | `Scenario.noise_sigma`, the annexure maximum |
 | Impulse noise | 0 to 0.10 fraction | `Scenario.salt_pepper`, the annexure maximum |
 | Turbulence | 0 to 3.806 Rytov variance | `core/scintillation_run.py`; zero preserves the 11 presets exactly |
-| Platform vibration | 0 to 20 px/frame | `Scenario.platform_px`, the annexure maximum |
+| Platform vibration | 0 to 20 px/frame | `Scenario.platform_px`, the annexure maximum. Since TASK-A11 this is the annexure's platform rate along a linear path, not a vibration; the label predates that change |
 | Camera jitter | 0 to 20 px/frame | `Scenario.jitter_px`, the annexure maximum |
 | Target speed | 0.25 to 2 x nominal | A GUI-chosen experimental range, not an annexure limit |
 | Horizontal FOV | 2 to 8 deg | A GUI-chosen range around the annexure's user-defined 4 deg default; vertical is horizontal x 3/4 |
