@@ -5,8 +5,9 @@
 TASK-C3 requires a rendered page count inside 10 to 15. No PDF toolchain (pandoc, LaTeX,
 wkhtmltopdf) is installed and adding one is not worth a dependency argument, so this lays the
 document out with Pillow, which is already an allowed dependency, and saves a real multi-page
-PDF. Pillow measures the actual glyph advances of the chosen font, so the line breaks and
-therefore the page count are measured rather than assumed.
+PDF. Pillow measures the actual glyph advances of the font it carries inside itself, so the line
+breaks and therefore the page count are measured rather than assumed, and are the same on every
+machine with the same Pillow.
 
 This is a faithful paginator, not a typesetter. It renders headings, paragraphs, lists,
 tables and code blocks at A4 with the geometry printed below. A LaTeX build would differ by a
@@ -21,7 +22,8 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import PIL
+from PIL import Image, ImageDraw, ImageFont, features
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "docs" / "technical-report.md"
@@ -39,31 +41,23 @@ LEADING = 1.35
 H_PT = {1: 19, 2: 15, 3: 12.5, 4: 11}
 H_SPACE_ABOVE = {1: 0, 2: 16, 3: 11, 4: 8}
 
-FONT_CANDIDATES = {
-    "regular": ["DejaVuSans.ttf", "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf",
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
-    "bold": ["DejaVuSans-Bold.ttf", "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf",
-             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"],
-    "mono": ["DejaVuSansMono.ttf", "C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/cour.ttf",
-             "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"],
-}
+# One font, the same on every machine: the Aileron Regular that Pillow carries inside itself.
+# This was a list of system fonts tried in turn, DejaVu first. Windows has no DejaVu and fell
+# through to Segoe UI, 15 pages; Ubuntu has it, and DejaVu is wider, 19 pages for the same
+# report. So the count depended on the machine, and CI's run of this script failed while every
+# Windows run passed. `kind` is kept for the callers but no longer picks a face: only glyph
+# widths move line breaks, headings rarely wrap, and code lines never do.
 _cache = {}
 
 
 def font(kind, pt):
-    key = (kind, round(pt, 1))
+    key = round(pt, 1)
     if key not in _cache:
-        px = int(round(pt * DPI / 72.0))
-        for path in FONT_CANDIDATES[kind]:
-            try:
-                _cache[key] = ImageFont.truetype(path, px)
-                break
-            except OSError:
-                continue
-        else:
-            raise SystemExit(
-                f"no {kind} font found. Tried: {FONT_CANDIDATES[kind]}\n"
-                "Install DejaVu or run where a system font is available.")
+        f = ImageFont.load_default(size=int(round(pt * DPI / 72.0)))
+        if not isinstance(f, ImageFont.FreeTypeFont):
+            raise SystemExit("this Pillow was built without FreeType, so it has no scalable "
+                             "font to measure with and any page count would be meaningless")
+        _cache[key] = f
     return _cache[key]
 
 
@@ -237,6 +231,8 @@ def main():
     words = len(strip_md(md).split())
     print(f"\ngeometry: A4 at {DPI} DPI, {PAGE_W}x{PAGE_H} px, {MARGIN} px margins")
     print(f"body:     {BODY_PT} pt, {LEADING} leading, {BODY_W} px measure")
+    print(f"font:     {' '.join(font('regular', BODY_PT).getname())}, built into Pillow "
+          f"{PIL.__version__}, FreeType {features.version('freetype2')}")
     print(f"words:    {words}")
     print(f"\nISRO sections 1-8:   {sections} pages")
     print(f"appendices A and B:  {n - sections} pages")

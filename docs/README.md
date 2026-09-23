@@ -48,8 +48,13 @@ passing while they tested nothing. It needs no files and works while the report 
 `page_count.py` lays the document out at A4 with Pillow, which measures real glyph advances,
 and writes `docs/out/technical-report.pdf`. No PDF toolchain is installed and none is worth a
 dependency argument, so this is the paginator: faithful enough that the page count is
-measured rather than assumed, and it prints its page geometry so the number can be checked. A
-LaTeX build would differ by about a page either way.
+measured rather than assumed, and it prints its page geometry and its font so the number can
+be checked. A LaTeX build would differ by about a page either way.
+
+**The font is the one Pillow carries inside itself, Aileron Regular, on every machine.** It
+used to take the first system font it found, DejaVu before Segoe UI, so the same report was
+15 pages on Windows and 19 on Ubuntu, where CI failed it while every Windows run passed. One
+built-in face makes the count the same wherever the same Pillow runs.
 
 It prints two counts: ISRO's eight sections alone, and the full document including the
 provenance appendices. **The gate uses the full document**, which is the conservative choice,

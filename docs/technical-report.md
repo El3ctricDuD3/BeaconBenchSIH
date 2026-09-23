@@ -23,14 +23,12 @@ explains which figures those are.
 ## 1. Problem understanding
 
 A free space optical link carries data on a beam narrow enough that pointing, not power, is
-the binding constraint. On a fixed tower that is a commissioning problem solved once; on a
-moving vehicle it is continuous, because the terminal must find the far end and keep pointing
-while the platform pitches, rolls and vibrates. The beam is far narrower than the pointing
-uncertainty of a vehicle-mounted gimbal, and fine tracking cannot acquire what it cannot
-already see, so something coarser has to hand it a target that is already close. That is the
-job this system does: a camera watches a wide field, finds a beacon in it, and drives a gimbal
-until the beacon sits near boresight, closely and steadily enough for fine tracking to take
-over. Everything here is measured in simulation: a claim about the algorithm, not a terminal.
+the binding constraint, and on a moving vehicle it is continuous: the terminal must find the far
+end and keep pointing while the platform pitches, rolls and vibrates. Fine tracking cannot
+acquire what it cannot already see, so something coarser has to hand it a target that is
+already close. That is this system: a camera watches a wide field, finds a beacon, and drives a
+gimbal until the beacon sits near boresight. Everything here is measured in simulation: a claim
+about the algorithm, not a terminal.
 
 ### What the problem statement asks for
 
@@ -146,12 +144,11 @@ files, each at its own camera geometry.
 
 ### Detection
 
-Each frame is searched for the brightest compact region consistent with a beacon. A held lock
-narrows the search to the previous estimate, which costs less and rejects distractors a global
-search would accept; without a lock the search is global. The detector returns a position and
-a signal-to-noise figure, or nothing at all for that frame. Returning nothing is a normal
-outcome rather than an error: under salt-and-pepper noise at the annexure maximum, frames
-where no candidate passes threshold are common and the filter coasts through them.
+Each frame is searched for the brightest compact region consistent with a beacon, globally,
+or near the previous estimate while locked, which is cheaper and rejects distractors. The
+detector returns a position and a signal-to-noise figure, or nothing: under salt-and-pepper
+noise at the annexure maximum, frames with no candidate over threshold are common, and the
+filter coasts through them.
 
 ### Identity: which target, and keeping it
 
@@ -159,15 +156,12 @@ Picking the brightest candidate decides *nothing* about identity. With a second 
 screen, which target is designated is settled by whichever is momentarily brighter, and a
 distractor entering the search window can take the lock silently. Section 7 measures the cost.
 
-`IdentityDetector` is the **opt-in** subclass that fixes it, the same pattern as the learned
-scorer, so the twelve annexure scenarios keep the unmodified detector and stay comparable. It
-changes two choices and no thresholds. **Designation**: pick the candidate nearest a supplied
-bearing hint rather than the brightest in frame, because a coarse stage is given an approximate
-direction to look in, not asked to guess which source is meant. **Association**: once locked,
-pick the candidate nearest the **predicted** position rather than the brightest in the window,
-because continuity carries identity and brightness does not. Tightening a threshold until
-distractors vanish was the other option and was rejected: it would also drop the real beacon in
-the noisy scenarios, trading a measured failure for an unmeasured one.
+`IdentityDetector` is the **opt-in** subclass that fixes it, so the twelve annexure scenarios
+keep the unmodified detector and stay comparable. It changes two choices and no thresholds.
+**Designation**: the candidate nearest a supplied bearing hint, not the brightest, because a
+coarse stage is told roughly where to look. **Association**: once locked, the candidate nearest
+the **predicted** position, because continuity carries identity and brightness does not. A
+tighter threshold was rejected: it would also drop the real beacon in the noisy scenarios.
 
 ### The filter and its state
 
@@ -491,11 +485,9 @@ acquisition. **It still does not meet the target for every spawn**: roughly one 
 2 s. The 4 deg control there reads 42.5% against the 49.4% above, a smaller sample with the
 tracker re-initialised at handover, so it is a consistency check, not a reproduction.
 
-The sky background was swept rather than assumed and did not move the result: at 4, 8 and
-12.5 deg alike the figures are identical from an all-dark pedestal to an all-sky one. What it
-costs is margin — an all-sky pedestal at 12.5 deg drives the background to 176 counts, leaving
-79 below saturation and cutting usable contrast from 39.5 to 13.2 SNR against a detector floor
-of 5.0. The margin shrinks threefold and the conclusion survives its own worst case.
+The sky background, swept rather than assumed, did not move the result at 4, 8 or 12.5 deg.
+It costs margin: all-sky at 12.5 deg puts the background at 176 counts, 79 below saturation,
+and cuts contrast from 39.5 to 13.2 SNR against a detector floor of 5.0, threefold.
 
 **The compound worst case fails.** With every disturbance at its annexure maximum
 simultaneously, except platform motion, which is section 6's 20 px wobble, mean tracking error
@@ -523,19 +515,14 @@ claimed; the fix is a detector change, TASK-A12.
 ### Turbulence: validated, not asserted
 
 The phase screen generator is checked against Kolmogorov theory, D(r) = 6.88 (r/r0)^(5/3), by
-two seeded and reproducible experiments. The subharmonic sweep sets the level count by
-measurement: the mean ratio to theory rises 0.574, 0.796, **0.923** and the fitted exponent
-1.444, 1.586, **1.643** at 0, 2 and **5** levels, five coming closest to the theoretical
-exponent of 5/3, or 1.667. The finite-screen experiment then asks whether the residual
-shortfall is a bug. Kolmogorov theory assumes an infinite outer scale, so a screen of finite
-extent cannot carry power beyond its own size: it *must* fall short, and the shortfall *must*
-shrink as the screen grows. Growing it at fixed sampling and a fixed evaluation band, through
-0.64, 1.28, 2.56 and **5.12 m** (L/r0 12.8, 25.6, 51.2, **102.4**), the mean ratio rises 0.832,
-0.843, 0.861, **0.950** and the fitted exponent runs 1.610, 1.601, 1.616, **1.652** — within
-**0.9%** of the theoretical **1.667**. That is the signature of a finite outer scale in a
-bounded simulation, not an error in the generator. Had the ratio stayed flat as the screen grew
-the conclusion would have been the opposite, and the experiment was designed so that it could
-have come out that way.
+two seeded experiments. The subharmonic sweep sets the level count: mean ratio to theory
+0.574, 0.796, **0.923** and fitted exponent 1.444, 1.586, **1.643** at 0, 2 and **5** levels,
+five closest to 5/3, or 1.667. A finite screen *must* fall short of an infinite outer scale,
+and the shortfall *must* shrink as it grows: at 0.64, 1.28, 2.56 and **5.12 m** (L/r0 12.8,
+25.6, 51.2, **102.4**) the ratio rises 0.832, 0.843, 0.861, **0.950** and the exponent runs
+1.610, 1.601, 1.616, **1.652**, within **0.9%** of **1.667**. That is a bounded simulation's
+signature, not a bug; a flat ratio would have said the opposite, and the test could have
+come out that way.
 
 ### What scintillation costs, measured
 
@@ -594,11 +581,9 @@ it held the distractor from acquisition to the end. Separation predicts none of 
 the tell that this is not a resolution problem: the system had no rule for which target was
 meant.
 
-**That is worse than losing lock.** A tracker that loses lock reports a loss; a tracker
-holding the wrong source reports a confident, precise, low error against a target nobody asked
-for, and hands it to fine pointing. Mean tracking error cannot see it, because a swap and a
-noise-driven loss produce the same large number, so the swap needed a metric of its own: the
-wrong-target column above.
+**That is worse than losing lock.** A tracker holding the wrong source reports a confident,
+low error against a target nobody asked for, and hands it to fine pointing; mean error cannot
+tell a swap from a noise-driven loss, hence the wrong-target column.
 
 With the opt-in `IdentityDetector` of section 4, every row reads 0 transfers, **0.00%** of
 frames on the wrong target and **0.116 px** mean error — exactly the single-target control, at
