@@ -71,6 +71,7 @@ python test_finite_screen.py  # turbulence generator against Kolmogorov theory
 python ai_scorer.py           # classical vs learned-scorer A/B across all 11 scenarios
 python acquisition_cdf.py     # 500 random spawns on the full screen. This one is slow
 python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 seeds each
+python random_motion.py       # random target motion in clear air, 20 seeds
 ```
 
 Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,

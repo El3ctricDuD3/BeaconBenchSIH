@@ -337,6 +337,7 @@ SMOKE = {
                                  None)],
     "acquisition_cdf.py": [("core", ["acquisition_cdf.py", "--quick"], "within 2 s", None)],
     "platform_boundary.py": [("core", ["platform_boundary.py", "--quick"], "holds", None)],
+    "random_motion.py": [("core", ["random_motion.py", "--quick"], "tune seeds", None)],
     "video_roundtrip.py": [("core", ["video_roundtrip.py", "--quick"], ".mp4 H.264", "av")],
     "shape_motion_results.py": [("core", ["shape_motion_results.py", "--quick"],
                                  "The Gaussian remains ours", None)],
