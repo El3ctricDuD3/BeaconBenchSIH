@@ -72,9 +72,15 @@
 >
 > 5. `python verify.py --lane b` must still end in `RESULT: PASS`.
 > 6. `gh pr ready 16` to take it out of draft.
-> 7. Report the pull request URL and stop. Nilay merges.
+> 7. Report the pull request URL. Nilay merges.
 >
-> Roughly 1.5 hours with the CSV fix. After this merges, lane B continues with TASK-B6.
+> ## Chain
+>
+> **Do not stop here.** Go straight on to `tasks/TASK-B6.md` and follow its own `Chain`
+> section, without waiting for #16 to merge and without waiting to be asked. `CLAUDE.md` /
+> `AGENTS.md` step 8 and "In a chain, building on your own unmerged work" say how.
+>
+> Roughly 1.5 hours with the CSV fix.
 
 ---
 

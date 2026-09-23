@@ -41,7 +41,12 @@ a check fails for a reason you cannot fix.
    - the full `RESULT: PASS` block from `verify.py`
    - every piece of evidence the task file's "verification checks" section asks for
      (screenshots, measured numbers, the exact command you ran)
-8. **Report the PR URL** to your human and stop. Nilay reviews and merges. You do not merge.
+8. **Report the PR URL** to your human. Then **stop, unless the task file has a `Chain`
+   section.** If it does, go straight on to the next part or task it names, from step 1 of
+   this protocol, without waiting to be asked, and keep going until every remaining part is
+   either in an open PR or blocked by a dependency that has not merged. Then report every PR
+   URL and every blocked part with its blocker, and stop. Nilay reviews and merges. You do
+   not merge, in a chain or otherwise.
 
 ## Rules that are not negotiable
 
@@ -67,9 +72,17 @@ a check fails for a reason you cannot fix.
 ## Finishing and handing over
 
 A task is finished when its PR is merged, not when the code works locally. After you report
-the PR URL, stop. If your human says the PR was merged and asks for the next task, run
-`git checkout main && git pull` first, then start the next task ID from the top of this
-protocol.
+the PR URL, stop, unless the task file has a `Chain` section (step 8). If your human says the
+PR was merged and asks for the next task, run `git checkout main && git pull` first, then
+start the next task ID from the top of this protocol.
+
+**In a chain, building on your own unmerged work.** When the next part needs code that is
+still in your open PR, branch from that PR's branch, not from `main`, but open the new PR
+**against `main`**. Never target another PR's branch: when that branch is deleted on merge,
+GitHub closes every PR pointed at it. Record the base branch's tip in the new PR's
+description (`git rev-parse <branch>`). After the earlier PR is squash-merged, move the new
+branch onto `main` with `git rebase --onto origin/main <that recorded tip> <new branch>`,
+rerun `verify.py`, and force-push that branch only.
 
 If you run out of context mid-task, write what is done and what is left into the PR
 description, push the branch, and say which step of this protocol you stopped at. The next

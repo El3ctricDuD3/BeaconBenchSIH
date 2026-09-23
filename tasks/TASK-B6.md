@@ -1,9 +1,37 @@
 # TASK-B6: prototype evidence for the submission, then the GUI catches up with core
 
-Lane B. **Starts after TASK-B5 (PR #16) is merged.** Four parts. Part 1 has no other
-dependency; parts 2 to 4 each wait for a named lane A task, and `TASKS.md` says whether it
-has landed. Do the parts in order and open one pull request per part, so nothing waits on
-the slowest piece.
+Lane B. **Starts the moment TASK-B5's pull request (#16) is marked ready. Do not wait for it
+to merge.** One pull request per step below.
+
+## Chain
+
+This task runs as a chain (`CLAUDE.md` / `AGENTS.md` step 8). Work through the steps in this
+order, straight on from one to the next, without waiting to be asked:
+
+| step | what | unblocked when |
+|---|---|---|
+| 1 | Part 1: prototype screenshots and the recording notes | now |
+| 2 | Part 3a: open a scenario file; square target and the optional motions in the controls | now (A6 and A7 are merged) |
+| 3 | Part 2: the GUI uses `make_detector` | TASK-A8 is DONE |
+| 4 | Part 3b: linear platform motion, lock only with a measurement, wide-field acquisition | TASK-A11, A10 and A14 respectively, each item on its own |
+| 5 | Part 4: rebuild and re-measure the executable | every lane A task on the board is DONE |
+
+**How to tell whether a step is unblocked.** Run `git fetch origin` and read
+`git show origin/main:TASKS.md`. A step is unblocked when every lane A task it names shows
+**DONE** there. Check again before each step, because lane A may land work while you are in
+the middle of the chain.
+
+**Branching.** Steps 1 and 2 need B5's code, which may not be on `main` yet. If #16 is still
+open, branch from `lane-b/demo-frame-rate` and open the PR **against `main`**, recording the
+base tip, exactly as `CLAUDE.md` describes. Once #16 is merged, branch from `main`.
+
+**When to stop.** When every remaining step is either in an open PR or blocked. Then report:
+every PR URL you opened, and every blocked step with the lane A task it is waiting for.
+When Nilay later says `Do TASK-B6` again, resume at the first step that has no PR yet.
+
+**Never skip a step because it is blocked and then do it half-way.** A blocked step is left
+entirely alone until its dependency is DONE; nothing is stubbed against an interface that
+does not exist yet.
 
 ## Why this exists
 
@@ -20,7 +48,7 @@ Two inputs arrived on 2026-09-23:
 
 ---
 
-## Part 1: real prototype evidence for the deck. Start as soon as B5 merges.
+## Part 1: real prototype evidence for the deck. Start as soon as #16 is marked ready.
 
 ### Screenshots
 
@@ -75,17 +103,24 @@ Roughly 30 minutes.
 
 ---
 
-## Part 3: expose what core can now do. Waits for TASK-A9 to A12 as each lands.
+## Part 3: expose what core can now do
 
-Each item ships when its lane A task has merged. Do not wait for all of them.
+**3a is unblocked now; 3b waits, item by item.** Each item ships when its lane A task is
+DONE. Do not wait for all of them.
 
-| capability | from | what the GUI needs |
-|---|---|---|
-| open a scenario file | A6, merged | a file-open control for `.json` scenarios. A bad file shows the loader's one-line message in the window, never a traceback |
-| square target, spiral, sinusoidal | A7, merged | selectable in the scenario controls; spiral and sinusoidal labelled as the annexure's optional motions, not mixed in with the mandatory four |
-| linear platform motion at up to 20 px/frame | A11 | selectable, labelled with its real per-frame rate |
-| lock shown only with a measurement | A10 | on the video path the lock indicator must follow core's new rule: "locked" only on frames with a detection. Coasting is shown as coasting |
-| wide-field acquisition | A14 | a search-then-handover mode in the application itself |
+| part | capability | from | what the GUI needs |
+|---|---|---|---|
+| 3a | open a scenario file | A6, merged | a file-open control for `.json` scenarios. A bad file shows the loader's one-line message in the window, never a traceback. Test it with the three rejected files in `core/test_scenario_io.py` |
+| 3a | square target, spiral, sinusoidal | A7, merged | selectable in the scenario controls; spiral and sinusoidal labelled as the annexure's optional motions, not mixed in with the mandatory four |
+| 3b | linear platform motion at up to 20 px/frame | A11 | selectable, labelled with its real per-frame rate |
+| 3b | lock shown only with a measurement | A10 | on the video path the lock indicator must follow core's new rule: "locked" only on frames with a detection. Coasting is shown as coasting |
+| 3b | wide-field acquisition | A14 | a search-then-handover mode in the application itself |
+
+**Note on 3a's square target.** Until part 2 lands, the GUI detects squares with the plain
+detector, which the audit measured at 1.79 to 1.89 px on a 20 px square against `run()`'s
+0.03 to 0.11. Offer the option in 3a, and say in that PR that its accuracy is fixed by part
+2; do not patch the detector choice locally, because that would be a fourth copy of the
+decision `make_detector` exists to hold.
 
 ---
 
