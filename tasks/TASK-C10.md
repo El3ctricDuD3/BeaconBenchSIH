@@ -202,6 +202,23 @@ freeze commit, listed in the PR as `number | file:line`. Export the PDF, check e
 visually for overflow, confirm 6 slides and the template's headings unchanged. Hand the PDF
 and the three text blocks to Nilay. **He uploads and submits; you do not.**
 
+**Lane A's review of draft 2 (#28), 2026-09-23: the deck is clean and uncramped, and every
+number traced. Four things for the freeze pass:**
+
+1. **Slide 2, the first innovation's arrow, "29.8% -> 89.2%", changes two things at once**:
+   the slew (5 -> 10 deg/s) and the search field (4 -> 12.5 deg). This came from this brief's
+   own recommendation, not from you. Like-for-like in one study, both at 10 deg/s and 120
+   spawns, it is **42.5% -> 89.2%** (`baseline/wide_fov_acquisition.json`, the 4.0 and
+   12.5 deg rows). The portal text already names both configurations; only the arrow needs it.
+2. **The compound worst case moves to linear 20 px/frame platform motion (Nilay's decision
+   8)**, so "every annexure maximum" becomes true of it and the published boundary moves
+   from 411.60 px. Lane A lands it next; take the new number from
+   `baseline/scenario_baseline.json` once it merges, and retire the "except platform motion"
+   wording in the text.
+3. **Slide 5's "14 checks on every change" is true once #33 merges**: until then CI showed
+   green even when `verify.py` failed.
+4. **Slide 1's Team ID** stays a placeholder until Nilay supplies it.
+
 ---
 
 ## Part 3: after lane A re-baselines
