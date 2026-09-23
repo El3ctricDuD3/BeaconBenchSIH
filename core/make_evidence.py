@@ -6,6 +6,7 @@
 Run after fsoc_spike.py. numpy + PIL only.
 """
 
+import dataclasses
 import json
 import math
 
@@ -14,8 +15,8 @@ from PIL import Image, ImageDraw
 
 from fsoc_spike import (W, H, DT, FPS_NOMINAL, DEG_PER_PX, URAD_PER_PX,
                         GIMBAL_LIMIT_DEG, MAX_SLEW_DEG_S, Scenario,
-                        SceneFrameSource, ArrayFrameSource, Detector, Tracker,
-                        Controller, run, TARGETS, verdict)
+                        SceneFrameSource, ArrayFrameSource, Tracker,
+                        Controller, run, TARGETS, verdict, make_detector)
 
 PANELS = [
     ("clear", Scenario("clear", motion="circular", noise_sigma=6, seed=3)),
@@ -34,7 +35,7 @@ GRAB_T = 6.0     # seconds into the run, well past acquisition
 def grab(sc):
     """Run to GRAB_T and return (frame, tracker_xy, truth_xy, err_series)."""
     src = SceneFrameSource(sc)
-    det, trk, ctl = Detector(), Tracker(), Controller()
+    det, trk, ctl = make_detector(sc), Tracker(), Controller()
     pan = tilt = 0.0
     errs = []
     img = est = gt = None
@@ -83,7 +84,7 @@ def panel(img, est, gt, errs, label):
     return rgb
 
 
-def main():
+def main(write=True):
     tiles = []
     for label, sc in PANELS:
         img, est, gt, errs = grab(sc)
@@ -92,15 +93,16 @@ def main():
     sheet = Image.new("RGB", (W * 2 + 24, H * 2 + 24), (12, 18, 24))
     for i, t in enumerate(tiles):
         sheet.paste(t, ((i % 2) * (W + 8) + 8, (i // 2) * (H + 8) + 8))
-    sheet.save("evidence_panels.png")
-    print("wrote evidence_panels.png", sheet.size)
+    if write:
+        sheet.save("evidence_panels.png")
+        print("wrote evidence_panels.png", sheet.size)
 
     # ---- the annexure's required performance log, emitted automatically ----
     from fsoc_spike import main as _  # noqa  (keeps import surface obvious)
     scenarios = [sc for _, sc in PANELS]
     rows = []
     for sc in scenarios:
-        r = run(sc)
+        r = run(sc if write else dataclasses.replace(sc, duration_s=2.0))
         p, q = verdict(r)
         r["targets_met"] = f"{p}/{q}"
         rows.append(r)
@@ -120,10 +122,22 @@ def main():
         },
         "runs": rows,
     }
+    if not write:
+        print(f"quick run: {len(rows)} runs, nothing written")
+        return
     with open("performance_log.json", "w") as f:
         json.dump(log, f, indent=2)
     print("wrote performance_log.json")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: panels drawn, runs cut to 2 s. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(write=False)
+    else:
+        main()

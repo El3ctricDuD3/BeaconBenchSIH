@@ -25,14 +25,14 @@ def score(levels, N=256, delta=0.005, r0=0.05, n_screens=30, seed=11):
     return ratio.mean(), ratio.std(), p[0]
 
 
-def main():
-    print("subharmonic level sweep, Kolmogorov, r0 = 5 cm, 30 screens each")
+def main(levels=range(9), n_screens=30):
+    print(f"subharmonic level sweep, Kolmogorov, r0 = 5 cm, {n_screens} screens each")
     print("target: mean ratio 1.000, exponent 1.667")
     print()
     print(f"{'levels':>7} {'mean ratio':>11} {'std':>7} {'exponent':>9}")
     best = None
-    for lv in [0, 1, 2, 3, 4, 5, 6, 7, 8]:
-        m, s, e = score(lv)
+    for lv in levels:
+        m, s, e = score(lv, n_screens=n_screens)
         flag = ""
         if best is None or abs(m - 1.0) < abs(best[1] - 1.0):
             best = (lv, m, e)
@@ -43,4 +43,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: two levels, two screens. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(levels=(0, 5), n_screens=2)
+    else:
+        main()

@@ -352,19 +352,20 @@ def main(argv=None):
         return 1 if bad else 0
 
     sc = load(args.run)
-    optional = " (an optional motion, not one of the mandatory four)"         if is_optional_motion(sc.motion) else ""
+    optional = (" (an optional motion, not one of the mandatory four)"
+                if sc.motion in OPTIONAL_MOTIONS else "")
     print(f"loaded {sc.name} from {args.run}")
     print(f"  motion {sc.motion}{optional}, target {sc.target_shape} "
           f"{sc.spot_px:g} px, sensor {sc.width}x{sc.height} over {sc.fov_x_deg:g} deg")
     for w in geometry_warnings(sc):
         print(f"  WARNING: {w}")
     r = run(sc)
-    print(f"  acquisition  {r['acq_s']} s")
+    print(f"  acquisition  {'never' if r['acq_s'] is None else format(r['acq_s'], '.3f')} s")
     print(f"  error mean   {r['err_mean_px']:.5f} px")
     print(f"  error p95    {r['err_p95_px']:.5f} px")
     print(f"  error max    {r['err_max_px']:.5f} px")
     print(f"  loss         {r['loss_pct']:.5f} %")
-    print(f"  re-acquire   {r['reacq_s']} s")
+    print(f"  re-acquire   {'never' if r['reacq_s'] is None else format(r['reacq_s'], '.3f')} s")
     # Two different numbers, and conflating them is an easy mistake to make in a hurry.
     # Processing Speed is the scored target at 20 FPS; the 30 fps nominal rate is the
     # simulated camera's own cadence and is not a throughput requirement.

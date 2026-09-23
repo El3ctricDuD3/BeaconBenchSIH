@@ -274,7 +274,7 @@ def _row(s):
             f"{s['timeouts_over_25s'] / s['runs'] * 100:>10.1f}%")
 
 
-def main(n_runs=500, configs=(BASELINE_SEARCH, IMPROVED_SEARCH)):
+def main(n_runs=500, configs=(BASELINE_SEARCH, IMPROVED_SEARCH), write=True):
     """Paired comparison: every configuration sees the identical set of seeded spawns.
 
     Paired matters. Two independent samples of 500 random spawns differ by sampling noise
@@ -304,6 +304,8 @@ def main(n_runs=500, configs=(BASELINE_SEARCH, IMPROVED_SEARCH)):
               f"{base['timeouts_over_25s'] / n_runs * 100:.1f}% -> "
               f"{new['timeouts_over_25s'] / n_runs * 100:.1f}%")
 
+    if not write:
+        return arms
     out = {"screen_px": SCREEN_PX, "screen_deg": round(2 * HALF_DEG, 2),
            "target_s": TARGET_S, "timeout_s": TIMEOUT_S, "arms": arms}
     with open("acquisition_cdf.json", "w") as f:
@@ -339,4 +341,13 @@ def main(n_runs=500, configs=(BASELINE_SEARCH, IMPROVED_SEARCH)):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: two spawns per arm. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(n_runs=2, write=False)
+    else:
+        main()

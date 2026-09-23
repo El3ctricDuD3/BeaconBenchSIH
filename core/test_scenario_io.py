@@ -173,6 +173,30 @@ def test_a_bad_file_gives_the_command_line_one_line_not_a_traceback():
     print(f"        exit 2, one line, no traceback: {p.stderr.strip()[:72]}...")
 
 
+def test_a_good_file_runs_from_the_command_line_and_reproduces_the_baseline():
+    """The success path of `--run`, which the bad-file test above never reaches.
+
+    TASK-A7 deleted a helper `--run` called after `load()`, and every test still passed,
+    because the only command-line test stops at `load()`. This one runs to the end.
+    """
+    import subprocess
+
+    f = ROOT / "scenarios" / "baseline-clear-circular.json"
+    p = subprocess.run([sys.executable, "-m", "core.scenario_io", "--run", str(f)],
+                       cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, f"exit {p.returncode}:\n{p.stderr}"
+    assert "Traceback" not in p.stderr, p.stderr
+    out = {ln[2:15].strip(): ln[15:].split()[0] for ln in p.stdout.splitlines()
+           if ln.startswith("  ") and not ln.startswith("   ") and len(ln) > 15}
+    for key in ("acquisition", "error mean", "error p95", "error max", "loss",
+                "re-acquire", "throughput"):
+        assert key in out, f"no {key!r} line:\n{p.stdout}"
+    err = float(out["error mean"])
+    assert round(err, 2) == BASELINE["baseline clear circular"]["err"], (err, p.stdout)
+    print(f"        exit 0, error mean {err:.5f} px, matches the baseline's "
+          f"{BASELINE['baseline clear circular']['err']}")
+
+
 def test_an_unknown_motion_lists_the_ones_that_exist():
     d = to_dict(fs.scenarios()[0])
     d["target"]["motion"] = "zigzag"

@@ -38,11 +38,12 @@ CASES = [
 TAUS = (0.010, 0.040)
 
 
-def main():
+def main(cases=CASES, taus=TAUS, duration_s=20.0, write=True):
     print(__doc__.strip().split("\n\n")[0])
     print()
     print("Reference: the same scenario with scintillation off, from the annexure grid.")
-    ref = fs.Scenario("clear, no scintillation", motion="circular", noise_sigma=6.0)
+    ref = fs.Scenario("clear, no scintillation", motion="circular", noise_sigma=6.0,
+                      duration_s=duration_s)
     r0 = fs.run(ref)
     met0, _ = fs.verdict(r0)
     print(f"  {'clear, no scintillation':<34}err {r0['err_mean_px']:7.3f}px  "
@@ -54,10 +55,10 @@ def main():
     print("  " + "-" * 83)
 
     rows = []
-    for name, rytov, origin in CASES:
-        for tau in TAUS:
+    for name, rytov, origin in cases:
+        for tau in taus:
             sc = fs.Scenario(name, motion="circular", noise_sigma=6.0,
-                             scint_rytov=rytov, scint_tau_s=tau)
+                             scint_rytov=rytov, scint_tau_s=tau, duration_s=duration_s)
             r = fs.run(sc)
             met, _ = fs.verdict(r)
             rows.append({"scenario": name, "rytov": rytov, "tau_s": tau,
@@ -81,6 +82,8 @@ def main():
         },
         "rows": rows,
     }
+    if not write:
+        return out
     with open("scintillation_results.json", "w") as f:
         json.dump(out, f, indent=1)
     print("\nwrote scintillation_results.json")
@@ -88,4 +91,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: one case, one coherence time, 2 s. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(CASES[:1], TAUS[:1], duration_s=2.0, write=False)
+    else:
+        main()

@@ -31,14 +31,14 @@ def measure(N, n_screens, seed=23):
     return ratio.mean(), p[0]
 
 
-def main():
+def main(grid=((128, 60), (256, 40), (512, 16), (1024, 6))):
     print("finite-screen test: same delta, same r0, same evaluation band")
     print(f"delta {DELTA*1000:.0f} mm, r0 {R0*100:.0f} cm, {LEVELS} subharmonic levels")
     print("evaluation band fixed at 0.3 < r/r0 < 4 for every grid size")
     print()
     print(f"{'N':>5} {'screen (m)':>11} {'L/r0':>7} {'n':>4} "
           f"{'mean ratio':>11} {'exponent':>9}")
-    for N, n in [(128, 60), (256, 40), (512, 16), (1024, 6)]:
+    for N, n in grid:
         m, e = measure(N, n)
         print(f"{N:5d} {N*DELTA:11.2f} {N*DELTA/R0:7.1f} {n:4d} "
               f"{m:11.3f} {e:9.3f}")
@@ -48,4 +48,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: one small grid. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(grid=((128, 4),))
+    else:
+        main()

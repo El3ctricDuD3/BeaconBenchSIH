@@ -480,6 +480,17 @@ class Detector:
         return cx, cy, snr
 
 
+def make_detector(sc):
+    """The detector a scenario gets. The only place that decision is made.
+
+    run(), reporting's trace() and the GUI must all call this rather than construct a
+    Detector themselves: when the choice lived in three places, a square target was
+    detected with the plateau-aware detector in run() and the plain one in the other two,
+    1.79 to 1.89 px of error against 0.03 to 0.11 px on the same 20 px square.
+    """
+    return Detector(flat_top=(sc.target_shape == "square"))
+
+
 # ----------------------------------------------------------------------------
 # Constant-velocity Kalman filter with innovation gating.
 # ----------------------------------------------------------------------------
@@ -613,7 +624,7 @@ class Controller:
 # ----------------------------------------------------------------------------
 # Scenario runner. Emits exactly the annexure's performance-log fields.
 # ----------------------------------------------------------------------------
-def run(sc: Scenario, source: FrameSource = None, verbose=False):
+def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
     src = source if source is not None else SceneFrameSource(sc)
 
     # A frame source may declare its own timing, and a supplied .mp4 does. The annexure
@@ -625,7 +636,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False):
     src_n = getattr(src, "n_frames", None)
     dt = 1.0 / float(src_fps) if src_fps else DT
 
-    det = Detector(flat_top=(sc.target_shape == "square"))
+    det = detector if detector is not None else make_detector(sc)
     trk = Tracker(dt=dt, deg_per_px=sc.deg_per_px)
     ctl = Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
 

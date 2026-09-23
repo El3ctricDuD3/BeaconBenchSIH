@@ -43,10 +43,12 @@ repository's history, the research repository, or any prior conversation.
 | directory | owner | contents |
 |---|---|---|
 | `core/` | lane A (Nilay) | the working algorithm. **Do not edit unless lane A is you.** |
-| `gui/` | lane B | real-time display window. Empty, yours to fill |
-| `packaging/` | lane B | PyInstaller build. Empty, yours to fill |
-| `reporting/` | lane C | annexure-conformant performance log. Empty, yours to fill |
-| `docs/` | lane C | technical report and user manual. Empty, yours to fill |
+| `gui/` | lane B | the real-time display window, `python gui/main.py` |
+| `packaging/` | lane B | the PyInstaller build of the standalone executable |
+| `reporting/` | lane C | the annexure's performance log, the per-frame centroid log, and the truth-free export for a supplied video |
+| `docs/` | lane C | technical report, user manual, and the submission drafts in `docs/submission/` |
+| `scenarios/` | lane A | the eleven as files in the annexure's own field names, read by `python -m core.scenario_io` |
+| `tasks/` | shared | one file per task. `TASKS.md` is the board |
 | `baseline/` | shared, read-only | committed reference outputs. Diff against these to prove you changed no measured number |
 | `briefs/` | shared | the task briefs |
 
@@ -70,6 +72,12 @@ python ai_scorer.py           # classical vs learned-scorer A/B across all 11 sc
 python acquisition_cdf.py     # 500 random spawns on the full screen. This one is slow
 ```
 
+Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,
+`python -m <module>`) is run by `python verify.py`, briefly: the slow ones take `--quick`, which runs
+the same code on the smallest input and writes nothing. Environment setup (`python -m pip`,
+`python -m venv`, `python -c`) is not run. A command or flag added to either document fails
+the check until it is added to `SMOKE` in `verify.py`, with a run or a stated reason.
+
 On Windows use `python`, not `python3`; the Store stub at `python3` has no NumPy.
 
 ## What the last full run produced, 2026-09-18
@@ -85,11 +93,13 @@ that is a finding to report, not a number to quietly update.
 | salt and pepper 10%, the annexure maximum | 11.68 px classical, 3.59 px with the scorer | 10 px or less |
 | re-acquisition after a forced dropout | 0.80 s | 1 s or less |
 | throughput | 22 to 41 FPS on this machine | 20 FPS or more |
-| full-screen acquisition, 500 random spawns | 30% within 2 s, median 2.37 s | 2 s or less |
+| full-screen acquisition on the 2000 x 2000 px screen, 500 random spawns | 29.8% within 2 s at a 5 deg/s slew, median 3.750 s; 49.4% at 10 deg/s, median 2.033 s | 2 s or less |
+| the same, searching at a 12.5 deg field then handing over to the 4 deg tracking field, 120 spawns | 89.2% within 2 s, median 0.167 s | 2 s or less |
 | all disturbance maxima at once | fails at 420.07 px, 92.0% controller saturation | published as the boundary |
 
-The last two rows are the honest ones. The full-screen acquisition number misses the target
-and the compound worst case fails. Both are published deliberately. **Do not sanitise either
+The full-screen acquisition rows and the compound worst case are the honest ones. Acquisition
+misses the target at every configuration measured, and the compound worst case fails. Both
+are published deliberately. **Do not sanitise either
 one in any artefact you produce.** A stated limit is a design specification; an unstated one
 is a failure on stage.
 
@@ -123,12 +133,20 @@ page technical report, a user manual, and an automatically generated performance
 
 ## Known gaps, stated plainly
 
-1. **No GUI.** Lane B. The annexure requires real-time display of tracking statistics, and
-   Functional Verification names the GUI.
-2. **No standalone executable.** Lane B.
-3. **No technical report, no user manual.** Lane C.
-4. **The performance log is incomplete.** It does not yet emit every field the annexure names.
-   Lane C.
+The first four gaps this section listed on 2026-09-18 are closed: the GUI and the standalone
+executable (#12), the technical report and user manual (lane C, #13 and #14), and the
+performance log with a per-frame centroid series (#15). `GAPS-AGAINST-THE-RUBRIC.md` has the
+annexure-by-annexure record.
+
+**An independent audit on 2026-09-23 found failures the results table above does not show**
+(`docs/submission/JUDGE-REPORT.md`). Random motion fails in clear air at default settings;
+a supplied video at 2000 x 2000 px runs at 5.44 FPS against a 20 FPS target; a lock can be
+held on noise; the platform scenario is a 20 px oscillation, not the annexure's linear motion
+at up to 20 px/frame; and no scenario starts with the target outside the field of view, which
+is the annexure's default. They are round 3, in `tasks/ROUND-3-PLAN.md`, one task each.
+
+What else is open:
+
 5. **Single target only, and this is a smaller gap than it first looks.** The Expected
    Solution text says "generate one or more moving targets", but the parameter table is
    explicit: *Number of Targets: 1, mandatory*, remark *multiple optional*. So one target

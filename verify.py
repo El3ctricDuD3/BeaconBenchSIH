@@ -22,10 +22,14 @@ FPS is the one exception and is checked against a floor, not an exact value.
 
 import argparse
 import ast
+import concurrent.futures
+import dataclasses
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -128,7 +132,7 @@ def check(name, ok, detail=""):
 
 
 def run_scenarios():
-    print("\n[1/6] running the 11 disturbance scenarios")
+    print("\n[1/7] running the 11 disturbance scenarios")
     t0 = time.time()
     proc = subprocess.run(
         [sys.executable, "fsoc_spike.py"],
@@ -156,7 +160,7 @@ def parse(out):
 
 
 def compare_to_baseline(scen):
-    print("\n[2/6] comparing every scenario against the committed baseline")
+    print("\n[2/7] comparing every scenario against the committed baseline")
     if not BASELINE.exists():
         return check("baseline exists", False,
                      f"{BASELINE} is missing. Lane A regenerates it with --update-baseline.")
@@ -186,7 +190,7 @@ def compare_to_baseline(scen):
 
 
 def check_claims(scen, out, fps_floor, enforce_fps):
-    print("\n[3/6] checking the claims the deck makes")
+    print("\n[3/7] checking the claims the deck makes")
 
     grid = [n for n in scen if "prerendered" not in n]
     passed = sum(1 for n in grid if scen[n]["det_met"] == DETERMINISTIC_TARGETS)
@@ -229,7 +233,7 @@ def check_claims(scen, out, fps_floor, enforce_fps):
 
 
 def check_imports():
-    print("\n[4/6] checking dependencies against the allowlist")
+    print("\n[4/7] checking dependencies against the allowlist")
     offenders = []
     for py in sorted(ROOT.rglob("*.py")):
         rel = py.relative_to(ROOT)
@@ -282,15 +286,175 @@ def check_agent_files_match():
 
 
 def check_compiles():
-    print("\n[5/6] compiling every file")
+    print("\n[5/7] compiling every file")
     proc = subprocess.run([sys.executable, "-m", "compileall", "-q", str(ROOT)],
                           capture_output=True, text=True)
     check("everything compiles", proc.returncode == 0,
           (proc.stdout + proc.stderr)[-2000:])
 
 
+# Every command README.md and docs/user-manual.md tell a person to run, and how this check
+# runs it. On 2026-09-23 an audit found two documented commands that crashed at HEAD,
+# `python -m core.scenario_io --run` and `python ai_scorer.py`, with every check green: each
+# had a test of some other path and none of the one people run. So this runs them all.
+#
+# The key is the command as the documentation writes it. A value is either the reason it is
+# not run here, or a list of runs: (directory, arguments, expect, needs). `expect` is text
+# stdout must contain, or, for a command that prints nothing, a "{tmp}/..." file it must
+# write. `needs` is None, "av" or "display"; a run whose need is absent is skipped, loudly.
+# "{tmp}" becomes a directory holding a 2 s scenario file and, when av is installed, a 1 s
+# video. Slow scripts run with --quick, which runs the same code on the smallest input and
+# writes nothing. Every flag the documentation shows must appear in some run, or in
+# NOT_RUN_FLAGS with its reason, so a newly documented command or flag cannot escape.
+DOCUMENTED_IN = ("README.md", "docs/user-manual.md")
+DOC_COMMAND_RE = re.compile(
+    r"(?<![\w-])(?:python3?|py(?:\s+-3(?:\.\d+)?)?)\s+(-m\s+[\w.]+|-c|[\w./-]+\.py)([^`\n|]*)")
+SMOKE = {
+    "verify.py": "this is the check",
+    "fsoc_spike.py": "check [1/7] runs it in full",
+    "-m venv": "environment setup, not this software",
+    "-m pip": "environment setup, not this software",
+    "-c": "an environment check typed by hand, not this software",
+    "-m core.scenario_io": [(".", ["-m", "core.scenario_io", "--run", "{tmp}/short.json"],
+                             "error mean", None),
+                            (".", ["-m", "core.scenario_io", "--check", "scenarios"],
+                             "11 of 11 identical", None)],
+    "atmosphere_scales.py": [("core", ["atmosphere_scales.py"], "sensor", None)],
+    "test_finite_screen.py": [("core", ["test_finite_screen.py", "--quick"],
+                              "finite-screen test", None)],
+    "tune_subharmonics.py": [("core", ["tune_subharmonics.py", "--quick"],
+                              "closest to unity", None)],
+    "scintillation_run.py": [("core", ["scintillation_run.py", "--quick"], "Rytov", None)],
+    "multi_target_run.py": [("core", ["multi_target_run.py", "--quick"], "wrong target", None)],
+    "ai_scorer.py": [("core", ["ai_scorer.py", "--quick"], "quick run: nothing written", None)],
+    "wide_fov_acquisition.py": [("core", ["wide_fov_acquisition.py", "--quick"], "search FOV",
+                                 None)],
+    "acquisition_cdf.py": [("core", ["acquisition_cdf.py", "--quick"], "within 2 s", None)],
+    "video_roundtrip.py": [("core", ["video_roundtrip.py", "--quick"], ".mp4 H.264", "av")],
+    "shape_motion_results.py": [("core", ["shape_motion_results.py", "--quick"],
+                                 "The Gaussian remains ours", None)],
+    "make_evidence.py": [("core", ["make_evidence.py", "--quick"], "quick run", None)],
+    "reporting/performance_log.py": [
+        (".", ["reporting/performance_log.py", "--only", "baseline", "--outdir", "{tmp}/o1"],
+         "wrote ", None),
+        (".", ["reporting/performance_log.py", "--scenario", "{tmp}/short.json",
+               "--outdir", "{tmp}/o2"], "wrote ", None),
+        (".", ["reporting/performance_log.py", "--video", "{tmp}/short.mp4",
+               "--outdir", "{tmp}/o3"], "wrote ", "av")],
+    "gui/main.py": [(".", ["gui/main.py", "--scenario", "0", "--exit-on-complete",
+                           "--outdir", "{tmp}/o4"], "{tmp}/o4/performance_log.json",
+                    "display")],
+    "docs/check_provenance.py": [(".", ["docs/check_provenance.py"], "RESULT: PASS", None),
+                                 (".", ["docs/check_provenance.py", "--self-test"], "ok", None)],
+    "docs/page_count.py": [(".", ["docs/page_count.py"], "RESULT: PASS", None)],
+}
+NOT_RUN_FLAGS = {("gui/main.py", "--no-autostart"): "opens a window and waits for a person"}
+
+
+def documented_commands():
+    """{command: set of flags} for every `python ...` in the documents a person follows."""
+    found = {}
+    for doc in DOCUMENTED_IN:
+        text = (ROOT / doc).read_text(encoding="utf-8")
+        # A command continued onto the next line keeps its flags there, so join first.
+        text = re.sub(r"[\\^]\n\s*", " ", text)
+        for line in text.splitlines():
+            for m in DOC_COMMAND_RE.finditer(line):
+                rest = m.group(2).split("#")[0]
+                found.setdefault(" ".join(m.group(1).split()), set()).update(
+                    re.findall(r"(?<!\S)--[\w-]+", rest))
+    return found
+
+
+def _missing_prerequisite(needs):
+    if needs == "av":
+        from core.video_io import decoder_available
+        return None if decoder_available() else "the av package is not installed"
+    if needs == "display":
+        try:
+            import tkinter
+        except ImportError:
+            return "tkinter is not installed"
+        if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+            return "no display to open a window on"
+    return None
+
+
+def _smoke(cwd, args, expect, tmp):
+    args = [a.replace("{tmp}", tmp) for a in args]
+    t0 = time.time()
+    try:
+        p = subprocess.run([sys.executable] + args, cwd=ROOT / cwd, capture_output=True,
+                           text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        return time.time() - t0, "timed out after 300 s"
+    bad = None
+    if p.returncode != 0 or "Traceback" in p.stderr:
+        bad = f"exit {p.returncode}\n{p.stderr.strip()[-1500:]}"
+    elif expect.startswith("{tmp}"):
+        f = Path(expect.replace("{tmp}", tmp))
+        if not f.is_file() or f.stat().st_size == 0:
+            bad = f"exit 0 but it did not write {f.name}"
+    elif expect not in p.stdout:
+        bad = f"exit 0 but stdout lacks {expect!r}:\n{p.stdout.strip()[-800:]}"
+    return time.time() - t0, bad
+
+
+def check_documented_commands():
+    print("\n[6/7] running every command the README and user manual document")
+    problems = []
+    for cmd, flags in sorted(documented_commands().items()):
+        entry = SMOKE.get(cmd)
+        if entry is None:
+            problems.append(f"documented but not in verify.py's SMOKE list: python {cmd}")
+            continue
+        if isinstance(entry, str):
+            continue
+        exercised = {a for _, args, _, _ in entry for a in args}
+        for fl in sorted(flags - exercised):
+            if (cmd, fl) not in NOT_RUN_FLAGS:
+                problems.append(f"documented flag never exercised: python {cmd} {fl}")
+    if problems:
+        return check("every documented command runs", False, "\n".join(problems))
+
+    import core.fsoc_spike as fs
+    from core.scenario_io import dump
+
+    runs, skipped = [], []
+    for cmd, entry in SMOKE.items():
+        if isinstance(entry, str):
+            print(f"       not run  python {cmd}: {entry}")
+            continue
+        for cwd, args, expect, needs in entry:
+            why = _missing_prerequisite(needs)
+            label = "python " + " ".join(args)
+            if why:
+                skipped.append(label)
+                print(f"       SKIPPED  {label}: {why}")
+            else:
+                runs.append((label, cwd, args, expect))
+
+    t0 = time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        sc = dataclasses.replace(fs.scenarios()[0], duration_s=2.0)
+        dump(sc, Path(tmp) / "short.json")
+        if _missing_prerequisite("av") is None:
+            from core.video_io import write_gray_mp4
+            src = fs.SceneFrameSource(sc)
+            write_gray_mp4(Path(tmp) / "short.mp4",
+                           [src.frame(i * fs.DT, 0.0, 0.0) for i in range(30)])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
+            done = list(ex.map(lambda r: (r[0],) + _smoke(r[1], r[2], r[3], tmp), runs))
+    for label, secs, bad in done:
+        print(f"       {secs:5.1f} s  {'FAIL' if bad else 'ok  '}  {label}")
+    failed = [f"{label}: {bad}" for label, _, bad in done if bad]
+    print(f"       {len(done)} runs in {time.time() - t0:.1f} s wall, "
+          f"{len(skipped)} skipped with the reason printed above")
+    check("every documented command runs", not failed, "\n\n".join(failed))
+
+
 def check_lane(lane, base_ref):
-    print(f"\n[6/6] checking lane {lane.upper()} stayed inside its own directories")
+    print(f"\n[7/7] checking lane {lane.upper()} stayed inside its own directories")
     lane = lane.lower()
     if lane not in LANE_DIRS:
         return check("lane is known", False, f"lane must be one of {sorted(LANE_DIRS)}")
@@ -357,6 +521,7 @@ def main():
     check_imports()
     check_agent_files_match()
     check_compiles()
+    check_documented_commands()
     if a.lane:
         check_lane(a.lane, a.base)
 

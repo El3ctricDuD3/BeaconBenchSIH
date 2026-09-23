@@ -198,7 +198,7 @@ def run_two_stage(seed, search_fov_deg, sky_fraction, slew_cap=10.0):
     return None, stage == "narrow"
 
 
-def main(n_runs=60):
+def main(n_runs=60, write=True):
     # At the 4 deg tracking field the pixel-solid-angle ratio is 1, so sky_fraction cannot
     # change the background and only one control row is needed. The sweep only matters where
     # the field is actually wider.
@@ -238,6 +238,8 @@ def main(n_runs=60):
                   f"{(f'{med:.3f}' if med is not None else 'n/a'):>9}"
                   f"{fails / n_runs * 100:>8.1f}%", flush=True)
 
+    if not write:
+        return rows
     with open("wide_fov_acquisition.json", "w") as f:
         json.dump({"note": (
             "Two-stage: search at the wide field, hand over to the 4 deg tracking field, and "
@@ -251,4 +253,13 @@ def main(n_runs=60):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: one spawn per field. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(n_runs=1, write=False)
+    else:
+        main()

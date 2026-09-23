@@ -22,6 +22,7 @@ three ways: Gaussian, square at equal peak, and square carrying the same integra
 signal. The flux-matched column is the one that is about shape.
 """
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -72,11 +73,11 @@ def signal_carried():
     print("  column is the one that is about shape.")
 
 
-def squares_beside_gaussians():
+def squares_beside_gaussians(scs):
     """The eleven, three ways: as published, square at equal peak, square at equal flux."""
     width = _head("The eleven with a square target, beside the Gaussian we publish")
     rows, collapses = [], []
-    for sc in fs.scenarios():
+    for sc in scs:
         g = fs.run(sc)
         sq = fs.run(fs.Scenario(**{**sc.__dict__, "target_shape": "square"}))
         fx = fs.run(fs.Scenario(**{**sc.__dict__, "target_shape": "square",
@@ -143,11 +144,12 @@ def squares_beside_gaussians():
         print("  case at 420.07 px.")
 
 
-def the_optional_motions():
+def the_optional_motions(duration_s=20.0):
     width = _head("Spiral and sinusoidal, the annexure's optional extras")
     for motion in fs.OPTIONAL_MOTIONS:
         for shape in ("gaussian", "square"):
-            sc = fs.Scenario(f"{motion}, clear", motion=motion, target_shape=shape)
+            sc = fs.Scenario(f"{motion}, clear", motion=motion, target_shape=shape,
+                             duration_s=duration_s)
             print(_row(f"{motion}, {shape}", fs.run(sc)))
     print("-" * width)
     print("Both stay inside the angular bounds the mandatory four use, so these numbers\n"
@@ -176,16 +178,25 @@ def the_square_is_really_a_square():
         print(f"   centroid {d[0]:.4f}, truth 80.3000, error {abs(d[0] - 80.3):.4f} px")
 
 
-def main():
+def main(quick=False):
+    # --quick: one of the eleven and 2 s runs. Proves the script runs; the numbers mean
+    # nothing.
+    scs, dur = fs.scenarios(), 20.0
+    if quick:
+        scs, dur = [dataclasses.replace(s, duration_s=2.0) for s in scs[:1]], 2.0
     print("PS 26169, TASK-A7: target shape and the optional motions")
     print(f"geometry {fs.W}x{fs.H} over {fs.FOV_X_DEG} deg, {fs.DEG_PER_PX:.5f} deg/px")
     the_square_is_really_a_square()
     signal_carried()
-    the_optional_motions()
-    squares_beside_gaussians()
+    the_optional_motions(dur)
+    squares_beside_gaussians(scs)
     print("\nThe Gaussian remains ours. The square is measured, not adopted.")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test: one scenario, 2 s runs; the numbers mean nothing")
+    sys.exit(main(quick=ap.parse_args().quick))

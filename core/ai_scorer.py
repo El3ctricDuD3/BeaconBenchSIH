@@ -11,9 +11,12 @@ Labels are free: the simulator knows where the beacon is. No external data,
 no GPU; numpy only. Honest by construction: whatever the A/B shows is what
 ships on the slide, including a negative result.
 
-Run: python ai_scorer.py   (writes ai_scorer_results.json)
+Run: python ai_scorer.py           (writes ai_scorer_results.json)
+     python ai_scorer.py --quick   (smoke test, seconds, writes nothing)
 """
 
+import argparse
+import dataclasses
 import json
 import math
 
@@ -145,46 +148,38 @@ class AIDetector(fs.Detector):
         return cx, cy, snr
 
 
-def scenarios():
-    S = fs.Scenario
-    return [
-        S("baseline clear circular", motion="circular"),
-        S("straight line, haze", motion="straight", atmosphere="haze", noise_sigma=10),
-        S("figure8, rain", motion="figure8", atmosphere="rain", noise_sigma=12),
-        S("random walk, lowlight", motion="random", atmosphere="lowlight", noise_sigma=10),
-        S("fog + poisson", motion="circular", atmosphere="fog", noise_sigma=14, poisson=True),
-        S("salt&pepper 10% (annexure max)", motion="circular", salt_pepper=0.10, noise_sigma=8),
-        S("jitter 20px/frame (max)", motion="circular", jitter_px=20.0, noise_sigma=8),
-        S("platform 20px/frame (max)", motion="circular", platform_px=20.0, noise_sigma=8),
-        S("small spot 5px", motion="circular", spot_px=5.0, noise_sigma=8),
-        S("large spot 20px", motion="circular", spot_px=20.0, noise_sigma=8),
-        S("WORST CASE all-max", motion="random", atmosphere="fog", noise_sigma=20,
-          salt_pepper=0.10, poisson=True, jitter_px=20.0, platform_px=20.0, spot_px=8.0),
-    ]
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="classical vs learned spot scorer, A/B")
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test: a small training set and three short scenarios; "
+                         "writes nothing and its numbers are not the published ones")
+    args = ap.parse_args(argv)
 
-
-def main():
+    n, epochs = (500, 60) if args.quick else (8000, 300)
     print("training the spot scorer (numpy logistic, 21x21 patches)...")
-    w, b, acc = train()
-    print(f"  training accuracy: {acc:.4f} on 16,000 synthetic patches")
+    w, b, acc = train(n_per_class=n, epochs=epochs)
+    print(f"  training accuracy: {acc:.4f} on {2 * n:,} synthetic patches")
+    scs = fs.scenarios()
+    if args.quick:
+        scs = [dataclasses.replace(sc, duration_s=2.0)
+               for sc in scs if sc.salt_pepper or sc.name.startswith("baseline")]
 
-    orig = fs.Detector
     out = {"train_acc": acc, "classical": {}, "ai": {}}
-    for label, det_cls in (("classical", orig),
-                           ("ai", lambda k=6.0, win=9: AIDetector(w, b, k=k, win=win))):
-        fs.Detector = det_cls
+    for label in ("classical", "ai"):
         print(f"\n--- {label} ---")
         passed = 0
-        for sc in scenarios():
-            r = fs.run(sc)
+        for sc in scs:
+            r = fs.run(sc, detector=AIDetector(w, b) if label == "ai" else None)
             p, q = fs.verdict(r)
             passed += (p == q)
             out[label][r["scenario"]] = {k: (round(v, 3) if isinstance(v, float) else v)
                                          for k, v in r.items() if k != "scenario"}
             print(fs.fmt(r))
         out[label]["scenarios_passing_all_targets"] = passed
-        print(f"  passing all 5 targets: {passed} of 11")
-    fs.Detector = orig
+        print(f"  passing all 5 targets: {passed} of {len(scs)}")
+    if args.quick:
+        print("\nquick run: nothing written")
+        return 0
 
     with open("ai_scorer_results.json", "w") as f:
         json.dump(out, f, indent=1)
@@ -195,7 +190,8 @@ def main():
         print(f"{name}: mean {c['err_mean_px']} -> {a['err_mean_px']} px, "
               f"max {c['err_max_px']} -> {a['err_max_px']} px, "
               f"loss {c['loss_pct']} -> {a['loss_pct']} %")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

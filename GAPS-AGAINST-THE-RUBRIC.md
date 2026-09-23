@@ -12,8 +12,8 @@ The project looked finished. It is not, and one of these is serious.
 
 | band | weight | what the annexure says it scores | our state |
 |---|---|---|---|
-| Functional Verification | 20% | implementation of all mandatory functions, operational success, GUI | GUI and executable ship. **Two listed parameters unimplemented**, see gaps 4 and 5 |
-| Benchmark Performance-1 | 30% | execution of the scenario, **log of centroiding error**, automatically generated performance logs | Performance logs ship. Per-frame centroiding log **closed**, gap 2, #15. **Cannot load a supplied scenario**, gap 3 |
+| Functional Verification | 20% | implementation of all mandatory functions, operational success, GUI | GUI and executable ship. Square target and the optional motions **closed**, gaps 4 and 5, #22. Linear platform motion missing, found 2026-09-23, TASK-A11 |
+| Benchmark Performance-1 | 30% | execution of the scenario, **log of centroiding error**, automatically generated performance logs | Performance logs ship. Per-frame centroiding log **closed**, gap 2, #15. Loading a supplied scenario **closed**, gap 3, #21 |
 | Benchmark Performance-2 | 30% | comparison of centroiding error with predefined error values, RMSE and timing parameters | `.mp4` ingest and RMSE **closed**, gap 1, #17 and #15. Accuracy now depends on the encoder ISRO supplies, see gap 1 |
 | Technical Evaluation | 20% | problem understanding, architecture, algorithms, AI and CV, novelty, documentation, Q&A | Report 15 pages, manual complete |
 
@@ -90,7 +90,11 @@ and the live demonstration would have shown a tracker that never locked at all.
 
 ---
 
-## Gap 2: no per-frame centroiding log, and it is named in both benchmark bands
+## Gap 2: no per-frame centroiding log, and it is named in both benchmark bands. CLOSED 2026-09-21 by TASK-C8, #15
+
+**Closed.** `reporting/performance_log.py` now writes one CSV per scenario with the centroid
+and error for every frame, and a truth-free track for a supplied video. What follows is the
+state before #15.
 
 Benchmark Performance-1 criterion 2 is, verbatim, **"Log of Centroiding error"**. Benchmark
 Performance-2 criterion 1 is **"Comparison of Centroiding error with predefined error
@@ -105,7 +109,11 @@ A summary cannot be compared against predefined per-frame values. This affects t
 
 ---
 
-## Gap 3: we cannot load a scenario somebody else defines
+## Gap 3: we cannot load a scenario somebody else defines. CLOSED 2026-09-22 by TASK-A6, #21
+
+**Closed.** `python -m core.scenario_io --run FILE` runs a scenario file written in the
+annexure's own field names, and `reporting/performance_log.py --scenario` logs it. What
+follows is the state before #21.
 
 Benchmark Performance-1: **"Each team will be given few scenarios."**
 
@@ -115,7 +123,10 @@ evaluator describes a scenario at the finale, we would be editing Python in fron
 
 ---
 
-## Gap 4: target shape. The annexure's default is a square; we only draw a Gaussian spot
+## Gap 4: target shape. The annexure's default is a square; we only draw a Gaussian spot. CLOSED 2026-09-22 by TASK-A7, #22
+
+**Closed.** A square target of 5 to 20 px is selectable and measured beside the Gaussian;
+the published results stay Gaussian. What follows is the state before #22.
 
 Parameter table row 9: **"Target Shape: User-defined, Remarks: Default Square."**
 
@@ -126,7 +137,10 @@ little and removes an easy deduction.
 
 ---
 
-## Gap 5, minor: optional motion types
+## Gap 5, minor: optional motion types. CLOSED 2026-09-22 by TASK-A7, #22
+
+**Closed.** Spiral and sinusoidal target motion exist beside the mandatory four. What
+follows is the state before #22.
 
 Row 12: **"Motion: Selectable, at least four: Straight Line, Circular, Figure of 8, Random.
 Optional: Spiral, Sinusoidal, User-defined."**
@@ -142,11 +156,11 @@ this is upside, not a deduction. Cheap to add once gap 3 makes motion loadable.
 |---|---|---|---|
 | 1 | `.mp4` ingest | **30%**, and it is the band we boast about | ~~1 day~~ **DONE** #17 |
 | 2 | per-frame centroid log and BP-2 export | named in **60%** | ~~half a day~~ **DONE** #15 |
-| 3 | load an external scenario spec | 30% | half a day |
-| 4 | GUI opens a video, executable bundles the decoder | 20%, and it is the live demo | half a day |
-| 5 | square target shape | 20% | 2 hours |
-| 6 | display frame rate | demo quality, not a scored target | half a day |
-| 7 | spiral and sinusoidal motion | upside only | 1 hour |
+| 3 | load an external scenario spec | 30% | ~~half a day~~ **DONE** #21 |
+| 4 | GUI opens a video, executable bundles the decoder | 20%, and it is the live demo | in #16, open |
+| 5 | square target shape | 20% | ~~2 hours~~ **DONE** #22 |
+| 6 | display frame rate | demo quality, not a scored target | in #16, open |
+| 7 | spiral and sinusoidal motion | upside only | ~~1 hour~~ **DONE** #22 |
 
 Seven days, three people. This fits with room to spare, which is the only reason gap 1 was
 survivable.
@@ -155,3 +169,9 @@ survivable.
 bands' hardest requirement. Gaps 3, 5 and 7 are lane A's remaining queue; gap 4 is lane B
 part 2, now unblocked; gap 6 is lane B part 1 and is in draft awaiting two measurements
 under realistic load.
+
+**Position on 2026-09-23.** Gaps 1, 2, 3, 5 and 7 are closed. Gaps 4 and 6 are lane B's PR
+#16, open. An independent audit the same day scored the repository 62.2 of 100 and found gaps
+this page did not list, among them random motion failing in clear air, 5.44 FPS on a
+2000 x 2000 video, and the annexure's default scenario (target starting outside the field of
+view) never being run by the application. Those are round 3: `tasks/ROUND-3-PLAN.md`.

@@ -28,6 +28,7 @@ which is exactly the situation at the finale: ISRO holds the truth, we emit cent
 """
 
 import argparse
+import dataclasses
 import math
 import sys
 import tempfile
@@ -111,6 +112,9 @@ def main(argv=None):
                     help="keep the encoded files instead of deleting them")
     ap.add_argument("--crf", type=int, nargs="*", default=[18, 23, 28],
                     help="x264 quality settings to measure, lower is better")
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test: 2 s of video at the first crf only; the numbers "
+                         "are not the published ones")
     args = ap.parse_args(argv)
     if not args.crf:
         ap.error("--crf needs at least one quality setting")
@@ -121,6 +125,8 @@ def main(argv=None):
         return 1
 
     sc = fs.Scenario(**PUBLISHED)
+    if args.quick:
+        sc, args.crf = dataclasses.replace(sc, duration_s=2.0), args.crf[:1]
     frames, truths = render(sc)
     n = len(frames)
 
@@ -168,15 +174,22 @@ def main(argv=None):
             print(f"\nfiles kept in {out}")
 
     print("-" * len(head))
+    if args.quick:
+        print("\nquick run: 2 s of video, so no conclusion is drawn from these rows")
+        return 0
     # The reference row is the best quality actually measured, not a hardcoded 18: --crf
     # takes any list, and labelling a crf 23 result as crf 18 would misreport it.
     ref_crf = min(results)
     r = results[ref_crf][0]
     d = r["mean"] - array["mean"]
+    # Computed, not asserted: this sentence used to say the targets were met whatever the
+    # rows above showed.
+    met = (r["mean"] <= fs.TARGETS["err_mean_px"] and r["acq_s"] is not None
+           and r["acq_s"] <= fs.TARGETS["acq_s"] and r["loss_pct"] < fs.TARGETS["loss_pct"])
     print(f"\nAt crf {ref_crf}, the best quality measured here, the file costs "
           f"{d:+.3f} px:\n{array['mean']:.3f} px on arrays against {r['mean']:.3f} px "
-          f"through the file. Accuracy, acquisition\nand loss all still meet their "
-          f"targets.")
+          f"through the file. Accuracy, acquisition\nand loss "
+          f"{'all still meet their targets' if met else 'DO NOT all meet their targets'}.")
 
     # The FPS column is throughput on whatever machine this ran on, and it moves with
     # background load. verify.py enforces the 20 FPS floor and CI enforces it on a quiet

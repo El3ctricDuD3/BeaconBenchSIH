@@ -131,7 +131,7 @@ def run_with_identity(sc, detector=None):
     the absolute error happens to look tolerable.
     """
     src = fs.SceneFrameSource(sc)
-    det = detector if detector is not None else fs.Detector()
+    det = detector if detector is not None else fs.make_detector(sc)
     trk, ctl = fs.Tracker(), fs.Controller()
     pan = tilt = 0.0
     n = int(sc.duration_s * fs.FPS_NOMINAL)
@@ -192,11 +192,12 @@ def run_with_identity(sc, detector=None):
     }
 
 
-def main():
+def main(separations=SEPARATIONS_DEG, duration_s=DURATION_S, write=True):
     print(__doc__.strip().split("\n\n")[0])
     print()
 
-    ctrl = run_with_identity(fs.Scenario("single target, control", motion="circular"))
+    ctrl = run_with_identity(fs.Scenario("single target, control", motion="circular",
+                                         duration_s=duration_s))
     print(f"  control, one target: err {ctrl['err_mean_px']:.3f} px, "
           f"{ctrl['locked_frames']} locked frames, swap rate n/a")
     print()
@@ -206,7 +207,7 @@ def main():
     print("  " + "-" * 80)
 
     rows = []
-    for sep in SEPARATIONS_DEG:
+    for sep in separations:
         sc0 = fs.Scenario("probe", motion="circular", n_targets=2, distractor_sep_deg=sep)
         probe = fs.SceneFrameSource(sc0)
         probe.frame(0.0, 0.0, 0.0)
@@ -217,7 +218,7 @@ def main():
         for label, mk in (("stock", lambda: None),
                           ("identity", lambda: IdentityDetector(hint_px=hint))):
             sc = fs.Scenario(f"two targets, {sep} deg apart", motion="circular",
-                             n_targets=2, distractor_sep_deg=sep, duration_s=DURATION_S)
+                             n_targets=2, distractor_sep_deg=sep, duration_s=duration_s)
             r = run_with_identity(sc, mk())
             r["separation_deg"] = sep
             r["separation_px"] = round(sep / sep_px, 1)
@@ -244,6 +245,8 @@ def main():
     print("  for which target is designated, so it takes whichever it finds. Mid-track")
     print("  transfer is the identity problem proper.")
 
+    if not write:
+        return rows
     with open("multi_target_results.json", "w") as f:
         json.dump({"note": (
             "Swap = a locked frame whose tracker position is closer to a distractor's truth "
@@ -256,4 +259,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--quick", action="store_true",
+                    help="smoke test on the smallest input; writes nothing")
+    # --quick: one separation, 2 s. Proves the script runs and writes nothing;
+    # the numbers mean nothing.
+    if ap.parse_args().quick:
+        main(separations=SEPARATIONS_DEG[:1], duration_s=2.0, write=False)
+    else:
+        main()
