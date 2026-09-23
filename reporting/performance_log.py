@@ -24,6 +24,8 @@ Entry point for other lanes: `write_performance_log(results, outdir)`. Lane B's 
 hand it a list of `core.fsoc_spike.run()` dicts and get both artefacts written. A result
 that also carries per-frame `rows`, as `trace()` returns, gets its CSV and its RMSE too; one
 without them gets neither, and says so with an explicit null rather than an invented value.
+A result carrying `geometry`, as `trace()`'s do, is logged and converted to mrad at its own
+camera; one without it is taken to be the default 640 x 480 over 4 x 3 deg.
 
 Per-frame data needs `trace()`, because `run()` returns a summary only and `core/` is not
 this lane's to change. `trace()` drives the same classes in the same order, so its summary
@@ -110,13 +112,28 @@ def _show(v, spec, unit):
     return "unavailable" if _finite(v) is None else f"{v:{spec}} {unit}"
 
 
+def geometry(sc):
+    """What one pixel means in a run. TASK-A6 made the camera per-scenario, so the log states
+    each run's own rather than the module's 640 x 480; the keys are the ones the log has
+    always used, and for the default scenario the values are exactly the published ones."""
+    return {
+        "sensor_px": [sc.width, sc.height],
+        "fov_deg": [sc.fov_x_deg, sc.fov_x_deg * sc.height / sc.width],
+        "deg_per_px": sc.deg_per_px,
+        "urad_per_px": round(math.radians(sc.deg_per_px) * 1e6, 2),
+        "slew_cap_deg_s": sc.max_slew_deg_s,
+        "nominal_fps": fs.FPS_NOMINAL,
+    }
+
+
 def trace(sc, source=None, n_frames=None):
     """`core.fsoc_spike.run()`, recording every frame as it goes.
 
-    Returns run()'s summary dict with two keys added: `rmse_px`, and `rows`, one dict per
-    frame. The loop is run()'s, call for call and in the same order, so the random streams
-    are consumed identically and every non-timing value is run()'s to the last bit. The one
-    call added, `source.truth()` on unlocked frames, reads state and draws no random number.
+    Returns run()'s summary dict with three keys added: `rmse_px`, `geometry`, and `rows`,
+    one dict per frame. The loop is run()'s, call for call and in the same order, so the
+    random streams are consumed identically and every non-timing value is run()'s to the last
+    bit. The one call added, `source.truth()` on unlocked frames, reads state and draws no
+    random number.
 
     If core's loop changes, this copy must change with it. `test_trace_matches_core_run`
     fails the moment the two disagree on any scenario, so the drift cannot go unnoticed.
@@ -229,6 +246,7 @@ def trace(sc, source=None, n_frames=None):
         "fps": fps,
         "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),
         "rmse_px": rmse,
+        "geometry": geometry(sc),
         "rows": rows,
     }
 
@@ -321,6 +339,11 @@ def _targets(r):
     ]
 
 
+def _urad_per_px(g):
+    # computed exactly as core computes URAD_PER_PX, so a default run's mrad is unchanged
+    return math.radians(g["deg_per_px"]) * 1e6 if g else fs.URAD_PER_PX
+
+
 def record(r):
     """Turn one `core.fsoc_spike.run()` dict into an ISRO-named log record.
 
@@ -331,6 +354,7 @@ def record(r):
     # run() computes fps as n / t_compute, so this inverts to the exact compute time it
     # measured. No second timing run, and no value core does not already expose.
     processing_s = frames / fps if fps else float("inf")
+    g = r.get("geometry")
     targets = _targets(r)
     met = sum(1 for *_, ok in targets if ok)
 
@@ -365,7 +389,9 @@ def record(r):
         "per_frame_log": r.get("per_frame_log"),
         "target_loss_pct": _finite(r["loss_pct"]),
         "controller_saturation_pct": _finite(r["sat_pct"]),
-        "mean_tracking_error_mrad": _finite(r["err_mean_px"] * fs.URAD_PER_PX / 1000.0),
+        # at the run's own angular scale; a bare run() dict carries none, so the default
+        "mean_tracking_error_mrad": _finite(r["err_mean_px"] * _urad_per_px(g) / 1000.0),
+        "geometry": g,
         # --- verdict ---
         "targets_met": f"{met}/5",
         "verdict": "PASS" if met == 5 else "FAIL",
@@ -380,21 +406,20 @@ def build_log(results):
     """Assemble the full log document from a list of `run()` dicts."""
     runs = [record(r) for r in results]
     passing = sum(1 for x in runs if x["verdict"] == "PASS")
+    # One geometry for the log when its runs share it, the published default when none of
+    # them says (bare run() dicts), and null when they differ, where each run states its own.
+    stated = [x["geometry"] for x in runs if x["geometry"]]
+    g = (geometry(fs.Scenario("default")) if not stated
+         else stated[0] if all(s == stated[0] for s in stated) else None)
     return {
         "problem_statement": "SIH26169",
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "core/fsoc_spike.py",
         "isro_required_fields": ISRO_REQUIRED_FIELDS,
-        "geometry": {
-            "sensor_px": [fs.W, fs.H],
-            "fov_deg": [4.0, 3.0],
-            "deg_per_px": fs.DEG_PER_PX,
-            "urad_per_px": round(fs.URAD_PER_PX, 2),
-            "slew_cap_deg_s": fs.MAX_SLEW_DEG_S,
-            "nominal_fps": fs.FPS_NOMINAL,
-        },
+        "geometry": g,
         "targets": fs.TARGETS,
-        "target_in_angle": {"tracking_error_10px_mrad": round(10 * fs.URAD_PER_PX / 1000, 3)},
+        "target_in_angle": (
+            {"tracking_error_10px_mrad": round(10 * _urad_per_px(g) / 1000, 3)} if g else None),
         "per_frame_log_columns": FRAME_COLUMNS,
         "scenarios_meeting_all_targets": f"{passing}/{len(runs)}",
         "runs": runs,
@@ -440,6 +465,11 @@ def _summary_block(x):
         + ("no dropout" if reacq is None else _show(reacq, ".2f", "s")),
         f"    controller saturation    {_show(x['controller_saturation_pct'], '.2f', '%')}",
     ]
+    g = x.get("geometry")
+    if g:
+        out.append(f"    geometry                 {g['sensor_px'][0]} x {g['sensor_px'][1]} px "
+                   f"over {g['fov_deg'][0]:g} x {g['fov_deg'][1]:g} deg, "
+                   f"slew cap {g['slew_cap_deg_s']:g} deg/s")
     return "\n".join(out)
 
 
@@ -576,19 +606,61 @@ def track_video(path, outdir=None):
     return 0
 
 
+def run_scenario_files(paths, outdir=None):
+    """Benchmark Performance-1 from the command line: "Each team will be given few
+    scenarios." Scenario files in, the artefacts the eleven get out, each run on its own
+    geometry. Returns an exit code.
+
+    Every file is loaded before any is run, so a bad one stops the command before anything
+    is written, with the loader's message naming the field and its annexure range. A
+    directory stands for every .json in it, because Windows shells do not expand *.json.
+    """
+    from core.scenario_io import ScenarioFileError, geometry_warnings, load
+    files = [f for p in map(Path, paths)
+             for f in (sorted(p.glob("*.json")) if p.is_dir() else [p])]
+    if not files:
+        print(f"no .json scenario files in {', '.join(paths)}", file=sys.stderr)
+        return 2
+    todo = []
+    for f in files:
+        try:
+            todo.append(load(f))
+        except ScenarioFileError as e:
+            # most of the loader's messages name the file already; a range error does not
+            msg = str(e)
+            print(msg if str(f) in msg else f"cannot run {f}: {msg}", file=sys.stderr)
+            return 2
+    results = []
+    for f, sc in zip(files, todo):
+        print(f"running {sc.name} from {f} ...", flush=True)
+        for w in geometry_warnings(sc):
+            print(f"  WARNING: {w}", flush=True)
+        results.append(trace(sc))
+    jp, sp = write_performance_log(results, outdir)
+    print(f"\nwrote {jp}")
+    print(f"wrote {sp}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--outdir", default=None,
                     help=f"where to write both artefacts (default {DEFAULT_OUTDIR})")
-    ap.add_argument("--only", default=None,
-                    help="run just the scenarios whose name contains this substring")
-    ap.add_argument("--video", default=None, metavar="FILE",
-                    help="track a supplied .mp4 and write its per-frame centroid track "
-                         "instead of running the scenarios; needs the av package")
+    what = ap.add_mutually_exclusive_group()
+    what.add_argument("--only", default=None,
+                      help="run just the scenarios whose name contains this substring")
+    what.add_argument("--scenario", nargs="+", default=None, metavar="FILE",
+                      help="run scenario files, or every .json in a directory, instead of "
+                           "the eleven; the format is core/scenario_io.py's")
+    what.add_argument("--video", default=None, metavar="FILE",
+                      help="track a supplied .mp4 and write its per-frame centroid track "
+                           "instead of running the scenarios; needs the av package")
     a = ap.parse_args(argv)
 
     if a.video:
         return track_video(a.video, a.outdir)
+    if a.scenario:
+        return run_scenario_files(a.scenario, a.outdir)
 
     todo = scenarios()
     if a.only:

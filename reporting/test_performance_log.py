@@ -289,6 +289,70 @@ def test_names_that_collide_get_their_own_files():
         assert all((Path(d) / n).exists() for n in names)
 
 
+def test_each_run_logs_its_own_geometry_not_the_module_default():
+    # TASK-A6 made the camera per-scenario. 800 px over 4 deg is 0.005 deg/px, not the
+    # module's 0.00625, so a log that stated 640 x 480 for every run and converted every
+    # error to mrad at that scale would mislabel any loaded file that set its own sensor.
+    r = trace(_short(fs.Scenario("800x600 file", width=800, height=600, max_slew_deg_s=8.0)))
+    x = record(r)
+    assert x["geometry"] == {"sensor_px": [800, 600], "fov_deg": [4.0, 3.0],
+                             "deg_per_px": 0.005, "urad_per_px": 87.27,
+                             "slew_cap_deg_s": 8.0, "nominal_fps": 30.0}, x["geometry"]
+    assert math.isclose(x["mean_tracking_error_mrad"],
+                        r["err_mean_px"] * math.radians(0.005) * 1e3)
+    log = build_log([r])
+    assert log["geometry"] == x["geometry"]
+    assert log["target_in_angle"] == {"tracking_error_10px_mrad": 0.873}
+    assert "800 x 600 px over 4 x 3 deg" in summarise(log)
+
+    # two sensors in one log share no geometry, so the log says so rather than pick one
+    mixed = build_log([r, trace(_short(scenarios()[0]))])
+    assert mixed["geometry"] is None and mixed["target_in_angle"] is None
+    assert [x["geometry"]["sensor_px"] for x in mixed["runs"]] == [[800, 600], [640, 480]]
+
+    # a plain run() dict carries no geometry: the published default, exactly as before
+    plain = build_log([PASSING])
+    assert plain["runs"][0]["geometry"] is None
+    assert plain["geometry"] == {"sensor_px": [640, 480], "fov_deg": [4.0, 3.0],
+                                 "deg_per_px": 0.00625, "urad_per_px": 109.08,
+                                 "slew_cap_deg_s": 5.0, "nominal_fps": 30.0}
+    assert plain["target_in_angle"] == {"tracking_error_10px_mrad": 1.091}
+    assert plain["runs"][0]["mean_tracking_error_mrad"] == \
+        PASSING["err_mean_px"] * fs.URAD_PER_PX / 1000.0
+
+
+def test_scenario_files_get_the_log_the_eleven_get():
+    # Benchmark Performance-1: "Each team will be given few scenarios." Handed as files,
+    # they get the same artefacts the eleven get, with the values trace() gives the loaded
+    # scenario, and a bad file is refused by name before anything is written.
+    import contextlib
+    import io
+    from core.scenario_io import dump
+    from reporting.performance_log import main
+    sc = _short(fs.Scenario("an evaluator's scenario", motion="figure8", atmosphere="rain",
+                            noise_sigma=12.0, width=800, height=600))
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        dump(sc, d / "given.json")
+        out = d / "out"
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert main(["--scenario", str(d), "--outdir", str(out)]) == 0
+        (x,) = _strict((out / "performance_log.json").read_text(encoding="utf-8"))["runs"]
+        assert x["scenario"] == sc.name
+        assert x["mean_tracking_error_px"] == trace(sc)["err_mean_px"]
+        assert x["geometry"]["sensor_px"] == [800, 600]
+        assert (out / x["per_frame_log"]).exists()
+
+        (d / "bad.json").write_text('{"format_version": 1}', encoding="utf-8")
+        err, out2 = io.StringIO(), d / "out2"
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = main(["--scenario", str(d / "given.json"), str(d / "bad.json"),
+                         "--outdir", str(out2)])
+        assert code == 2, code
+        assert "bad.json" in err.getvalue(), err.getvalue()
+        assert not out2.exists(), "a refused file still wrote output"
+
+
 def test_plain_run_dicts_get_null_rmse_and_no_frame_log():
     # lane B's GUI passes run()-shaped dicts with no rows: they must still write, and must
     # say RMSE is unavailable rather than guessing one

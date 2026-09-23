@@ -140,10 +140,13 @@ exactly across that version change. **A fresh install reproduces the published n
 merely runs.** That is the property the determinism argument in the technical report depends
 on, and it had not previously been tested against a different NumPy build.
 
-**The `av` step was not part of either run.** Its size and behaviour come from lane A's
-measurement under TASK-A5, PyAV 18.1.0 on Windows x86_64 with Python 3.13.5. The video command
-in section 3 was checked here only without the decoder, where it stops with the message
-section 7 quotes and writes nothing.
+**The `av` step was checked later and on its own.** PyAV 18.1.0, the version lane A measured
+with, was installed on the same Windows 11 host under Python 3.14.6 with `pip install --target`
+into a folder of its own, where it took 68 MB. `core/video_roundtrip.py` then reproduced lane A's
+published figures to every printed decimal, and the video command in section 3 tracked all 600
+frames of the crf 18 file it wrote, producing the CSV with no truth or error columns and nothing
+else. Lane A ran the same command on a 25 fps file and got timestamps 0.04 s apart. Without the
+decoder, the command stops with the message section 7 quotes and writes nothing.
 
 ---
 
@@ -184,6 +187,36 @@ python reporting/performance_log.py --only worst
 python reporting/performance_log.py --outdir some/other/directory
 ```
 
+### Running a scenario file
+
+Benchmark Performance-1 says each team will be given scenarios. A scenario is a JSON file,
+section 4.1 describes the format, and the eleven are committed as such files in `scenarios/`. To
+run scenario files and write the performance log for them:
+
+```bash
+python reporting/performance_log.py --scenario path/to/scenario.json
+python reporting/performance_log.py --scenario scenarios/
+```
+
+The second form runs every `.json` in a directory, which is the one to use on Windows, where the
+shell does not expand `*.json`. Several files can also be named at once, and all of them go into
+one log. Every file is checked before anything runs, so a file with a mistake in it stops the
+command with one sentence naming the field and its allowed range, and nothing is written.
+
+The log, the summary and a per-frame CSV per scenario are written exactly as for the eleven. Each
+run is logged at its own camera, so an 800 x 600 file reports milliradians at its own angular
+scale, and a field of view narrower than the beacon's path draws a warning before the run.
+
+To check a file, or run one without writing a log:
+
+```bash
+python -m core.scenario_io --run path/to/scenario.json
+python -m core.scenario_io --check scenarios/
+```
+
+`--run` prints the result. `--check` confirms the committed files still match the eleven in the
+code.
+
 ### Tracking a supplied video
 
 Benchmark Performance-2 supplies `.mp4` files. This tracks one and writes its centroid track:
@@ -221,14 +254,15 @@ python ai_scorer.py              # classical versus learned scorer across all sc
 python wide_fov_acquisition.py   # search at a wide field, then hand over to the tracking field
 python acquisition_cdf.py        # 500 random spawns on the full screen. Hours, not minutes
 python video_roundtrip.py        # the BP-2 scenario through H.264 and back. Needs av
+python shape_motion_results.py   # square targets beside the Gaussian, and the optional motions. About 10 minutes
 python make_evidence.py          # evidence_panels.png and a performance log
 ```
 
-**Four of them only print.** `atmosphere_scales.py`, `test_finite_screen.py` and
-`tune_subharmonics.py` write no file; their output is captured into `docs/sources/` when the
-technical report needs to cite it. `video_roundtrip.py` encodes its test videos into a
-temporary directory and deletes them unless given `--keep`. The other six write into `core/`
-beside themselves:
+**Five of them only print.** `atmosphere_scales.py`, `test_finite_screen.py`,
+`tune_subharmonics.py` and `shape_motion_results.py` write no file; their output is captured
+into `docs/sources/` when the technical report needs to cite it. `video_roundtrip.py` encodes
+its test videos into a temporary directory and deletes them unless given `--keep`. The other six
+write into `core/` beside themselves:
 
 | Script | Writes |
 |---|---|
@@ -279,29 +313,55 @@ python docs/page_count.py                    # renders the report, checks it is 
 
 ## 4. Parameter configuration
 
-### 4.1 Scenario parameters
+### 4.1 Scenario files and parameters
 
-A scenario is a `Scenario` object in `core/fsoc_spike.py`. These are the parameters you change
-to define a new test case. **Ranges below are the annexure's specification; the code does not
-validate them**, so a value outside the range will run and produce a number that is simply not
-comparable to the published results.
+A scenario is a JSON file, and the eleven published ones are committed in `scenarios/`. The file
+uses the annexure's own parameter names, so a judge working down the parameter table can write
+one without reading our code. `scenarios/baseline-clear-circular.json` in full:
 
-| Parameter | Unit | Default | Valid range | What it does |
-|---|---|---|---|---|
-| `name` | — | required | any string | Label used in the output table and the log |
-| `motion` | — | `circular` | `straight`, `circular`, `figure8`, `random` | Beacon trajectory |
-| `atmosphere` | — | `clear` | `clear`, `haze`, `fog`, `rain`, `lowlight` | Atmospheric preset, see 4.3 |
-| `noise_sigma` | grey levels | 6.0 | 0 to 20 | Gaussian sensor noise standard deviation. 20 is the annexure maximum |
-| `salt_pepper` | fraction | 0.0 | 0.0 to 0.10 | Fraction of pixels set to black or white. 0.10 is the annexure maximum |
-| `poisson` | — | `False` | `True`, `False` | Adds shot noise |
-| `jitter_px` | px/frame | 0.0 | 0 to 20 | Camera jitter. 20 is the annexure maximum |
-| `platform_px` | px/frame | 0.0 | 0 to 20 | Platform motion. 20 is the annexure maximum |
-| `spot_px` | px | 10.0 | 5 to 20 | Beacon spot diameter. The annexure default is 10 x 10 |
-| `duration_s` | s | 20.0 | above 0 | Simulated run length. 20 s is 600 frames at 30 FPS |
-| `induce_loss_at_s` | s | 10.0 | 0 to `duration_s` | When to force an occlusion, so re-acquisition can be measured |
-| `seed` | — | 0 | any integer | Random seed. The same seed reproduces the run exactly |
+```json
+{
+  "format_version": 1,
+  "name": "baseline clear circular",
+  "target": {
+    "motion": "circular",
+    "shape": "gaussian",
+    "match_gaussian_flux": false,
+    "size_px": 10.0,
+    "number_of_targets": 1,
+    "distractor_separation_deg": 0.8
+  },
+  "disturbances": {
+    "atmospheric_condition": "clear",
+    "noise_std_dev": 6.0,
+    "salt_pepper_fraction": 0.0,
+    "poisson_noise": false,
+    "camera_jitter_px_per_frame": 0.0,
+    "platform_motion_px_per_frame": 0.0,
+    "scintillation_rytov_variance": 0.0,
+    "scintillation_coherence_time_s": 0.01
+  },
+  "camera": {
+    "fov_x_deg": 4.0,
+    "screen_width_px": 640,
+    "screen_height_px": 480,
+    "max_pan_tilt_speed_deg_s": 5.0
+  },
+  "run": {
+    "duration_s": 20.0,
+    "induce_loss_at_s": 10.0,
+    "seed": 0
+  }
+}
+```
 
-Defining a scenario:
+To write your own, copy one of these and change the values. `format_version` must be `1` and
+`name` must not be empty. Every other field below is required except `match_gaussian_flux`, which
+is ours rather than the annexure's and defaults to `false`. A file is checked when it is loaded:
+a missing field, a field that does not exist or a value outside its range stops the run with one
+sentence naming the field, quoting the annexure where the range is the annexure's.
+
+A scenario can also be built in Python, with the attribute names in the second column:
 
 ```python
 from core.fsoc_spike import Scenario, run, fmt
@@ -311,25 +371,60 @@ sc = Scenario("my test", motion="figure8", atmosphere="fog",
 print(fmt(run(sc)))
 ```
 
-### 4.2 Fixed system geometry
+**A scenario built in Python is not checked**, so a value outside the range runs and produces a
+number that is simply not comparable to the published results.
 
-These describe the modelled camera and gimbal. They are constants in `core/fsoc_spike.py`
-rather than per-scenario settings, because changing one changes what every published number
-means. **Changing any of these invalidates comparison against `baseline/`.**
+| In the file | `Scenario` attribute | Default | Range | What it does |
+|---|---|---|---|---|
+| `name` | `name` | required | any text | Label in the output table and the log |
+| `target.motion` | `motion` | `circular` | `straight`, `circular`, `figure8`, `random`, and the optional `spiral`, `sinusoidal` | Beacon trajectory. The first four are the annexure's mandatory set |
+| `target.shape` | `target_shape` | `gaussian` | `gaussian`, `square` | Beacon image. Published results use the Gaussian; the annexure's default is the square, which the technical report measures |
+| `target.match_gaussian_flux` | `target_flux_match` | `false` | `true`, `false` | Square only: carry the Gaussian's total signal rather than its peak |
+| `target.size_px` | `spot_px` | 10.0 | 5 to 20 px | Beacon spot size. The annexure default is 10 x 10 |
+| `target.number_of_targets` | `n_targets` | 1 | 1 to 8 | More than one adds identical distractors |
+| `target.distractor_separation_deg` | `distractor_sep_deg` | 0.8 | 0 to 4 deg | How close a distractor passes the designated target |
+| `disturbances.atmospheric_condition` | `atmosphere` | `clear` | `clear`, `haze`, `fog`, `rain`, `lowlight` | Atmospheric preset, see 4.3 |
+| `disturbances.noise_std_dev` | `noise_sigma` | 6.0 | 0 to 20 grey levels | Gaussian sensor noise. 20 is the annexure maximum |
+| `disturbances.salt_pepper_fraction` | `salt_pepper` | 0.0 | 0 to 0.10 | Fraction of pixels set to black or white. 0.10 is the annexure maximum |
+| `disturbances.poisson_noise` | `poisson` | `false` | `true`, `false` | Adds shot noise |
+| `disturbances.camera_jitter_px_per_frame` | `jitter_px` | 0.0 | 0 to 20 px/frame | Camera jitter. 20 is the annexure maximum |
+| `disturbances.platform_motion_px_per_frame` | `platform_px` | 0.0 | 0 to 20 px/frame | Platform motion. 20 is the annexure maximum |
+| `disturbances.scintillation_rytov_variance` | `scint_rytov` | 0.0 | 0 to 5 | Scintillation strength; 0 turns it off. Above 1 is outside the model's validity |
+| `disturbances.scintillation_coherence_time_s` | `scint_tau_s` | 0.01 | 0.0001 to 1 s | How long a fade lasts |
+| `camera.fov_x_deg` | `fov_x_deg` | 4.0 | 0.5 to 60 deg | Horizontal field of view. Vertical follows from the sensor's aspect |
+| `camera.screen_width_px` | `width` | 640 | 64 to 4096 px | Sensor width |
+| `camera.screen_height_px` | `height` | 480 | 64 to 4096 px | Sensor height |
+| `camera.max_pan_tilt_speed_deg_s` | `max_slew_deg_s` | 5.0 | 5 to 10 deg/s | Gimbal slew cap, the annexure's range |
+| `run.duration_s` | `duration_s` | 20.0 | 0.1 to 600 s | Simulated run length. 20 s is 600 frames at 30 FPS |
+| `run.induce_loss_at_s` | `induce_loss_at_s` | 10.0 | -1 to 600 s | When to force an occlusion, so re-acquisition can be measured. Negative turns it off |
+| `run.seed` | `seed` | 0 | 0 to 2147483647 | Random seed. The same seed reproduces the run exactly |
+
+Two things are legal but warned about before the run. A field of view narrower than the beacon's
+own path lets the target leave the frame whenever the loop is not holding it, which shows in the
+p95 error several times over while the mean barely moves. A slew cap that gives under 4 px of
+correction per frame at the scenario's angular scale may not keep up with the target.
+
+### 4.2 Default camera and fixed constants
+
+These constants in `core/fsoc_spike.py` describe the modelled camera and gimbal. Four of them,
+the sensor size, field of view and slew cap, are only the defaults for a scenario's own `width`,
+`height`, `fov_x_deg` and `max_slew_deg_s`: a scenario may set its own, and its numbers then
+describe that camera. Every published figure uses the defaults, and the rest are fixed.
+**Changing any constant invalidates comparison against `baseline/`.**
 
 | Constant | Unit | Value | Meaning |
 |---|---|---|---|
-| `W`, `H` | px | 640, 480 | Sensor resolution, the annexure's |
-| `FOV_X_DEG` | deg | 4.0 | Horizontal field of view. Vertical follows at 3.0 |
-| `DEG_PER_PX` | deg/px | 0.00625 | Angular scale, derived |
+| `W`, `H` | px | 640, 480 | Default sensor resolution, the annexure's |
+| `FOV_X_DEG` | deg | 4.0 | Default horizontal field of view. Vertical follows at 3.0 |
+| `DEG_PER_PX` | deg/px | 0.00625 | Default angular scale, derived. A scenario's own is `Scenario.deg_per_px` |
 | `URAD_PER_PX` | microrad/px | 109.08 | The same scale in microradians, derived |
-| `FPS_NOMINAL` | FPS | 30.0 | Simulated frame rate. Not the processing rate |
+| `FPS_NOMINAL` | FPS | 30.0 | Simulated frame rate, fixed. Not the processing rate |
 | `DT` | s | 0.0333 | Frame interval, derived |
-| `MAX_SLEW_DEG_S` | deg/s | 5.0 | Gimbal slew cap. The annexure allows 5 to 10; the tight end is used |
-| `GIMBAL_LIMIT_DEG` | deg | 2.5 | Gimbal travel limit either side of centre |
+| `MAX_SLEW_DEG_S` | deg/s | 5.0 | Default gimbal slew cap. The annexure allows 5 to 10; the tight end is the default |
+| `GIMBAL_LIMIT_DEG` | deg | 2.5 | Gimbal travel limit either side of centre, fixed |
 
-At this geometry ISRO's 10 px tracking target is **1.091 mrad**, and one frame of correction
-at the slew cap moves the beacon **26.7 px** across the sensor.
+At the default geometry ISRO's 10 px tracking target is **1.091 mrad**, and one frame of
+correction at the slew cap moves the beacon **26.7 px** across the sensor.
 
 ### 4.3 Atmosphere presets
 
@@ -391,7 +486,11 @@ regenerate it.
 | | `--update-baseline` | Rewrite the committed baseline. Lane A only, and deliberately |
 | `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary and the per-frame CSVs |
 | | `--only TEXT` | Run only scenarios whose name contains this |
-| | `--video FILE` | Track a supplied `.mp4` and write its centroid track instead of running the scenarios. Needs `av` |
+| | `--scenario FILE ...` | Run scenario files, or every `.json` in a directory, instead of the eleven |
+| | `--video FILE` | Track a supplied `.mp4` and write its centroid track instead of running the scenarios. Needs `av`. Only one of `--only`, `--scenario` and `--video` at a time |
+| `core/scenario_io.py`, run as `python -m core.scenario_io` | `--run FILE` | Load one scenario file, print any warning, run it and print the result. Writes nothing |
+| | `--check DIR` | Load the committed files and confirm each still matches the eleven in the code |
+| | `--export DIR` | Write the eleven from the code as scenario files |
 | `core/video_roundtrip.py` | `--crf N [N ...]` | H.264 quality settings to measure, lower is better. Default 18 23 28 |
 | | `--out DIR`, `--keep` | Where the encoded files go, and keep them instead of deleting them |
 | `docs/page_count.py` | `--min N`, `--max N` | Acceptable page range. Default 10 and 15 |
@@ -489,8 +588,8 @@ It runs the in-field-of-view, single-target classical tracking simulation. It is
 full-screen acquisition experiment, the learned scorer or the external video path, and it does
 not present its own in-field acquisition latency as a full-screen acquisition result. The
 compound worst case stays selectable and stays a failure, at the published 420.07 px mean
-error and 92.0% controller saturation. Opening a video in the window is not available yet; to
-track a supplied `.mp4`, use the command in section 3.
+error and 92.0% controller saturation. Opening a video in the window is not available yet, and
+the window does not open scenario files; section 3 has the commands for both.
 
 ### 5.5 Command-line options
 
@@ -551,6 +650,7 @@ VERDICT:  PASS  (5/5 ISRO targets met)
     per-frame log            frames_baseline-clear-circular.csv
     re-acquisition time      0.80 s
     controller saturation    1.39 %
+    geometry                 640 x 480 px over 4 x 3 deg, slew cap 5 deg/s
 ```
 
 **Read the verdict line, not the error alone.** Mean error is computed over locked frames
@@ -579,6 +679,13 @@ Supporting fields are also emitted: `processing_time_per_frame_ms`, `frames`,
 `reacquisition_time_s`, `p95_tracking_error_px`, `target_loss_pct`,
 `controller_saturation_pct`, `mean_tracking_error_mrad`, `targets_met` and `verdict`, plus a
 `targets` array giving the measured value, the requirement and a verdict for each of the five.
+
+**Each run states its own camera under `geometry`**, sensor, field of view, angular scale and
+slew cap, and its `mean_tracking_error_mrad` is converted at that scale, so a scenario file with
+its own sensor is not reported at the default one. The top-level `geometry` is the camera the
+runs share: the default when none states one, and `null` when runs on different cameras share a
+log, with `target_in_angle` null beside it. A run that states none, as the window's do, has
+`null` in its own `geometry` and the top-level one applies.
 
 Two conventions worth knowing:
 
@@ -616,8 +723,8 @@ json_path, summary_path = write_performance_log(results)
 
 `build_log(results)` returns the document and `summarise(log)` returns the text, if you want
 either without writing files. `run()` returns a summary only. `trace(Scenario(...))` from
-`reporting.performance_log` returns `run()`'s values exactly plus `rows` and `rmse_px`, and
-writes nothing itself; pass its results to `write_performance_log()`, and that call writes a
+`reporting.performance_log` returns `run()`'s values exactly plus `rows`, `rmse_px` and
+`geometry`, and writes nothing itself; pass its results to `write_performance_log()`, and that call writes a
 per-frame CSV for each and fills in RMSE. `export_centroid_track(source, path)` traces an
 external source and writes its own CSV, with no summary.
 
@@ -668,6 +775,12 @@ section 3 shows.
 
 **`cannot track FILE.mp4: No video decoder is installed`** — install it with
 `python -m pip install av`. Only video input needs it; everything else runs without it.
+
+**`cannot run FILE: disturbances.noise_std_dev must be 0.0 to 20.0, got 35`** — a scenario file
+asks for something outside the allowed range, here noise above the annexure's maximum of 20. The
+message names the field and, on the next line, quotes the annexure's range. `unknown field(s)`
+means a name that is not in the table in section 4.1, often a typo, and `missing required
+field(s)` names the fields to add. Nothing ran and nothing was written; fix the file and re-run.
 
 **`ModuleNotFoundError: No module named 'tkinter'`** — only the graphical interface needs it.
 It ships with Python on Windows and macOS; on Debian or Ubuntu install `python3-tk`. Nothing
