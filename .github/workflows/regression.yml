@@ -42,8 +42,15 @@ jobs:
       # The FPS floor is 60 here, not ISRO's 20. The runner measured 84 to 100 FPS on
       # 2026-09-18, so 60 leaves real headroom while still catching a serious slowdown.
       # A laptop under load sits nearer 20, which is why the floor is only enforced here.
+      #
+      # pipefail, because this step pipes verify.py into tee, and without it the step's exit
+      # status is tee's. From TASK-A8's branch on 2026-09-23, 18 runs printed "RESULT: FAIL"
+      # under a green tick before lane C noticed. Not added to the baseline step below: there
+      # `grep -q` exits on its first match, git diff then dies of SIGPIPE, and pipefail would
+      # turn a found baseline edit into "Baseline untouched".
       - name: Verify
         run: |
+          set -o pipefail
           if [ -n "${{ steps.lane.outputs.lane }}" ]; then
             python verify.py --enforce-fps --fps-floor 60 \
               --lane "${{ steps.lane.outputs.lane }}" --base origin/main | tee verify.txt
