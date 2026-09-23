@@ -8,8 +8,8 @@ rulesets API return `403 Upgrade to GitHub Pro`, measured 2026-09-18. So `main` 
 by agreement, not by a check that will stop you.
 
 What does run automatically is `.github/workflows/regression.yml`. On every pull request and
-every push to `main`, it re-runs the 11 disturbance scenarios and fails if the headline result
-moves off 7 of 11, if the external-frame-source path stops passing 5 of 5, or if the
+every push to `main`, it re-runs the 12 disturbance scenarios and fails if the headline result
+moves off 9 of 12, if the external-frame-source path stops passing 5 of 5, or if the
 published worst case stops being reported. A red tick is not a suggestion.
 
 ## The loop
@@ -31,7 +31,7 @@ python verify.py --lane b
 
 CI runs this same file, so green locally means green in CI. It checks, in order: the suite
 runs at all; every scenario's measured values against the committed baseline, exactly; the
-claims the deck makes (7 of 11, the external frame source path, the published failure
+claims the deck makes (9 of 12, the external frame source path, the published failure
 boundary); throughput; that no unapproved or banned dependency crept in; that everything
 compiles; and that you stayed inside your lane.
 

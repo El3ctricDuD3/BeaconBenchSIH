@@ -52,7 +52,8 @@ def test_the_eleven_round_trip_exactly():
     """Export from code, read back, and require dataclass equality on all eleven."""
     with tempfile.TemporaryDirectory() as d:
         written = export_all(d)
-        assert len(written) == 11, f"expected 11 files, wrote {len(written)}"
+        assert len(written) == len(fs.scenarios()), (
+            f"expected {len(fs.scenarios())} files, wrote {len(written)}")
         for sc, path in zip(fs.scenarios(), written):
             back = load(path)
             assert back == sc, (
@@ -147,8 +148,66 @@ def test_the_version_field_is_required_and_strictly_an_integer():
     _expect(d, "format_version must be a whole number", "a boolean version")
 
     d = to_dict(fs.scenarios()[0])
-    d["format_version"] = 2
+    d["format_version"] = 3
     _expect(d, "is not supported", "a version from the future")
+
+
+def test_a_version_1_file_keeps_the_meaning_it_was_written_with():
+    """Version 1's platform key was an oscillation's amplitude. It must not become a rate.
+
+    The file committed before TASK-A11 for the platform scenario is reproduced here exactly,
+    and must load as the scenario the code has now, a 20 px wobble, not as a 20 px/frame
+    sweep, which would be a different and much harder scenario under the same name.
+    """
+    wobble = next(sc for sc in fs.scenarios() if sc.platform_wobble_px)
+    d = to_dict(wobble)
+    d["format_version"] = 1
+    d["name"] = "platform 20px/frame (max)"
+    dist = d["disturbances"]
+    del dist["platform_motion"], dist["platform_wobble_amplitude_px"]
+    dist["platform_motion_px_per_frame"] = 20.0
+    got = from_dict(d, source="v1.json")
+    assert got.platform_wobble_px == 20.0 and got.platform_px == 0.0, got
+    import dataclasses
+    assert dataclasses.replace(got, name=wobble.name) == wobble, got
+    print("        version 1, platform 20: loaded as a 20 px wobble, rate 0")
+
+
+def test_platform_motion_runs_at_the_rate_the_annexure_names():
+    """Each path's largest step is the scenario's px/frame, and it stays inside its travel."""
+    import numpy as np
+    for kind in fs.PLATFORM_MOTIONS:
+        sc = fs.Scenario("p", platform_motion=kind, platform_px=20.0, noise_sigma=0.0)
+        ref = fs.Scenario("r", noise_sigma=0.0)
+        a, b = fs.SceneFrameSource(sc), fs.SceneFrameSource(ref)
+        off = []
+        for i in range(600):
+            t = i * fs.DT
+            a.frame(t, 0.0, 0.0)
+            b.frame(t, 0.0, 0.0)
+            off.append(np.subtract(a.truth(t), b.truth(t)))
+        off = np.array(off)
+        step = np.hypot(*np.diff(off, axis=0).T).max()
+        assert 19.9 <= step <= 20.0 + 1e-9, (kind, step)
+        assert np.abs(off).max() <= fs.PLATFORM_TRAVEL_PX + 1e-9, (kind, np.abs(off).max())
+        assert np.hypot(*off[0]) < 1e-9, (kind, off[0])
+        print(f"        {kind:<9} peak {step:6.3f} px/frame, within "
+              f"{np.abs(off).max():5.1f} px of the start")
+
+
+def test_a_turn_at_the_annexure_maximum_does_not_cost_the_lock():
+    """Linear platform motion at 20 px/frame turns every 20 frames. Before TASK-A11 each
+    turn cost the lock: the gate rejected the real target until the track dropped, and a
+    70 px search window lost it within two frames. Tuning seed 0: 68.07 px mean error and
+    32.67% loss then. The only loss allowed now is the forced dropout, 4.33% of the run.
+    """
+    sc = next(s for s in fs.scenarios() if s.platform_px)
+    assert sc.platform_motion == "linear" and sc.platform_px == 20.0, sc
+    r = fs.run(sc)
+    assert abs(r["loss_pct"] - 4.3333) < 0.01, r["loss_pct"]
+    assert r["err_mean_px"] <= 10.0, r["err_mean_px"]
+    print(f"        {sc.name}: {r['err_mean_px']:.2f} px mean, {r['loss_pct']:.2f}% loss, "
+          f"the forced dropout only")
 
 
 def test_a_bad_file_gives_the_command_line_one_line_not_a_traceback():
@@ -239,59 +298,51 @@ def test_a_scenario_we_did_not_author_loads_and_runs():
 def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_characterised():
     """The first scenario we did not author found a failure our published grid understates.
 
-    Our published impulse-noise result is `salt&pepper 10% (annexure max)`: the annexure's
-    maximum density, in clear air, at **11.68 px**. It already misses the 10 px target and
-    we publish it as a miss.
+    A fifth of the annexure's maximum impulse density, 2%, in rain with noise 15 and
+    Poisson, on an 800x600 camera at 8 deg/s. Isolated by changing ONE thing at a time,
+    mean error in px, before and since TASK-A11's tracker change:
 
-    A fifth of that density, 2%, in rain with noise 15 and Poisson, on an 800x600 camera at
-    8 deg/s, goes to **263.79 px**. Isolated by changing ONE thing at a time:
+                                                  before A11   since A11
+        as written, 800x600, 8 deg/s, rain            263.79       26.74
+        no salt and pepper                              3.16        3.16   <- rescues it
+        no Poisson                                    109.60      100.24
+        clear air instead of rain                     214.99       48.25
+        640x480, 8 deg/s    (the sensor alone)        232.06       80.20
+        800x600, 5 deg/s    (the slew cap alone)      132.59      318.55
+        640x480, 5 deg/s    (the default camera)      312.86      226.80
 
-        as written, 800x600, 8 deg/s, rain        err 263.79  sat 24.7%
-        no salt and pepper                        err   3.16  sat  0.6%   <- rescues it
-        no Poisson                                err 109.60  sat 14.5%
-        clear air instead of rain                 err 214.99  sat 31.7%
-        640x480, 8 deg/s    (the sensor alone)    err 232.06  sat 40.5%
-        800x600, 5 deg/s    (the slew cap alone)  err 132.59  sat 27.3%
-        640x480, 5 deg/s    (the default camera)  err 312.86  sat 48.5%
+    What both columns support, and only this: the impulse noise is necessary, since removing
+    it alone takes the run to 3.16 px; no other single change rescues it; and it still fails
+    the 10 px target as written.
 
-    What this supports, and only this: the impulse noise is necessary, since removing it
-    alone takes the run to 3.16 px, and no other single change rescues it.
-
-    CORRECTED 2026-09-23. An earlier version of this docstring drew two conclusions the
-    table does not support, and lane C refused to publish either (#23):
-
-      * "It is not the geometry: the default 640x480 sensor is worse." The 312.86 px row
-        it relied on changed the slew cap as well as the sensor. The sensor alone gives
-        232.06 px, which is BETTER than 800x600, not worse.
-      * "What decides the outcome is how much contrast the atmosphere has removed." In
-        clear air it still fails, at 214.99 px, and saturation rises. Contrast is not
-        what decides it.
-
-    Which combination makes it fatal is not isolated. Recorded, not fixed: fixing it is a
-    detector change and belongs in its own task with its own measurement.
+    What they do not support is any ranking of the other factors. Before A11 the 640x480
+    sensor alone was better than 800x600 here; since A11 it is worse. The order moved when
+    the tracker changed, so it was never a property of the scenario, and it is no longer
+    asserted. (CORRECTED 2026-09-23, #23 and #24: an earlier docstring drew geometry and
+    contrast conclusions from this table that it did not support either.)
     """
     base = dict(motion="figure8", atmosphere="rain", noise_sigma=15.0, salt_pepper=0.02,
-                poisson=True, jitter_px=6.0, platform_px=4.0, spot_px=7.0,
+                poisson=True, jitter_px=6.0, platform_wobble_px=4.0, spot_px=7.0,
                 duration_s=6.0, induce_loss_at_s=3.0, seed=42, fov_x_deg=4.0,
                 width=800, height=600, max_slew_deg_s=8.0)
     hard = fs.run(fs.Scenario("as written", **base))
     clean = fs.run(fs.Scenario("no impulse noise", **{**base, "salt_pepper": 0.0}))
-    sensor = fs.run(fs.Scenario("sensor alone", **{**base, "width": 640, "height": 480}))
-    clear = fs.run(fs.Scenario("clear air", **{**base, "atmosphere": "clear"}))
+    others = {label: fs.run(fs.Scenario(label, **{**base, **kw}))["err_mean_px"]
+              for label, kw in (("no Poisson", {"poisson": False}),
+                                ("clear air", {"atmosphere": "clear"}),
+                                ("sensor alone", {"width": 640, "height": 480}),
+                                ("slew cap alone", {"max_slew_deg_s": 5.0}))}
 
     assert clean["err_mean_px"] < 10.0, clean["err_mean_px"]
-    assert hard["err_mean_px"] > 100.0, (
-        f"this is published as a failure boundary at 263.79 px and it came back at "
+    assert hard["err_mean_px"] > 10.0, (
+        f"this is published as a failure at 26.74 px and it came back at "
         f"{hard['err_mean_px']:.2f} px. If something improved, re-measure and rewrite "
         f"the docstring; do not delete the test.")
-    # The two corrections, held as assertions so the wrong reading cannot come back.
-    assert sensor["err_mean_px"] < hard["err_mean_px"], (
-        "the 640x480 sensor on its own is supposed to be better than 800x600 here")
-    assert clear["err_mean_px"] > 100.0, (
-        "clear air is supposed to still fail; if it does not, contrast may matter after all")
+    rescued = {k: v for k, v in others.items() if v <= 10.0}
+    assert not rescued, f"a single change other than the impulse noise rescued it: {rescued}"
     print(f"        2% impulse noise: {clean['err_mean_px']:.2f} px without it, "
-          f"{hard['err_mean_px']:.2f} with it; sensor alone {sensor['err_mean_px']:.2f}, "
-          f"clear air {clear['err_mean_px']:.2f}")
+          f"{hard['err_mean_px']:.2f} with it; no other single change rescues it "
+          f"({', '.join(f'{k} {v:.2f}' for k, v in others.items())})")
 
 
 def test_a_field_of_view_narrower_than_the_trajectory_is_warned_about():
@@ -299,9 +350,9 @@ def test_a_field_of_view_narrower_than_the_trajectory_is_warned_about():
 
     At a 2 degree field the beacon's own +/-1.2 by 0.84 degree path does not fit, so the
     target is outside the frame whenever the pointing loop is not holding it. It degrades
-    rather than collapses, and the degradation is in the tail: p95 roughly five times
-    worse, the mean barely moved. The loader says so before the run, because an evaluator
-    watching only the mean would conclude the narrow field cost us nothing.
+    rather than collapses. Before TASK-A11 the cost was p95 about five times worse; since
+    A11's tracker change the p95 is not worse, and the cost is the worst frame, twice the
+    wide field's. This test caught that the warning's old numbers had gone stale.
     """
     sc = fs.Scenario("narrow field", motion="figure8", fov_x_deg=2.0, width=800,
                      height=600, max_slew_deg_s=8.0, duration_s=6.0,
@@ -320,13 +371,15 @@ def test_a_field_of_view_narrower_than_the_trajectory_is_warned_about():
     assert not geometry_warnings(fs.Scenario(
         "wide field", motion="figure8", fov_x_deg=4.0, width=800, height=600,
         max_slew_deg_s=8.0, duration_s=6.0, induce_loss_at_s=3.0, seed=42))
-    assert narrow["err_p95_px"] > 2.0 * wide["err_p95_px"], (
-        f"the warning claims a several-fold tail penalty and there was none: "
-        f"p95 {narrow['err_p95_px']:.2f} narrow vs {wide['err_p95_px']:.2f} wide. "
+    assert narrow["err_max_px"] > 1.5 * wide["err_max_px"], (
+        f"the warning claims the worst frame doubles and it did not: max "
+        f"{narrow['err_max_px']:.2f} narrow vs {wide['err_max_px']:.2f} wide. "
         f"Re-measure before trusting the warning text.")
-    print(f"        measured: p95 {wide['err_p95_px']:.2f} px at 4 deg, "
-          f"{narrow['err_p95_px']:.2f} px at 2 deg, "
-          f"mean only {wide['err_mean_px']:.2f} to {narrow['err_mean_px']:.2f}")
+    for part in (f"{wide['err_max_px']:.2f}", f"{narrow['err_max_px']:.2f}"):
+        assert part in warnings[0], f"the warning quotes stale numbers, not {part}"
+    print(f"        measured: max {wide['err_max_px']:.2f} px at 4 deg, "
+          f"{narrow['err_max_px']:.2f} px at 2 deg; p95 {wide['err_p95_px']:.2f} and "
+          f"{narrow['err_p95_px']:.2f}")
 
 
 def test_the_committed_scenario_files_match_the_code():

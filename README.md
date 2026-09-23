@@ -70,6 +70,7 @@ python fsoc_spike.py          # 11 disturbance scenarios + the external-frame-so
 python test_finite_screen.py  # turbulence generator against Kolmogorov theory
 python ai_scorer.py           # classical vs learned-scorer A/B across all 11 scenarios
 python acquisition_cdf.py     # 500 random spawns on the full screen. This one is slow
+python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 seeds each
 ```
 
 Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,
@@ -87,15 +88,16 @@ that is a finding to report, not a number to quietly update.
 
 | measured | result | ISRO target |
 |---|---|---|
-| scenarios meeting all 5 targets | 7 of 11 classical, 8 of 11 with the learned scorer | |
+| scenarios meeting all 5 targets | 9 of 12 classical, 9 of 12 with the learned scorer: since TASK-A11 the scorer adds none (7 of 11 and 8 of 11 before) | |
 | best mean tracking error | 0.09 px | 10 px or less |
 | external frame source (Benchmark Performance-2 path) | 0.36 px, 5 of 5 targets | 10 px or less |
-| salt and pepper 10%, the annexure maximum | 11.68 px classical, 3.59 px with the scorer | 10 px or less |
+| salt and pepper 10%, the annexure maximum | 9.02 px classical, meets all four since TASK-A11 (11.68 px before) | 10 px or less |
+| linear platform motion at the annexure's 20 px/frame | 6.44 px, 4.33% loss (the forced dropout); p95 50.66 px, because each turn still costs a few frames | 10 px or less |
 | re-acquisition after a forced dropout | 0.80 s | 1 s or less |
 | throughput | 22 to 41 FPS on this machine | 20 FPS or more |
 | full-screen acquisition on the 2000 x 2000 px screen, 500 random spawns | 29.8% within 2 s at a 5 deg/s slew, median 3.750 s; 49.4% at 10 deg/s, median 2.033 s | 2 s or less |
 | the same, searching at a 12.5 deg field then handing over to the 4 deg tracking field, 120 spawns | 89.2% within 2 s, median 0.167 s | 2 s or less |
-| all disturbance maxima at once | fails at 420.07 px, 92.0% controller saturation | published as the boundary |
+| all disturbance maxima at once | fails at 411.60 px, 92.5% controller saturation (420.07 px before TASK-A11) | published as the boundary |
 
 The full-screen acquisition rows and the compound worst case are the honest ones. Acquisition
 misses the target at every configuration measured, and the compound worst case fails. Both

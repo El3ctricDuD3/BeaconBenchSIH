@@ -140,8 +140,11 @@ def squares_beside_gaussians(scs):
             print("  smaller and easier set of frames. A smaller number over a smaller")
             print("  sample is not a better result.")
         print("")
-        print("  Every published figure stays Gaussian, including the compound worst")
-        print("  case at 420.07 px.")
+        # Measured above, not typed: this line said 420.07 px until TASK-A11 moved it.
+        worst = next((g for n, g, _, _ in rows if "WORST CASE" in n), None)
+        print("  Every published figure stays Gaussian"
+              + (f", including the compound worst\n  case at {worst['err_mean_px']:.2f} px."
+                 if worst else "."))
 
 
 def the_optional_motions(duration_s=20.0):

@@ -12,7 +12,7 @@ numpy and PIL only. No OpenCV, no scipy, no GPU, no network.
 
 ## Results
 
-**Tracking, 7 of 11 disturbance scenarios meet all five published targets.** Best mean error 0.09 px (about 10 microradians), acquisition 0.07 s against a 2 s target, re-acquisition 0.80 s against 1 s, 33 to 42 FPS against 20. The external-video path, which is 30 percent of the finale marks, scores 0.36 px and passes 5 of 5.
+**Tracking, 9 of 12 disturbance scenarios meet all five published targets** (7 of 11 before TASK-A11 added the annexure's linear platform motion and a tracker that holds a turning target). Best mean error 0.09 px (about 10 microradians), acquisition 0.07 s against a 2 s target, re-acquisition 0.80 s against 1 s, 33 to 42 FPS against 20. The external-video path, which is 30 percent of the finale marks, scores 0.36 px and passes 5 of 5.
 
 **Turbulence, validated rather than asserted.** The phase structure function is compared against Kolmogorov theory, D(r) = 6.88 (r/r0)^(5/3):
 

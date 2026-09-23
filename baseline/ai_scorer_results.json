@@ -9,7 +9,7 @@
    "err_max_px": 2.702,
    "err_p95_px": 0.516,
    "loss_pct": 4.333,
-   "fps": 55.502,
+   "fps": 56.879,
    "sat_pct": 1.394
   },
   "straight line, haze": {
@@ -20,7 +20,7 @@
    "err_max_px": 1.153,
    "err_p95_px": 0.261,
    "loss_pct": 4.333,
-   "fps": 56.012,
+   "fps": 39.933,
    "sat_pct": 1.394
   },
   "figure8, rain": {
@@ -31,19 +31,19 @@
    "err_max_px": 7.317,
    "err_p95_px": 2.007,
    "loss_pct": 4.333,
-   "fps": 36.699,
+   "fps": 42.644,
    "sat_pct": 0.348
   },
   "random walk, lowlight": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 39.032,
-   "err_max_px": 406.601,
-   "err_p95_px": 143.069,
-   "loss_pct": 11.333,
-   "fps": 31.253,
-   "sat_pct": 22.368
+   "err_mean_px": 23.645,
+   "err_max_px": 630.134,
+   "err_p95_px": 74.682,
+   "loss_pct": 3.833,
+   "fps": 48.309,
+   "sat_pct": 15.078
   },
   "fog + poisson": {
    "frames": 600,
@@ -53,32 +53,32 @@
    "err_max_px": 4.845,
    "err_p95_px": 1.392,
    "loss_pct": 4.333,
-   "fps": 56.63,
+   "fps": 51.347,
    "sat_pct": 1.394
   },
   "salt&pepper 10% (annexure max)": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 11.685,
-   "err_max_px": 451.605,
-   "err_p95_px": 60.26,
-   "loss_pct": 2.0,
-   "fps": 55.716,
-   "sat_pct": 6.122
+   "err_mean_px": 9.021,
+   "err_max_px": 450.385,
+   "err_p95_px": 1.559,
+   "loss_pct": 1.0,
+   "fps": 52.073,
+   "sat_pct": 4.882
   },
   "jitter 20px/frame (max)": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 10.859,
-   "err_max_px": 50.231,
-   "err_p95_px": 27.52,
+   "err_mean_px": 11.038,
+   "err_max_px": 46.203,
+   "err_p95_px": 27.682,
    "loss_pct": 6.0,
-   "fps": 52.581,
+   "fps": 50.995,
    "sat_pct": 1.418
   },
-  "platform 20px/frame (max)": {
+  "platform wobble, 20 px amplitude": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.8,
@@ -86,7 +86,7 @@
    "err_max_px": 27.836,
    "err_p95_px": 5.019,
    "loss_pct": 4.333,
-   "fps": 52.222,
+   "fps": 54.316,
    "sat_pct": 1.742
   },
   "small spot 5px": {
@@ -97,7 +97,7 @@
    "err_max_px": 3.102,
    "err_p95_px": 0.667,
    "loss_pct": 4.333,
-   "fps": 55.086,
+   "fps": 56.701,
    "sat_pct": 1.394
   },
   "large spot 20px": {
@@ -108,21 +108,32 @@
    "err_max_px": 2.916,
    "err_p95_px": 0.622,
    "loss_pct": 4.333,
-   "fps": 57.314,
+   "fps": 49.178,
    "sat_pct": 1.394
   },
   "WORST CASE all-max": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 420.074,
-   "err_max_px": 1106.952,
-   "err_p95_px": 816.49,
+   "err_mean_px": 411.604,
+   "err_max_px": 980.387,
+   "err_p95_px": 818.146,
    "loss_pct": 13.0,
-   "fps": 55.884,
-   "sat_pct": 91.954
+   "fps": 53.416,
+   "sat_pct": 92.529
   },
-  "scenarios_passing_all_targets": 7
+  "platform linear, 20 px/frame": {
+   "frames": 600,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "err_mean_px": 6.436,
+   "err_max_px": 80.625,
+   "err_p95_px": 50.661,
+   "loss_pct": 4.333,
+   "fps": 49.535,
+   "sat_pct": 35.192
+  },
+  "scenarios_passing_all_targets": 9
  },
  "ai": {
   "baseline clear circular": {
@@ -133,7 +144,7 @@
    "err_max_px": 2.702,
    "err_p95_px": 0.516,
    "loss_pct": 4.333,
-   "fps": 55.357,
+   "fps": 57.172,
    "sat_pct": 1.394
   },
   "straight line, haze": {
@@ -144,7 +155,7 @@
    "err_max_px": 1.153,
    "err_p95_px": 0.261,
    "loss_pct": 4.333,
-   "fps": 57.041,
+   "fps": 57.126,
    "sat_pct": 1.394
   },
   "figure8, rain": {
@@ -155,19 +166,19 @@
    "err_max_px": 7.317,
    "err_p95_px": 2.007,
    "loss_pct": 4.333,
-   "fps": 57.551,
+   "fps": 57.801,
    "sat_pct": 0.348
   },
   "random walk, lowlight": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 28.273,
-   "err_max_px": 170.72,
-   "err_p95_px": 94.727,
-   "loss_pct": 22.0,
-   "fps": 59.509,
-   "sat_pct": 28.419
+   "err_mean_px": 13.409,
+   "err_max_px": 101.643,
+   "err_p95_px": 53.993,
+   "loss_pct": 7.167,
+   "fps": 67.685,
+   "sat_pct": 12.208
   },
   "fog + poisson": {
    "frames": 600,
@@ -177,32 +188,32 @@
    "err_max_px": 4.845,
    "err_p95_px": 1.392,
    "loss_pct": 4.333,
-   "fps": 53.73,
+   "fps": 63.622,
    "sat_pct": 1.394
   },
   "salt&pepper 10% (annexure max)": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.233,
-   "err_mean_px": 3.585,
-   "err_max_px": 212.166,
-   "err_p95_px": 4.062,
-   "loss_pct": 3.833,
-   "fps": 52.21,
-   "sat_pct": 3.12
+   "err_mean_px": 2.0,
+   "err_max_px": 187.208,
+   "err_p95_px": 0.666,
+   "loss_pct": 2.667,
+   "fps": 58.461,
+   "sat_pct": 2.568
   },
   "jitter 20px/frame (max)": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 10.859,
-   "err_max_px": 50.231,
-   "err_p95_px": 27.52,
+   "err_mean_px": 11.038,
+   "err_max_px": 46.203,
+   "err_p95_px": 27.682,
    "loss_pct": 6.0,
-   "fps": 58.248,
+   "fps": 59.36,
    "sat_pct": 1.418
   },
-  "platform 20px/frame (max)": {
+  "platform wobble, 20 px amplitude": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.8,
@@ -210,7 +221,7 @@
    "err_max_px": 27.836,
    "err_p95_px": 5.019,
    "loss_pct": 4.333,
-   "fps": 54.292,
+   "fps": 58.774,
    "sat_pct": 1.742
   },
   "small spot 5px": {
@@ -221,7 +232,7 @@
    "err_max_px": 3.102,
    "err_p95_px": 0.667,
    "loss_pct": 4.333,
-   "fps": 53.145,
+   "fps": 58.595,
    "sat_pct": 1.394
   },
   "large spot 20px": {
@@ -232,7 +243,7 @@
    "err_max_px": 2.916,
    "err_p95_px": 0.622,
    "loss_pct": 4.333,
-   "fps": 52.746,
+   "fps": 57.932,
    "sat_pct": 1.394
   },
   "WORST CASE all-max": {
@@ -243,9 +254,20 @@
    "err_max_px": 118.318,
    "err_p95_px": 94.907,
    "loss_pct": 94.667,
-   "fps": 51.132,
+   "fps": 52.005,
    "sat_pct": 62.5
   },
-  "scenarios_passing_all_targets": 8
+  "platform linear, 20 px/frame": {
+   "frames": 600,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "err_mean_px": 6.436,
+   "err_max_px": 80.625,
+   "err_p95_px": 50.661,
+   "loss_pct": 4.333,
+   "fps": 56.599,
+   "sat_pct": 35.192
+  },
+  "scenarios_passing_all_targets": 9
  }
 }

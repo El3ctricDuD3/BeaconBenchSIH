@@ -30,10 +30,16 @@ import json
 import sys
 from pathlib import Path
 
-from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, FPS_NOMINAL, OPTIONAL_MOTIONS, SHAPES,
-                         TARGETS, Scenario, run, scenarios)
+from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, FPS_NOMINAL, OPTIONAL_MOTIONS,
+                         PLATFORM_MOTIONS, PLATFORM_TRAVEL_PX, SHAPES, TARGETS, Scenario,
+                         _platform_unit_path, run, scenarios)
 
-FORMAT_VERSION = 1
+# Version 2, TASK-A11: `disturbances.platform_motion_px_per_frame` became what its name
+# says, a peak rate along a `platform_motion` path. In version 1 the same key was the
+# amplitude of an oscillation, which is now `platform_wobble_amplitude_px`. A version 1 file
+# still loads, and keeps the meaning it was written with; see _upgrade_v1().
+FORMAT_VERSION = 2
+READABLE_VERSIONS = (1, 2)
 
 
 class ScenarioFileError(ValueError):
@@ -75,8 +81,15 @@ FIELDS = [
      'Noise types: "Gaussian, Poisson, Salt and Pepper"'),
     ("disturbances", "camera_jitter_px_per_frame", "jitter_px", "float", (0.0, 20.0),
      'Camera jitter: "up to +/- 20 pixels/frame"'),
+    ("disturbances", "platform_motion", "platform_motion", "choice", PLATFORM_MOTIONS,
+     'Platform Motion: "User selectable. Default/Mandatory: Linear. Optional: Circular, '
+     'random, spiral, figure of 8"'),
     ("disturbances", "platform_motion_px_per_frame", "platform_px", "float", (0.0, 20.0),
-     'Platform motion: "up to +/- 20 pixels/frame"'),
+     'Platform Motion: "+/- 20 pixels/frame (max.)", the peak rate along the path'),
+    ("disturbances", "platform_wobble_amplitude_px", "platform_wobble_px", "float",
+     (0.0, 40.0),
+     "Ours, not the annexure's: the amplitude of the oscillation two of the eleven use. "
+     "0 disables it."),
     ("disturbances", "scintillation_rytov_variance", "scint_rytov", "float", (0.0, 5.0),
      "Ours, not the annexure's. 0 disables scintillation, which is the default."),
     ("disturbances", "scintillation_coherence_time_s", "scint_tau_s", "float", (1e-4, 1.0),
@@ -109,7 +122,32 @@ SECTIONS = ("target", "disturbances", "camera", "run")
 # have to take a position on how we scale a square against a Gaussian.
 OPTIONAL_WITH_DEFAULT = {
     ("target", "match_gaussian_flux"): False,
+    ("disturbances", "platform_wobble_amplitude_px"): 0.0,
 }
+
+
+def _upgrade_v1(d, source):
+    """A version 1 file as version 2, with the meaning it was written with.
+
+    Version 1's `platform_motion_px_per_frame` drove the oscillation that is now
+    `platform_wobble_amplitude_px`, in pixels of amplitude despite its name. Reading it as
+    the new rate would silently turn a 3.35 px/frame wobble into a 20 px/frame sweep, so it
+    is moved to the key that says what it always did, and the change is printed.
+    """
+    d = {**d, "format_version": FORMAT_VERSION}
+    dist = dict(d.get("disturbances", {})) if isinstance(d.get("disturbances"), dict) else {}
+    if "platform_motion_px_per_frame" in dist:
+        amp = dist.pop("platform_motion_px_per_frame")
+        dist["platform_wobble_amplitude_px"] = amp
+        dist["platform_motion_px_per_frame"] = 0.0
+        dist.setdefault("platform_motion", "linear")
+        if amp:
+            print(f"note: {source} is format_version 1, whose platform_motion_px_per_frame "
+                  f"was the amplitude of an oscillation. Read as "
+                  f"platform_wobble_amplitude_px = {amp}; the annexure's platform rate is "
+                  f"0 in this file. Format 2 names both.", file=sys.stderr)
+    d["disturbances"] = dist
+    return d
 
 
 def _fail(msg):
@@ -164,15 +202,18 @@ def from_dict(d, source="<dict>"):
     # Required and strictly an integer. Python treats True == 1 and 1.0 == 1, so a file
     # saying "format_version": true would otherwise be accepted as version 1, and a
     # version field that accepts anything is not a version field.
+    readable = " and ".join(str(v) for v in READABLE_VERSIONS)
     if "format_version" not in d:
-        _fail(f"{source}: format_version is required, and this build reads version "
-              f"{FORMAT_VERSION}")
+        _fail(f"{source}: format_version is required, and this build reads versions "
+              f"{readable}")
     version = d["format_version"]
     if type(version) is not int:
         _fail(f"{source}: format_version must be a whole number, got {version!r}")
-    if version != FORMAT_VERSION:
+    if version not in READABLE_VERSIONS:
         _fail(f"{source}: format_version {version} is not supported, "
-              f"this build reads version {FORMAT_VERSION}")
+              f"this build reads versions {readable}")
+    if version == 1:
+        d = _upgrade_v1(d, source)
 
     name = d.get("name")
     if not isinstance(name, str) or not name.strip():
@@ -253,11 +294,18 @@ def geometry_warnings(sc: Scenario):
 
     Measured, figure-of-eight at 800x600, 6 s, forced dropout at 3 s, seed 42:
 
-        4.0 deg field, trajectory fits      mean 1.15 px, p95  4.29, max 28.13
-        2.0 deg field, trajectory does not  mean 3.21 px, p95 20.71, max 62.67
+                                            mean     p95     max   loss
+        before TASK-A11
+        4.0 deg field, trajectory fits      1.15    4.29   28.13
+        2.0 deg field, trajectory does not  3.21   20.71   62.67
+        since TASK-A11 (the tracker keeps a turning target, and widens its search while
+        it has none)
+        4.0 deg field, trajectory fits      0.56    3.06   14.51  14.44%
+        2.0 deg field, trajectory does not  0.90    0.87   29.34  14.44%
 
-    So it degrades rather than collapses: the loop re-acquires in 0.03 s either way. The
-    figure to watch is p95, which is roughly five times worse, not the mean.
+    So it degrades rather than collapses. Before A11 the cost was in the tail, p95 about
+    five times worse. Since A11 the tail is not worse; the worst frame is, twice the wide
+    field's, and the mean is 1.6 times. Loss and re-acquisition are identical either way.
 
     This is a warning and not an error on purpose. A steering camera is allowed to follow
     a target beyond its instantaneous field of view; that is what a pointing system is
@@ -265,6 +313,19 @@ def geometry_warnings(sc: Scenario):
     """
     out = []
     amp_x, amp_y = trajectory_half_amplitude(sc)
+    # Platform motion carries the target across the image too, as far on each axis as its
+    # path actually goes (linear is horizontal only), and the wobble's amplitude on top. The
+    # random path's reach depends on the seed; its bound, 1 on each axis, is used.
+    reach_x = reach_y = 0.0
+    if sc.platform_px > 0:
+        if sc.platform_motion == "random":
+            reach_x = reach_y = 1.0
+        else:
+            pts = [_platform_unit_path(sc.platform_motion, i / 400) for i in range(400)]
+            reach_x = max(abs(x) for x, _ in pts)
+            reach_y = max(abs(y) for _, y in pts)
+    amp_x += (PLATFORM_TRAVEL_PX * reach_x + sc.platform_wobble_px) * sc.deg_per_px
+    amp_y += (PLATFORM_TRAVEL_PX * reach_y + sc.platform_wobble_px) * sc.deg_per_px
     half_x = sc.fov_x_deg / 2.0
     half_y = sc.fov_x_deg / 2.0 * sc.height / sc.width
     if amp_x > half_x or amp_y > half_y:
@@ -272,8 +333,9 @@ def geometry_warnings(sc: Scenario):
             f"the {sc.motion} trajectory reaches {amp_x:.2f} x {amp_y:.2f} deg from "
             f"boresight and this field of view is {half_x:.2f} x {half_y:.2f} deg, so "
             f"the target leaves the frame whenever the pointing loop is not holding it. "
-            f"Expect the 95th percentile error to degrade several times over; a measured "
-            f"case went from 4.29 px to 20.71 px. The run still completes.")
+            f"Expect the worst frames to degrade: in a measured case the largest error "
+            f"doubled, 14.51 px to 29.34 px, and the mean rose from 0.56 to 0.90 px. "
+            f"The run still completes.")
     px_per_frame = sc.max_slew_deg_s / FPS_NOMINAL / sc.deg_per_px
     if px_per_frame < 4.0:
         out.append(

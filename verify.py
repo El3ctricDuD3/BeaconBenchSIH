@@ -108,6 +108,9 @@ EXACT_FIELDS = ["acq", "err", "p95", "max", "loss", "reacq", "sat", "det_met"]
 # scored separately rather than folded into a count that then looks non-deterministic.
 DETERMINISTIC_TARGETS = 4
 
+# The published headline: scenarios in the grid meeting all four deterministic targets.
+HEADLINE = 9
+
 
 def det_met(s):
     """How many of ISRO's four machine-independent targets this scenario meets."""
@@ -194,7 +197,10 @@ def check_claims(scen, out, fps_floor, enforce_fps):
 
     grid = [n for n in scen if "prerendered" not in n]
     passed = sum(1 for n in grid if scen[n]["det_met"] == DETERMINISTIC_TARGETS)
-    check("headline is 7 of 11", passed == 7, f"got {passed} of {len(grid)}")
+    # 7 of 11 until TASK-A11, which added the annexure's linear platform motion as a twelfth
+    # scenario and a tracker change that let it and salt and pepper 10% meet all four.
+    check(f"headline is {HEADLINE} of {len(grid)}", passed == HEADLINE,
+          f"got {passed} of {len(grid)}")
 
     ext = next((v for k, v in scen.items() if "prerendered" in k), None)
     check("external frame source path ran (30% of ISRO's marks)", ext is not None)
@@ -318,7 +324,7 @@ SMOKE = {
     "-m core.scenario_io": [(".", ["-m", "core.scenario_io", "--run", "{tmp}/short.json"],
                              "error mean", None),
                             (".", ["-m", "core.scenario_io", "--check", "scenarios"],
-                             "11 of 11 identical", None)],
+                             "12 of 12 identical", None)],
     "atmosphere_scales.py": [("core", ["atmosphere_scales.py"], "sensor", None)],
     "test_finite_screen.py": [("core", ["test_finite_screen.py", "--quick"],
                               "finite-screen test", None)],
@@ -330,6 +336,7 @@ SMOKE = {
     "wide_fov_acquisition.py": [("core", ["wide_fov_acquisition.py", "--quick"], "search FOV",
                                  None)],
     "acquisition_cdf.py": [("core", ["acquisition_cdf.py", "--quick"], "within 2 s", None)],
+    "platform_boundary.py": [("core", ["platform_boundary.py", "--quick"], "holds", None)],
     "video_roundtrip.py": [("core", ["video_roundtrip.py", "--quick"], ".mp4 H.264", "av")],
     "shape_motion_results.py": [("core", ["shape_motion_results.py", "--quick"],
                                  "The Gaussian remains ours", None)],
@@ -508,11 +515,19 @@ def main():
     print(f"       parsed {len(scen)} scenarios in {elapsed:.1f}s")
 
     if a.update_baseline:
+        # The committed file carries no throughput: FPS is null and the printed 5-target
+        # count ("met", which includes FPS) is absent, because both move with machine load.
+        # This writer used to put both in, so every re-baseline would have committed this
+        # machine's speed as if it were a result. Found by TASK-A11's relabel.
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
         BASELINE.write_text(json.dumps(
             {"generated": time.strftime("%Y-%m-%d"),
-             "note": "Exact per-scenario values. FPS is recorded but never compared exactly.",
-             "scenarios": scen}, indent=2) + "\n")
+             "note": "Exact per-scenario values. det_met counts ISRO's four "
+                     "machine-independent targets (acquisition, error, loss, "
+                     "re-acquisition). Throughput is excluded on purpose: it moves with "
+                     "machine load and is checked against a floor.",
+             "scenarios": {name: {**{k: v for k, v in s.items() if k != "met"}, "fps": None}
+                           for name, s in scen.items()}}, indent=2) + "\n")
         print(f"\nbaseline rewritten: {BASELINE}")
         return 0
 

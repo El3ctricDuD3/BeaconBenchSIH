@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "name": "salt&pepper 10% (annexure max)",
   "target": {
     "motion": "circular",
@@ -15,7 +15,9 @@
     "salt_pepper_fraction": 0.1,
     "poisson_noise": false,
     "camera_jitter_px_per_frame": 0.0,
+    "platform_motion": "linear",
     "platform_motion_px_per_frame": 0.0,
+    "platform_wobble_amplitude_px": 0.0,
     "scintillation_rytov_variance": 0.0,
     "scintillation_coherence_time_s": 0.01
   },

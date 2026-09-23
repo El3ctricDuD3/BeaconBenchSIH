@@ -564,22 +564,12 @@ def write_performance_log(results, outdir=None):
 
 
 def scenarios():
-    """The same eleven scenarios core/fsoc_spike.py publishes, in the same order."""
-    S = fs.Scenario
-    return [
-        S("baseline clear circular", motion="circular"),
-        S("straight line, haze", motion="straight", atmosphere="haze", noise_sigma=10),
-        S("figure8, rain", motion="figure8", atmosphere="rain", noise_sigma=12),
-        S("random walk, lowlight", motion="random", atmosphere="lowlight", noise_sigma=10),
-        S("fog + poisson", motion="circular", atmosphere="fog", noise_sigma=14, poisson=True),
-        S("salt&pepper 10% (annexure max)", motion="circular", salt_pepper=0.10, noise_sigma=8),
-        S("jitter 20px/frame (max)", motion="circular", jitter_px=20.0, noise_sigma=8),
-        S("platform 20px/frame (max)", motion="circular", platform_px=20.0, noise_sigma=8),
-        S("small spot 5px", motion="circular", spot_px=5.0, noise_sigma=8),
-        S("large spot 20px", motion="circular", spot_px=20.0, noise_sigma=8),
-        S("WORST CASE all-max", motion="random", atmosphere="fog", noise_sigma=20,
-          salt_pepper=0.10, poisson=True, jitter_px=20.0, platform_px=20.0, spot_px=8.0),
-    ]
+    """The eleven, from core itself, so the two lists cannot drift.
+
+    A hand-typed copy lived here until TASK-A11 renamed a scenario in core. The guard in
+    `core/test_scenario_io.py` would have caught the drift, and its message names this fix.
+    """
+    return fs.scenarios()
 
 
 def track_video(path, outdir=None):

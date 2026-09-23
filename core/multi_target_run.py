@@ -81,7 +81,7 @@ class IdentityDetector(fs.Detector):
         ys, xs = np.nonzero(peak)
         return [(int(x + 1 + x0), int(y + 1 + y0), float(c[y, x])) for y, x in zip(ys, xs)]
 
-    def detect(self, img, predict=None, roi=70):
+    def detect(self, img, predict=None, roi=fs.SEARCH_ROI_PX):
         f = img.astype(np.float32)
         med = float(np.median(f))
         mad = float(np.median(np.abs(f - med))) + 1e-6
@@ -95,6 +95,7 @@ class IdentityDetector(fs.Detector):
 
         if predict is not None:
             px, py = predict
+            roi = getattr(predict, "roi", roi)
             region = (int(max(0, px - roi)), int(max(0, py - roi)),
                       int(min(fs.W, px + roi + 1)), int(min(fs.H, py + roi + 1)))
             cands = self._candidates(sm, med, thr, region)
