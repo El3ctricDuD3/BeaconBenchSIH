@@ -123,6 +123,19 @@ case lowers error only by declining to lock, at 94.67% target loss. That last cl
 optional wherever the 8 of 11 appears. The audit's other point stands: the learned scorer is
 in this A/B only, not in the shipped loop (TASK-A15).
 
+**Row 2, the random-motion attribution: unblocked by TASK-A9's measurement (#27, merged
+2026-09-24).** `baseline/random_motion.json`, `python random_motion.py`: random target motion,
+**clear air**, default noise (6), 20 s, seeds 0 to 19, on the tracker as A11 left it.
+
+| | mean error | p95 | loss | seeds meeting error <= 10 px and loss < 5% |
+|---|---|---|---|---|
+| after A11 (the committed record) | 13.13 to 18.29 px, median 15.11 | 49.55 to 67.62 | 6.17 to 14.67%, median 7.17 | **0 of 20** |
+| before A11 (`main` at `c625f79`'s tracker, the audit's) | 24.30 to 39.33 px, median 33.55 | 78.58 to 115.76 | 18.50 to 30.33%, median 23.50 | 0 of 20 |
+
+So `random walk, lowlight`'s failure is **not a low-light failure**: random motion fails in
+clear air at default settings too. Say that in s.7 with the after-A11 row. The fix is in
+progress; say "being fixed (A9)" only, with no number until it merges.
+
 ---
 
 ## Part 2: the submission deck and portal text. Start now; freeze Saturday 26 September.
