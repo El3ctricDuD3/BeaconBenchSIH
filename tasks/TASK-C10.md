@@ -1,0 +1,145 @@
+# TASK-C10: the claims the audit disproved, then the submission deck and text
+
+Lane C. **Part 1 and part 2 start now.** Part 3 waits for lane A to re-baseline. Open one
+pull request per part.
+
+**The 30 September portal deadline is the one that matters this week**, and Nilay is the only
+person who can submit. Part 2 is what he uploads. **Freeze is Saturday 26 September**, so he
+has a day of margin.
+
+## Two inputs this task answers
+
+1. **An independent audit, 2026-09-23.** Main scored 62.2 of 100; main plus PR #16, 68.8.
+   Full report: `docs/submission/JUDGE-REPORT.md`. Read its sections 3, 4 and 8. It
+   re-executed our claims rather than reading them, and several did not hold. The decision
+   is to **fix everything now and keep improving after**, not to publish weaknesses and stop.
+2. **The internal hackathon judges** had three points about the deck:
+   - it is too cramped;
+   - where is the innovation that is unique to this entry;
+   - what is the encryption aspect of the project.
+
+## Where the submission files are
+
+Copied into this repo on 2026-09-23 so you can reach them, in `docs/submission/`:
+
+| file | what it is |
+|---|---|
+| `SUBMISSION-TEXT.md` | draft 1 of the three portal text fields, each measured against its cap |
+| `SIH2026-IDEA-PS26169-BeaconBench-national.pptx` | draft 1 of the 6-slide deck |
+| `national-draft.pdf` | draft 1 exported |
+| `SIH2026-IDEA-Presentation-Format.pptx` | the portal's own template. Its headings and pointer labels may not be changed |
+| `acquisition-cdf.png` | the slide 4 chart, drawn from `baseline/acquisition_cdf.json` and `baseline/wide_fov_acquisition.json` |
+| `export.ps1` | a PowerPoint PDF exporter. Reference, not a requirement |
+| `JUDGE-REPORT.md` | the audit |
+
+**Do not commit a Python script that imports `pptx` (python-pptx).** `verify.py` check 4 scans
+every `.py` file in the repository against the runtime allowlist, and `pptx` is not on it, so
+the push turns CI red. Keep deck-editing scripts outside the repository and commit only the
+`.pptx` and the exported PDF. That is also why the script that built draft 1 is not here.
+
+---
+
+## Part 1: correct what the audit disproved in the report and manual. Start now.
+
+| claim | what is true | where | blocked by |
+|---|---|---|---|
+| the platform scenario is "the annexure maximum" | it is a **20 px amplitude oscillation** at 0.8 Hz, peaking at **3.35 px/frame** (20 x 2 pi x 0.8 / 30). The annexure's linear +/-20 px/frame is not yet modelled; TASK-A11 is adding it | `docs/technical-report.md` near line 284; `docs/user-manual.md` near lines 391 and 544 | nothing |
+| random-walk failure is a low-light failure | the audit found random motion fails in **clear air** at default settings too. Do not quote a number until TASK-A9 commits one; then correct the attribution with it | report s.7 table and text | A9 |
+| "8 of 11 with the learned scorer" | `python ai_scorer.py` crashes at HEAD, so the figure cannot currently be reproduced. Mark it as re-verification pending, then restore it with whatever TASK-A8's rerun prints, even if it differs | report s.5, summary table | A8 |
+| `trace()`'s summary equals `run()`'s exactly | false for square targets: `trace()` uses the plain detector, `run()` the plateau-aware one. 20 px square: 1.79 to 1.89 px against 0.03 to 0.11 px | `reporting/performance_log.py` near line 160 | A8 |
+
+For the last row, once TASK-A8 adds `core.fsoc_spike.make_detector(sc)`: use it in
+`trace()`, and add a 20 px square scenario to `test_trace_matches_core_run`, which today
+checks only Gaussians. The new case must fail against the current code; say so in the PR.
+
+---
+
+## Part 2: the submission deck and portal text. Start now; freeze Saturday 26 September.
+
+### (a) "Too cramped": a measured budget, not an impression
+
+The internal-round deck ran **289 to 479 words per content slide**, measured. Draft 1 of the
+national deck is similar. **Budget: at most 150 words per content slide, and one visual on
+every slide.** Measure it, do not estimate it:
+
+```
+python -c "from pptx import Presentation; import sys; [print(i+1, sum(len(r.text.split()) for sh in s.shapes if sh.has_text_frame for p in sh.text_frame.paragraphs for r in p.runs)) for i, s in enumerate(Presentation(sys.argv[1]).slides)]" docs/submission/SIH2026-IDEA-PS26169-BeaconBench-national.pptx
+```
+
+Detail that does not fit moves to the portal's **Idea Description** field, which allows
+50,000 characters. The PDF carries the argument; the description carries the evidence.
+
+### (b) "Where is the innovation unique to us": exactly three, each with its number
+
+One block on slide 2, three items, one sentence and one measured number each. The internal
+judges could not find it because draft 1 spread it across six bullets on two slides.
+Candidates, all already measured and committed:
+
+| candidate | number | why it is ours |
+|---|---|---|
+| search wide, track narrow | acquisition within 2 s: **29.8% to 89.2%**, median 3.750 s to 0.167 s | acquisition is the hardest part of coarse alignment, and the annexure's user-defined field of view permits it outright |
+| identifies the designated target | wrong-target locked frames: **46.26% to 0.00%** | the functional objective says "identifies" and "designated"; with an identical distractor the stock tracker failed it |
+| honest on ISRO's video | error column **omitted** on a supplied `.mp4`, centroid track exported for ISRO's comparison; 0.363 px through H.264 in our round trip | a recording has no ground truth, and we do not invent an error for it |
+| every number reproduced by machine | 13 checks, exact to the last decimal on Windows and Linux; it caught two wrong figures in our own 2 September deck | the published failure boundaries are part of the result, not hidden |
+
+Pick three. **Recommendation: the first three.** Say in the PR which you chose and why. If
+lane A's TASK-A13 (coded beacon) lands and is measured before the freeze, it may take one
+slot.
+
+### (c) "What is the encryption aspect": the honest answer, in two or three lines
+
+The question deserves a straight answer, not a stretched one. **There is no encryption in
+this project, and there should not be at this stage.** Draft wording:
+
+> Coarse alignment carries no user data, so data encryption sits at another layer of the
+> link and outside PS 26169. What this stage secures is the pointing itself. An optical
+> link's resistance to interception depends on a narrow beam aimed at the right partner
+> *[source needed]*, and BeaconBench identifies the designated terminal among identical
+> distractors: wrong-target frames fall from 46.26% to 0.00%.
+
+- **Do not remove *[source needed]* without a source.** Nilay is arranging the research.
+  Without one, cut the sentence rather than assert it.
+- If TASK-A13 lands and is measured before the freeze, add one line saying the beacon can
+  carry a code the terminal verifies before handover, which rejects a spoofed beacon, with
+  its measured number. Not before.
+- Put the answer where a judge looking for it will find it: slide 2 beside the innovations,
+  or slide 4 under risks.
+
+### (d) Remove what the audit flagged, unless re-verified before the freeze
+
+"8 of 11 with AI", "platform at the annexure maximum", "acquisition 0.07 s" as an
+acquisition claim, "BP-2 at 30 fps", and anything implying all four mandatory motions pass.
+Check `SUBMISSION-TEXT.md` for the same claims; the abstract states the AI one.
+
+### (e) Weaknesses, stated with their fix status
+
+Slide 4 lists what fails today and what is being done: random motion at default settings
+(A9), 2000 x 2000 video speed (A10), low light and impulse noise (A12), linear platform motion
+(A11). "Being fixed" is only written for a task that has actually started.
+
+### Tools
+
+`napkin.ai` or `whimsical.com` for diagrams: the pipeline, and the three-innovation block.
+Export PNG at 2x or better. **A diagram must show what the code does.** No AI-generated
+image is presented as the prototype or as a result; the prototype screenshots come from
+TASK-B6 part 1, taken from the real executable.
+
+### The freeze pass, Saturday 26 September
+
+Every number on every slide and in all three text fields traced to a committed file at the
+freeze commit, listed in the PR as `number | file:line`. Export the PDF, check every slide
+visually for overflow, confirm 6 slides and the template's headings unchanged. Hand the PDF
+and the three text blocks to Nilay. **He uploads and submits; you do not.**
+
+---
+
+## Part 3: after lane A re-baselines
+
+TASK-A9 to A12 change measured numbers. When each merges, update the report and manual with
+the new figures, keep the page count inside 10 to 15, and keep the old figure beside the new
+one wherever the change is an improvement. The standing rule: **relabel honestly, then keep
+improving**, and the record shows both.
+
+## You own
+
+`reporting/`, `docs/`.

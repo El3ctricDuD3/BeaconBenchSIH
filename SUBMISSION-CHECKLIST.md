@@ -60,50 +60,39 @@ perfect one that does not exist on the 30th.
 
 ## Shivam, lane B, `gui/` and `packaging/`
 
-Lane B is one measurement away from finished.
-
-| # | item | state |
-|---|---|---|
-| 1 | Display cadence, part 1 | **done**, 22.70 to 29.65 median display FPS under matched load, processing throughput did not fall |
-| 2 | `.mp4` open in the GUI, part 2 | **done** |
-| 3 | Decoder bundled into the executable | **done**, 58,156,460 bytes, verified on a clean environment with no `av`, no NumPy, no Pillow, and no ffmpeg on PATH |
-| 4 | Pointing controls disabled on a recording | **done** |
-| 5 | Error shown as unavailable rather than 0.00 | **done** |
-| 6 | **Foreground run with a browser and a real video call** | **PENDING, the only open item.** Cannot be run until the evening of 2026-09-23, recorded as an open item in the judge's record |
-| 7 | **Mark PR #16 ready for review** | pending 6 |
-
-On 6: report whatever it measures. A known 17 FPS that is explained beats an unexplained
-stutter in a room, and the scored Processing Speed target passes regardless, because it is
-a different number from the display rate.
+1. **Finish TASK-B5 (PR #16).** The audit found the GUI's centroid CSV writes
+   `np.float64(...)` text in 593 cells; fix that first, then take the one loaded-machine
+   measurement, then mark the PR ready. About 1.5 hours.
+2. **TASK-B6 part 1** straight after: three screenshots of the real executable for the deck,
+   and a 60 to 90 second real screen recording for the portal's optional video field. Lane C
+   needs the screenshots before the Saturday freeze.
+3. TASK-B6 parts 2 to 4 follow lane A as each task lands.
 
 ---
 
 ## Krishna, lane C, `reporting/` and `docs/`
 
-**Complete.** TASK-C9 part 2 merged in #23: report at 15 pages with 37 px spare, provenance
-PASS, square results flux-matched, and `--scenario FILE` writing the performance log for a
-scenario file. The one manual note on disabled pointing controls waits for #16.
-
-He also caught two wrong claims in lane A's brief about the impulse-noise boundary, by
-re-running them rather than copying them, and published neither. See the correction in
-`tasks/TASK-C9.md`.
+1. **TASK-C10 part 2: the submission deck and portal text**, from the drafts now in
+   `docs/submission/`. The internal judges said the deck was cramped, could not find the
+   innovation unique to us, and asked about encryption; the task answers all three.
+   **Freeze Saturday 26 September**, then he hands the PDF and text to Nilay.
+2. TASK-C10 part 1 in parallel: the claims the audit disproved in the report and manual.
+3. TASK-C10 part 3 as lane A re-baselines.
 
 ---
 
 ## Nilay, engineering, lane A, `core/` and `baseline/`
 
-**Complete.** A1 to A7 all merged. Nothing outstanding.
+**Round 3, opened 2026-09-23.** TASK-A8 first (two crashes lane A introduced in A7, and the
+helper that stops the GUI and the log drifting from `run()`), then A9 to A14. See `TASKS.md`.
 
 ---
 
 ## What is deliberately not being done
 
-- **The impulse-noise weakness is recorded, not fixed.** 2% salt and pepper, below the
-  annexure's own maximum, costs the error target in combination with rain, Poisson noise
-  and platform motion. Which combination makes it fatal is not isolated. Fixing it is a detector change and needs its own
-  measurement; there is no time to do that properly before 30 September, and doing it
-  badly is worse than publishing it.
-- **The compound worst case stays at 420.07 px** and full-screen acquisition stays at 30%
-  within 2 s over 500 spawns. Both are published as the failure boundary on purpose.
-- **No demo video.** The ISRO annexure lists a 3 to 5 minute video as optional, and it is
-  a December deliverable, not a September one.
+- **Nothing is being left as a published weakness and abandoned.** The decision on
+  2026-09-23 was to fix everything the audit found, starting now, and keep improving after.
+  Anything not fixed by the Saturday freeze is stated on slide 4 as it measures, with its
+  task, and the work continues after submission.
+- **No demo footage is generated.** The optional video is a real screen recording; tools may
+  trim or caption it, never fabricate it.

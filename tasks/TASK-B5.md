@@ -1,6 +1,6 @@
 # TASK-B5: the demo frame rate, then video input and a bundled decoder
 
-> ## STOP. READ THIS BOX FIRST. Updated 2026-09-22.
+> ## STOP. READ THIS BOX FIRST. Updated 2026-09-23.
 >
 > **This task is almost finished. Do not start it from the beginning, and do not create a
 > new branch.** Both parts are built and pushed. Everything below this box is the original
@@ -27,19 +27,40 @@
 > | Decoder bundled into the executable | **done.** 58,156,460 bytes. Verified on a clean environment with no `av`, no NumPy, no Pillow, and ffmpeg absent from the tested PATH |
 > | Pointing controls disabled on a recording | **done** |
 > | Error shown as unavailable, never 0.00 | **done** |
-> | Centroid export reachable without a terminal | **done.** 600 of 600 rows |
+> | Centroid export reachable without a terminal | **done, with one bug.** The rows exist; the track cells are not numbers. See the next section |
 > | Decoder tests | **done.** 1280x720 with a centroid past x=640, 25 fps, 30000/1001 fps, core parity |
 >
-> ### The ONLY thing left to do
+> ### What is left: one bug, then one measurement. Updated 2026-09-23 after an independent audit.
 >
-> **One measurement.** The evidence table in the pull request has a row reading `Foreground
-> browser + real video call | Pending`. Fill it in:
+> **First, the bug the audit found in the centroid export.** Do this before the measurement,
+> because the measurement run should use the fixed build.
+>
+> The GUI's per-frame CSV writes the track columns as the text `np.float64(96.0356...)`
+> instead of a number, on every locked row. Your own committed evidence file
+> `gui/evidence/b5/video-centroids.csv` has it in **593 cells**. Any evaluator who loads that
+> file as numbers gets a parse error. The audit also found the GUI writes a track position on
+> *unlocked* frames, which the command-line export (`reporting/performance_log.py`) leaves
+> blank; the two exports must agree, since they claim the same schema.
+>
+> a. In `gui/session.py` (around the lines that build each row, roughly 169 and 183 to 185 on
+>    your branch), convert every numeric cell with `float()` before writing, and leave
+>    `track_x_px` and `track_y_px` empty on frames where `locked` is 0.
+> b. Add a test that exports a CSV from a short run and parses **every cell** as either a
+>    float or an empty string. It must fail against the current code; say in the PR that you
+>    checked that.
+> c. Regenerate `gui/evidence/b5/video-centroids.csv` from the fixed code.
+>
+> **Then the measurement.** The evidence table in the pull request has a row reading
+> `Foreground browser + real video call | Pending`. Fill it in:
 >
 > 1. Open a browser and start a real video call on this machine.
 > 2. Run the packaged executable in the foreground against the simulator, 600 frames.
 > 3. Record display FPS and processing FPS from the same run.
 > 4. Add the row to `gui/B5-EVIDENCE.md` and to the pull request body, replacing the word
 >    `Pending`.
+>
+> Your branch is 4 commits behind main. `git merge origin/main` before the final verify; the
+> audit merged it in a scratch copy and it is clean.
 >
 > **Report whatever it measures.** A known 17 FPS that is explained beats an unexplained
 > stutter in a room. Do not tune anything to improve this number, and do not omit the row if
@@ -53,7 +74,7 @@
 > 6. `gh pr ready 16` to take it out of draft.
 > 7. Report the pull request URL and stop. Nilay merges.
 >
-> Roughly 30 minutes. This is the last task in lane B.
+> Roughly 1.5 hours with the CSV fix. After this merges, lane B continues with TASK-B6.
 
 ---
 

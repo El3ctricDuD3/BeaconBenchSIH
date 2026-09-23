@@ -31,7 +31,8 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 | [TASK-B2](tasks/TASK-B2.md) | full live statistics panel and detection overlay | B1 | **DONE** #12 |
 | [TASK-B3](tasks/TASK-B3.md) | parameter controls, scenario picker, start/pause/reset | B2, and reads better after C1 | **DONE** #12 |
 | [TASK-B4](tasks/TASK-B4.md) | one-file standalone executable via PyInstaller | B3 | **DONE** #12, 30.75 MB, starts in 5.33 s |
-| [TASK-B5](tasks/TASK-B5.md) | **two parts.** Part 1, display frame rate for the live demo, 12.90 to 21.17 depending on load, unblocked now. Part 2, open an `.mp4` in the GUI and bundle the decoder into the offline executable, needs A5 | part 2 needs A5 | **NEXT** |
+| [TASK-B5](tasks/TASK-B5.md) | display cadence, `.mp4` in the GUI, bundled decoder. Both parts built in #16. **Left: the CSV writes `np.float64(...)` text in 593 cells (audit), then one loaded-machine measurement** | nothing | **FINISHING** #16 draft |
+| [TASK-B6](tasks/TASK-B6.md) | real prototype screenshots and a demo recording for the deck, then the GUI uses core's `make_detector`, exposes scenario files, square targets and the optional motions, and the executable is re-measured on a 2000 x 2000 video | B5; parts 2 to 4 need A8 to A14 | QUEUED |
 
 ### Lane C, owner: El3ctricDuD3. Directories: `reporting/`, `docs/`
 
@@ -53,7 +54,8 @@ at the ceiling and anything added needs something cut.
 | [TASK-C6](tasks/TASK-C6.md) | put the wide-field result (89.2% within 2 s) into the report, and write up the sky-fraction sweep as method | A4 merged | **DONE** #10 |
 | [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **DONE** #13, report now **15 pages, at the ceiling** |
 | [TASK-C8](tasks/TASK-C8.md) | **per-frame centroiding log + BP-2 centroid export + RMSE.** "Log of Centroiding error" is a named criterion in bands worth **60%** and we emit summaries only | nothing | **DONE** #15, truth and error columns absent on a supplied video, not zero |
-| [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close. **Part 1 DONE** #18: BP-2 number replaced by the `.mp4` round trip, dependency claim corrected, `--video FILE` added, and a `trace()` drift caught that would have put wrong timestamps on every row of a non-30-fps log. **Part 2** is the page budget plus items 4 to 6 | part 2 needs A6, A7, B5 | **PART 2 NEXT** |
+| [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close | A6, A7, B5 | **DONE** #18 and #23. Part 2 caught two wrong claims in lane A's own brief by re-running them |
+| [TASK-C10](tasks/TASK-C10.md) | the claims the audit disproved in the report and manual, then **the submission deck and portal text**: at most 150 words a slide, three innovations with a number each, an honest answer on encryption. **Freeze Sat 26 Sept** | part 1 partly on A8, A9 | **NEXT** |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
@@ -75,8 +77,20 @@ because December is short if the shortlist lands.
 | [TASK-A6](tasks/TASK-A6.md) | load a scenario from a file. BP-1 says "each team will be given few scenarios"; ours are hardcoded | nothing | **DONE** #21. The eleven live in `scenarios/` as data; a hand-written file found a boundary at **263.79 px** with 2% impulse noise in rain |
 | [TASK-A7](tasks/TASK-A7.md) | square target shape (the annexure's default) plus spiral and sinusoidal motion | A6 | **DONE** #22. Found a **3.24 px** centroid bias on a 20 px square: `argmax` on a flat top is a corner. Square measured flux-matched, not just equal-peak |
 
-**Lane A is complete.** A1 to A7 are all merged. Everything still open belongs to lane B
-(TASK-B5, both parts) or lane C (TASK-C9 part 2, which needs B5).
+**Round 3 opened 2026-09-23** after an independent audit scored main 62.2 of 100 and main plus
+PR #16 68.8 (`docs/submission/JUDGE-REPORT.md`). The decision is to fix everything now and
+keep improving after, rather than publish the weaknesses and stop. Two of the audit's findings
+were crashes introduced by TASK-A7, which is why A8 is first.
+
+| task | what | blocked by | status |
+|---|---|---|---|
+| TASK-A8 | the two crashes A7 introduced (`scenario_io --run`, `ai_scorer.py`), each with a test on its success path; `make_detector(sc)` so the GUI and `trace()` stop drifting from `run()`; README and GAPS drift; rerun the AI A/B and publish what it prints | nothing | **FIRST** |
+| TASK-A9 | random motion fails in clear air at default settings: commit the measurement, then retune the tracker and re-baseline | A8 | QUEUED |
+| TASK-A10 | 2000 x 2000 video at 5.44 FPS: region-of-interest processing once locked, decimated search, "locked" only with a measurement, velocity initialised from detections | A8 | QUEUED |
+| TASK-A11 | platform motion: relabel the 20 px wobble honestly, add linear +/-20 px/frame, then improve it | A8 | QUEUED |
+| TASK-A12 | low light, jitter 20, impulse noise: a detector prefilter, measured on the same scenarios | A9 | QUEUED |
+| TASK-A13 | coded beacon the terminal verifies before handover, rejecting a spoofed one. Answers the internal judges' encryption question with something real. Needs research first | research | PROPOSED |
+| TASK-A14 | full-screen search and random spawn inside the application, and the learned scorer as an opt-in in the shipped loop | A10 | QUEUED |
 
 Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
 second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in
