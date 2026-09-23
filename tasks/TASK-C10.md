@@ -7,6 +7,40 @@ pull request per part.
 person who can submit. Part 2 is what he uploads. **Freeze is Saturday 26 September**, so he
 has a day of margin.
 
+## Chain
+
+This task runs as a chain (`CLAUDE.md` / `AGENTS.md` step 8). Work through the steps in this
+order, straight on from one to the next, without waiting to be asked:
+
+| step | what | unblocked when |
+|---|---|---|
+| 1 | Part 2 (a) to (e): the deck and the three portal text fields | now |
+| 2 | Part 1 row 1: the platform wording | now |
+| 3 | Part 1 rows 3 and 4: the learned-scorer figure, and `trace()` using `make_detector` | TASK-A8 is DONE |
+| 4 | Part 1 row 2: the random-motion attribution | TASK-A9 shows MEASURED or DONE |
+| 5 | Part 2's freeze pass | Saturday 26 September, on whatever is merged by then |
+| 6 | Part 3: one update per lane A task, in the order they land | each of A9, A10, A11, A12, A14 is DONE, each on its own |
+
+**How to tell whether a step is unblocked.** Run `git fetch origin` and read
+`git show origin/main:TASKS.md`. A step is unblocked when the lane A task it names shows the
+status in the table there. Check again before each step, because lane A may land work while
+you are in the middle of the chain, and a step that was blocked when you started may be open
+by the time you reach it. Lane A also appends the exact numbers that moved to part 3 of this
+file when it merges, so read `git show origin/main:tasks/TASK-C10.md` before each part 3 item.
+
+**Pull requests.** One per step. Steps 2 to 4 may instead be pushed to the open part 1 PR as
+extra commits, as long as it has not merged. Branch from `main`; if a step needs your own
+unmerged work, follow `CLAUDE.md`'s rule for building on your own unmerged work.
+
+**When to stop.** When every remaining step is either in an open PR or blocked. Then report:
+every PR URL you opened, and every blocked step with the lane A task or the date it is
+waiting for. When Nilay later says `Do TASK-C10` again, resume at the first step that has no
+PR yet.
+
+**Never do a blocked step half-way.** A blocked row is left alone until its dependency lands;
+its claim stays marked as re-verification pending, and no number is written in advance of
+the commit that measures it.
+
 ## Two inputs this task answers
 
 1. **An independent audit, 2026-09-23.** Main scored 62.2 of 100; main plus PR #16, 68.8.

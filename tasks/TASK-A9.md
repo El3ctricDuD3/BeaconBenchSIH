@@ -54,9 +54,10 @@ at the clamp for 317 of 600 frames**, stopping dead whenever it arrives. Speed i
 
 ## Then, in the same session
 
-1. Mark TASK-A9 **DONE**.
-2. After step 1 (measurement), before the fix: append the 20-seed table to `TASK-C10.md`
-   part 1 row 2, which unblocks its correction of the "low-light failure" attribution.
+1. After step 1 (measurement) merges, before the fix: mark TASK-A9 **MEASURED** on
+   `TASKS.md` and append the 20-seed table to `TASK-C10.md` part 1 row 2. Lane C's chain
+   waits on that status to correct the "low-light failure" attribution.
+2. After the fix merges: mark TASK-A9 **DONE**.
 3. After the fix: append the full before-and-after table to `TASK-C10.md` part 3.
 
 ## Chain
