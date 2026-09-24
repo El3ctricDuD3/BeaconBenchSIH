@@ -18,8 +18,24 @@ order, straight on from one to the next, without waiting to be asked:
 | 2 | Part 1 row 1: the platform wording | now |
 | 3 | Part 1 rows 3 and 4: the learned-scorer figure, and `trace()` using `make_detector` | TASK-A8 is DONE |
 | 4 | Part 1 row 2: the random-motion attribution | TASK-A9 shows MEASURED or DONE |
+| 4b | **Prototype screenshots and recording notes for the deck** (TASK-B6 part 1, moved here while Shivam is away; details below the table) | TASK-B5 is DONE (lane A merges #16 first) |
 | 5 | Part 2's freeze pass | Saturday 26 September, on whatever is merged by then |
 | 6 | Part 3: one update per lane A task, in the order they land | each of A9, A10, A11, A12, A14 is DONE, each on its own |
+
+**Step 4b, in full.** Shivam is away until Sunday 27 September, and slide 3 is the place the
+internal judges and the template both ask for a working prototype. Take TASK-B6 part 1 as
+written in `tasks/TASK-B6.md` (the three screenshots `s1-video-tracking.png`,
+`s2-scenario-live.png`, `s3-csv-export.png`, and the recording notes), with two changes:
+
+- Save them to **`docs/submission/prototype/`**, with its `README.md` and `RECORDING.md`
+  there, so the PR stays inside `docs/` and `verify.py --lane c` passes.
+- Take them from the packaged executable if you can build it (`packaging/build.ps1`; PyInstaller
+  is a build-time tool only). If the build fails on your machine, take them from
+  `python gui/main.py` on the same commit and **say so in the README beside each image**: the
+  deck must not call a source run "the executable".
+
+Real screen captures only, as TASK-B6 says. Then place the best one on slide 3 in the freeze
+pass (step 5).
 
 **How to tell whether a step is unblocked.** Run `git fetch origin` and read
 `git show origin/main:TASKS.md`. A step is unblocked when the lane A task it names shows the

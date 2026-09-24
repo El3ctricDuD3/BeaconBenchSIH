@@ -1,5 +1,12 @@
 # TASK-B6: prototype evidence for the submission, then the GUI catches up with core
 
+> **Reassigned 2026-09-24 while Shivam is away until Sunday 27 September.** Part 1 (the
+> screenshots and the recording notes) moves to lane C as `TASK-C10` chain step 4b, because
+> the deck freezes on Saturday 26 and needs them; lane C saves them under
+> `docs/submission/prototype/` instead of `gui/evidence/submission/`, since `docs/` is its
+> directory. Lane A finishes TASK-B5 (#16). **Shivam: when you return, start at part 2**, and
+> check `TASKS.md` first for anything lane A picked up in the meantime.
+
 Lane B. **Starts the moment TASK-B5's pull request (#16) is marked ready. Do not wait for it
 to merge.** One pull request per step below.
 

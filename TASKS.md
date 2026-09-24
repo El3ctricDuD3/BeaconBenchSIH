@@ -31,8 +31,8 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 | [TASK-B2](tasks/TASK-B2.md) | full live statistics panel and detection overlay | B1 | **DONE** #12 |
 | [TASK-B3](tasks/TASK-B3.md) | parameter controls, scenario picker, start/pause/reset | B2, and reads better after C1 | **DONE** #12 |
 | [TASK-B4](tasks/TASK-B4.md) | one-file standalone executable via PyInstaller | B3 | **DONE** #12, 30.75 MB, starts in 5.33 s |
-| [TASK-B5](tasks/TASK-B5.md) | display cadence, `.mp4` in the GUI, bundled decoder. Both parts built in #16. **Left: the CSV writes `np.float64(...)` text in 593 cells (audit), then one loaded-machine measurement** | nothing | **FINISHING** #16 draft |
-| [TASK-B6](tasks/TASK-B6.md) | real prototype screenshots and a demo recording for the deck, then the GUI uses core's `make_detector`, exposes scenario files, square targets and the optional motions, and the executable is re-measured on a 2000 x 2000 video | B5; parts 2 to 4 need A8 to A14 | QUEUED |
+| [TASK-B5](tasks/TASK-B5.md) | display cadence, `.mp4` in the GUI, bundled decoder. Both parts built in #16. CSV fix done and verified. **Left: one loaded-machine measurement. Shivam is away until Sun 27 Sept, so lane A finishes #16** (measurement, ready, merge) | nothing | **FINISHING** #16, lane A |
+| [TASK-B6](tasks/TASK-B6.md) | real prototype screenshots and a demo recording for the deck, then the GUI uses core's `make_detector`, exposes scenario files, square targets and the optional motions, and the executable is re-measured on a 2000 x 2000 video. **While Shivam is away (until Sun 27 Sept): part 1 (screenshots, recording notes) moves to lane C, TASK-C10 chain step 4b, because the deck freezes Sat 26; parts 2 to 4 wait for him** | B5; parts 2 to 4 need A8 to A14 | part 1: lane C; rest QUEUED for Shivam |
 
 ### Lane C, owner: El3ctricDuD3. Directories: `reporting/`, `docs/`
 
