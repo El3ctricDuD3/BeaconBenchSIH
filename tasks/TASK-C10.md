@@ -30,7 +30,12 @@ written in `tasks/TASK-B6.md` (the three screenshots `s1-video-tracking.png`,
 - Save them to **`docs/submission/prototype/`**, with its `README.md` and `RECORDING.md`
   there, so the PR stays inside `docs/` and `verify.py --lane c` passes.
 - Take them from the packaged executable if you can build it (`packaging/build.ps1`; PyInstaller
-  is a build-time tool only). If the build fails on your machine, take them from
+  is a build-time tool only). **B5 is DONE (#16, merged `6b880c8`).** On lane A's machine
+  `build.ps1` stopped at pip with a `NativeCommandError` under Windows PowerShell 5.1 once its
+  output was redirected; the dependencies were already installed, so its PyInstaller line run
+  directly built it in about 90 s (57.6 MB):
+  `packaging/.venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --onefile --windowed --name BeaconBench --paths . --distpath packaging/dist --workpath packaging/build --specpath packaging/build gui/main.py`.
+  Then `./packaging/smoke.ps1` checks it before you take screenshots. If the build fails on your machine, take them from
   `python gui/main.py` on the same commit and **say so in the README beside each image**: the
   deck must not call a source run "the executable".
 

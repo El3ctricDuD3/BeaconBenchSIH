@@ -1,5 +1,14 @@
 # TASK-B6: prototype evidence for the submission, then the GUI catches up with core
 
+> **Shivam: #16 (B5) was finished and merged by lane A on 2026-09-24 while you were away**
+> (`6b880c8`). What changed on your branch after `7849fa2`: main merged in; the
+> loaded-machine row measured on Nilay's laptop and labelled as not a two-party call
+> (`gui/B5-EVIDENCE.md`, last section); review fixes: the SOURCE TIME tile and the pause
+> message now show the displayed frame's time, not the next frame's; the no-decoder test has
+> its own class so it runs when PyAV is absent; `gui/README.md` and `gui/EVIDENCE.md` date
+> the 420.07 px worst case and the "no MP4 decoder" line. Run `git checkout main && git pull`
+> before starting B6.
+
 > **Reassigned 2026-09-24 while Shivam is away until Sunday 27 September.** Part 1 (the
 > screenshots and the recording notes) moves to lane C as `TASK-C10` chain step 4b, because
 > the deck freezes on Saturday 26 and needs them; lane C saves them under
