@@ -1,5 +1,10 @@
 # TASK-C10: the claims the audit disproved, then the submission deck and text
 
+> **Fri 25 01:20: you are on the Amazon ML build until Sun 27 21:00, so lane A carries your
+> freeze work (the checklist's fallback, a stated one-off exception to the lane rule): the A15
+> sentences, the Team ID row, the 11 drifted freeze-table lines, the final freeze on Mon 15:00.**
+> Your only ask is optional: a cold 30-minute read of the final PDF on Mon 13:00 to 14:00.
+
 **The 30 September schedule, 2026-09-24: read `SUBMISSION-CHECKLIST.md` first.** Your items are
 K1 to K6, with times. **Changed Thu 23:20 by Nilay: the boundary is Mon 28 15:00.** Sat 26 18:00
 is now a freeze rehearsal (the whole pass, `check_freeze.py` PASS); the final freeze (K4) is

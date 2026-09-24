@@ -81,7 +81,42 @@ within 2 hours of its CI log printing `RESULT: PASS`, between 08:00 and 23:00.
 
 ---
 
-## The schedule
+## The plan from Fri 25 01:20: light mode, and lane A carries lane C's freeze work
+
+**Supersedes the day-by-day schedule further down, which is kept as the record.** Nilay and
+Krishna are both on the Amazon ML build until **Sun 27 21:00**, and it runs on this laptop, so
+nothing CPU-heavy runs here until then. A12 runs in a cloud session (Nilay's decision,
+`PROMPT-CLOUD-A12-2026-09-25.md`). Everything else is light work by the lane A session.
+
+**Lane A does lane C's freeze work** as the one-off exception this checklist's fallbacks already
+name: pull requests on `docs/submission/`, each merged only on a CI log that prints
+`RESULT: PASS` and on `check_freeze.py` passing, each PR saying it is lane A working in lane C's
+directory. Krishna's only ask is optional: a cold 30-minute read of the final PDF on Monday.
+The deck's PDF is exported here with `docs/submission/export.ps1` (PowerPoint is installed).
+
+| when | who | what | CPU on this laptop |
+|---|---|---|---|
+| Fri 25 | lane A | **freeze-prep PR on docs/submission**: the three A15 sentences (slide 4 row, abstract, description), Team ID 163605 as a not-a-measurement row, the 11 freeze-table rows re-pointed to lines #46, #48 and #49 moved, slide 4's task codes (A9 to A15) in plain words, the manual's section 5 line for the Detector control; PDF re-exported; `check_freeze.py` PASS | seconds |
+| Fri 25 | lane A | the narration script, sized to the cut's 85.7 s at the Sarvam voice's slow rate | none |
+| Fri 25, 18:00 to 19:00 | Nilay | the recording session, 4 takes, **only if Amazon can pause for the hour**; otherwise Sat or Sun morning | the app on 1 core, 45 min |
+| Sat 26 | lane A | freeze rehearsal on main: `check_freeze.py` PASS and the PDF read page by page | seconds |
+| Sat 26 | lane A | trim the takes, check their frames; render the silent cut when Nilay says the laptop is free | about 5 min |
+| Sat 26 | Nilay | approve the silent cut, 20 min, whenever free | none |
+| Sun 27, by 20:00 | cloud | A12's pull request, ready and not merged | none here |
+| Sun 27 | lane A | Sarvam: one beat for Nilay's yes on voice and pace, then the rest; final render | about 5 min |
+| Sun 27, after 21:00 | Nilay | approve the voice (5 min); paste the fields into the portal and **Save as Draft** (30 min) | none |
+| **Mon 28, by 10:00** | lane A | merge A12 if its CI `RESULT` line and CodeRabbit are clean and it met its pre-registered bars; **the last merge that moves a published number** | none |
+| Mon 28, by 13:00 | lane A | carry A12's moved numbers into the deck, text and freeze table (docs PR); re-export the PDF | seconds |
+| Mon 28, 13:00 to 14:00 | Krishna, optional | a cold read of the final PDF and text as a screener would; errors only, no rewrites | none |
+| **Mon 28, 15:00** | lane A | **final freeze**: `check_freeze.py` PASS on main, PDF, the three text blocks and the video's facts all from the freeze commit, handed to Nilay | seconds |
+| Mon 28, 15:00 to 20:00 | Nilay | YouTube upload (unlisted, played logged out), paste the frozen fields, the submit gate, **SUBMIT by 20:00** | none |
+| Tue 29, Wed 30 | | margin | |
+
+**Not in this submission, by this plan:** A10's tracker half and A14 (October), and the blind
+screening review's phase 2 and 3 (its sealed phase 1 is on branch `review/screening-2026-09-25`;
+lane A applies only its low-risk points, the task codes above).
+
+## The schedule (as planned Thu 24; superseded by the table above)
 
 Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are listed separately.
 
