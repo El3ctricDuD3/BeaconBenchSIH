@@ -333,6 +333,97 @@ new fields. `baseline/performance_log.json` is not regenerated yet: its per-run 
 a quiet machine, and an unrelated local model held the CPU at 100% when it was due. Lane A
 does it; the report cites only its geometry block, which is unchanged.
 
+### TASK-A9, merged #38 (2026-09-24): random motion now holds; every published number it moved
+
+One change, `Tracker.REINIT_TOL_PX` 4 -> 12 px, found **after** all four pre-registered
+hypotheses were refuted, so say it that way: tuned on seeds 0-9, reported once on seeds 10-19.
+**The headline stays 9 of 12.** Full tables and method: #38's description.
+
+**Random motion in clear air (RND-1, `baseline/random_motion.json`).** Replace "being fixed
+(A9)" in section 7, the summary-of-evidence row and RND-1:
+
+| | before (#27) | after (#38) |
+|---|---|---|
+| report seeds 10-19 holding 10 px and 5% loss | 0 of 10 | **10 of 10** |
+| tuning seeds 0-9 | 0 of 10 | 8 of 10 (seeds 3 and 8 fail on loss, 11.00% and 12.33%) |
+| all 20 seeds, mean error | 13.13 to 18.29 px, median 15.11 | **6.80 to 9.15 px** |
+| all 20 seeds, p95 | 49.55 to 67.62 px | **29.16 to 34.68 px** |
+| all 20 seeds, loss | 6.17 to 14.67% | 4.33 to 12.33% |
+
+Quote the margin with the pass: every mean is under 10 px by 0.85 to 3.20 px, and the p95 is
+about 30 px. A fair verdict for the summary row is "supported on the report seeds, with a thin
+margin".
+
+**Section 7's attribution changes again.** "Random walk fails on its motion, not its light" was
+true before A9. Now random motion holds in clear air, and `random walk, lowlight` still fails
+at 13.14 px, so low light is now part of that failure. Rewrite the sentence to say both.
+
+**The grid (`baseline/scenario_baseline.json`), 3 rows moved, 10 identical:**
+
+| scenario | mean error | p95 | max | loss | targets |
+|---|---|---|---|---|---|
+| random walk, lowlight | 23.65 -> **13.14 px** | 74.68 -> 32.56 | 630.13 -> 367.55 | 3.83 -> 1.00% | still fails |
+| salt&pepper 10% (annexure max) | 9.02 -> **8.22 px** | 1.56 -> 0.81 | 450.39, same | 1.00 -> 0.83% | meets all four |
+| jitter 20px/frame (max) | 11.04 -> **14.06 px, worse** | 27.68 -> 38.31 | 46.20 -> **92.31, worse** | 6.00 -> 6.67% | still fails |
+
+The jitter regression is the cost of the fix and goes wherever the gain goes. TASK-A12 is the
+task that addresses jitter.
+
+**The learned scorer (AI-1 to AI-5), quiet machine: classical 9 of 12, learned 10 of 12.**
+Retire part 3's A11 line "the scorer now adds no scenario". It adds `random walk, lowlight`:
+7.28 px, 4.50% loss, 0.83 s re-acquisition, against classical 13.14 px. Salt and pepper
+(2.00 px) and the worst case (76.79 px at 93.67% loss, the abstention clause) are unchanged.
+Its jitter row moves with the classical one, 11.04 -> 14.06 px.
+
+**IMP-1, the 2% impulse noise case (`core/test_scenario_io.py`), 4 of 7 rows moved:**
+as written **26.74 -> 25.36 px**, still failing; no salt and pepper 3.16, same; no Poisson
+100.24 -> 92.90; clear air 48.25, same; default camera 226.80 -> 217.87. The docstring has a
+"since A9" column beside the older two.
+
+**VID-2 and the section 7 video table: an A11 correction, not A9.** The crf 23 and crf 28 rows
+moved with A11 and were never re-measured:
+
+| | as published | since A11 (A9 identical) |
+|---|---|---|
+| crf 23 | 0.595 px, rmse 3.505, max 54.075, 4.50% | **0.335 px**, 1.363, 23.866, 4.33% |
+| crf 28 | 20.138 px, rmse 102.462, max 794.705, 2.17% | **7.036 px**, 35.996, 227.315, 0.50% |
+
+**At crf 28 the mean now meets the 10 px target.** "Compression at crf 28 costs the band" and
+the summary row's "**20.138 px at crf 28**" no longer hold for the mean. What still holds, and
+is the honest replacement: RMSE 36.0 px and a 227.3 px worst frame at 0.50% loss, so the
+tracker still returns confident wrong positions on some frames. VID-2 cites
+`GAPS-AGAINST-THE-RUBRIC.md`, which now carries a dated re-measurement with these values
+beside its original table. The portal text quotes 20.138 too. crf 18's 0.363 px is unchanged.
+
+**Yours to regenerate: `docs/sources/shape-motion-results.txt` (SHP-1, SHP-2).** Run
+`python -m core.shape_motion_results` on a quiet machine: its `[n/5]` columns count the 20 FPS
+target. Lane A's quiet run of this branch, for checking yours against:
+
+| row | before (your file, at A11) | after |
+|---|---|---|
+| random walk, lowlight: gaussian / square equal peak / square flux-matched | 23.65 / 20.39 / 22.15 px | 13.14 / 15.34 / 15.40 px |
+| salt and pepper: gaussian / flux-matched square | 9.02 / 3.63 px | 8.22 / 3.63 px |
+| jitter: gaussian / square equal peak / flux-matched | 11.04 / 10.70 / 10.77 px | 14.06 / 12.94 / 12.69 px |
+| worst case: gaussian / equal peak / flux-matched | 411.60 / 242.26 / 40.02 px | 449.33 / 114.44 / 67.18 px |
+
+The worst-case row mixes two merges: #35 moved it to 449.33 / 114.44 / 95.64 px, then A9 moved
+the flux-matched square 95.64 -> 67.18 px (loss 34.83%, holding the target 65.17% of the run
+against the Gaussian's 86.50%). SHP-2's random-walk clause ("22.15 px at 6.33% against 23.65 px
+at 3.83%") becomes 15.40 px at 3.67% against 13.14 px at 1.00%: the square is now **behind** the
+Gaussian there. The script still lists it among its three not-comparable pairs (loss differs by
+2.67 points), but no longer as a row where the square only looks better. Still
+"all five targets met: 9 of 12 with a Gaussian, 9 of 12 with a flux-matched square".
+
+**`baseline/performance_log.json`, regenerated on a quiet machine.** It also carries the
+regeneration owed since A11 and #35: the salt and pepper panel 27.19 -> 12.66 px and the
+worst-case panel 495.23 -> 395.33 px, then A9's own step, salt and pepper 12.66 -> 12.40 px.
+The report cites only its geometry block (GEO-1), which is unchanged.
+
+**Unchanged, re-measured to prove it:** acquisition (40 of 40 seeds identical per arm, so 29.8%
+and 49.4% stand), the wide-field handover (7 of 7 cells, 89.2% stands), the platform boundary
+(40 of 40 rows), multi-target (46.67% -> 0.00% stands), scintillation (every error and loss
+field), the external frame source (0.36 px), the worst case (449.33 px, 90.2%).
+
 ## You own
 
 `reporting/`, `docs/`.
