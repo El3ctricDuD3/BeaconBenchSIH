@@ -5,8 +5,10 @@
 committed file that holds it. The video's facts file copies from here by key and takes no
 number from anywhere else.
 
-**Draft**, traced on main at `e7e561e` with the Team ID added, Thu 24 September. At the freeze
-commit on Sat 26 September every line is re-resolved and the check must print `RESULT: PASS`.
+**Draft**, traced on main at `d797afd` with TASK-A15 carried into the deck and text, Fri 25
+September IST. Still to come: the freeze rehearsal on Sat 26 September and the final freeze at
+the boundary, Mon 28 September 15:00 IST. Each re-resolves every line, and the check must print
+`RESULT: PASS`.
 
 `python docs/submission/check_freeze.py` checks it at whatever commit it runs on:
 
@@ -28,15 +30,15 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:902` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:902` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:902` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:902` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:902` | at least 20 |
-| marking_functional_verification_pct | 20% | description | `README.md:121` | the four-band marking scheme |
-| marking_benchmark_performance_1_pct | 30% | description | `README.md:122` |  |
-| marking_benchmark_performance_2_pct | 30% | description | `README.md:123` |  |
-| marking_technical_evaluation_pct | 20% | description | `README.md:124` |  |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:935` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:935` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:935` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:935` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:935` | at least 20 |
+| marking_functional_verification_pct | 20% | description | `README.md:122` | the four-band marking scheme |
+| marking_benchmark_performance_1_pct | 30% | description | `README.md:123` |  |
+| marking_benchmark_performance_2_pct | 30% | description | `README.md:124` |  |
+| marking_technical_evaluation_pct | 20% | description | `README.md:125` |  |
 | screen_px | 2000 px | slide 4, abstract, description | `baseline/acquisition_cdf.json:2` | the annexure's 2000 x 2000 screen; the video study uses the same size |
 | salt_pepper_max_pct | 10% | slide 3, description | `core/scenario_io.py:78` | the annexure maximum, 0.10 as a fraction |
 | jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:82` | the annexure maximum |
@@ -52,9 +54,9 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | microradians_per_px | 109 microradians | description | `baseline/performance_log.json:13` | 109.08 |
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:24` | the 10 px target as an angle |
 | best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:365` | 0.09 px x 109.08 = 9.8, 'about 10' |
-| platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:72` | our reading of 'linear' |
-| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:498` | `_box3`, against impulse noise |
-| lock_confirm_detections | three | description | `core/fsoc_spike.py:638` | consecutive accepted detections before lock |
+| platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:80` | our reading of 'linear' |
+| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:511` | `_box3`, against impulse noise |
+| lock_confirm_detections | three | description | `core/fsoc_spike.py:671` | consecutive accepted detections before lock |
 
 ### The scenario suite
 
@@ -153,8 +155,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 |---|---|---|---|---|
 | scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:137` |  |
 | scorer_training_accuracy | 0.997 | description | `baseline/ai_scorer_results.json:2` |  |
-| ab_classical_scenarios | 9 | abstract, description | `baseline/ai_scorer_results.json:136` | the classical arm of the A/B |
-| ab_learned_scenarios | 10 | slide 4, abstract, description | `baseline/ai_scorer_results.json:271` | '10 of 12' |
+| ab_classical_scenarios | 9 | slide 4, abstract, description | `baseline/ai_scorer_results.json:136` | the classical arm of the A/B; 'vs 9' on slide 4 |
+| ab_learned_scenarios | 10 | slide 4, abstract, description | `baseline/ai_scorer_results.json:271` | '10 of 12'; an option in the loop since TASK-A15 (#46), classical the default |
 | ab_learned_lowlight_error_px | 7.28 px | description | `baseline/ai_scorer_results.json:176` |  |
 | ab_learned_lowlight_loss_pct | 4.5% | abstract, description | `baseline/ai_scorer_results.json:179` | the extra scenario, against the 5% limit |
 | ab_learned_worst_case_error_px | 76.80 px | description | `baseline/ai_scorer_results.json:253` | abstention, not accuracy |

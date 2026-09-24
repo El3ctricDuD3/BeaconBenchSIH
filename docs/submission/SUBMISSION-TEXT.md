@@ -3,7 +3,9 @@
 Draft 3, 2026-09-24, TASK-C10 part 3: TASK-A9's numbers and decision 8's worst case, the
 checklist's stale claims 1 to 3. Every number below comes from a committed file at main
 `082c224` and is re-traced to `file:line` at the Saturday 26 September freeze. Checklist K3
-added TASK-A10's speed result (#39), 39.00 FPS, beside the audit's 5.44 FPS. Draft 1 quoted the
+added TASK-A10's speed result (#39), 39.00 FPS, beside the audit's 5.44 FPS. TASK-A15 (#46, #48,
+Fri 25) made the learned scorer an option in the loop and the app window: three sentences and
+slide 4's AI row changed, and no number. Draft 1 quoted the
 technical report at `7aded40`; four of its claims were disproved by the independent audit
 (`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
@@ -18,9 +20,9 @@ deck to meet its word budget is in block 3.
 | field | cap | target | measured |
 |---|---|---|---|
 | 1. Idea Title | 100 characters | 95 or fewer | 95, option A, final |
-| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,479 |
-| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 14,956 |
-| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 149, 147, 130 |
+| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,539: 39 over our target since A15's sentence, far inside the cap |
+| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 15,117: 117 over our target since A15's sentence, far inside the cap |
+| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 150, 147, 130 |
 
 Character counts are measured, not estimated. The command skips its own fence, which is
 tagged, and prints the title, the abstract and the description in that order:
@@ -37,8 +39,9 @@ It counts text boxes only; counting the chart's title and labels too, slide 6 is
 ## BLOCK 1. IDEA TITLE (max 100 characters)
 
 Option A, decided by Nilay on Thu 24 September (`SUBMISSION-CHECKLIST.md`, decision 1), and
-final. It does not say "AI": the learned scorer is not in the shipped loop, and the audit's
-advice was to keep the word out of the title until it is. Options B and C are in git history.
+final. It does not say "AI": when it was chosen the learned scorer was not in the shipped loop,
+and the audit's advice was to keep the word out of the title until it was. Since A15 (#46) it is,
+as an option; the title stays final under decision 1. Options B and C are in git history.
 
 ```
 BeaconBench: Virtual Camera Tracking for FSOC Coarse Alignment, Measured Against ISRO's Targets
@@ -57,7 +60,7 @@ Three things are unique to this entry, each measured. First, search wide and tra
 
 We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 449.33 px and the controller is saturated 90.2% of the time. Low light under random motion fails at 13.14 px, 20 px/frame jitter fails, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Each has a fix started or planned. Three failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, and a 2000 x 2000 video runs at 39.00 frames per second end to end, median of 5 videos on one laptop, against 5.44 in an independent audit. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px.
 
-The learned spot scorer is not yet in the shipped loop; in an A/B against the classical detector it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. There is no encryption at this stage: coarse alignment carries no user data, and what this stage secures is the pointing itself.
+The learned spot scorer runs inside the tracking loop as an option, chosen by the scenario field run.detector, and the classical detector stays the default; it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. There is no encryption at this stage: coarse alignment carries no user data, and what this stage secures is the pointing itself.
 
 Scenarios load from files written in the annexure's parameter names, and a verification gate reruns all twelve on every change and matches every result to the last decimal, on Windows and on a Linux CI runner. All five deliverables the annexure names exist: a standalone executable with a GUI, modular source, a technical report, a user manual and an automatically generated performance log. Everything is measured in simulation, the environment the problem statement asks for.
 ```
@@ -118,7 +121,7 @@ Measured results, all in simulation
 - Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video an independent audit measured 5.44 FPS end to end against the 20 FPS target; since this week's change it is 39.00 FPS, the median of 5 held-out videos, 35.92 with a 0.9 s dropout, on one quiet laptop, with every tracking value unchanged.
 
 Where AI is used, and where it is not
-The annexure says AI methods may be used. The shipped loop is classical. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 13.14 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. It lowers the compound worst case to 76.80 px only by declining to lock, at 93.67% loss. We report that as abstention, not accuracy. Putting the scorer into the shipped loop as an option is planned (A15).
+The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 13.14 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. It lowers the compound worst case to 76.80 px only by declining to lock, at 93.67% loss. We report that as abstention, not accuracy. Since A15 the scorer runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
 
 
 3. FEASIBILITY AND VIABILITY

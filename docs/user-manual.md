@@ -149,13 +149,20 @@ frames of the crf 18 file it wrote, producing the CSV with no truth or error col
 else. Lane A ran the same command on a 25 fps file and got timestamps 0.04 s apart. Without the
 decoder, the command stops with the message section 7 quotes and writes nothing.
 
-**Section 5's video mode was checked on 2026-09-24**, against the merged TASK-B5 source on the
+**Section 5's video mode was checked on 2026-09-24 IST**, against the merged TASK-B5 source on the
 same host, Python 3.14.6 with PyAV 18.1.0, not in a fresh environment. `gui/main.py` with
 `--video`, `--exit-on-complete`, `--outdir` and `--diagnostics` tracked a 640 x 480 file of 600
 frames made by `gui/make_test_video.py`, wrote `video_centroids.csv` with 600 rows and no truth
 or error columns, and exited 0. A 1280 x 720 file logged centroids beyond x = 640. A missing
-file and a `.txt` file each left the simulator selected, wrote nothing and exited 1, and
-`--scenario 11` was refused. Again no button was pressed, so 5.1 is read from the source.
+file and a `.txt` file each left the simulator selected, wrote nothing and exited 1. Again no
+button was pressed, so 5.1 is read from the source.
+
+**The Detector control was checked on 2026-09-25 IST**, against the merged #48 source on the same
+host, an Intel Core Ultra 7 155H. `gui/main.py` with `--scenario 3`, `--detector learned`,
+`--exit-on-complete` and `--outdir` logged `random walk, lowlight [custom: detector=learned]` at
+7.284 px mean error and 4.5% loss, the learned arm's published figures, and exited 0 after 38 s
+with the training included; the training alone, timed in its own process, took 19.1 s.
+`--scenario 11` ran linear platform motion, and 12 was refused.
 
 ---
 
@@ -416,6 +423,7 @@ number that is simply not comparable to the published results.
 | `run.duration_s` | `duration_s` | 20.0 | 0.1 to 600 s | Simulated run length. 20 s is 600 frames at 30 FPS |
 | `run.induce_loss_at_s` | `induce_loss_at_s` | 10.0 | -1 to 600 s | When to force an occlusion, so re-acquisition can be measured. Negative turns it off |
 | `run.seed` | `seed` | 0 | 0 to 2147483647 | Random seed. The same seed reproduces the run exactly |
+| `run.detector` | `detector` | `classical` | `classical`, `learned` | Ours; the annexure allows "AI methods (if used)". `learned` runs the learned spot scorer (`core/ai_scorer.py`) inside the loop, trained once per process in about 20 s; `classical` is the median/MAD detector. Optional, so a file without it runs the classical detector and is still format version 2 |
 
 Two things are legal but warned about before the run. A field of view narrower than the beacon's
 own path lets the target leave the frame whenever the loop is not holding it, which shows in the
@@ -516,7 +524,7 @@ regenerate it.
 | `docs/page_count.py` | `--min N`, `--max N` | Acceptable page range. Default 10 and 15 |
 | | `--no-pdf` | Count pages without writing the PDF |
 | `docs/check_provenance.py` | `--self-test` | Run the checker's own regression tests |
-| `gui/main.py` | seven options | Listed in [section 5.6](#56-command-line-options) beside the window they change |
+| `gui/main.py` | eight options | Listed in [section 5.6](#56-command-line-options) beside the window they change |
 
 ---
 
@@ -539,15 +547,16 @@ built from the same source; see `packaging/README.md`.
 
 ### 5.1 The controls
 
-Three source buttons run along the top of the window; the scenario list, the parameter fields
-and Start, Pause and Reset sit on the right.
+Three source buttons run along the top of the window; the scenario list, the parameter fields,
+the Detector choice and Start, Pause and Reset sit on the right.
 
 | Control | What it does |
 |---|---|
 | **Open MP4…** | Opens a file dialog for an `.mp4` and switches the window to video mode, section 5.4. A file that will not open, or is not an `.mp4`, leaves the window as it was and says why in one line. Disabled during a run, and when the PyAV decoder is missing, in which case the window says so and the simulator still works |
 | **Use simulator** | Leaves video mode and restores the scenario controls |
 | **Save centroid CSV…** | After a video run completes, saves its per-frame centroid log wherever you choose, `video_centroids.csv` by default. Disabled otherwise |
-| Scenario list | Any of the 12 classical scenarios. Choosing one restores that preset's parameter values |
+| Scenario list | Any of the 12 published scenarios. Choosing one restores that preset's parameter values |
+| **Detector** | `classical`, the default, or `learned`, the learned spot scorer (AI) that TASK-A15 put in the loop. The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that fails says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
 | **Start** | Runs the source from its first frame: 600 frames, 20 s of simulation at the nominal 30 FPS, or every frame of a video at the file's own frame rate. While paused this same button reads **Resume** and continues the run; after a log that could not be saved it reads **Retry save** |
 | **Pause** | Freezes the frame counter, the random generators, the camera and the filter, and on a video the source time |
 | **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed, or from a video's first frame. Your parameter edits are kept; choose the preset again to restore its defaults |
@@ -570,7 +579,7 @@ run cannot be mistaken for a finished one. Every scenario run contains a forced 
 These are the quantities of section 4, exposed with validation. Every field rejects blanks,
 non-numbers, NaN, infinity and out-of-range values before a run starts. In video mode every
 field and the scenario list are disabled: a recording's noise, motion and camera are whatever
-the file holds.
+the file holds. The Detector choice stays available, so a recording can be tracked with either.
 
 | Field | Range | Where the range comes from |
 |---|---|---|
@@ -584,7 +593,8 @@ the file holds.
 | Slew limit | 5 to 10 deg/s | The annexure's range, default 5 |
 
 Custom values appear in the scenario name written into the performance log, so a log from a
-modified run is never mistaken for a preset one. Target speed changes the trajectory clock
+modified run is never mistaken for a preset one; the learned detector counts as one, as in
+`random walk, lowlight [custom: detector=learned]`. Target speed changes the trajectory clock
 only: dropout, vibration and scintillation keep simulation time, and on curved or random
 paths a 2x multiplier is not a constant angular velocity.
 
@@ -606,8 +616,8 @@ The caption above the image names the source, `CAMERA VIEW / 640 × 480 px` or `
 the file's own size, and reads searching, locked or lost. Four tiles show display FPS, source
 time, mean error over locked frames and the detection's SNR. A panel beside the controls shows
 acquisition time, current error, maximum error, processing rate, camera pan/tilt and the
-centroid in source pixels. Under the tiles, one line describes the source and a second states
-its main limit; the line at the foot of the window says what the run is doing and, when it
+centroid in source pixels. Under the tiles, one line describes the source, naming the detector
+for a scenario, and a second states its main limit; the line at the foot of the window says what the run is doing and, when it
 finishes, where its output went. Error statistics count locked frames only, exactly as the
 headless runner does, and "locked" is the filter's own state including its short coasting
 period rather than a judgement made against ground truth.
@@ -654,9 +664,8 @@ means the filter was not locked.
 
 ### 5.5 What the window does not do
 
-It runs the in-field-of-view, single-target classical tracking simulation, or tracks a supplied
-video. It is not the full-screen acquisition experiment or the learned scorer, and it does not
-present its own in-field acquisition latency as a full-screen acquisition result. The compound
+It runs the in-field-of-view, single-target tracking simulation with either detector, or tracks
+a supplied video. It is not the full-screen acquisition experiment, and it does not present its own in-field acquisition latency as a full-screen acquisition result. The compound
 worst case stays selectable and stays a failure, at the published 449.33 px mean error and
 90.2% controller saturation. It does not open scenario files, so square targets and the
 optional spiral and sinusoidal motions are not in its list either; section 3 has the commands
@@ -666,7 +675,8 @@ for them.
 
 | Option | Meaning |
 |---|---|
-| `--scenario N` | Start on scenario 0 to 10 instead of the baseline. The twelfth, linear platform motion, is in the window's list but not accepted here yet: the option still allows 0 to 10 (`gui/main.py`) |
+| `--scenario N` | Start on scenario 0 to 11, in the order of the window's list, instead of the baseline; 11 is linear platform motion. A larger number is refused |
+| `--detector NAME` | `classical`, the default, or `learned`, as the Detector control; `learned` trains first, about 20 s |
 | `--video PATH` | Open that `.mp4` at start, as **Open MP4…** does, and run it unless `--no-autostart` is given. A file that will not open leaves the simulator selected and nothing running, with the reason in the window; with `--exit-on-complete` the program then exits with status 1 |
 | `--no-autostart` | Open on the configuration controls without running |
 | `--outdir PATH` | Write the performance log, or a video's `video_centroids.csv`, somewhere other than `reporting/out/` |
@@ -863,6 +873,10 @@ in sections 3, 4 or 6 depends on it.
 **Open MP4… is greyed out** — the PyAV decoder is not installed, and the window says so under
 the parameter fields. Install it with `python -m pip install av`, or use the executable, which
 bundles it. The simulator works without it.
+
+**Start is greyed out after choosing learned** — the learned spot scorer is training, once per
+session, about 20 s, and the window says when it is ready. If it says it could not train,
+choose `learned` again to retry, or `classical` to run without it.
 
 **The GUI window shows fewer than 20 display FPS** — that is display FPS, not the scored
 throughput. Section 5.3 explains the difference; the number ISRO's target applies to is the

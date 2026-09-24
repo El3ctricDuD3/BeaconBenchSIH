@@ -203,8 +203,8 @@ It is a **candidate scorer**: when the detector produces possible beacon positio
 them. It replaces neither detector, filter nor controller and produces no positions of its own. That
 scope is deliberate — the loop stays analysable and the learned part can be removed without the
 system ceasing to function — and the classical path is not a fallback left in but the baseline every
-learned number is reported against. **It is in this A/B only:** `run()`, `trace()`, the window and the video path
-all use the classical detector, and making the scorer an opt-in there is TASK-A15.
+learned number is reported against. **Since TASK-A15 it is also in the loop, as an option:** a
+scenario's `run.detector` or the window's Detector control selects it; classical stays the default.
 
 ### Training
 
