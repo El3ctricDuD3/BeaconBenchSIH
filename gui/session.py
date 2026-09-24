@@ -40,6 +40,12 @@ class Settings:
 
     @classmethod
     def parse(cls, scenario, values):
+        # TASK-A15: which spot detector runs, core's choice by name. Not in FIELDS, which are
+        # numbers with ranges; a run that uses the learned scorer says so in its name, which is
+        # the name its performance log carries.
+        detector = values.get("detector", "classical")
+        if detector not in fs.DETECTORS:
+            raise ValueError(f"Detector: choose {' or '.join(fs.DETECTORS)}.")
         parsed = {}
         for key, (label, unit, low, high) in FIELDS.items():
             try:
@@ -55,8 +61,10 @@ class Settings:
         changes += [f"{key}={value:g}" for key, value in camera.items()
                     if value != {"speed": 1.0, "fov_x": fs.FOV_X_DEG,
                                  "slew": fs.MAX_SLEW_DEG_S}[key]]
+        if detector != "classical":
+            changes.append(f"detector={detector}")
         name = scenario.name + (" [custom: " + ", ".join(changes) + "]" if changes else "")
-        return cls(replace(scenario, name=name, **parsed), **camera)
+        return cls(replace(scenario, name=name, detector=detector, **parsed), **camera)
 
 
 def default_values(scenario):
@@ -122,7 +130,9 @@ class Session:
         self.source = source if source is not None else ConfiguredSource(settings)
         self.is_video = not self.source.steerable and hasattr(self.source, "fps")
         self.dt = 1.0 / float(getattr(self.source, "fps", fs.FPS_NOMINAL))
-        self.detector = fs.Detector()
+        # core's one detector decision (A8), so the window runs what run() runs, the learned
+        # scorer included when the scenario asks for it (A15)
+        self.detector = fs.make_detector(self.scenario)
         self.tracker = fs.Tracker(dt=self.dt)
         self.controller = fs.Controller(max_slew=settings.slew)
         self.pan = self.tilt = 0.0

@@ -2,10 +2,12 @@
 
 import argparse
 from collections import deque
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
 import sys
+import threading
 import time
 import tkinter as tk
 from tkinter import filedialog, ttk
@@ -17,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core import fsoc_spike as fs
+from core import ai_scorer, fsoc_spike as fs
 from core.video_io import VideoFrameSource, decoder_available
 from gui.session import FIELDS, Session, Settings, default_outdir, default_values, export_session
 from gui.profiling import FrameProfile
@@ -33,7 +35,8 @@ WARNING = "#ffc370"
 
 class BeaconApp:
     def __init__(self, root, *, scenario_index=0, outdir=None, autostart=True,
-                 diagnostics=None, exit_on_complete=False, profile=False, video=None):
+                 diagnostics=None, exit_on_complete=False, profile=False, video=None,
+                 detector="classical"):
         self.profile = FrameProfile() if profile else None
         self.root = root
         self.catalog = scenarios()
@@ -65,6 +68,11 @@ class BeaconApp:
         self.status = tk.StringVar(root, "Ready — configure the next run, then press Start.")
         self.message = tk.StringVar(root, "")
         self.scenario_name = tk.StringVar(root, self.catalog[scenario_index].name)
+        self.detector_name = tk.StringVar(root, detector)
+        self.training = None          # the thread training the learned scorer, once per session
+        self.pending_start = False    # Start pressed while it trains: start when it finishes
+        self.training_timer = None    # the poll that watches it; cancelled on close
+        self.training_error = None    # what the training thread raised, shown instead of "ready"
         self._build()
         self.load_scenario()
         if video is not None and not self.open_video(video):
@@ -75,6 +83,8 @@ class BeaconApp:
         self.ready_timer = self.root.after_idle(self._ready)
         if self.error_message and self.exit_on_complete:
             self.root.after(250, self.close)
+        if detector == "learned":
+            self._prepare_detector()   # start training now, not when Start is pressed
         if autostart:
             self.timer = self.root.after(250, self.start)
 
@@ -183,6 +193,16 @@ class BeaconApp:
             ttk.Label(cell, text=f"{low:g}–{high:g} {unit}", style="Muted.TLabel",
                       font=("Segoe UI", 8)).pack(anchor="w")
             self.entries.append(entry)
+        # TASK-A15: core's detector choice, the classical detector or the learned spot scorer
+        cell = ttk.Frame(fields, padding=(0, 0, 10, 1))
+        cell.grid(row=(len(FIELDS) + 1) // 2, column=0, sticky="ew")
+        ttk.Label(cell, text="Detector", font=("Segoe UI", 9)).pack(anchor="w")
+        self.detector_picker = ttk.Combobox(cell, textvariable=self.detector_name, state="readonly",
+                                            values=list(fs.DETECTORS), width=12)
+        self.detector_picker.pack(fill="x", pady=(3, 0))
+        self.detector_picker.bind("<<ComboboxSelected>>", self._prepare_detector)
+        ttk.Label(cell, text="learned: AI spot scorer", style="Muted.TLabel",
+                  font=("Segoe UI", 8)).pack(anchor="w")
         self.feedback = ttk.Label(right, textvariable=self.message, foreground=WARNING,
                                   wraplength=370, font=("Segoe UI", 9))
         self.feedback.grid(row=4, sticky="ew", pady=(2, 4))
@@ -235,7 +255,9 @@ class BeaconApp:
             self.metrics["mean"].set("N/A")
         else:
             self.caption.configure(text="CAMERA VIEW / 640 × 480 px")
-            self.source_details.configure(text="30 FPS nominal · Classical detector · Forced dropout near 10 s")
+            detector = ("Learned spot scorer (AI)" if self.detector_name.get() == "learned"
+                        else "Classical detector")
+            self.source_details.configure(text=f"30 FPS nominal · {detector} · Forced dropout near 10 s")
             self.truth_notice.configure(text="In-FOV tracking demo; acquisition here is not the full-screen search benchmark.")
             if not self.decoder_ready:
                 self.message.set("MP4 decoder unavailable. Install the optional PyAV dependency or use the bundled app.")
@@ -282,9 +304,63 @@ class BeaconApp:
             except OSError as error:
                 self.message.set(f"Could not save CSV: {error}")
 
+    def _prepare_detector(self, event=None):
+        """Train the learned scorer in the background the first time it is chosen.
+
+        Training takes about 22 s on an i7-1360P, once per session (ai_scorer.trained()
+        caches it). On the Tk thread it would freeze the window, so it runs on its own thread
+        and Start waits for it.
+        """
+        self._source_labels()
+        if self.detector_name.get() != "learned":
+            # a Start deferred for training was a request for a learned run; classical needs none
+            self.pending_start = False
+            if self.phase == "ready":
+                self.start_button.configure(state="normal")
+            return
+        if self.training is not None:
+            return
+        self.training_error = None
+        self.training = threading.Thread(target=self._train, daemon=True)
+        self.training.start()
+        self.start_button.configure(state="disabled")
+        self.message.set("Training the learned spot scorer on 16,000 simulated patches, "
+                         "once per session: about 20 s.")
+        self._await_training()
+
+    def _train(self):
+        try:
+            ai_scorer.trained()
+        except Exception as error:   # reported on the Tk thread by _await_training
+            self.training_error = error
+
+    def _await_training(self):
+        if self.training_timer is not None:
+            self.root.after_cancel(self.training_timer)
+            self.training_timer = None
+        if self.training.is_alive():
+            self.training_timer = self.root.after(200, self._await_training)
+            return
+        if self.training_error is not None:
+            # never report a scorer that failed as ready; choosing learned again retries
+            self.message.set(f"Could not train the learned spot scorer: {self.training_error}")
+            self.training = None
+            self.pending_start = False
+            if self.phase == "ready" and self.detector_name.get() == "classical":
+                self.start_button.configure(state="normal")
+            return
+        if self.detector_name.get() == "learned":
+            self.message.set("Learned spot scorer ready.")
+        if self.phase == "ready":
+            self.start_button.configure(state="normal")
+        if self.pending_start:
+            self.pending_start = False
+            self.start()
+
     def _controls(self, editable):
         self.open_button.configure(state="normal" if editable and self.decoder_ready else "disabled")
         self.sim_button.configure(state="normal" if editable else "disabled")
+        self.detector_picker.configure(state="readonly" if editable else "disabled")
         editable = editable and self.video_path is None
         self.picker.configure(state="readonly" if editable else "disabled")
         for entry in self.entries:
@@ -295,10 +371,16 @@ class BeaconApp:
             return
         self._cancel_timer()
         if self.phase == "ready":
+            if self.detector_name.get() == "learned" and (self.training is None or self.training.is_alive()):
+                self.pending_start = True
+                self._prepare_detector()
+                return
             sc = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
+            values = {k: v.get() for k, v in self.variables.items()}
+            values["detector"] = self.detector_name.get()
             try:
-                settings = (Settings(sc) if self.video_path else
-                            Settings.parse(sc, {k: v.get() for k, v in self.variables.items()}))
+                settings = (Settings(replace(sc, detector=values["detector"])) if self.video_path else
+                            Settings.parse(sc, values))
                 source = VideoFrameSource(self.video_path, scale="native") if self.video_path else None
                 try:
                     self.session = Session(settings, source=source, profile=self.profile)
@@ -475,6 +557,7 @@ class BeaconApp:
         if self.profile is not None:
             self.profile = FrameProfile()
         self.frame_times.clear()
+        self.pending_start = False     # Reset withdraws a Start that was waiting for training
         self._controls(True)
         self.start_button.configure(state="normal", text="Start", command=self.start)
         self.pause_button.configure(state="disabled")
@@ -560,6 +643,9 @@ class BeaconApp:
 
     def close(self):
         self._cancel_timer()
+        if self.training_timer is not None:
+            self.root.after_cancel(self.training_timer)
+            self.training_timer = None
         if self.session is not None:
             self.session.close()
         if self.ready_timer is not None:
@@ -571,7 +657,10 @@ class BeaconApp:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="BeaconBench FSOC desktop tracking demo")
-    parser.add_argument("--scenario", type=int, choices=range(11), default=0, metavar="0..10")
+    count = len(scenarios())
+    parser.add_argument("--scenario", type=int, choices=range(count), default=0, metavar=f"0..{count - 1}")
+    parser.add_argument("--detector", choices=fs.DETECTORS, default="classical",
+                        help="learned runs the AI spot scorer (trains once, about 20 s)")
     parser.add_argument("--outdir", type=Path, help="Performance log destination")
     parser.add_argument("--no-autostart", action="store_true", help="Open ready to configure")
     parser.add_argument("--diagnostics", type=Path, help="Write GUI timing evidence separately from the performance log")
@@ -582,7 +671,8 @@ def main(argv=None):
     root = tk.Tk()
     app = BeaconApp(root, scenario_index=args.scenario, outdir=args.outdir,
                     autostart=not args.no_autostart, diagnostics=args.diagnostics,
-                    exit_on_complete=args.exit_on_complete, profile=args.profile, video=args.video)
+                    exit_on_complete=args.exit_on_complete, profile=args.profile, video=args.video,
+                    detector=args.detector)
     root.mainloop()
     return 1 if app.error_message else 0
 

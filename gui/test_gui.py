@@ -4,12 +4,17 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
+import threading
 import time
 import tkinter as tk
 import unittest
 from unittest.mock import patch
 
+import numpy as np
+
+from core import ai_scorer, fsoc_spike as fs
 from gui.main import BeaconApp
+from gui.session import Settings, default_values
 
 
 class GuiTests(unittest.TestCase):
@@ -130,6 +135,80 @@ class GuiTests(unittest.TestCase):
         self.app.reset()
         self.app.start_button.invoke()
         self.assertEqual(self.app.phase, "running")
+
+    def test_default_detector_is_cores_classical_and_unknown_names_fail(self):
+        self.app.start()
+        self.assertIs(type(self.app.session.detector), fs.Detector)
+        self.assertNotIn("detector=", self.app.session.scenario.name)
+        sc = self.app.catalog[0]
+        with self.assertRaisesRegex(ValueError, "Detector"):
+            Settings.parse(sc, {**default_values(sc), "detector": "neural"})
+
+    def test_learned_trains_in_the_background_and_a_pressed_start_waits_for_it(self):
+        release = threading.Event()
+
+        def slow_training():     # stands in for the real 22 s of training
+            release.wait(5)
+            return np.zeros(ai_scorer.P * ai_scorer.P), 5.0, 1.0
+
+        with patch.object(ai_scorer, "trained", slow_training):
+            self.app.detector_name.set("learned")
+            self.app._prepare_detector()
+            self.assertEqual(str(self.app.start_button["state"]), "disabled")
+            self.assertIn("Training", self.app.message.get())
+            self.app.start()                    # pressed while it trains: nothing runs yet
+            self.assertIsNone(self.app.session)
+            self.assertTrue(self.app.pending_start)
+            release.set()
+            self.app.training.join(5)
+            self.app._await_training()          # the poll that follows the thread's end
+            self.assertEqual(self.app.phase, "running")
+            self.assertIsInstance(self.app.session.detector, ai_scorer.AIDetector)
+            self.assertIn("detector=learned", self.app.session.scenario.name)
+            self.assertIn("Learned spot scorer", self.app.source_details["text"])
+            self.advance(3)
+            self.assertEqual(self.app.session.index, 3)
+
+    def test_training_can_be_abandoned_withdrawn_or_fail_visibly(self):
+        release = threading.Event()
+
+        def slow_training():
+            release.wait(5)
+            return np.zeros(ai_scorer.P * ai_scorer.P), 5.0, 1.0
+
+        with patch.object(ai_scorer, "trained", slow_training):
+            self.app.detector_name.set("learned")
+            self.app.start()                    # deferred for training
+            self.app.reset()                    # withdraws it
+            self.assertFalse(self.app.pending_start)
+            self.app.start()
+            self.app.detector_name.set("classical")
+            self.app._prepare_detector()        # switching back needs no training
+            self.assertFalse(self.app.pending_start)
+            self.assertEqual(str(self.app.start_button["state"]), "normal")
+            release.set()
+            self.app.training.join(5)
+            self.app._await_training()
+            self.assertIsNone(self.app.session)     # nothing started without a new request
+
+        fail = threading.Event()
+
+        def failing_training():
+            fail.wait(5)
+            raise RuntimeError("out of memory")
+
+        self.app.training = None
+        with patch.object(ai_scorer, "trained", failing_training):
+            self.app.detector_name.set("learned")
+            self.app.start()
+            worker = self.app.training
+            fail.set()
+            worker.join(5)
+            self.app._await_training()
+            self.assertIn("Could not train", self.app.message.get())
+            self.assertIsNone(self.app.session)
+            self.assertEqual(str(self.app.start_button["state"]), "disabled")
+            self.assertIsNone(self.app.training)    # choosing learned again retries
 
 
 if __name__ == "__main__":
