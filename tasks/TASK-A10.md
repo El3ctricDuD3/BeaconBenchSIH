@@ -1,5 +1,21 @@
 # TASK-A10: a supplied video at full screen, and the tracker's false locks
 
+> **Status 2026-09-24: split in two.** **Speed merged, #39 (`b293694`):** S1 (decimated background
+> statistics above 640 x 480) and S2 (smoothing only near the prediction, bit-exact). A
+> 2000 x 2000 video runs 5.29 -> 39.94 FPS end to end on the same file, and 39.00 FPS median
+> on the held-out report set (35.92 with a dropout); every tracking number is unchanged. S3
+> was measured and dropped under a rule written before its paired runs. Items 1, 2 and 6 of
+> the definition of done are met. **The tracker half, items 3 to 5, is open** on
+> `lane-a/a10-tracker`: as built, V alone takes salt and pepper 8.22 -> 31.42 px and out of
+> the passing set, and L2 alone takes the worst case's loss 13.5% -> 96.17%
+> (`sih-2026/a9-measurements/a10_guard.txt`), so both need redesign before their report set
+> runs. Also found: `Tracker.SNR_FLOOR = 5.0` never binds; the detector's `k = 6` rejects
+> first, so L1 must raise `k`, not the floor. On the report set the false-lock form the audit
+> described does appear, on 1 of 5 videos: seed 14, locked on 11 of 27 beacon-absent frames.
+> Carried from #39's review: `fullscreen_video.py` holds every frame of a video before
+> encoding (about 1.2 GB at 2000 x 2000 for 10 s); stream it through `video_io`'s writer
+> in the tracker-half PR.
+
 Lane A. Round 3, task 4 of 8. About one day. **Benchmark Performance-2 is 30% of the marks**
 and the annexure says the supplied videos "cover a complete screen", whose minimum size it
 gives as 2000 x 2000 pixels.

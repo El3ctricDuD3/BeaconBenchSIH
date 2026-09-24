@@ -430,6 +430,37 @@ and 49.4% stand), the wide-field handover (7 of 7 cells, 89.2% stands), the plat
 (40 of 40 rows), multi-target (46.67% -> 0.00% stands), scintillation (every error and loss
 field), the external frame source (0.36 px), the worst case (449.33 px, 90.2%).
 
+### TASK-A10 speed half, merged #39 `b293694` (2026-09-24): a 2000 x 2000 video at 39 FPS end to end
+
+Source: `baseline/fullscreen_video.json`. Throughput is machine-dependent: one laptop
+(i7-1360P), quiet, 2026-09-24. Say so beside the number wherever it appears.
+
+**Replace "a full-screen 2000 x 2000 video ran at 5.44 frames per second in an independent
+audit, against the 20 target"** in the abstract, the description, slide 4's risks and the
+report. Keep the audit's 5.44 as the audit's measurement; ours, same file back to back:
+
+| end-to-end FPS | before | after |
+|---|---:|---:|
+| 2000 x 2000 | 5.29 | **39.94** |
+| 2000 x 2000, 0.9 s dropout | 5.28 | 34.60 |
+| 1920 x 1080 | 9.66 | 65.19 |
+| 640 x 480 | 57.03 | 90.39 |
+| **held-out report set**, 5 videos at 2000 x 2000, median | | **39.00; 35.92 with the dropout; slowest 35.30** |
+
+A slide 4 line that fits: "2000 x 2000 video: 5.44 FPS in the audit -> 39.00 FPS median on 5
+held-out videos (A10)". Quote the report-set median as the result; the 39.94 is the paired
+before-and-after on the tuning video.
+
+**Unchanged, measured to prove it:** every tracking number on every video, the 12-scenario
+grid, and the 640 x 480 round trip (0.363 px at crf 18, 0.335 at crf 23, 7.036 at crf 28).
+The published FPS figures TST-2 (CI, 84 to 100) and HW-2 are dated measurements and become
+conservative, not false; leave them.
+
+**Still open, and stays on slide 4 as a risk with its fix status (A10's tracker half):** on
+2000 x 2000 videos the first locked frames err by up to 39.45 px, because the filter starts
+at rest; after a 0.9 s dropout the worst error is 101.94 to 862.33 px across the 5 held-out
+videos; and on 1 of the 5 the track stays locked on 11 of 27 frames with no beacon.
+
 ## You own
 
 `reporting/`, `docs/`.

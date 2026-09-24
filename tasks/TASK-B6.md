@@ -16,6 +16,11 @@
 > directory. Lane A finishes TASK-B5 (#16). **Shivam: when you return, start at part 2**, and
 > check `TASKS.md` first for anything lane A picked up in the meantime.
 
+> **A10's speed half merged 2026-09-24 (#39).** A 2000 x 2000 video runs 7.6 times faster end
+> to end (5.29 -> 39.94 FPS in core's own study), so part 4's executable measurement at
+> 2000 x 2000 should now clear 20; rebuild before measuring. The `measured` field is not in
+> core yet: it arrives with A10's tracker half, in October.
+
 Lane B. **Starts the moment TASK-B5's pull request (#16) is marked ready. Do not wait for it
 to merge.** One pull request per step below.
 

@@ -30,8 +30,8 @@ than 45 minutes of him on any day, and nothing on Sun 27 asks more than 30.
 2. "Random motion fails at default settings" -> **holds on 10 of 10 report seeds in clear
    air**; low light still fails, 13.14 px (#38).
 3. "Both arms meet 9 of 12" -> classical 9, **learned scorer 10** (#38).
-4. "2000 x 2000 video at 5.44 FPS" -> lane A's A10 speed PR, measured **32.98 FPS end to end**
-   on the tuning video; the number that goes in is the one the merged PR reports (Fri 25).
+4. "2000 x 2000 video at 5.44 FPS" -> **39.00 FPS median end to end on 5 held-out videos**
+   (35.92 with a dropout), merged in #39; TASK-C10 part 3 has the table and wording.
 
 **The idea-stage criteria** (SIH guidelines slide 20, no official weights): novelty,
 complexity, clarity and prescribed format, feasibility, practicability, sustainability, scale
