@@ -367,7 +367,10 @@ Bracketed values are from before TASK-A11's tracker change of 2026-09-23, beside
 that moved, in either direction. **Nine of the twelve
 grid scenarios meet all four machine-independent targets**, against seven of eleven before:
 salt and pepper now passes, and so does the twelfth, the annexure's linear platform motion.
-Three do not, and they are discussed below rather than averaged away.
+Three do not, and they are discussed below rather than averaged away. **Random walk fails on
+its motion, not its light:** it is the grid's only random-motion run, and in clear air at
+default noise all 20 of TASK-A9's seeds miss both targets: mean error 13.13 to 18.29 px, median
+15.11; p95 49.55 to 67.62 px; loss 6.17 to 14.67%, median 7.17. It is being fixed (A9).
 
 ### What passes, and by how much
 
@@ -440,8 +443,8 @@ reports a confident wrong position; SNR, which the per-frame log carries, is the
 falls. Building the reader also found the detector bounding its search by the 640 x 480 sensor,
 not the frame it was handed, so larger video never locked; fixed, simulated numbers unchanged.
 
-Saturation on this path is **0.0%**, a finding rather than a good result: it runs **open-loop**,
-because a recording ignores pan commands and closing a loop around one only saturates the gimbal.
+Saturation on this path is **0.0%**, a finding, not a good result: it runs **open-loop**, as a
+recording ignores pan commands and closing a loop around one only saturates the gimbal.
 
 ### The two results that miss ISRO's targets
 
@@ -592,14 +595,15 @@ every separation. A distractor then costs nothing measurable.
 **A self-inflicted failure, recorded.** The first designation rule used boresight as the hint
 and held the distractor on 5 of 5; at the four widest separations the mean errors, 48.011,
 80.008, 128.013 and 192.017 px, are the separations almost exactly. The scene puts the
-distractor between boresight and target by construction. A flaw in one's own test that yields a clean, confident, wrong number is what
-gets written up as a finding if nobody checks.
+distractor between boresight and target by construction. A flaw in one's own test that yields a
+clean, confident, wrong number is what gets written up as a finding if nobody checks.
 
 ### Summary of the evidence
 
 | Claim | Evidence | Verdict |
 |---|---|---|
 | Tracks to well within 10 px in benign and moderate conditions | 9 of 12 scenarios, best 0.09 px | supported |
+| Tracks random motion, one of the four mandatory motions | clear air: 0 of 20 seeds, 13.13 to 18.29 px, loss 6.17 to 14.67% | **not supported**; being fixed (A9) |
 | Holds the annexure's linear platform motion, up to 20 px/frame | 20 of 20 report runs, 6.44 px at 20 px/frame, p95 50.66 px | supported; turns cost the tail |
 | Tracks a square target | 9 of 12 flux-matched, as the Gaussian; its lower errors on three rows are over fewer frames | measured, not adopted |
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18, **20.138 px at crf 28** | **depends on the encoder** |
@@ -692,6 +696,7 @@ not checked: in prose they would raise more false alarms than findings.
 | SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched, all targets met on 9 of 12, as the Gaussian; loss within a point, ahead on 6 of 9 by at most 0.27 px, behind on 3 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-23 and 2026-09-22 |
 | SHP-2 | Flux-matched square against the published Gaussian: salt and pepper 3.63 px at 3.67% loss against 9.02 px at 1.00%; random walk lowlight 22.15 px at 6.33% against 23.65 px at 3.83%; worst case 40.02 px at 27.50% against 411.60 px at 13.00%, holding the target 72.50% of the run against 87.00% | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
 | SHP-3 | Plateau bias on a 20 px square, argmax at a corner: -2.29 px in each axis, 3.24 px | `core/test_target_shapes.py` | its flat-top test and docstring |
+| RND-1 | Random motion, clear air, default noise, seeds 0 to 19, after TASK-A11: all 20 miss both targets; mean 13.13 to 18.29 px, median 15.11; p95 49.55 to 67.62 px; loss 6.17 to 14.67%, median 7.17 | `baseline/random_motion.json` | `core/random_motion.py` |
 | IMP-1 | 2% salt and pepper, rain, noise 15, Poisson, 800 x 600 at 8 deg/s: 26.74 px, 263.79 before TASK-A11. Without the impulse noise 3.16 px; without Poisson 100.24 px (109.60); clear air 48.25 px (214.99); the default camera, 640 x 480 and 5 deg/s, 226.80 px (312.86) | `core/test_scenario_io.py` | docstring of its impulse-noise test, both columns |
 
 ### Acquisition: over the full screen, and searching wider before handover
