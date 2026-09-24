@@ -5,8 +5,8 @@
 committed file that holds it. The video's facts file copies from here by key and takes no
 number from anywhere else.
 
-**Draft**, traced on main at `d797afd` with TASK-A15 carried into the deck and text, Fri 25
-September IST. Still to come: the freeze rehearsal on Sat 26 September and the final freeze at
+**Draft**, traced on main at `f0b706c` with TASK-A15 carried into the deck and text (#50) and slide
+4's task codes in plain words, Fri 25 September IST. Still to come: the freeze rehearsal on Sat 26 September and the final freeze at
 the boundary, Mon 28 September 15:00 IST. Each re-resolves every line, and the check must print
 `RESULT: PASS`.
 
@@ -85,12 +85,12 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| platform_seeds_held | 20 of 20 | slide 4, abstract, description | `tasks/TASK-C10.md:291` | report seeds, 5 to 20 px/frame; '20/20' on slide 4 |
-| platform_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:291` | before TASK-A11 |
+| platform_seeds_held | 20 of 20 | slide 4, abstract, description | `tasks/TASK-C10.md:296` | report seeds, 5 to 20 px/frame; '20/20' on slide 4 |
+| platform_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:296` | before TASK-A11 |
 | platform_rate_min_px_per_frame | 5 px/frame | abstract, description | `baseline/platform_boundary.json:6` | the lowest rate measured |
-| random_seeds_held | 10 of 10 | slide 4, abstract, description | `tasks/TASK-C10.md:353` | report seeds 10 to 19, held out; '10/10' on slide 4 |
-| random_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:159` | before TASK-A9 |
-| random_margin_px | 0.85 to 3.20 px | description | `tasks/TASK-C10.md:359` | inside the 10 px target |
+| random_seeds_held | 10 of 10 | slide 4, abstract, description | `tasks/TASK-C10.md:358` | report seeds 10 to 19, held out; '10/10' on slide 4 |
+| random_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:164` | before TASK-A9 |
+| random_margin_px | 0.85 to 3.20 px | description | `tasks/TASK-C10.md:364` | inside the 10 px target |
 | random_hypotheses_refuted | four | description | `docs/technical-report.md:691` | pre-registered, all refuted |
 
 ### Acquisition
@@ -114,7 +114,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| identity_stock_wrong_pct | 46.67% | slide 2, abstract, description | `tasks/TASK-C10.md:304` | 1337 of 2865 locked frames over the five stock rows of `baseline/multi_target_results.json` |
+| identity_stock_wrong_pct | 46.67% | slide 2, abstract, description | `tasks/TASK-C10.md:309` | 1337 of 2865 locked frames over the five stock rows of `baseline/multi_target_results.json` |
 | identity_detector_wrong_pct | 0.00% | slide 2, abstract, description | `baseline/multi_target_results.json:30` | 0.0 on all five identity rows |
 | identity_separation_min_deg | 0.15 deg | description | `baseline/multi_target_results.json:23` |  |
 | identity_separation_max_deg | 1.20 deg | description | `baseline/multi_target_results.json:127` |  |
@@ -135,7 +135,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | video_2000_fps_audit | 5.44 FPS | slide 4, abstract, description | `docs/submission/JUDGE-REPORT.md:96` | the independent audit |
 | video_2000_fps_median | 39.00 FPS | slide 4, abstract, description | `baseline/fullscreen_video.json:12` | median of 5 held-out videos, one quiet laptop (i7-1360P) |
 | video_2000_fps_with_dropout | 35.92 FPS | description | `baseline/fullscreen_video.json:13` |  |
-| video_2000_held_out_videos | 5 | abstract, description | `tasks/TASK-C10.md:448` | seeds 11 to 15 |
+| video_2000_held_out_videos | 5 | abstract, description | `tasks/TASK-C10.md:453` | seeds 11 to 15 |
 | video_2000_dropout_s | 0.9 s | description | `baseline/fullscreen_video.json:10` |  |
 | video_2000_first_lock_error_px | 39.45 px | description | `baseline/fullscreen_video.json:437` | the largest of the 5 runs without a dropout, 39.03 to 39.45 |
 | video_2000_dropout_worst_min_px | 101.94 px | slide 4, description | `baseline/fullscreen_video.json:200` | the least bad of the 5 |
@@ -153,7 +153,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:137` |  |
+| scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:142` |  |
 | scorer_training_accuracy | 0.997 | description | `baseline/ai_scorer_results.json:2` |  |
 | ab_classical_scenarios | 9 | slide 4, abstract, description | `baseline/ai_scorer_results.json:136` | the classical arm of the A/B; 'vs 9' on slide 4 |
 | ab_learned_scenarios | 10 | slide 4, abstract, description | `baseline/ai_scorer_results.json:271` | '10 of 12'; an option in the loop since TASK-A15 (#46), classical the default |

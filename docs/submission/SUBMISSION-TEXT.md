@@ -5,7 +5,9 @@ checklist's stale claims 1 to 3. Every number below comes from a committed file 
 `082c224` and is re-traced to `file:line` at the Saturday 26 September freeze. Checklist K3
 added TASK-A10's speed result (#39), 39.00 FPS, beside the audit's 5.44 FPS. TASK-A15 (#46, #48,
 Fri 25) made the learned scorer an option in the loop and the app window: three sentences and
-slide 4's AI row changed, and no number. Draft 1 quoted the
+slide 4's AI row changed, and no number. The screening review's low-risk point, Fri 25: the
+internal task codes (A9 to A15) are gone from slide 4 and the description, in plain words, and
+the description's planned A12 line names what A12 pre-registered. Draft 1 quoted the
 technical report at `7aded40`; four of its claims were disproved by the independent audit
 (`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
@@ -21,8 +23,8 @@ deck to meet its word budget is in block 3.
 |---|---|---|---|
 | 1. Idea Title | 100 characters | 95 or fewer | 95, option A, final |
 | 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,539: 39 over our target since A15's sentence, far inside the cap |
-| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 15,117: 117 over our target since A15's sentence, far inside the cap |
-| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 150, 147, 130 |
+| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 15,069: 69 over our target, far inside the cap |
+| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 149, 147, 130 |
 
 Character counts are measured, not estimated. The command skips its own fence, which is
 tagged, and prints the title, the abstract and the description in that order:
@@ -89,7 +91,7 @@ How it addresses the problem statement
 - Benchmark Performance-1 says each team will be given scenarios. A scenario is a file written in the annexure's own parameter names, and a malformed one is refused with the field and its allowed range named, for example "disturbances.noise_std_dev must be 0.0 to 20.0, got 35".
 
 What is new: three things, each measured
-1. Search wide, track narrow. The annexure's 2000 x 2000 px screen is about thirteen fields of view of the 4 x 3 degree tracking camera, so acquisition is a search problem before it is a detection one. Searching the whole screen with the tracking field meets 2 s in 29.8% of 500 random spawns at the default 5 degrees per second, median 3.750 s, and in 49.4% at 10 degrees per second, median 2.033 s. The annexure makes the field of view user-defined, so the coarse stage may search at 12.5 degrees, where the whole screen is one frame, at 10 degrees per second, then hand over to the 4 degree tracking field. Timed as the lock after handover, that meets 2 s in 89.2% of 120 spawns, median 0.167 s. It still misses at every configuration measured: one spawn in nine takes longer than 2 s. This is a study script today; putting the search into the application is planned (A14).
+1. Search wide, track narrow. The annexure's 2000 x 2000 px screen is about thirteen fields of view of the 4 x 3 degree tracking camera, so acquisition is a search problem before it is a detection one. Searching the whole screen with the tracking field meets 2 s in 29.8% of 500 random spawns at the default 5 degrees per second, median 3.750 s, and in 49.4% at 10 degrees per second, median 2.033 s. The annexure makes the field of view user-defined, so the coarse stage may search at 12.5 degrees, where the whole screen is one frame, at 10 degrees per second, then hand over to the 4 degree tracking field. Timed as the lock after handover, that meets 2 s in 89.2% of 120 spawns, median 0.167 s. It still misses at every configuration measured: one spawn in nine takes longer than 2 s. This is a study script today; putting the search into the application is planned.
 2. It identifies which target is the designated one. The functional objective says the system "identifies" and tracks a "designated" target. With one distractor identical in brightness and size on screen, at five separations from 0.15 to 1.20 degrees, the stock tracker spent 46.67% of its locked frames on the wrong target. The identity detector, which picks the candidate nearest a bearing hint and then nearest the predicted position, holds the designated one at 0.00% at every separation. It is opt-in, so the twelve published scenarios keep the plain detector and stay comparable.
 3. It reports honestly on a recording. A supplied video has no ground truth, so on that path the software exports the per-frame centroid track and omits the error column entirely, rather than inventing one. In our own round trip, our renderer at 640 x 480 written through H.264 at quality 18 and read back, the error is 0.363 px against 0.362 px on uncompressed frames. At quality 28 the mean is 7.036 px but the RMSE is 35.996 px and the worst frame 227.315 px, so accuracy on a supplied file depends on how that file was encoded.
 
@@ -121,7 +123,7 @@ Measured results, all in simulation
 - Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video an independent audit measured 5.44 FPS end to end against the 20 FPS target; since this week's change it is 39.00 FPS, the median of 5 held-out videos, 35.92 with a 0.9 s dropout, on one quiet laptop, with every tracking value unchanged.
 
 Where AI is used, and where it is not
-The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 13.14 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. It lowers the compound worst case to 76.80 px only by declining to lock, at 93.67% loss. We report that as abstention, not accuracy. Since A15 the scorer runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
+The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 13.14 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. It lowers the compound worst case to 76.80 px only by declining to lock, at 93.67% loss. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
 
 
 3. FEASIBILITY AND VIABILITY
@@ -130,10 +132,10 @@ What already exists
 The complete loop runs, packaged as a standalone Windows executable with a GUI. The executable and the command line both open a supplied .mp4 and export the centroid track. A 14-check verification gate reruns all twelve scenarios and compares every value against a committed baseline to the last decimal, on Windows and on a Linux CI runner, and runs every command the README and user manual document, the video ones where PyAV is installed, so a documented command that crashes fails the gate.
 
 What fails today, and what is being done
-- Low light (13.14 px under random motion), 20 px/frame jitter (14.06 px at 6.67% loss, worse than 11.04 px before the random-motion fix) and impulse noise in combination (2% salt and pepper in rain: 25.36 px) fail. Planned: a median prefilter, a matched filter, and jitter in the measurement noise, each tested alone first (A12).
-- On a supplied 2000 x 2000 video the filter starts at rest, so the first locked frames err by up to 39.45 px, and after a 0.9 s dropout the worst error is 101.94 to 862.33 px across 5 held-out videos, with lock reported on some frames that have no beacon. Being fixed: velocity initialised from the first detections, and lock only with a measurement (A10, second half, started).
-- Full-screen acquisition exists as a study, not in the application, whose scenes start the beacon in view. Planned: the annexure's default scenario inside the application, a 2000 x 2000 screen with a random initial target, searched then handed over (A14).
-- Fixed this week, each measured above: linear platform motion (A11), random motion in clear air, found failing by an independent audit (A9), and 2000 x 2000 video speed (A10, first half).
+- Low light (13.14 px under random motion), 20 px/frame jitter (14.06 px at 6.67% loss, worse than 11.04 px before the random-motion fix) and impulse noise in combination (2% salt and pepper in rain: 25.36 px) fail. Planned: a median prefilter, a noise estimate that ignores clipped pixels, and jitter in the motion noise, each tested alone first.
+- On a supplied 2000 x 2000 video the filter starts at rest, so the first locked frames err by up to 39.45 px, and after a 0.9 s dropout the worst error is 101.94 to 862.33 px across 5 held-out videos, with lock reported on some frames that have no beacon. Being fixed: velocity initialised from the first detections, and lock only with a measurement (started).
+- Full-screen acquisition exists as a study, not in the application, whose scenes start the beacon in view. Planned: the annexure's default scenario inside the application, a 2000 x 2000 screen with a random initial target, searched then handed over.
+- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by an independent audit, and 2000 x 2000 video speed.
 
 The two published failure boundaries
 - Full-screen acquisition within 2 s: 29.8% of 500 random spawns at a 5 degree per second slew, and 89.2% of 120 when the search runs at a 12.5 degree field at 10 degrees per second. It misses at every configuration measured.

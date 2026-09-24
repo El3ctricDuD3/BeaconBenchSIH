@@ -96,7 +96,7 @@ The deck's PDF is exported here with `docs/submission/export.ps1` (PowerPoint is
 
 | when | who | what | CPU on this laptop |
 |---|---|---|---|
-| Fri 25 | lane A | **freeze-prep PR on docs/submission**: the three A15 sentences (slide 4 row, abstract, description), Team ID 163605 as a not-a-measurement row, the 11 freeze-table rows re-pointed to lines #46, #48 and #49 moved, slide 4's task codes (A9 to A15) in plain words, the manual's section 5 line for the Detector control; PDF re-exported; `check_freeze.py` PASS | seconds |
+| Fri 25 | lane A | **freeze-prep PR on docs/submission**: the three A15 sentences (slide 4 row, abstract, description), Team ID 163605 as a not-a-measurement row, the 11 freeze-table rows re-pointed to lines #46, #48 and #49 moved, slide 4's task codes (A9 to A15) in plain words, the manual's section 5 line for the Detector control; PDF re-exported; `check_freeze.py` PASS. **Fri 25: Krishna's #50 (open, CI PASS 15 of 15) already carried A15 into the deck, text, manual and report and re-pointed the rows #49 moved; Team ID was already on slide 1 and in the table. `lane-a/freeze-prep`, stacked on #50, re-points the 8 rows `f0b706c`'s TASK-C10 note moved (+5 lines) and puts slide 4's and the description's task codes in plain words** | seconds |
 | Fri 25 | lane A | the narration script, sized to the cut's 85.7 s at the Sarvam voice's slow rate | none |
 | Fri 25, 18:00 to 19:00 | Nilay | the recording session, 4 takes, **only if Amazon can pause for the hour**; otherwise Sat or Sun morning | the app on 1 core, 45 min |
 | Sat 26 | lane A | freeze rehearsal on main: `check_freeze.py` PASS and the PDF read page by page | seconds |
