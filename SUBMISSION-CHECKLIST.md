@@ -85,7 +85,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 
 | # | who | what | done when |
 |---|---|---|---|
-| N3 | Nilay, 2 min | Team ID to Krishna | by 12:00 |
+| N3 | Nilay, 2 min | Team ID to Krishna | **done Thu 23:00: Team ID 163605** (slide 1; `check_freeze.py` needs it as a not-a-measurement row) |
 | A3 | lane A + Nilay's merge | A10 speed PR merged on `RESULT: PASS`; its number into TASK-C10 part 3; message Krishna with the hash | **done Thu 12:10** (`12fa0ba`): Krishna can take K3's A10 item today |
 | K3 | Krishna | slide 1 Team ID; slide 2's arrow to like-for-like **42.5% -> 89.2%**; best screenshot on slide 3; the A10 number into slide 4, abstract, description and report | **done Thu** (#42 merged 22:30) **except the Team ID**, which waits on N3; the manual's section 5 also merged (#43) |
 | A4 | lane A | rebuild the executable from main after A3; dry-run every shot on it | **done Thu 12:08**: `_main/packaging/dist/BeaconBench.exe`, dry run clean |
