@@ -16,7 +16,7 @@ Holds the 10 to 15 page technical report and the user manual, both mandatory del
 
 ```bash
 python docs/check_provenance.py              # every number has a source
-python docs/check_provenance.py --self-test  # the checker's own two regressions
+python docs/check_provenance.py --self-test  # the checker's own three regressions
 python docs/page_count.py                    # rendered page count, must be 10 to 15
 ```
 
@@ -34,11 +34,14 @@ the value is in `baseline/scenario_baseline.json`. Integers are not scanned: sec
 and ordinary counts would drown a real finding. It is a net, not a proof, and the docstring
 says so.
 
-Two subtleties in that scan have already been wrong once each, so `--self-test` pins them:
-decimals are matched **whole** rather than as substrings, since an untraced `6.8` would
-otherwise pass on the strength of a `6.88` somewhere in the sources; and the evidence slice
-stops at Appendix B, because Appendix B lists claims dropped **for having no source** and
-counting its numbers as evidence would invert its meaning.
+`--self-test` pins three things that have already been wrong once each. Two are subtleties
+in that scan: decimals are matched **whole** rather than as substrings, since an untraced
+`6.8` would otherwise pass on the strength of a `6.88` somewhere in the sources; and the
+evidence slice stops at Appendix B, because Appendix B lists claims dropped **for having no
+source** and counting its numbers as evidence would invert its meaning. The third is in
+reading the table: a claim ID may start with a task name, as `A11-1` does. The row pattern
+once skipped such a row silently, taking it out of both counts, so they stayed equal and the
+check stayed green while its cited file went unchecked.
 
 `--self-test` runs against a fixed fixture inside the script, not against the report. That
 matters: an earlier version injected into the live report, so the probes depended on `6.88`
