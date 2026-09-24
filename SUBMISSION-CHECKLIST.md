@@ -17,7 +17,7 @@ than 45 minutes of him on any day, and nothing on Sun 27 asks more than 30.
 
 | portal field | limit | state Thu 24 | owner |
 |---|---|---|---|
-| Idea Title | 100 characters | 3 options drafted (95, 76, 84 chars), not picked | Nilay picks |
+| Idea Title | 100 characters | **option A chosen** (95 chars) | done |
 | Abstract / Summary | 10,000 characters | draft 2, 3,265 chars; 4 claims stale (below) | Krishna |
 | Idea Description | 50,000 characters | draft 2, 14,310 chars; same stale claims | Krishna |
 | Idea Template PDF | their template, 6 slides, 10 MB | built; 148/116/148/147/130 words; Team ID a placeholder; slide 3 lacks the executable | Krishna |
@@ -38,6 +38,14 @@ complexity, clarity and prescribed format, feasibility, practicability, sustaina
 of impact, user experience, future work. Each has a slide. Two are weak today: user
 experience (no screenshot of the real application yet, step 4b fixes it) and clarity (a Team
 ID placeholder and the 4 stale claims).
+
+**Decided by Nilay, Thu 24 11:05, not to be reopened:**
+1. **Title: option A**, "BeaconBench: Virtual Camera Tracking for FSOC Coarse Alignment,
+   Measured Against ISRO's Targets".
+2. **No statement about AI assistance** in the submission. A deliberate choice, recorded here.
+3. **Video narration: a Sarvam AI voiceover, synthesised only after Nilay approves the silent
+   cut.** Footage is real screen recording only; Remotion builds the captions and titles over
+   it. Generative video tools (Google AI Studio and the like) make none of the footage.
 
 ---
 
@@ -71,7 +79,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 | A1 | lane A | A10 split in two. **Speed PR** (S1 to S3, 32.98 FPS on the tuning video) with its report set, open by 22:00. The tracker half (L1, L2, V) is not on the 30 Sept path: on the grid, V alone breaks salt and pepper (8.22 -> 31.42 px) and L2 alone takes the worst case's loss from 13.5% to 96.17%, so it needs more work, in October | PR open |
 | A2 | lane A | the video's shot list, storyboard and facts-file skeleton, in `sih-2026/video/` | Nilay approves, 10 min |
 | N1 | Nilay, 15 min | log in to the portal; confirm Mastaadmi6 and PS 26169; paste the Technology Bucket options to lane A; **Save as Draft** with draft 2's title A, abstract and description, so a draft exists whatever happens | draft saved |
-| N2 | Nilay, 10 min | three decisions: title, the AI-assistance line, video narration | answered |
+| N2 | Nilay, 10 min | three decisions: title, the AI-assistance line, video narration | **answered 11:05**, below |
 
 ### Fri 25
 
@@ -88,8 +96,8 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 | # | who | what | done when |
 |---|---|---|---|
 | K4 | Krishna | **the freeze pass** (TASK-C10 part 2): every number traced at the freeze commit into the freeze table; PDF exported; 6 slides; headings unchanged; at most 150 words a slide; under 10 MB; character counts measured; text blocks ASCII only | PR merged by 18:00; PDF, 3 blocks and freeze table handed to Nilay |
-| A5 | lane A | silent cut of the video: real footage, sticker captions, no voice; every number checked by key against K4's freeze table | cut ready by 20:00 |
-| N5 | Nilay, 15 min | merge K4; approve the silent cut's look and timing | by 21:00 |
+| A5 | lane A | silent cut of the video: real footage, sticker captions, no voice yet; every number checked by key against K4's freeze table; the narration script sized against the Sarvam voice's slowest measured rate | cut and script ready by 20:00 |
+| N5 | Nilay, 20 min | merge K4; approve the silent cut's look and timing, and the narration script | by 21:00 |
 
 ### Sun 27 (RAAM and IBM Bob day)
 
@@ -98,7 +106,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 | N6 | Nilay, 30 min | paste the frozen title, abstract and description into the portal, upload the PDF, pick the bucket, **Save as Draft**, screenshot each field | screenshots sent to lane A |
 | A6 | lane A | check the screenshots against the frozen files: character counts, no text lost at a paste, the PDF's page count | a list of errors, or "clean" |
 | K5 | Krishna | the 2-minute skim test: read the frozen PDF cold, as a screener with 500 decks. Report errors and anything unclear; rewrite nothing | list by 20:00 |
-| A7 | lane A | final video: captions (and narration, if chosen), frames sampled at the start, middle, end and every cut; duration, resolution and rate read back with `ffprobe` | file ready |
+| A7 | lane A | final video: Sarvam narration, one beat first for Nilay's yes on voice and pace (5 min of his), then the rest laid per screen; frames sampled at the start, middle, end and every cut; duration, resolution and rate read back with `ffprobe` | file ready |
 
 ### Mon 28, submit
 
