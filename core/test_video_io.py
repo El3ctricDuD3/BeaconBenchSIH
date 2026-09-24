@@ -127,6 +127,28 @@ def test_detector_region_smoothing_is_exact():
         assert on == off, (flat_top, on, off)
 
 
+def test_decimated_statistics_leave_simulated_sizes_exact():
+    """S1 (TASK-A10) must not touch a frame the size of a simulated scenario.
+
+    #39 applied it to every frame above 640x480, and the 800x600 IMP-1 scenario moved from
+    25.36 to 32.41 px. Up to four times the sensor, decimation must change nothing.
+    """
+    rng = np.random.default_rng(11)
+    # the line is 4 x 640 x 480 = 1,228,800 px: 1280x768 is 3.2x the sensor, 1600x900 is 4.7x
+    for h, w, exact in ((600, 800, True), (720, 960, True), (768, 1280, True),
+                        (900, 1600, False), (1080, 1920, False)):
+        img = rng.normal(40.0, 9.0, (h, w)).astype(np.float32)
+        img[rng.random((h, w)) < 0.02] = 255.0                  # impulses, as in IMP-1
+        yy, xx = np.mgrid[0:h, 0:w]
+        img += 120.0 * np.exp(-((xx - 0.6 * w) ** 2 + (yy - 0.4 * h) ** 2) / (2 * 2.5 ** 2))
+        det = fs.Detector()
+        det.STATS_STEP = 4
+        decimated = det.detect(img)
+        det.STATS_STEP = 1
+        full = det.detect(img)
+        assert (decimated == full) == exact, (h, w, decimated, full)
+
+
 def test_probe_reads_rate_and_geometry_from_the_file():
     sc = fs.Scenario("probe check", motion="circular", noise_sigma=6.0)
     frames, _ = _render(sc, n=50)

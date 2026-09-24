@@ -559,10 +559,12 @@ class Detector:
         # annexure says it "covers a complete screen". Clamping a 1920x1080 frame to W
         # and H would have searched its top-left corner and nothing else.
         fh, fw = f.shape[:2]
-        # A frame larger than the 640x480 sensor is a supplied full-screen video (TASK-A10).
-        # Only there does the decimated estimate below apply, so every simulated result, all
-        # of them at 640x480, is untouched by construction.
-        big = fh * fw > W * H
+        # The decimated estimate below (TASK-A10, S1) applies only where full-frame statistics
+        # cost enough to matter: frames of more than four times the 640x480 sensor, so
+        # 1920x1080 and 2000x2000 video. #39 drew the line at the sensor size itself, which also
+        # approximated the 800x600 scenarios of core/test_scenario_io.py and moved a published
+        # result, IMP-1, from 25.36 to 32.41 px. No published simulated scenario is that large.
+        big = fh * fw > 4 * W * H
         s = f[::self.STATS_STEP, ::self.STATS_STEP] if (big and self.STATS_STEP > 1) else f
         med = float(np.median(s))
         mad = float(np.median(np.abs(s - med))) + 1e-6
