@@ -17,9 +17,11 @@
 > check `TASKS.md` first for anything lane A picked up in the meantime.
 
 > **A15 merged 2026-09-25 (#46): the learned scorer is selectable through `run.detector`.** The
-> GUI builds `fs.Detector()` itself (`gui/session.py:125`) and cannot run it. **Lane A is doing
-> that part of B6 now, while you are away** (Nilay's decision): the window calls `make_detector`
-> and gains a Detector: classical / learned control. Check `git log -- gui/` before part 2.
+> GUI built `fs.Detector()` itself and could not run it. **Lane A did that part of B6 while you
+> were away** (Nilay's decision), #48 `a6117a9`: the session calls `make_detector`, a Detector
+> control (classical, learned) trains the scorer on a thread with a notice, `--detector` on the
+> command line, `--scenario` takes all 12 presets, and `gui/test_gui.py` gained 3 tests (10 of 10).
+> Read #48 and `git log -- gui/` before part 2.
 
 > **A10's speed half merged 2026-09-24 (#39).** A 2000 x 2000 video runs 7.6 times faster end
 > to end (5.29 -> 39.94 FPS in core's own study), so part 4's executable measurement at

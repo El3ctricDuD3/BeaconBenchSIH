@@ -470,8 +470,10 @@ the same facts:
 
 - **Slide 4 row**, replacing "AI in the shipped loop | A/B only: 10 of 12 | A15: learned scorer,
   opt-in | planned": **"AI in the shipped loop | learned scorer, opt-in: 10 of 12 vs 9 | A15:
-  scenario field run.detector | done"**. If lane A's selector in the app window merges before
-  your final freeze (checklist row A10), "scenario field" can become "scenario file or app window".
+  scenario file or app window | done"**. The app window's Detector control merged in #48
+  (`a6117a9`, Fri 25): choosing learned there runs the same scorer, 7.284 px on random walk in low
+  light, logged as "[custom: detector=learned]". The manual's section 5 can name the control and
+  its one-off training notice (about 20 s).
 - **Abstract**, replacing "The learned spot scorer is not yet in the shipped loop; in an A/B
   against the classical detector it meets 10 of 12 against 9, the extra one at 4.5% loss against
   a 5% limit.": **"The learned spot scorer runs inside the tracking loop as an option, chosen by
