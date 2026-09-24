@@ -19,10 +19,17 @@ import argparse
 import dataclasses
 import json
 import math
+import threading
 
 import numpy as np
 
-import fsoc_spike as fs
+# Run as a script from core/, this module is `ai_scorer` beside `fsoc_spike`. Imported by
+# core.fsoc_spike.make_detector() from the repository root, it is `core.ai_scorer`, and a
+# bare `import fsoc_spike` would fail there because core/ is not on the path.
+if __package__:
+    from . import fsoc_spike as fs
+else:
+    import fsoc_spike as fs
 
 P = 21          # patch size
 HALF = P // 2
@@ -75,10 +82,42 @@ def train(n_per_class=8000, epochs=300, lr=0.5, l2=1e-4):
     return w, b, acc
 
 
+_TRAINED = None
+_TRAIN_LOCK = threading.Lock()
+
+
+def trained():
+    """(w, b, training accuracy) for the published scorer, trained once per process.
+
+    Training draws every patch from the module's RNG, so the weights depend on how many
+    draws came before. Reseeding here makes them the ones a fresh `python ai_scorer.py`
+    publishes whatever ran first in this process, and the cache means the loop pays the
+    training once, not once per scenario or per frame.
+    """
+    global RNG, _TRAINED
+    # Locked because a window may train in the background while its main thread asks for the
+    # detector: two first calls would interleave their draws on the shared RNG and cache
+    # weights that no seeded run produces.
+    with _TRAIN_LOCK:
+        if _TRAINED is None:
+            RNG = np.random.default_rng(2026)
+            _TRAINED = train()
+    return _TRAINED
+
+
+def learned_detector():
+    """The detector fsoc_spike.make_detector() returns for `detector = "learned"`."""
+    w, b, _ = trained()
+    return AIDetector(w, b)
+
+
 def extract_patch(img, cx, cy):
+    # Clamped to the frame handed in, not to the 640x480 sensor constants: in the loop
+    # (TASK-A15) a scenario may set any screen size.
+    fh, fw = img.shape[:2]
     x0, y0 = int(round(cx)) - HALF, int(round(cy)) - HALF
-    x0 = max(0, min(fs.W - P, x0))
-    y0 = max(0, min(fs.H - P, y0))
+    x0 = max(0, min(fw - P, x0))
+    y0 = max(0, min(fh - P, y0))
     p = img[y0:y0 + P, x0:x0 + P].astype(np.float32)
     med = float(np.median(p))
     mad = float(np.median(np.abs(p - med))) + 1e-6
@@ -95,6 +134,10 @@ class AIDetector(fs.Detector):
 
     def detect(self, img, predict=None, roi=fs.SEARCH_ROI_PX):
         f = img.astype(np.float32)
+        # Every window below is bounded by this frame's size, as Detector's are since TASK-A5.
+        # Bounded by the 640x480 constants, a larger frame was searched in its top-left
+        # corner only. At 640x480, where every published number comes from, nothing changes.
+        fh, fw = f.shape[:2]
         med = float(np.median(f))
         mad = float(np.median(np.abs(f - med))) + 1e-6
         sigma = 1.4826 * mad
@@ -108,8 +151,8 @@ class AIDetector(fs.Detector):
         if predict is not None:
             px, py = predict
             roi = getattr(predict, "roi", roi)
-            rx0, rx1 = int(max(0, px - roi)), int(min(fs.W, px + roi + 1))
-            ry0, ry1 = int(max(0, py - roi)), int(min(fs.H, py + roi + 1))
+            rx0, rx1 = int(max(0, px - roi)), int(min(fw, px + roi + 1))
+            ry0, ry1 = int(max(0, py - roi)), int(min(fh, py + roi + 1))
             if rx1 - rx0 < 3 or ry1 - ry0 < 3:
                 return None
             view = sm[ry0:ry1, rx0:rx1].copy()
@@ -135,8 +178,8 @@ class AIDetector(fs.Detector):
         _, ix, iy = best
 
         w_ = self.win
-        y0, y1 = max(0, iy - w_), min(fs.H, iy + w_ + 1)
-        x0, x1 = max(0, ix - w_), min(fs.W, ix + w_ + 1)
+        y0, y1 = max(0, iy - w_), min(fh, iy + w_ + 1)
+        x0, x1 = max(0, ix - w_), min(fw, ix + w_ + 1)
         patch = sm[y0:y1, x0:x1] - med
         patch = np.clip(patch, 0, None)
         tot = float(patch.sum())
@@ -158,7 +201,9 @@ def main(argv=None):
 
     n, epochs = (500, 60) if args.quick else (8000, 300)
     print("training the spot scorer (numpy logistic, 21x21 patches)...")
-    w, b, acc = train(n_per_class=n, epochs=epochs)
+    # The full run takes its weights from trained(), the function the loop's
+    # `detector = "learned"` uses, so the two cannot drift apart.
+    w, b, acc = train(n_per_class=n, epochs=epochs) if args.quick else trained()
     print(f"  training accuracy: {acc:.4f} on {2 * n:,} synthetic patches")
     scs = fs.scenarios()
     if args.quick:

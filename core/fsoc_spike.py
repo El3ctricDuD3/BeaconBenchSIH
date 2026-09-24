@@ -58,6 +58,14 @@ ALL_MOTIONS = MOTIONS + OPTIONAL_MOTIONS
 #: argues it. Square exists because the parameter table lists it and an evaluator may ask.
 SHAPES = ("gaussian", "square")
 
+#: Spot detectors a scenario can ask for, TASK-A15. "classical" is Detector below and the
+#: default. "learned" is core/ai_scorer.py's AIDetector: the same detector with a logistic
+#: scorer re-ranking its top candidate peaks. Classical stays the default because on the
+#: 12-scenario A/B the learned one meets the four machine-independent targets on 10 against
+#: 9, one conversion, and on the compound worst case it lowers the error only by declining
+#: to lock, 93.67% target loss.
+DETECTORS = ("classical", "learned")
+
 #: Platform motion. "Platform Motion: +/- 20 pixels/frame (max.) User selectable.
 #: Default/Mandatory: Linear. Optional: Circular, random, spiral, figure of 8, etc." Each is a
 #: path the platform drags the line of sight along, run at a peak rate in the annexure's own
@@ -166,6 +174,11 @@ class Scenario:
     width: int = W                          # sensor columns
     height: int = H                         # sensor rows
     max_slew_deg_s: float = MAX_SLEW_DEG_S  # "Max Pan/Tilt Speed: 5-10 deg/sec"
+
+    # Which spot detector the loop runs, one of DETECTORS. Ours, not the annexure's, which
+    # says "AI methods (if used)". "classical" by default, so every published number is
+    # computed by exactly the detector that computed it before. make_detector() reads it.
+    detector: str = "classical"
 
     @property
     def deg_per_px(self):
@@ -621,7 +634,25 @@ def make_detector(sc):
     Detector themselves: when the choice lived in three places, a square target was
     detected with the plateau-aware detector in run() and the plain one in the other two,
     1.79 to 1.89 px of error against 0.03 to 0.11 px on the same 20 px square.
+
+    `sc.detector == "learned"` gives ai_scorer's AIDetector with the weights its A/B
+    publishes, trained once per process and then reused (ai_scorer.trained()). Imported
+    here and not at the top because ai_scorer imports this module. The learned path has no
+    plateau handling, so a square target gets none of flat_top's correction there.
     """
+    if sc.detector == "learned":
+        # A script run from core/ imports this module as `fsoc_spike`; everything run from
+        # the repository root imports it as `core.fsoc_spike`. Import ai_scorer the same way,
+        # so it shares this module rather than loading a second copy of it.
+        if __package__:
+            from . import ai_scorer
+        else:
+            import ai_scorer
+        return ai_scorer.learned_detector()
+    if sc.detector != "classical":
+        # scenario_io refuses an unknown name in a file; a Scenario built in code does not pass
+        # through it, and falling back to classical would report a run nobody asked for
+        raise ValueError(f"detector must be one of {', '.join(DETECTORS)}, got {sc.detector!r}")
     return Detector(flat_top=(sc.target_shape == "square"))
 
 

@@ -68,6 +68,7 @@ cloud, no internet, no external dataset, no downloaded model.
 cd core
 python fsoc_spike.py          # 11 disturbance scenarios + the external-frame-source path
 python test_finite_screen.py  # turbulence generator against Kolmogorov theory
+python test_learned_in_loop.py  # the learned scorer in the loop: default classical, A/B reproduced
 python ai_scorer.py           # classical vs learned-scorer A/B across all 11 scenarios
 python acquisition_cdf.py     # 500 random spawns on the full screen. This one is slow
 python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 seeds each

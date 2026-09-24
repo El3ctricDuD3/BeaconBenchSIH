@@ -328,6 +328,8 @@ SMOKE = {
     "atmosphere_scales.py": [("core", ["atmosphere_scales.py"], "sensor", None)],
     "test_finite_screen.py": [("core", ["test_finite_screen.py", "--quick"],
                               "finite-screen test", None)],
+    "test_learned_in_loop.py": [("core", ["test_learned_in_loop.py"], "learned-in-loop checks passed",
+                                 None)],
     "tune_subharmonics.py": [("core", ["tune_subharmonics.py", "--quick"],
                               "closest to unity", None)],
     "scintillation_run.py": [("core", ["scintillation_run.py", "--quick"], "Rytov", None)],

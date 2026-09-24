@@ -30,7 +30,7 @@ import json
 import sys
 from pathlib import Path
 
-from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, FPS_NOMINAL, OPTIONAL_MOTIONS,
+from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, DETECTORS, FPS_NOMINAL, OPTIONAL_MOTIONS,
                          PLATFORM_MOTIONS, PLATFORM_TRAVEL_PX, SHAPES, TARGETS, Scenario,
                          _platform_unit_path, run, scenarios)
 
@@ -110,6 +110,9 @@ FIELDS = [
      "Forced occlusion, so re-acquisition time is measurable. Negative disables it."),
     ("run", "seed", "seed", "int", (0, 2 ** 31 - 1),
      "Random seed. The reason two runs of the same file give the same numbers."),
+    ("run", "detector", "detector", "choice", DETECTORS,
+     'Ours. The annexure says "AI methods (if used)": "learned" runs the learned spot '
+     'scorer (core/ai_scorer.py) in the loop, "classical" the median/MAD detector.'),
 ]
 
 SECTIONS = ("target", "disturbances", "camera", "run")
@@ -123,6 +126,8 @@ SECTIONS = ("target", "disturbances", "camera", "run")
 OPTIONAL_WITH_DEFAULT = {
     ("target", "match_gaussian_flux"): False,
     ("disturbances", "platform_wobble_amplitude_px"): 0.0,
+    # TASK-A15. Optional, so every file written before it loads unchanged, as version 2.
+    ("run", "detector"): "classical",
 }
 
 
