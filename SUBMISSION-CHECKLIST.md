@@ -1,98 +1,163 @@
-# What is left, and who has it
+# The 30 September submission: who does what, and when
 
-Written 2026-09-22, updated 2026-09-23. **Seven days to the hard cutoff, 30 September 2026.** No requests are
-entertained after it.
+Rewritten 2026-09-24 10:50 IST. Replaces the 22-23 Sept version, whose Shivam items are done
+(#16) or moved to lane C (TASK-C10 step 4b). Read this before `TASKS.md`.
 
-Read this before `TASKS.md`. The board tracks engineering; this tracks submission, and the
-two are not the same thing. **Every engineering task on the board is merged or in review.
-Nothing on the critical path to 30 September is engineering.**
+**Hard cutoff: Wed 30 Sept, portal form, team leader only. Our submit date: Mon 28 Sept by
+20:00 IST.** Tue 29 and Wed 30 are margin and nothing new enters the submission on them. A
+portal outage or a lost evening on the 30th must cost us nothing.
 
----
-
-## The thing most likely to lose this, stated first
-
-The 30 September deadline is **not a code deadline**. It is a portal form that only the team
-leader can fill in: a title, an abstract, a description, a six-slide PDF and a dropdown.
-**None of it is written yet.** Losing on a thin abstract after three weeks of measured
-engineering is the failure mode worth naming out loud.
+**Two people this week.** Shivam is away until Sun 27. Nilay's week also holds the Amazon ML
+approach doc (25 to 27), the RAAM deck (due 27) and IBM Bob (27), so nothing below asks more
+than 45 minutes of him on any day, and nothing on Sun 27 asks more than 30.
 
 ---
 
-## Nilay, team leader
+## What is submitted, and where it stands on Thu 24
 
-**Credentials arrived 2026-09-23.** The institute nominated the team as **Mastaadmi6** with
-Nilay as team leader; only the team leader can submit. The blocker that held this list is
-gone. What remains is writing, not waiting.
+| portal field | limit | state Thu 24 | owner |
+|---|---|---|---|
+| Idea Title | 100 characters | 3 options drafted (95, 76, 84 chars), not picked | Nilay picks |
+| Abstract / Summary | 10,000 characters | draft 2, 3,265 chars; 4 claims stale (below) | Krishna |
+| Idea Description | 50,000 characters | draft 2, 14,310 chars; same stale claims | Krishna |
+| Idea Template PDF | their template, 6 slides, 10 MB | built; 148/116/148/147/130 words; Team ID a placeholder; slide 3 lacks the executable | Krishna |
+| Technology Bucket | dropdown | options visible only on the portal | Nilay pastes them, lane A recommends |
+| YouTube link | optional | **now in scope**: a 75 to 90 s real screen recording | Nilay + lane A session |
 
-### The portal's idea form, as it actually is
+**Stale claims in the drafts** (all in TASK-C10 part 3 with their files):
+1. Compound worst case 411.60 px, 92.5% saturation -> **449.33 px, 90.2%**, now with linear
+   20 px/frame platform motion, so "every annexure maximum" is finally true (#35).
+2. "Random motion fails at default settings" -> **holds on 10 of 10 report seeds in clear
+   air**; low light still fails, 13.14 px (#38).
+3. "Both arms meet 9 of 12" -> classical 9, **learned scorer 10** (#38).
+4. "2000 x 2000 video at 5.44 FPS" -> lane A's A10 speed PR, measured **32.98 FPS end to end**
+   on the tuning video; the number that goes in is the one the merged PR reports (Fri 25).
 
-The guidelines described ten fields. The live form has six, so the college letter and the
-member details appear to sit with the institute's nomination rather than with the idea.
-**Check the dashboard for them once**, then work from this table:
+**The idea-stage criteria** (SIH guidelines slide 20, no official weights): novelty,
+complexity, clarity and prescribed format, feasibility, practicability, sustainability, scale
+of impact, user experience, future work. Each has a slide. Two are weak today: user
+experience (no screenshot of the real application yet, step 4b fixes it) and clarity (a Team
+ID placeholder and the 4 stale claims).
 
-| field | limit | state |
+---
+
+## Who owns which files. Nobody edits the other's.
+
+| owner | owns | never touches |
 |---|---|---|
-| Idea Title | 100 characters | not written |
-| Idea Description | 50,000 characters | not written |
-| Idea Template | PDF, 10 MB, **their template, at most 6 slides including the title** | not built |
-| Abstract / Summary | 10,000 characters | not written |
-| Technology Bucket | dropdown | not chosen; the options are only visible on the portal |
-| YouTube link | optional | skip; the annexure's demo video is a December deliverable |
+| **Krishna** (lane C) | `docs/` including everything in `docs/submission/` (deck, PDF, `SUBMISSION-TEXT.md`, `prototype/` screenshots), `reporting/` | `core/`, `baseline/`, `tasks/`, `TASKS.md`, this file, the portal |
+| **Nilay and the lane A session** | `core/`, `baseline/`, `tasks/`, `TASKS.md`, this file; the video build, kept outside the repo in `sih-2026/video/`; **the portal (only the team leader can submit)** | `docs/`, `reporting/` |
+| nobody until Shivam is back | `gui/`, `packaging/` | rebuilding the executable with `packaging/build.ps1` unchanged is allowed; editing it is not |
 
-The template is fixed: title, proposed solution, technical approach, feasibility and
-viability, impact and benefits, research and references. Points and diagrams rather than
-paragraphs, and it is uploaded as PDF only. The pointers may not be changed.
+**One source for every number.** Krishna's freeze table (`number | file:line` at the freeze
+commit, Sat 26) is the only list the PDF, the three text blocks **and the video** may quote.
+The video's facts file copies from it, by key; it never takes a number from anywhere else.
 
-There is a **Save as Draft** button. Use it early: a draft that exists on the 27th beats a
-perfect one that does not exist on the 30th.
-
-### Order
-
-| # | item | state |
-|---|---|---|
-| 1 | Log in, confirm team name and PS 26169, look for the college letter and member fields | **do today** |
-| 2 | Idea title, abstract, description | drafting |
-| 3 | The 6-slide PDF in their template | after 2, because it is built from the same text |
-| 4 | Save as draft, then submit | by 27 Sept, three days of margin before the 30th |
-| 5 | Decide on a second idea | see below; up to two PS are allowed |
-| 6 | Merge PR #16 | waiting on Shivam's one measurement, this evening |
-| 7 | Judging session | running on everything except #16's pending row |
-
-## Shivam, lane B, `gui/` and `packaging/`
-
-1. **Finish TASK-B5 (PR #16).** The audit found the GUI's centroid CSV writes
-   `np.float64(...)` text in 593 cells; fix that first, then take the one loaded-machine
-   measurement, then mark the PR ready. About 1.5 hours.
-2. **TASK-B6 part 1** straight after: three screenshots of the real executable for the deck,
-   and a 60 to 90 second real screen recording for the portal's optional video field. Lane C
-   needs the screenshots before the Saturday freeze.
-3. TASK-B6 parts 2 to 4 follow lane A as each task lands.
+**Handoffs are messages with a commit hash**, in the team chat. Nilay merges a Krishna PR
+within 2 hours of its CI log printing `RESULT: PASS`, between 08:00 and 23:00.
 
 ---
 
-## Krishna, lane C, `reporting/` and `docs/`
+## The schedule
 
-1. **TASK-C10 part 2: the submission deck and portal text**, from the drafts now in
-   `docs/submission/`. The internal judges said the deck was cramped, could not find the
-   innovation unique to us, and asked about encryption; the task answers all three.
-   **Freeze Saturday 26 September**, then he hands the PDF and text to Nilay.
-2. TASK-C10 part 1 in parallel: the claims the audit disproved in the report and manual.
-3. TASK-C10 part 3 as lane A re-baselines.
+Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are listed separately.
+
+### Thu 24
+
+| # | who | what | done when |
+|---|---|---|---|
+| K1 | Krishna | TASK-C10 part 3's A9 items and decision 8 into the report, manual and `SUBMISSION-TEXT.md`: stale claims 1 to 3 above. Keep "5.44 FPS" until Fri 15:00 | PR open by 22:00 |
+| K2 | Krishna | TASK-C10 step 4b: 3 screenshots of the real executable (source run labelled if the build fails), into `docs/submission/prototype/` | in the same or a second PR by 22:00 |
+| A1 | lane A | A10 split in two. **Speed PR** (S1 to S3, 32.98 FPS on the tuning video) with its report set, open by 22:00. The tracker half (L1, L2, V) is not on the 30 Sept path: on the grid, V alone breaks salt and pepper (8.22 -> 31.42 px) and L2 alone takes the worst case's loss from 13.5% to 96.17%, so it needs more work, in October | PR open |
+| A2 | lane A | the video's shot list, storyboard and facts-file skeleton, in `sih-2026/video/` | Nilay approves, 10 min |
+| N1 | Nilay, 15 min | log in to the portal; confirm Mastaadmi6 and PS 26169; paste the Technology Bucket options to lane A; **Save as Draft** with draft 2's title A, abstract and description, so a draft exists whatever happens | draft saved |
+| N2 | Nilay, 10 min | three decisions: title, the AI-assistance line, video narration | answered |
+
+### Fri 25
+
+| # | who | what | done when |
+|---|---|---|---|
+| N3 | Nilay, 2 min | Team ID to Krishna | by 12:00 |
+| A3 | lane A + Nilay's merge | A10 speed PR merged on `RESULT: PASS`; its number into TASK-C10 part 3; message Krishna with the hash | by 15:00 |
+| K3 | Krishna | slide 1 Team ID; slide 2's arrow to like-for-like **42.5% -> 89.2%**; best screenshot on slide 3; the A10 number into slide 4, abstract, description and report | PR by 20:00 |
+| A4 | lane A | rebuild the executable from main after A3; dry-run every shot on it | 30 min |
+| N4 | Nilay, 45 min, 18:00 to 19:00 | **recording session.** Nilay operates the application himself from the shot list and presses Record (Xbox Game Bar, window capture, so no desktop or tool leaks in). Lane A checks each take's frames on the file before the next | every shot has one clean take |
+
+### Sat 26, deck freeze
+
+| # | who | what | done when |
+|---|---|---|---|
+| K4 | Krishna | **the freeze pass** (TASK-C10 part 2): every number traced at the freeze commit into the freeze table; PDF exported; 6 slides; headings unchanged; at most 150 words a slide; under 10 MB; character counts measured; text blocks ASCII only | PR merged by 18:00; PDF, 3 blocks and freeze table handed to Nilay |
+| A5 | lane A | silent cut of the video: real footage, sticker captions, no voice; every number checked by key against K4's freeze table | cut ready by 20:00 |
+| N5 | Nilay, 15 min | merge K4; approve the silent cut's look and timing | by 21:00 |
+
+### Sun 27 (RAAM and IBM Bob day)
+
+| # | who | what | done when |
+|---|---|---|---|
+| N6 | Nilay, 30 min | paste the frozen title, abstract and description into the portal, upload the PDF, pick the bucket, **Save as Draft**, screenshot each field | screenshots sent to lane A |
+| A6 | lane A | check the screenshots against the frozen files: character counts, no text lost at a paste, the PDF's page count | a list of errors, or "clean" |
+| K5 | Krishna | the 2-minute skim test: read the frozen PDF cold, as a screener with 500 decks. Report errors and anything unclear; rewrite nothing | list by 20:00 |
+| A7 | lane A | final video: captions (and narration, if chosen), frames sampled at the start, middle, end and every cut; duration, resolution and rate read back with `ffprobe` | file ready |
+
+### Mon 28, submit
+
+| # | who | what | done when |
+|---|---|---|---|
+| K6 | Krishna | standby 10:00 to 18:00 for fixes from A6 or K5 only; no new content | |
+| N7 | Nilay, 15 min | upload the video to YouTube as **unlisted**; open the link in a logged-out window and play it through; paste it into the portal | plays logged out |
+| N8 | Nilay, 15 min | the gate below, then **SUBMIT**; save the confirmation page as PDF into `sih-2026/submitted/` | **by 20:00** |
+
+### Tue 29 and Wed 30
+
+Margin. Nothing enters the BeaconBench submission. See the second idea, below.
 
 ---
 
-## Nilay, engineering, lane A, `core/` and `baseline/`
+## The submit gate (N8). Every line true, or do not press Submit
 
-**Round 3, opened 2026-09-23.** TASK-A8 first (two crashes lane A introduced in A7, and the
-helper that stops the GUI and the log drifting from `run()`), then A9 to A14. See `TASKS.md`.
+- [ ] PDF: 6 slides, the template's headings unchanged, under 10 MB, opened and read on a
+      second device.
+- [ ] Slide 1's Team ID matches the portal's.
+- [ ] Every number in the PDF, the three text blocks and the video matches K4's freeze table
+      by key; none is from an earlier draft.
+- [ ] Title at most 100, abstract at most 10,000, description at most 50,000 characters, as
+      pasted (read back from A6's screenshots), ASCII only.
+- [ ] Technology Bucket chosen.
+- [ ] Video: unlisted, plays logged out, 90 s or less, real screen footage only, every
+      on-screen number in its facts file.
+- [ ] K5's skim list is empty or every item is fixed.
+
+**If the video is not ready by Mon 18:00, submit without it.** It is an optional field, and it
+never delays the required ones.
 
 ---
 
-## What is deliberately not being done
+## Fallbacks
 
-- **Nothing is being left as a published weakness and abandoned.** The decision on
-  2026-09-23 was to fix everything the audit found, starting now, and keep improving after.
-  Anything not fixed by the Saturday freeze is stated on slide 4 as it measures, with its
-  task, and the work continues after submission.
-- **No demo footage is generated.** The optional video is a real screen recording; tools may
-  trim or caption it, never fabricate it.
+| if | then |
+|---|---|
+| the A10 speed PR has not merged by Fri 15:00 | the deck keeps "5.44 FPS in an independent audit; fix in progress", as slide 4 already frames its other weaknesses. The freeze does not wait |
+| Krishna is unavailable for the freeze | draft 2's PDF and text already exist; the lane A session does K4 on the same checks, as a one-off exception to the lane rule, and says so in the PR |
+| the portal is down on Mon 28 | submit Tue 29 from the saved draft; Wed 30 is the last margin |
+| Nilay cannot record on Fri | record Sat morning; the silent cut moves to Sat 21:00 and approval to Sun |
+
+---
+
+## A second idea on another PS, only through this gate
+
+Up to two problem statements are allowed per team. A second idea starts **only when every line
+is true**: BeaconBench is submitted, not saved as a draft, with its confirmation saved; its
+video link plays logged out; K5's list is closed. The earliest that can happen is Mon 28
+evening, which leaves Tue 29 and Wed 30: about 12 hours for a deck and text only, which is all
+the idea stage asks. The candidates are the four kept from the 31 Aug selection (26228, 26166,
+26103, 26147; research in `sih-2026/final/`). Before any work: confirm on the portal that the
+second slot is open to this team. Krishna joins only after the gate; lane A engineering pauses
+for those two days.
+
+---
+
+## After 30 September
+
+Lane A resumes TASK-A10's tracker half, then A14, A12, A15 and A13 (research), toward the
+7 November shortlist and the December finale. Shivam resumes TASK-B6 parts 2 to 4 from Sun 27.

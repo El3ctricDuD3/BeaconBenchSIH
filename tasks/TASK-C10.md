@@ -1,5 +1,11 @@
 # TASK-C10: the claims the audit disproved, then the submission deck and text
 
+**The 30 September schedule, 2026-09-24: read `SUBMISSION-CHECKLIST.md` first.** Your items are
+K1 to K6, with times: today K1 (part 3's A9 and decision 8 numbers into the report, manual and
+portal text) and K2 (step 4b screenshots); Fri K3; **Sat 26 the freeze, merged by 18:00**
+(K4), whose `number | file:line` table the demo video also quotes; Sun the cold skim read
+(K5); Mon standby (K6). Nilay submits Mon 28, not the 30th.
+
 Lane C. **Part 1 and part 2 start now.** Part 3 waits for lane A to re-baseline. Open one
 pull request per part.
 
