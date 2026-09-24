@@ -55,6 +55,80 @@ every scenario that loses lock, so `max` and `p95` should move on most of the tw
 6. **The 640 x 480 round trip stays 0.363 px at crf 18,** or the PR explains the change. Any
    published value that moves re-baselines in the same PR, with its table.
 
+## Pre-registration, committed 2026-09-24 before any detector or tracker change
+
+Written after step 1's measurement (`core/fullscreen_video.py`, branch `lane-a/a10-video`,
+commit `d2fc1fc`) and before any code that could be tuned. Its commit time on `main` is the
+proof of order; every fix commit on the branch comes after it.
+
+**The before, on A9's tracker, crf 23, the published scene (figure 8, haze, noise 10):**
+
+| video | end-to-end FPS, median of 3 | detect and track FPS | worst of first 10 locked frames | absent frames locked / with a detection | worst error, 2 s after return |
+|---|---:|---:|---:|---|---:|
+| 640 x 480 | 54.27 | 67.98 | 6.12 px | | |
+| 640 x 480, dropout | 51.75 | 64.46 | 6.12 px | 5 of 27 / 2 | 5.61 px |
+| 1920 x 1080 | 10.03 | 10.68 | 37.80 px | | |
+| 1920 x 1080, dropout | 10.26 | 10.93 | 37.80 px | 5 of 27 / 5 | 177.48 px |
+| 2000 x 2000 | **5.40** | 5.62 | **39.38 px** | | |
+| 2000 x 2000, dropout | 5.39 | 5.61 | 39.38 px | 5 of 27 / 6 | **785.59 px** |
+
+i7-1360P, three passes per video within 1.8% of each other. CPU was 21.6% when this run
+started, over the 20% bar set below for every later timing run; the before and after
+timing in the PR both come from runs that meet it. The audit's 5.44 FPS at 2000 x 2000 is
+reproduced within 1%.
+
+**Diagnosis, from a frame-by-frame trace of the 2000 x 2000 dropout (committed with the
+PR):** the lock drops after the 5-frame coast, but the track state is kept. The full-frame
+search then finds noise peaks at SNR 6.1 to 6.6, just over the 5.0 floor, and the unlocked
+track takes them in with no gate, so its velocity reaches thousands of px/s. When the beacon
+returns the track confirms on it in 3 frames while keeping that velocity, runs off, and the
+error reaches 785.6 px before the lock drops; the A9 re-initialisation rule repairs it 15
+frames later. **The audit's form, a lock held on noise for 23 of 30 absent frames, is not
+reproduced on these videos:** only the designed coast is locked. Noise peaks above the floor
+grow with frame size (2, 5 and 6 absent frames with a detection), as the largest of N
+Gaussian samples does.
+
+**Sets.** Tuning: the seed-7 videos above, all six. Report: seeds 11 to 15 at 2000 x 2000,
+with and without the dropout (10 videos), generated once and run once, after every setting
+below is frozen. Guards, run on every candidate: the 12-scenario grid (`verify.py`), random
+motion report seeds 10 to 19 (must stay 10 of 10), and the 640 x 480 round trip at crf 18
+(must stay 0.363 px, or the PR explains the change).
+
+**Void rule for every timing number.** A pass is void if total CPU before it exceeds 20% or
+its three passes spread by more than 25% of their median; void runs are repeated, never
+averaged in. The ceiling is the decode alone (7.1 ms per frame at 2000 x 2000 in step 1, so
+about 140 FPS): 20 FPS is not decode-bound, and a candidate cannot claim more than that.
+
+| # | hypothesis | the change, measured alone first | prediction (recorded before running) | bar on the report set |
+|---|---|---|---|---|
+| S1 | full-frame background statistics dominate the frame cost | median and MAD from a decimated frame (every 4th pixel each way) | under 1.5x on its own | |
+| S2 | once locked, full-frame smoothing and peak search are wasted | smoothing and peak search only inside the region of interest | the largest single gain, 3x or more, since most frames are locked | |
+| S3 | the cold search costs most on the frames it runs | cold search on a 4 x 4 block-averaged frame, refined at full resolution | small in the median, large on acquisition frames | |
+| S | all three together | | | **median end-to-end FPS of 20 or more at 2000 x 2000**, with and without the dropout |
+| L1 | a fixed SNR floor of 5 sits below the noise maximum of a large frame | the floor rises with the pixel count searched (the expected maximum of that many noise samples plus a margin), unchanged at 640 x 480 | absent frames with a detection fall to 0 at every size | **0 absent frames with an accepted detection** |
+| L2 | an unlocked track takes in any detection, however far, and its velocity absorbs the jump | a tentative track gates its measurements like a locked one; a detection outside the gate restarts the track there instead of pulling it | the worst error in the 2 s after return falls under 10 px | **every locked frame in the 2 s after return within 10 px; at most 5 absent frames locked (the designed coast)** |
+| V | the divergence after acquisition is the zero initial velocity | velocity from the first two detections in `Tracker.start()` | worst of the first ten locked frames under 10 px at every size; baseline clear circular max 2.70 px to under 1 px (a probe gave 0.274) | **first-ten-frames worst under 10 px at 2000 x 2000** |
+
+**Trivial alternatives each fix must beat.** For L1 and L2: `COAST_FRAMES = 0`, unlock on
+the first miss, and a track discarded as soon as its lock drops; both are run and reported,
+L1 with L2 must meet their bars at lower grid loss than that
+alternative; if it meets the same bars at equal or lower loss, it is the better fix and the PR
+says so. For S: none can be cheaper
+than dropping processing frames, which is not allowed; the display may skip, the tracker may
+not.
+
+**Also decided now, per the brief.** A frame is `measured` only with an accepted detection;
+the per-frame export gains a `measured` column beside `locked`. Target loss keeps its published
+definition (coasting frames count as locked) for continuity, and the measured fraction is
+reported beside it.
+
+**Counting.** Every configuration run on the tuning set counts as a trial and the PR states the
+number. A setting changed after the report set has been run voids that report and needs a new
+report set.
+
+**Predictions I expect to be wrong, stated so they can be checked:** that S1 alone gives under
+1.5x, and that L1 and L2 cost the grid nothing measurable. The PR says which were wrong.
+
 ## Verification checks the PR must show
 
 - The throughput table before and after at all three resolutions.
