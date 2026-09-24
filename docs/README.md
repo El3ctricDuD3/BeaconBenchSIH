@@ -39,7 +39,7 @@ in that scan: decimals are matched **whole** rather than as substrings, since an
 `6.8` would otherwise pass on the strength of a `6.88` somewhere in the sources; and the
 evidence slice stops at Appendix B, because Appendix B lists claims dropped **for having no
 source** and counting its numbers as evidence would invert its meaning. The third is in
-reading the table: a claim ID may start with a task name, as `A11-1` does. The row pattern
+reading the table: a claim ID may start with a task name, as `A9-1` does. The row pattern
 once skipped such a row silently, taking it out of both counts, so they stayed equal and the
 check stayed green while its cited file went unchecked.
 
@@ -77,13 +77,16 @@ captured here:
 | `sources/turbulence-finite-screen.txt` | `core/test_finite_screen.py` | `default_rng(23)` |
 | `sources/turbulence-subharmonics.txt` | `core/tune_subharmonics.py` | `default_rng(11)` |
 | `sources/atmosphere-scales.txt` | `core/atmosphere_scales.py` | none; arithmetic |
-| `sources/shape-motion-results.txt` | `python -m core.shape_motion_results`, after TASK-A11 | every scenario seeded |
+| `sources/shape-motion-results.txt` | `python -m core.shape_motion_results`, after TASK-A9 | every scenario seeded |
+| `sources/shape-motion-results-a11.txt` | the same, 2026-09-23, after TASK-A11 and before TASK-A9 | kept for the figures A9 moved |
 | `sources/shape-motion-results-a7.txt` | the same, 2026-09-22, before TASK-A11 | kept for the figures A11 moved |
 
-All five are deterministic, so re-running a script reproduces its file. The throughput verdicts
-in the two shape files are the one exception, and their headers say so. Four files carry a
-header naming the script, the run date and the interpreter; `atmosphere-scales.txt` is the
-script's output verbatim.
+All six are deterministic, so re-running a script at the commit that produced its file
+reproduces that file. A run today reproduces only the current `shape-motion-results.txt`: the
+`-a11` file is from main `c625f79`, the `-a7` file from TASK-A7's merge (#22), each with the
+tracker as it was then. The throughput verdicts in the three shape files are the one exception,
+and their headers say so. Five files carry a header naming the script, the run date and the
+interpreter; `atmosphere-scales.txt` is the script's output verbatim.
 
 If lane A would rather these lived in `baseline/` alongside the others, that is a better home
 and lane C will drop them; it needs a lane A commit, which is why they are here for now.

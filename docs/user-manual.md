@@ -597,8 +597,8 @@ number to differ, and read it as a property of the machine rather than of the tr
 It runs the in-field-of-view, single-target classical tracking simulation. It is not the
 full-screen acquisition experiment, the learned scorer or the external video path, and it does
 not present its own in-field acquisition latency as a full-screen acquisition result. The
-compound worst case stays selectable and stays a failure, at the published 411.60 px mean
-error and 92.5% controller saturation. Opening a video in the window is not available yet, and
+compound worst case stays selectable and stays a failure, at the published 449.33 px mean
+error and 90.2% controller saturation. Opening a video in the window is not available yet, and
 the window does not open scenario files; section 3 has the commands for both.
 
 ### 5.5 Command-line options
