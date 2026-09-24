@@ -76,7 +76,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 |---|---|---|---|
 | K1 | Krishna | TASK-C10 part 3's A9 items and decision 8 into the report, manual and `SUBMISSION-TEXT.md`: stale claims 1 to 3 above. Keep "5.44 FPS" until Fri 15:00 | PR open by 22:00 |
 | K2 | Krishna | TASK-C10 step 4b: 3 screenshots of the real executable (source run labelled if the build fails), into `docs/submission/prototype/` | in the same or a second PR by 22:00 |
-| A1 | lane A | A10 split in two. **Speed PR** (S1 to S3, 32.98 FPS on the tuning video) with its report set, open by 22:00. The tracker half (L1, L2, V) is not on the 30 Sept path: on the grid, V alone breaks salt and pepper (8.22 -> 31.42 px) and L2 alone takes the worst case's loss from 13.5% to 96.17%, so it needs more work, in October | PR open |
+| A1 | lane A | A10 split in two. **Speed PR** (S1 to S3, 32.98 FPS on the tuning video) with its report set, open by 22:00. The tracker half (L1, L2, V) is not on the 30 Sept path: on the grid, V alone breaks salt and pepper (8.22 -> 31.42 px) and L2 alone takes the worst case's loss from 13.5% to 96.17%, so it needs more work, in October | **done**: #39 merged Thu 12:05 |
 | A2 | lane A | the video's shot list, storyboard and facts-file skeleton, in `sih-2026/video/` | Nilay approves, 10 min |
 | N1 | Nilay, 15 min | log in to the portal; confirm Mastaadmi6 and PS 26169; paste the Technology Bucket options to lane A; **Save as Draft** with draft 2's title A, abstract and description, so a draft exists whatever happens | draft saved |
 | N2 | Nilay, 10 min | three decisions: title, the AI-assistance line, video narration | **answered 11:05**, below |
@@ -86,9 +86,9 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 | # | who | what | done when |
 |---|---|---|---|
 | N3 | Nilay, 2 min | Team ID to Krishna | by 12:00 |
-| A3 | lane A + Nilay's merge | A10 speed PR merged on `RESULT: PASS`; its number into TASK-C10 part 3; message Krishna with the hash | by 15:00 |
+| A3 | lane A + Nilay's merge | A10 speed PR merged on `RESULT: PASS`; its number into TASK-C10 part 3; message Krishna with the hash | **done Thu 12:10** (`12fa0ba`): Krishna can take K3's A10 item today |
 | K3 | Krishna | slide 1 Team ID; slide 2's arrow to like-for-like **42.5% -> 89.2%**; best screenshot on slide 3; the A10 number into slide 4, abstract, description and report | PR by 20:00 |
-| A4 | lane A | rebuild the executable from main after A3; dry-run every shot on it | 30 min |
+| A4 | lane A | rebuild the executable from main after A3; dry-run every shot on it | **done Thu 12:08**: `_main/packaging/dist/BeaconBench.exe`, dry run clean |
 | N4 | Nilay, 45 min, 18:00 to 19:00 | **recording session.** Nilay operates the application himself from the shot list and presses Record (Xbox Game Bar, window capture, so no desktop or tool leaks in). Lane A checks each take's frames on the file before the next | every shot has one clean take |
 
 ### Sat 26, deck freeze
