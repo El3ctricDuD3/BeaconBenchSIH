@@ -10,6 +10,7 @@ Holds the 10 to 15 page technical report and the user manual, both mandatory del
 | `user-manual.md` | installation, running, the scenario file format, every parameter with unit and range, the graphical interface, and how to read the performance log |
 | `check_provenance.py` | verifies every numeric claim has a source file that exists |
 | `page_count.py` | renders the report to a paginated PDF and checks the count is 10 to 15 |
+| `submission/check_freeze.py` | the freeze pass: every number the deck and the portal text quote is traced in `submission/FREEZE-TABLE.md`, and the freeze's mechanical limits hold |
 | `sources/` | committed script output for numbers that have no file in `baseline/` |
 
 ## Checking the report
@@ -64,6 +65,27 @@ provenance appendices. **The gate uses the full document**, which is the conserv
 but both are shown so nobody has to take on trust which one is being checked. Table rows wrap
 rather than being clipped; an earlier version trimmed them, which lost text from the PDF and
 understated the count by a page.
+
+## Checking the submission
+
+```bash
+python docs/submission/check_freeze.py              # the freeze pass: every quoted number traced
+python docs/submission/check_freeze.py --self-test  # its rounding and number matching
+```
+
+`submission/FREEZE-TABLE.md` is the one list the PDF, the three portal text blocks and the
+video may quote (checklist K4). Every number in the deck, slide text and chart values, and in
+the three blocks of `SUBMISSION-TEXT.md` needs a row naming the place that quotes it: traced
+to the line of a committed file that holds it, or listed as not a measurement, such as a slide
+number, an identifier or a year. A traced line must hold the number as quoted, allowing for
+rounding and for a fraction quoted as a percentage, so `89.2%` passes against `0.8917` and
+`449.34` fails against `449.33`. The same run checks the freeze's mechanical limits: 6 slides
+with the template's headings, at most 150 words on a content slide by TASK-C10's own count,
+the PDF under 10 MB with 6 pages, each block inside its character cap, ASCII only. It reads
+the `.pptx` with the standard library, because `python-pptx` is not on the allowlist.
+
+It cannot see a number written as a word or drawn inside an image, or tell whether a number
+means what its key says. Rows whose number is a word are traced by hand.
 
 ## Why `sources/` exists
 
