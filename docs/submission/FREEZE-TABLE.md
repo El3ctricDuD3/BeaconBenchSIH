@@ -5,8 +5,8 @@
 committed file that holds it. The video's facts file copies from here by key and takes no
 number from anywhere else.
 
-**Draft**, traced on the K3 branch (#42) at `4faf4b0`, Thu 24 September. At the freeze commit
-on Sat 26 September every line is re-resolved and the check must print `RESULT: PASS`.
+**Draft**, traced on main at `e7e561e` with the Team ID added, Thu 24 September. At the freeze
+commit on Sat 26 September every line is re-resolved and the check must print `RESULT: PASS`.
 
 `python docs/submission/check_freeze.py` checks it at whatever commit it runs on:
 
@@ -189,6 +189,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 3 | slide 5 | "3 runtime packages": NumPy, Pillow and PyAV, as `README.md` names them |
 | 0 | slide 5 | "0 external datasets, logins or paid licences": a design statement |
 | 2026 | slide 1 | the year of the hackathon |
+| 163605 | slide 1 | the team's ID on the SIH portal (checklist N3) |
 | 26169 | slide 1, slide 6, description | the problem statement's ID |
 | 9354 | slide 6, description | the SPIE volume of the MIT NODE paper |
 | 2508.08950 | slide 6, description | an arXiv identifier |

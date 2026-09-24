@@ -175,8 +175,9 @@ Two acquisition figures in our 2 September deck were wrong, one of them in our f
 1. **Title**: option A, decided Thu 24 September (checklist decision 1). Final.
 2. **Technology Bucket**: the dropdown's options are only visible on the portal. Nilay pastes
    them and lane A recommends (checklist N1).
-3. **Team ID on slide 1** still reads `[TEAM ID FROM PORTAL]` until Nilay sends it
-   (checklist N3, Fri 25 by 12:00).
+3. **Team ID on slide 1**: 163605, from Nilay (checklist N3, Thu 24 September). Nothing
+   automated compares it with the portal: Nilay confirms it by hand before submitting, a line
+   of the checklist's submit gate (N8).
 4. **AI assistance**: no statement in the submission, decided Thu 24 September as a
    deliberate choice (checklist decision 2).
 5. **The encryption answer lost one sentence for want of a source.** TASK-C10's draft had,
