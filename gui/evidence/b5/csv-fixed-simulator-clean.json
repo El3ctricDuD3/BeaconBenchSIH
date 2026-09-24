@@ -1,0 +1,57 @@
+{
+  "phase": "complete",
+  "frames_displayed": 600,
+  "active_wall_seconds": 20.001339599955827,
+  "display_fps": 29.997990734646848,
+  "window_ready_seconds": 0.06983109994325787,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "frozen": true,
+  "log_paths": [
+    "logs\\performance_log.json",
+    "logs\\performance_summary.txt"
+  ],
+  "error": null,
+  "frames_processed": 600,
+  "processing_fps": 57.132907304934996,
+  "frames_not_displayed": 0,
+  "profile": {
+    "simulation": {
+      "calls": 600,
+      "total_ms": 4017.2445005737245,
+      "mean_ms": 6.6954075009562075,
+      "p95_ms": 8.069744979729876
+    },
+    "detection_tracking": {
+      "calls": 600,
+      "total_ms": 10502.986100967973,
+      "mean_ms": 17.50497683494662,
+      "p95_ms": 20.67214004928245
+    },
+    "control": {
+      "calls": 600,
+      "total_ms": 5.94350032042712,
+      "mean_ms": 0.009905833867378533,
+      "p95_ms": 0.014404993271455165
+    },
+    "array_to_image": {
+      "calls": 600,
+      "total_ms": 36.207100260071456,
+      "mean_ms": 0.06034516710011909,
+      "p95_ms": 0.08979998528957367
+    },
+    "tk_image_and_overlays": {
+      "calls": 600,
+      "total_ms": 1164.3988994183019,
+      "mean_ms": 1.9406648323638365,
+      "p95_ms": 2.8982400603126726
+    },
+    "tk_metrics": {
+      "calls": 600,
+      "total_ms": 172.0589994220063,
+      "mean_ms": 0.2867649990366772,
+      "p95_ms": 0.42215507128275925
+    }
+  },
+  "source": "simulator",
+  "video_info": null
+}

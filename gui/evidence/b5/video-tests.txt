@@ -1,0 +1,25 @@
+test_completion_exports_and_reset_allows_another_scenario (gui.test_gui.GuiTests.test_completion_exports_and_reset_allows_another_scenario) ... ok
+test_failed_save_can_be_retried_and_reset_restores_start (gui.test_gui.GuiTests.test_failed_save_can_be_retried_and_reset_restores_start) ... ok
+test_invalid_input_is_visible_and_does_not_start (gui.test_gui.GuiTests.test_invalid_input_is_visible_and_does_not_start) ... ok
+test_late_display_consumes_latest_frame_without_dropping_processing (gui.test_gui.GuiTests.test_late_display_consumes_latest_frame_without_dropping_processing) ... ok
+test_pause_flushes_latest_and_cancels_both_callbacks (gui.test_gui.GuiTests.test_pause_flushes_latest_and_cancels_both_callbacks) ... ok
+test_pause_freezes_reset_reseeds_and_close_cancels_callbacks (gui.test_gui.GuiTests.test_pause_freezes_reset_reseeds_and_close_cancels_callbacks) ... ok
+test_window_fits_the_controls_and_validation_message (gui.test_gui.GuiTests.test_window_fits_the_controls_and_validation_message) ... ok
+test_bad_video_preserves_selection_and_missing_decoder_disables_open (gui.test_video.VideoTests.test_bad_video_preserves_selection_and_missing_decoder_disables_open) ... ok
+test_file_dialog_playback_export_reset_and_letterbox (gui.test_video.VideoTests.test_file_dialog_playback_export_reset_and_letterbox) ... ok
+test_fractional_rate_preserved (gui.test_video.VideoTests.test_fractional_rate_preserved) ... ok
+test_native_rate_geometry_truth_free_export_and_core_parity (gui.test_video.VideoTests.test_native_rate_geometry_truth_free_export_and_core_parity) ... ok
+test_all_presets_round_trip_and_custom_parameters_are_named (gui.test_session.SessionTests.test_all_presets_round_trip_and_custom_parameters_are_named) ... ok
+test_custom_fov_projection_and_control_use_consistent_scale (gui.test_session.SessionTests.test_custom_fov_projection_and_control_use_consistent_scale) ... ok
+test_default_adapter_is_exactly_core_for_each_scenario (gui.test_session.SessionTests.test_default_adapter_is_exactly_core_for_each_scenario) ... ok
+test_external_source_remains_open_loop (gui.test_session.SessionTests.test_external_source_remains_open_loop) ... ok
+test_invalid_parameters_are_rejected (gui.test_session.SessionTests.test_invalid_parameters_are_rejected) ... ok
+test_no_lock_is_null_in_report_and_partial_runs_cannot_export (gui.test_session.SessionTests.test_no_lock_is_null_in_report_and_partial_runs_cannot_export) ... ok
+test_overlay_position_matches_displayed_frame_before_camera_moves (gui.test_session.SessionTests.test_overlay_position_matches_displayed_frame_before_camera_moves) ... ok
+test_target_speed_affects_every_motion_and_preserves_seed (gui.test_session.SessionTests.test_target_speed_affects_every_motion_and_preserves_seed) ... ok
+test_write_failure_is_not_silently_ignored (gui.test_session.SessionTests.test_write_failure_is_not_silently_ignored) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 45.674s
+
+OK

@@ -1,0 +1,35 @@
+========================================================================
+BeaconBench verification
+========================================================================
+
+[1/6] running the 11 disturbance scenarios
+  PASS  scenario suite runs
+       parsed 12 scenarios in 227.6s
+
+[2/6] comparing every scenario against the committed baseline
+  PASS  same set of scenarios
+  PASS  no measured value moved
+
+[3/6] checking the claims the deck makes
+  PASS  headline is 7 of 11
+  PASS  external frame source path ran (30% of ISRO's marks)
+  PASS  external frame source meets every accuracy target
+  PASS  external frame source error under 10 px
+  PASS  published failure boundary still reported
+  PASS  boundary still fails, as published
+        throughput this run: 44.6 to 56.6 FPS, ISRO target 20
+
+[4/6] checking dependencies against the allowlist
+  PASS  no unapproved or banned imports
+  PASS  CLAUDE.md and AGENTS.md are identical
+
+[5/6] compiling every file
+  PASS  everything compiles
+
+[6/6] checking lane B stayed inside its own directories
+  PASS  lane B touched only ['gui', 'packaging']
+
+========================================================================
+RESULT: PASS  (all 13 checks)
+
+Safe to open the pull request. Paste this output into the description.

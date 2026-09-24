@@ -1,0 +1,337 @@
+{
+    "label":  "run2-loaded-call",
+    "label_note":  "The label is what the harness was started with. No call was running during this run (no browser or call app above 0% CPU, and the window in front before Start was not a browser), so it is reported as a second control.",
+    "measured_at":  "2026-09-24T08:14:07.8068110+05:30",
+    "machine":  "13th Gen Intel(R) Core(TM) i7-1360P, 750QFG, 16 logical processors",
+    "executable_sha256":  "39E50B3430AEFC6A58E841F93F9400724C8BEEA1FDB76FD466AFF46AA6526D40",
+    "command":  "BeaconBench.exe --scenario 0 --profile --exit-on-complete --no-autostart --diagnostics diag.json --outdir logs",
+    "exit_code":  0,
+    "display_fps":  30.017839301705752,
+    "processing_fps":  78.07138386802859,
+    "frames_processed":  600,
+    "frames_displayed":  600,
+    "active_wall_seconds":  19.988114200008567,
+    "samples_in_run":  20,
+    "beaconbench_foreground_samples":  19,
+    "cpu_total_pct_in_run_mean":  10.4,
+    "cpu_total_pct_in_run_min":  6.8,
+    "cpu_total_pct_in_run_max":  12.9,
+    "top_processes_in_run":  [
+                                 {
+                                     "process":  "claude",
+                                     "pct_of_machine":  0.8
+                                 },
+                                 {
+                                     "process":  "Taskmgr",
+                                     "pct_of_machine":  0.4
+                                 },
+                                 {
+                                     "process":  "powershell",
+                                     "pct_of_machine":  0.2
+                                 },
+                                 {
+                                     "process":  "ipf_helper",
+                                     "pct_of_machine":  0.1
+                                 },
+                                 {
+                                     "process":  "OneDrive.Sync.Service",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "OpenVPNConnect",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "SpotifyLauncher",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "msedgewebview2",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "explorer",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "SDXHelper",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "ColorEngine",
+                                     "pct_of_machine":  0
+                                 },
+                                 {
+                                     "process":  "ms-teams",
+                                     "pct_of_machine":  0
+                                 }
+                             ],
+    "method":  "Once a second: total CPU (1 s counter sample), the foreground window process, and per-process CPU time; only samples inside the run (process exit minus active_wall_seconds) are summarised. The sampler itself costs some CPU.",
+    "samples":  [
+                    {
+                        "t":  "2026-09-24T08:13:13.9363433+05:30",
+                        "cpu_total_pct":  43.4,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:15.0015551+05:30",
+                        "cpu_total_pct":  51.3,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:16.0340018+05:30",
+                        "cpu_total_pct":  16.6,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:17.1032795+05:30",
+                        "cpu_total_pct":  13.3,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:18.1376280+05:30",
+                        "cpu_total_pct":  5.3,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:19.1845807+05:30",
+                        "cpu_total_pct":  10.6,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:20.2207515+05:30",
+                        "cpu_total_pct":  5.8,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:21.2534637+05:30",
+                        "cpu_total_pct":  7.7,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:22.2862437+05:30",
+                        "cpu_total_pct":  8.3,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:23.3206261+05:30",
+                        "cpu_total_pct":  4.7,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:24.3535765+05:30",
+                        "cpu_total_pct":  4.6,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:25.3842965+05:30",
+                        "cpu_total_pct":  7.2,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:26.4384795+05:30",
+                        "cpu_total_pct":  10.1,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:27.4736222+05:30",
+                        "cpu_total_pct":  7.4,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:28.5060454+05:30",
+                        "cpu_total_pct":  5.9,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:29.5555308+05:30",
+                        "cpu_total_pct":  5.4,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:30.5877064+05:30",
+                        "cpu_total_pct":  3.1,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:31.6382798+05:30",
+                        "cpu_total_pct":  11.6,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:32.6539475+05:30",
+                        "cpu_total_pct":  7.3,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:33.6875324+05:30",
+                        "cpu_total_pct":  12.3,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:34.7199584+05:30",
+                        "cpu_total_pct":  4.4,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:35.7381131+05:30",
+                        "cpu_total_pct":  7.6,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:36.7834672+05:30",
+                        "cpu_total_pct":  7.9,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:37.8216956+05:30",
+                        "cpu_total_pct":  4.5,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:38.8381579+05:30",
+                        "cpu_total_pct":  8.2,
+                        "foreground":  "claude"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:39.8802029+05:30",
+                        "cpu_total_pct":  8.5,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:40.9227825+05:30",
+                        "cpu_total_pct":  4.1,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:41.9720579+05:30",
+                        "cpu_total_pct":  7,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:43.0081009+05:30",
+                        "cpu_total_pct":  5.4,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:44.0571877+05:30",
+                        "cpu_total_pct":  12.9,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:45.0898798+05:30",
+                        "cpu_total_pct":  7,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:46.1226415+05:30",
+                        "cpu_total_pct":  6.2,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:47.1537760+05:30",
+                        "cpu_total_pct":  13.6,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:48.1870785+05:30",
+                        "cpu_total_pct":  12.5,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:49.2214959+05:30",
+                        "cpu_total_pct":  9.8,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:50.2548904+05:30",
+                        "cpu_total_pct":  10,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:51.2875301+05:30",
+                        "cpu_total_pct":  11.9,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:52.3203371+05:30",
+                        "cpu_total_pct":  6.8,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:53.3541380+05:30",
+                        "cpu_total_pct":  9.3,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:54.3876931+05:30",
+                        "cpu_total_pct":  9.6,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:55.4146798+05:30",
+                        "cpu_total_pct":  9,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:56.4391516+05:30",
+                        "cpu_total_pct":  10.7,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:57.4679559+05:30",
+                        "cpu_total_pct":  12.1,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:58.4948376+05:30",
+                        "cpu_total_pct":  11.5,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:13:59.5220485+05:30",
+                        "cpu_total_pct":  12.9,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:00.5557561+05:30",
+                        "cpu_total_pct":  8.7,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:01.5888958+05:30",
+                        "cpu_total_pct":  9.3,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:02.6210492+05:30",
+                        "cpu_total_pct":  10.1,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:03.6392722+05:30",
+                        "cpu_total_pct":  10,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:04.6713394+05:30",
+                        "cpu_total_pct":  11,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:05.7057002+05:30",
+                        "cpu_total_pct":  11.5,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:06.7404111+05:30",
+                        "cpu_total_pct":  11.2,
+                        "foreground":  "BeaconBench"
+                    },
+                    {
+                        "t":  "2026-09-24T08:14:07.7724944+05:30",
+                        "cpu_total_pct":  10.7,
+                        "foreground":  "claude"
+                    }
+                ]
+}

@@ -14,7 +14,10 @@ screen before any frames are processed. No internet, GPU or extra UI package is 
 
 - Pick any of the 11 classical scenarios. Selecting a preset restores its parameter values.
 - Start runs 600 frames (20 seconds of simulation at 30 FPS nominal). On slower hardware
-  wall-clock duration is longer. Every frame is processed and displayed; none are skipped.
+  wall-clock duration is longer. Every frame is processed. The display has its own
+  nominal 30 Hz schedule and shows the latest processed frame; intermediate display
+  frames may be skipped when a repaint is late. This never skips processing or changes
+  simulation time, controller updates, errors or exported results. The final frame is shown.
 - Pause freezes the frame number, random generators, camera and filter. Resume continues
   the same run. Configuration is disabled while running or paused.
 - Reset discards the incomplete run, clears the image and statistics, and starts the next
@@ -36,6 +39,10 @@ statistics include only locked frames, exactly as core does. Display FPS is a ro
 wall-clock measurement including rendering/pacing. Processing FPS is detection + tracking
 only, exactly the definition in the headless log. Pause time is excluded from throughput
 evidence. These are intentionally different measurements.
+
+The annexure's scored 20 FPS requirement is **processing speed**, and its 20 Hz update
+interval concerns the **simulated camera**. Neither specifies Tk repaint rate. Display
+smoothness is a live-demonstration quality goal, not a failed ISRO processing target.
 
 ## Parameters and provenance
 
@@ -62,9 +69,11 @@ sensor model. The GUI displays this limitation for custom FOV. Rytov variance ab
 displays a notice about the weak-turbulence model's limits.
 
 This is the existing in-FOV, single-target classical tracking simulation. It does not claim
-to run the separate full-screen acquisition experiment, learned scorer or external MP4
-decoder. The published compound worst case remains selectable and remains a failure;
-its committed reference is **420.07 px** mean error and **92.0%** saturation. The historical
+to run the separate full-screen acquisition experiment or the learned scorer. It does open
+an `.mp4`, with the decoder bundled into the executable (see "MP4 input and centroid export" below). The
+published compound worst case remains selectable and remains a failure; its committed
+reference is **449.33 px** mean error and **90.2%** saturation since 2026-09-23 (420.07 px
+and 92.0% before TASK-A11). The historical
 full-screen result was **30% of 500 spawns within 2 s**; the supplied updated acquisition
 baseline/board reports 49.4% for lane A's improved configuration. The GUI does not substitute
 its in-FOV acquisition latency for either full-screen measurement.
@@ -99,15 +108,70 @@ a shortened forced-dropout run; it also covers open-loop sources, custom geometr
 invalid values and report failures. The second uses real Tk widgets to exercise pause,
 resume, reset, validation, completion/export and retrying a failed save.
 
-This download has no Git history. The workspace copy has a local `main` snapshot of the
-untouched supplied files, so verification uses `--base main`; it does not claim that local
-snapshot is an authenticated `origin/main`.
+TASK-B5 is based on the team's current `main`, following the merge of B1–B4 in PR #12.
 
 For reproducible GUI throughput evidence:
 
 ```powershell
-python gui/main.py --scenario 5 --diagnostics gui/out/salt-gui.json --exit-on-complete
+python gui/main.py --scenario 5 --profile --diagnostics gui/out/salt-gui.json --exit-on-complete
 ```
 
 Diagnostics are GUI timing evidence, separate from the lane C performance log. See
 `packaging/README.md` for the single-file build and `gui/EVIDENCE.md` for measured results.
+
+`--profile` records simulation, detection/tracking, control, array-to-Pillow conversion,
+Tk image transfer/overlay updates, and Tk metric updates separately. Tk timings measure
+synchronous calls, not physical monitor scanout; OS painting and timer waits remain in
+wall-clock time. Diagnostics distinguish `frames_processed`, `frames_displayed` and
+`frames_not_displayed`. Profiling is off by default. Pause cancels both schedules; reset
+clears both snapshots and counters. All Tk calls remain on the main thread.
+
+For matched measurements against the instrumented pre-optimization commit:
+
+```powershell
+git worktree add --detach packaging/out/b5-reference 37299ec22be2c27f9e8d5d884aab0e36bba94edd
+python -m gui.benchmark --reference packaging/out/b5-reference --label headless-load
+```
+
+Start the stated background workload separately and keep it active for the whole test.
+The harness alternates before/after order over three pairs, checks 600 processed frames,
+and writes diagnostics under `gui/out/b5-benchmark/`. See `gui/B5-EVIDENCE.md` for results
+and video-input validation.
+
+## MP4 input and centroid export (TASK-B5)
+
+Choose **Open MP4…**, select a file in the Windows picker, then press **Start**.
+The source's native dimensions, frame count and frame rate are read from the file.
+Tracking and exported centroids use original pixels; only the preview and its overlays
+are scaled to fit the 640×480 canvas, preserving aspect ratio. A 25 or 29.97 FPS file
+keeps its own source clock and tracker time step. Display refresh remains capped at
+30 Hz. Every source frame is processed even if some intermediate previews are skipped.
+
+Video disables every simulator control, including FOV, slew and platform vibration.
+It never steers the camera. Error reads **Unavailable / N/A** because supplied video
+has no ground truth. There is no simulator-derived truth overlay or video accuracy
+verdict. Watch **Detection SNR**, centroid and lock together: compression artefacts
+can produce a confidently locked but wrong track. SNR alone is not an accuracy score.
+
+Completion automatically writes `video_centroids.csv` to the output directory.
+**Save centroid CSV…** lets the evaluator choose another destination without a terminal.
+This uses lane C's `write_frame_log` schema: frame, source time, lock, SNR, measured
+centroid and tracked position; truth and error columns are omitted entirely. Blank
+values mean no detection/track. CSV rows are retained in memory until reset for export;
+decoded frames are not accumulated. Reset closes the decoder and reopens at frame zero
+on the next Start. **Use simulator** restores the scenario controls.
+
+The optional source dependency is `av==18.1.0`; the packaged EXE includes it. If it is
+missing, Open MP4 is disabled with an explanation and simulation remains available.
+Only `core.video_io` imports the decoder, inside its existing lazy loader.
+
+```powershell
+python -m gui.make_test_video
+python gui/main.py --video gui/out/b5-demo.mp4 --profile --diagnostics gui/out/video.json
+python -m unittest gui.test_video -v
+```
+
+The generated MP4 is ignored by Git. The test fixture contains only the project's
+rendered scene. Integration checks cover real 1280×720 decoding, 25/29.97 FPS timing,
+open-loop behavior, core parity, truth-free CSV, file-picker routing, letterboxed
+overlays, reset and decoder release.

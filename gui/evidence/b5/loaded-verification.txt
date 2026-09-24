@@ -1,0 +1,66 @@
+========================================================================
+BeaconBench verification
+========================================================================
+
+[1/7] running the 11 disturbance scenarios
+  PASS  scenario suite runs
+       parsed 13 scenarios in 257.8s
+
+[2/7] comparing every scenario against the committed baseline
+  PASS  same set of scenarios
+  PASS  no measured value moved
+
+[3/7] checking the claims the deck makes
+  PASS  headline is 9 of 12
+  PASS  external frame source path ran (30% of ISRO's marks)
+  PASS  external frame source meets every accuracy target
+  PASS  external frame source error under 10 px
+  PASS  published failure boundary still reported
+  PASS  boundary still fails, as published
+        throughput this run: 33.3 to 77.3 FPS, ISRO target 20
+
+[4/7] checking dependencies against the allowlist
+  PASS  no unapproved or banned imports
+  PASS  CLAUDE.md and AGENTS.md are identical
+
+[5/7] compiling every file
+  PASS  everything compiles
+
+[6/7] running every command the README and user manual document
+       not run  python verify.py: this is the check
+       not run  python fsoc_spike.py: check [1/7] runs it in full
+       not run  python -m venv: environment setup, not this software
+       not run  python -m pip: environment setup, not this software
+       not run  python -c: an environment check typed by hand, not this software
+         4.5 s  ok    python -m core.scenario_io --run {tmp}/short.json
+         1.2 s  ok    python -m core.scenario_io --check scenarios
+         0.9 s  ok    python atmosphere_scales.py
+         1.3 s  ok    python test_finite_screen.py --quick
+         1.8 s  ok    python tune_subharmonics.py --quick
+         7.3 s  ok    python scintillation_run.py --quick
+         9.7 s  ok    python multi_target_run.py --quick
+        20.2 s  ok    python ai_scorer.py --quick
+         5.0 s  ok    python wide_fov_acquisition.py --quick
+        24.5 s  ok    python acquisition_cdf.py --quick
+         4.3 s  ok    python platform_boundary.py --quick
+         4.5 s  ok    python random_motion.py --quick
+         8.7 s  ok    python video_roundtrip.py --quick
+        18.2 s  ok    python shape_motion_results.py --quick
+        39.8 s  ok    python make_evidence.py --quick
+        23.2 s  ok    python reporting/performance_log.py --only baseline --outdir {tmp}/o1
+         4.2 s  ok    python reporting/performance_log.py --scenario {tmp}/short.json --outdir {tmp}/o2
+         3.9 s  ok    python reporting/performance_log.py --video {tmp}/short.mp4 --outdir {tmp}/o3
+        23.5 s  ok    python gui/main.py --scenario 0 --exit-on-complete --outdir {tmp}/o4
+         0.5 s  ok    python docs/check_provenance.py
+         0.3 s  ok    python docs/check_provenance.py --self-test
+         6.1 s  ok    python docs/page_count.py
+       22 runs in 40.4 s wall, 0 skipped with the reason printed above
+  PASS  every documented command runs
+
+[7/7] checking lane B stayed inside its own directories
+  PASS  lane B touched only ['gui', 'packaging']
+
+========================================================================
+RESULT: PASS  (all 14 checks)
+
+Safe to open the pull request. Paste this output into the description.

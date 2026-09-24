@@ -62,6 +62,41 @@ class GuiTests(unittest.TestCase):
         self.assertIsNone(self.app.session)
         self.assertIn("Gaussian noise", self.app.message.get())
 
+    def test_late_display_consumes_latest_frame_without_dropping_processing(self):
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.5)
+        self.app.start()
+        self.advance(12)  # deliberately suppress the independently scheduled paint
+        self.assertEqual(self.app.session.index, 12)
+        self.assertEqual(self.app.displayed_frames, 0)
+        with patch.object(self.app, "draw", wraps=self.app.draw) as draw:
+            self.app._display()
+            self.app._cancel_timer()
+            self.assertIs(draw.call_args.args[0], self.app.session.last)
+        image = self.app.image
+        self.app._render_latest()  # no duplicate count for the same frame
+        self.assertEqual(self.app.displayed_frames, 1)
+        self.advance(1)
+        self.app._render_latest()
+        self.assertIs(self.app.image, image)  # persistent Tk image, fresh pixels
+        self.advance(2)
+        self.assertEqual(self.app.phase, "complete")
+        self.assertEqual(self.app.last_displayed_index, 15)
+        self.assertEqual(self.app.session.result()["frames"], 15)
+        self.assertIsNone(self.app.display_timer)
+        self.app.reset()
+        self.assertEqual(self.app.last_displayed_index, 0)
+        self.assertIsNone(self.app.latest_snapshot)
+
+    def test_pause_flushes_latest_and_cancels_both_callbacks(self):
+        self.app.start()
+        self.advance(3)
+        self.app.pause()
+        self.assertEqual(self.app.last_displayed_index, 3)
+        self.assertIsNone(self.app.timer)
+        self.assertIsNone(self.app.display_timer)
+        self.app._display()
+        self.assertEqual(self.app.session.index, 3)
+
     def test_window_fits_the_controls_and_validation_message(self):
         self.app.variables["noise_sigma"].set("bad")
         self.app.start()

@@ -1,0 +1,1 @@
+ffmpeg executable absent from restricted test PATH; av, numpy and PIL absent from clean venv. Host still has development Python installed.

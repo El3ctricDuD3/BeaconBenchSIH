@@ -1,0 +1,66 @@
+{
+  "phase": "complete",
+  "frames_displayed": 598,
+  "active_wall_seconds": 20.688737399992533,
+  "display_fps": 28.904615513183316,
+  "window_ready_seconds": 0.08593719999771565,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "frozen": true,
+  "log_paths": [
+    "logs\\video_centroids.csv"
+  ],
+  "error": null,
+  "frames_processed": 600,
+  "processing_fps": 44.628503633681085,
+  "frames_not_displayed": 2,
+  "profile": {
+    "video_decode": {
+      "calls": 600,
+      "total_ms": 3731.5820996882394,
+      "mean_ms": 6.219303499480398,
+      "p95_ms": 10.911420031334268
+    },
+    "detection_tracking": {
+      "calls": 600,
+      "total_ms": 13445.960099517833,
+      "mean_ms": 22.409933499196388,
+      "p95_ms": 26.22733999160118
+    },
+    "control": {
+      "calls": 600,
+      "total_ms": 0.7857002783566713,
+      "mean_ms": 0.0013095004639277854,
+      "p95_ms": 0.0017999554984271526
+    },
+    "array_to_image": {
+      "calls": 598,
+      "total_ms": 33.4696001955308,
+      "mean_ms": 0.05596923109620536,
+      "p95_ms": 0.07673000218346715
+    },
+    "tk_image_and_overlays": {
+      "calls": 598,
+      "total_ms": 2021.456999471411,
+      "mean_ms": 3.380362875370253,
+      "p95_ms": 4.256369962240568
+    },
+    "tk_metrics": {
+      "calls": 598,
+      "total_ms": 388.89960036613047,
+      "mean_ms": 0.6503337798764723,
+      "p95_ms": 1.03517496609129
+    }
+  },
+  "source": "video",
+  "video_info": {
+    "path": "input.mp4",
+    "width": 640,
+    "height": 480,
+    "fps": 30.0,
+    "n_frames": 600,
+    "n_frames_from": "container index",
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "duration_s": 20.0
+  }
+}

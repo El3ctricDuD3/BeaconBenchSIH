@@ -1,0 +1,92 @@
+{
+  "problem_statement": "SIH26169",
+  "generated_utc": "2026-09-21T12:26:26+00:00",
+  "source": "core/fsoc_spike.py",
+  "isro_required_fields": {
+    "simulation duration": "simulation_duration_s",
+    "FPS": "frames_per_second",
+    "acquisition time": "acquisition_time_s",
+    "average tracking error": "mean_tracking_error_px",
+    "maximum tracking error": "max_tracking_error_px",
+    "lock retention rate": "lock_retention_rate_pct",
+    "processing time": "processing_time_s"
+  },
+  "geometry": {
+    "sensor_px": [
+      640,
+      480
+    ],
+    "fov_deg": [
+      4.0,
+      3.0
+    ],
+    "deg_per_px": 0.00625,
+    "urad_per_px": 109.08,
+    "slew_cap_deg_s": 5.0,
+    "nominal_fps": 30.0
+  },
+  "targets": {
+    "acq_s": 2.0,
+    "err_mean_px": 10.0,
+    "loss_pct": 5.0,
+    "reacq_s": 1.0,
+    "fps": 20.0
+  },
+  "target_in_angle": {
+    "tracking_error_10px_mrad": 1.091
+  },
+  "scenarios_meeting_all_targets": "1/1",
+  "runs": [
+    {
+      "scenario": "baseline clear circular",
+      "simulation_duration_s": 20.0,
+      "frames_per_second": 46.85500426249936,
+      "acquisition_time_s": 0.06666666666666667,
+      "mean_tracking_error_px": 0.11614904103493448,
+      "max_tracking_error_px": 2.701822336996256,
+      "lock_retention_rate_pct": 95.66666666666667,
+      "processing_time_s": 12.805462499556597,
+      "processing_time_per_frame_ms": 21.342437499260996,
+      "frames": 600,
+      "reacquisition_time_s": 0.8000000000000007,
+      "p95_tracking_error_px": 0.5161450364361947,
+      "target_loss_pct": 4.333333333333334,
+      "controller_saturation_pct": 1.3937282229965158,
+      "mean_tracking_error_mrad": 0.012669894931835055,
+      "targets_met": "5/5",
+      "verdict": "PASS",
+      "targets": [
+        {
+          "target": "acquisition time",
+          "measured": "0.07 s",
+          "required": "<= 2 s",
+          "verdict": "PASS"
+        },
+        {
+          "target": "mean tracking error",
+          "measured": "0.12 px",
+          "required": "<= 10 px",
+          "verdict": "PASS"
+        },
+        {
+          "target": "target loss",
+          "measured": "4.33 %",
+          "required": "< 5 %",
+          "verdict": "PASS"
+        },
+        {
+          "target": "re-acquisition time",
+          "measured": "0.80 s",
+          "required": "<= 1 s",
+          "verdict": "PASS"
+        },
+        {
+          "target": "throughput",
+          "measured": "46.9 FPS",
+          "required": ">= 20 FPS",
+          "verdict": "PASS"
+        }
+      ]
+    }
+  ]
+}

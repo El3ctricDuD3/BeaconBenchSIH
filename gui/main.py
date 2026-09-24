@@ -3,11 +3,12 @@
 import argparse
 from collections import deque
 import json
+import math
 from pathlib import Path
 import sys
 import time
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, ttk
 import traceback
 
 from PIL import Image, ImageTk
@@ -17,8 +18,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core import fsoc_spike as fs
+from core.video_io import VideoFrameSource, decoder_available
 from gui.session import FIELDS, Session, Settings, default_outdir, default_values, export_session
-from reporting.performance_log import scenarios
+from gui.profiling import FrameProfile
+from reporting.performance_log import scenarios, write_frame_log
 
 BG = "#101820"
 PANEL = "#1a2530"
@@ -30,15 +33,23 @@ WARNING = "#ffc370"
 
 class BeaconApp:
     def __init__(self, root, *, scenario_index=0, outdir=None, autostart=True,
-                 diagnostics=None, exit_on_complete=False):
+                 diagnostics=None, exit_on_complete=False, profile=False, video=None):
+        self.profile = FrameProfile() if profile else None
         self.root = root
         self.catalog = scenarios()
         self.outdir = Path(outdir) if outdir else default_outdir()
         self.diagnostics = Path(diagnostics) if diagnostics else None
         self.exit_on_complete = exit_on_complete
         self.session = None
+        self.video_path = None
+        self.video_info = None
+        self.decoder_ready = decoder_available()
         self.phase = "ready"
         self.timer = None
+        self.display_timer = None
+        self.latest_snapshot = None
+        self.last_displayed_index = 0
+        self.next_process_at = self.next_display_at = None
         self.image = None
         self.frame_times = deque(maxlen=60)
         self.active_seconds = 0.0
@@ -50,15 +61,20 @@ class BeaconApp:
         self.window_ready_seconds = None
         self.variables = {key: tk.StringVar(root) for key in FIELDS}
         self.metrics = {key: tk.StringVar(root, "—") for key in (
-            "fps", "time", "acq", "current", "mean", "max", "lock", "compute", "pointing")}
+            "fps", "time", "acq", "current", "mean", "max", "lock", "compute", "pointing", "snr", "centroid")}
         self.status = tk.StringVar(root, "Ready — configure the next run, then press Start.")
         self.message = tk.StringVar(root, "")
         self.scenario_name = tk.StringVar(root, self.catalog[scenario_index].name)
         self._build()
         self.load_scenario()
+        if video is not None and not self.open_video(video):
+            self.error_message = self.message.get()
+            autostart = False
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self.root.report_callback_exception = self.callback_error
         self.ready_timer = self.root.after_idle(self._ready)
+        if self.error_message and self.exit_on_complete:
+            self.root.after(250, self.close)
         if autostart:
             self.timer = self.root.after(250, self.start)
 
@@ -77,7 +93,7 @@ class BeaconApp:
         style.configure("Title.TLabel", font=("Segoe UI", 23, "bold"))
         style.configure("Panel.TLabel", background=PANEL)
         style.configure("Metric.TLabel", background=PANEL, font=("Consolas", 18, "bold"))
-        style.configure("TButton", padding=(12, 8), font=("Segoe UI", 10))
+        style.configure("TButton", padding=(12, 6), font=("Segoe UI", 10))
         style.configure("Accent.TButton", background=ACCENT, foreground=BG)
         style.map("Accent.TButton", background=[("active", "#83f2d9"), ("disabled", "#314c50")])
         style.configure("TEntry", fieldbackground="#263746", foreground=TEXT, padding=4)
@@ -86,10 +102,20 @@ class BeaconApp:
                   foreground=[("readonly", TEXT)])
         style.configure("Horizontal.TProgressbar", troughcolor=PANEL, background=ACCENT)
 
-        header = ttk.Frame(root, padding=(24, 12, 24, 8))
+        header = ttk.Frame(root, padding=(24, 8, 24, 4))
         header.pack(fill="x")
         ttk.Label(header, text="BEACONBENCH", style="Title.TLabel").pack(side="left")
         ttk.Label(header, text="FSOC TRACKING LAB  /  SIH 26169", style="Muted.TLabel").pack(side="right")
+        sources = ttk.Frame(root, padding=(24, 0, 24, 10))
+        sources.pack(fill="x")
+        self.open_button = ttk.Button(sources, text="Open MP4…", command=self.open_video,
+                                      state="normal" if self.decoder_ready else "disabled")
+        self.open_button.pack(side="left")
+        self.sim_button = ttk.Button(sources, text="Use simulator", command=self.use_simulator)
+        self.sim_button.pack(side="left", padx=8)
+        self.export_button = ttk.Button(sources, text="Save centroid CSV…", command=self.save_centroids,
+                                       state="disabled")
+        self.export_button.pack(side="right")
         body = ttk.Frame(root, padding=(24, 0, 24, 0))
         body.pack(fill="both", expand=True)
         body.columnconfigure(1, weight=1)
@@ -101,7 +127,8 @@ class BeaconApp:
 
         caption = ttk.Frame(left)
         caption.pack(fill="x", pady=(0, 10))
-        ttk.Label(caption, text="CAMERA VIEW  /  640 × 480 px").pack(side="left")
+        self.caption = ttk.Label(caption, text="CAMERA VIEW  /  640 × 480 px")
+        self.caption.pack(side="left")
         self.lock_label = ttk.Label(caption, textvariable=self.metrics["lock"], foreground=ACCENT)
         self.lock_label.pack(side="right")
         self.canvas = tk.Canvas(left, width=fs.W, height=fs.H, bg="#050b10", highlightthickness=0)
@@ -123,17 +150,17 @@ class BeaconApp:
         self.progress.pack(fill="x", pady=(0, 10))
         tiles = ttk.Frame(left)
         tiles.pack(fill="x")
-        for i, (key, label) in enumerate((("fps", "DISPLAY FPS"), ("time", "SIMULATION TIME"),
-                                         ("mean", "MEAN ERROR / LOCKED"))):
+        for i, (key, label) in enumerate((("fps", "DISPLAY FPS"), ("time", "SOURCE TIME"),
+                                         ("mean", "MEAN ERROR"), ("snr", "DETECTION SNR"))):
             tile = ttk.Frame(tiles, style="Panel.TFrame", padding=12)
             tile.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
             tiles.columnconfigure(i, weight=1)
             ttk.Label(tile, text=label, style="Panel.TLabel", font=("Segoe UI", 8)).pack(anchor="w")
             ttk.Label(tile, textvariable=self.metrics[key], style="Metric.TLabel").pack(anchor="w", pady=(6, 0))
-        ttk.Label(left, text="20 s at 30 FPS nominal · Classical detector · Forced dropout near 10 s",
-                  style="Muted.TLabel").pack(anchor="w", pady=(10, 2))
-        ttk.Label(left, text="In-FOV tracking demo; acquisition here is not the full-screen search benchmark.",
-                  style="Muted.TLabel", wraplength=640).pack(anchor="w")
+        self.source_details = ttk.Label(left, style="Muted.TLabel", wraplength=640)
+        self.source_details.pack(anchor="w", pady=(10, 2))
+        self.truth_notice = ttk.Label(left, style="Muted.TLabel", wraplength=640)
+        self.truth_notice.pack(anchor="w")
 
         ttk.Label(right, text="RUN CONFIGURATION", font=("Segoe UI", 11, "bold")).grid(row=0, sticky="w", pady=(0, 10))
         self.picker = ttk.Combobox(right, textvariable=self.scenario_name, state="readonly",
@@ -148,7 +175,7 @@ class BeaconApp:
         fields.columnconfigure(1, weight=1)
         self.entries = []
         for i, (key, (label, unit, low, high)) in enumerate(FIELDS.items()):
-            cell = ttk.Frame(fields, padding=(0, 0, 10 if i % 2 == 0 else 0, 4))
+            cell = ttk.Frame(fields, padding=(0, 0, 10 if i % 2 == 0 else 0, 1))
             cell.grid(row=i // 2, column=i % 2, sticky="ew")
             ttk.Label(cell, text=label, font=("Segoe UI", 9)).pack(anchor="w")
             entry = ttk.Entry(cell, textvariable=self.variables[key], width=12)
@@ -171,8 +198,8 @@ class BeaconApp:
         stats.columnconfigure(1, weight=1)
         for row, (label, key) in enumerate((("Acquisition time", "acq"), ("Current error", "current"),
                                            ("Maximum error", "max"), ("Processing rate", "compute"),
-                                           ("Camera pan / tilt", "pointing"))):
-            ttk.Label(stats, text=label, style="Panel.TLabel").grid(row=row, column=0, sticky="w", pady=2)
+                                           ("Camera pan / tilt", "pointing"), ("Centroid (source px)", "centroid"))):
+            ttk.Label(stats, text=label, style="Panel.TLabel").grid(row=row, column=0, sticky="w", pady=1)
             ttk.Label(stats, textvariable=self.metrics[key], style="Panel.TLabel",
                       font=("Consolas", 10)).grid(row=row, column=1, sticky="e", padx=(8, 0))
         ttk.Label(right, text="Display FPS includes rendering. Processing rate measures detection + tracking only.",
@@ -195,8 +222,70 @@ class BeaconApp:
         self.preset_details.configure(text=f"{sc.motion} · {sc.atmosphere} · {sc.spot_px:g} px spot"
                                       + (" · Poisson noise" if sc.poisson else ""))
         self.message.set("")
+        self._source_labels()
+
+    def _source_labels(self):
+        if self.video_path is not None:
+            info = self.video_info
+            self.caption.configure(text=f"VIDEO / {info['width']} × {info['height']} px · native tracking")
+            self.source_details.configure(text=f"{self.video_path.name} · {info['fps']:.3f} FPS · {info['n_frames']} frames")
+            self.truth_notice.configure(text="Error unavailable: video has no ground truth. Pointing is disabled. Low SNR or compression can make a locked track unreliable.")
+            for key in ("current", "max", "pointing"):
+                self.metrics[key].set("Unavailable" if key != "pointing" else "Disabled (video)")
+            self.metrics["mean"].set("N/A")
+        else:
+            self.caption.configure(text="CAMERA VIEW / 640 × 480 px")
+            self.source_details.configure(text="30 FPS nominal · Classical detector · Forced dropout near 10 s")
+            self.truth_notice.configure(text="In-FOV tracking demo; acquisition here is not the full-screen search benchmark.")
+            if not self.decoder_ready:
+                self.message.set("MP4 decoder unavailable. Install the optional PyAV dependency or use the bundled app.")
+
+    def open_video(self, path=None):
+        if self.phase == "running":
+            return False
+        if path is None:
+            path = filedialog.askopenfilename(parent=self.root, title="Open beacon video",
+                                              filetypes=[("MP4 video", "*.mp4")])
+        if not path:
+            return False
+        try:
+            path = Path(path)
+            if path.suffix.lower() != ".mp4":
+                raise ValueError("Choose an .mp4 file.")
+            with VideoFrameSource(path, scale="native") as source:
+                info = dict(source.info)
+                info["path"] = path.name
+        except Exception as error:
+            self.message.set(f"Could not open video: {error}")
+            return False
+        self.video_path, self.video_info = path, info
+        self.reset()
+        self.status.set("Video ready — press Start. Every frame is processed in source-pixel coordinates.")
+        return True
+
+    def use_simulator(self):
+        if self.phase == "running":
+            return
+        self.video_path = self.video_info = None
+        self.reset()
+
+    def save_centroids(self):
+        if self.session is None or not self.session.is_video or not self.session.done:
+            return
+        path = filedialog.asksaveasfilename(parent=self.root, title="Save per-frame centroid log",
+                                           defaultextension=".csv", initialfile="video_centroids.csv",
+                                           filetypes=[("CSV log", "*.csv")])
+        if path:
+            try:
+                write_frame_log({"rows": self.session.rows}, Path(path))
+                self.status.set(f"Centroid CSV saved: {path}")
+            except OSError as error:
+                self.message.set(f"Could not save CSV: {error}")
 
     def _controls(self, editable):
+        self.open_button.configure(state="normal" if editable and self.decoder_ready else "disabled")
+        self.sim_button.configure(state="normal" if editable else "disabled")
+        editable = editable and self.video_path is None
         self.picker.configure(state="readonly" if editable else "disabled")
         for entry in self.entries:
             entry.configure(state="normal" if editable else "disabled")
@@ -208,9 +297,16 @@ class BeaconApp:
         if self.phase == "ready":
             sc = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
             try:
-                settings = Settings.parse(sc, {k: v.get() for k, v in self.variables.items()})
-                self.session = Session(settings)
-            except ValueError as error:
+                settings = (Settings(sc) if self.video_path else
+                            Settings.parse(sc, {k: v.get() for k, v in self.variables.items()}))
+                source = VideoFrameSource(self.video_path, scale="native") if self.video_path else None
+                try:
+                    self.session = Session(settings, source=source, profile=self.profile)
+                except Exception:
+                    if source is not None:
+                        source.close()
+                    raise
+            except Exception as error:
                 self.message.set(str(error))
                 return
             warnings = []
@@ -223,10 +319,12 @@ class BeaconApp:
         self.phase = "running"
         self.frame_times.clear()
         self.segment_start = time.perf_counter()
+        self.next_process_at = self.next_display_at = self.segment_start
         self.start_button.configure(state="disabled", text="Start")
         self.pause_button.configure(state="normal")
-        self.status.set("Running — Pause freezes simulation time; Reset discards this run and restores its seed.")
+        self.status.set("Running — Pause freezes source time; Reset restarts from frame zero.")
         self.timer = self.root.after(1, self._tick)
+        self.display_timer = self.root.after(1, self._display)
 
     def _tick(self):
         self.timer = None
@@ -234,19 +332,20 @@ class BeaconApp:
             return
         started = time.perf_counter()
         try:
-            snapshot = self.session.step()
-            self.draw(snapshot)
-            self.displayed_frames += 1
-            self.frame_times.append(time.perf_counter())
-            self.update_metrics(snapshot)
+            # Every source frame is processed. Display callbacks consume only the
+            # latest snapshot, so a late repaint never creates a frame backlog.
+            self.latest_snapshot = self.session.step()
             if self.session.done:
+                self._render_latest()
                 self.finish()
             else:
-                remaining_ms = int(1000 * (fs.DT - (time.perf_counter() - started)))
-                self.timer = self.root.after(max(1, remaining_ms), self._tick)
+                self.next_process_at = max(self.next_process_at + self.session.dt, started)
+                self.timer = self.root.after(self._delay(self.next_process_at), self._tick)
         except Exception as error:
+            self._cancel_timer()
             self._stop_clock()
             self.phase = "error"
+            self.session.close()
             self.pause_button.configure(state="disabled")
             self.error_message = str(error)
             self.status.set(f"Run failed: {error}. Reset to try again.")
@@ -254,31 +353,74 @@ class BeaconApp:
             if self.exit_on_complete:
                 self.root.after(100, self.close)
 
+    @staticmethod
+    def _delay(deadline):
+        return max(1, math.ceil(1000 * (deadline - time.perf_counter())))
+
+    def _display(self):
+        self.display_timer = None
+        if self.phase != "running":
+            return
+        self._render_latest()
+        self.next_display_at = max(self.next_display_at + fs.DT, time.perf_counter())
+        self.display_timer = self.root.after(self._delay(self.next_display_at), self._display)
+
+    def _render_latest(self):
+        if self.latest_snapshot is None or self.last_displayed_index == self.session.index:
+            return
+        self.draw(self.latest_snapshot)
+        self.last_displayed_index = self.session.index
+        self.displayed_frames += 1
+        self.frame_times.append(time.perf_counter())
+        self.update_metrics(self.latest_snapshot)
+
     def draw(self, snapshot):
+        started = time.perf_counter()
+        pixels = Image.fromarray(snapshot["image"])
+        # Track at native resolution; resize only the displayed copy and overlays.
+        width, height = pixels.size
+        ratio = min(fs.W / width, fs.H / height)
+        display_size = (round(width * ratio), round(height * ratio))
+        sx, sy = display_size[0] / width, display_size[1] / height
+        ox, oy = (fs.W - display_size[0]) / 2, (fs.H - display_size[1]) / 2
+        if display_size != pixels.size:
+            pixels = pixels.resize(display_size, Image.Resampling.BILINEAR)
+        if self.profile is not None:
+            self.profile.record("array_to_image", started)
+        started = time.perf_counter()
         self.canvas.delete("placeholder")
-        self.image = ImageTk.PhotoImage(Image.fromarray(snapshot["image"]), master=self.root)
-        self.canvas.itemconfigure(self.image_item, image=self.image)
+        self.canvas.coords(self.image_item, ox, oy)
+        if self.image is None or (self.image.width(), self.image.height()) != pixels.size:
+            self.image = ImageTk.PhotoImage(pixels, master=self.root)
+            self.canvas.itemconfigure(self.image_item, image=self.image)
+        else:
+            self.image.paste(pixels)
         for item, point, radius in ((self.detection_item, snapshot["detection"], 12),
                                     (self.track_item, snapshot["position"], 7)):
             if point is not None:
                 x, y = point
+                x, y = ox + x * sx, oy + y * sy
                 self.canvas.coords(item, x - radius, y - radius, x + radius, y + radius)
                 self.canvas.itemconfigure(item, state="normal")
             else:
                 self.canvas.itemconfigure(item, state="hidden")
         if snapshot["truth"] is not None:
             x, y = snapshot["truth"]
+            x, y = ox + x * sx, oy + y * sy
             self.canvas.coords(self.truth_item, x - 4, y, x + 4, y, x, y, x, y - 4, x, y + 4)
             self.canvas.itemconfigure(self.truth_item, state="normal")
         else:
             self.canvas.itemconfigure(self.truth_item, state="hidden")
+        if self.profile is not None:
+            self.profile.record("tk_image_and_overlays", started)
 
     def update_metrics(self, snapshot):
+        started = time.perf_counter()
         session = self.session
         recent = self.frame_times
         fps = (len(recent) - 1) / (recent[-1] - recent[0]) if len(recent) > 1 else 0
         self.metrics["fps"].set(f"{fps:.1f} FPS")
-        self.metrics["time"].set(f"{session.index * fs.DT:.2f} s")
+        self.metrics["time"].set(f"{snapshot['time']:.2f} s")   # the frame shown, not the next
         self.metrics["acq"].set("Not acquired" if session.acquisition is None else f"{session.acquisition:.3f} s")
         self.metrics["current"].set("—" if snapshot["error"] is None else f"{snapshot['error']:.2f} px")
         self.metrics["mean"].set(f"{sum(session.errors) / len(session.errors):.2f} px" if session.errors else "—")
@@ -287,7 +429,17 @@ class BeaconApp:
         self.lock_label.configure(foreground=ACCENT if snapshot["lock"] == "locked" else WARNING)
         self.metrics["compute"].set(f"{session.index / session.compute_seconds:.1f} FPS")
         self.metrics["pointing"].set(f"{snapshot['pan']:+.2f} / {snapshot['tilt']:+.2f} deg")
+        self.metrics["snr"].set(f"{snapshot['snr']:.1f}" if snapshot["snr"] is not None else "—")
+        centroid = snapshot["detection"]
+        self.metrics["centroid"].set(f"{centroid[0]:.1f}, {centroid[1]:.1f}" if centroid else "Not detected")
+        if session.is_video:
+            for key in ("current", "max"):
+                self.metrics[key].set("Unavailable")
+            self.metrics["mean"].set("N/A")
+            self.metrics["pointing"].set("Disabled (video)")
         self.progress["value"] = session.index / session.total_frames * 100
+        if self.profile is not None:
+            self.profile.record("tk_metrics", started)
 
     def _stop_clock(self):
         if self.segment_start is not None:
@@ -298,26 +450,35 @@ class BeaconApp:
         if self.phase != "running":
             return
         self._cancel_timer()
+        self._render_latest()
         self._stop_clock()
         self.phase = "paused"
         self.start_button.configure(state="normal", text="Resume")
         self.pause_button.configure(state="disabled")
         self.metrics["fps"].set("Paused")
-        self.status.set(f"Paused at {self.session.index * fs.DT:.2f} s — Resume continues; Reset starts from frame zero.")
+        shown = self.latest_snapshot["time"] if self.latest_snapshot else 0.0
+        self.status.set(f"Paused at {shown:.2f} s. Resume continues; Reset starts from frame zero.")
 
     def reset(self):
         self._cancel_timer()
         self._stop_clock()
         self.phase = "ready"
+        if self.session is not None:
+            self.session.close()
         self.session = None
         self.paths = None
         self.error_message = None
         self.active_seconds = 0.0
         self.displayed_frames = 0
+        self.latest_snapshot = None
+        self.last_displayed_index = 0
+        if self.profile is not None:
+            self.profile = FrameProfile()
         self.frame_times.clear()
         self._controls(True)
         self.start_button.configure(state="normal", text="Start", command=self.start)
         self.pause_button.configure(state="disabled")
+        self.export_button.configure(state="disabled")
         self.canvas.itemconfigure(self.image_item, image="")
         self.image = None
         for item in (self.detection_item, self.track_item, self.truth_item):
@@ -329,17 +490,24 @@ class BeaconApp:
             metric.set("—")
         self.progress["value"] = 0
         self.message.set("")
+        self._source_labels()
         self.status.set("Reset — time, camera, filter and random seed cleared. Parameters retained; press Start.")
 
     def finish(self):
+        self._cancel_timer()
         self._stop_clock()
         self.phase = "complete"
+        self.session.close()
+        self.open_button.configure(state="normal" if self.decoder_ready else "disabled")
+        self.sim_button.configure(state="normal")
+        self.export_button.configure(state="normal" if self.session.is_video else "disabled")
         self.pause_button.configure(state="disabled")
         try:
             self.paths = export_session(self.session, self.outdir)
             self.error_message = None
             result = self.session.result()
-            self.status.set(f"Complete · {fs.verdict(result)[0]}/5 targets · Log saved: {self.paths[0]} · Reset for another run.")
+            score = "Error unavailable (no ground truth)" if self.session.is_video else f"{fs.verdict(result)[0]}/5 targets"
+            self.status.set(f"Complete · {score} · Log saved: {self.paths[0]} · Reset for another run.")
         except (OSError, ValueError) as error:
             self.error_message = f"Could not save the performance log: {error}"
             self.status.set(self.error_message)
@@ -360,6 +528,14 @@ class BeaconApp:
             "python": sys.version, "frozen": bool(getattr(sys, "frozen", False)),
             "log_paths": [str(path) for path in self.paths] if self.paths else [],
             "error": self.error_message,
+            "frames_processed": self.session.index if self.session else 0,
+            "processing_fps": (self.session.index / self.session.compute_seconds
+                               if self.session and self.session.compute_seconds else None),
+            "frames_not_displayed": ((self.session.index if self.session else 0)
+                                     - self.displayed_frames),
+            "profile": self.profile.summary() if self.profile is not None else None,
+            "source": "video" if self.video_path else "simulator",
+            "video_info": self.video_info,
         }
         self.diagnostics.parent.mkdir(parents=True, exist_ok=True)
         self.diagnostics.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -368,17 +544,24 @@ class BeaconApp:
         if self.timer is not None:
             self.root.after_cancel(self.timer)
             self.timer = None
+        if self.display_timer is not None:
+            self.root.after_cancel(self.display_timer)
+            self.display_timer = None
 
     def callback_error(self, exception_type, value, tb):
         self._cancel_timer()
         self._stop_clock()
         self.phase = "error"
+        if self.session is not None:
+            self.session.close()
         self.error_message = "".join(traceback.format_exception_only(exception_type, value)).strip()
         self.status.set(f"{self.error_message} — Reset to recover.")
         self._write_diagnostics()
 
     def close(self):
         self._cancel_timer()
+        if self.session is not None:
+            self.session.close()
         if self.ready_timer is not None:
             self.root.after_cancel(self.ready_timer)
             self.ready_timer = None
@@ -393,11 +576,13 @@ def main(argv=None):
     parser.add_argument("--no-autostart", action="store_true", help="Open ready to configure")
     parser.add_argument("--diagnostics", type=Path, help="Write GUI timing evidence separately from the performance log")
     parser.add_argument("--exit-on-complete", action="store_true", help="Close after one run (build smoke test)")
+    parser.add_argument("--profile", action="store_true", help="Include per-stage timing in diagnostics")
+    parser.add_argument("--video", type=Path, help="Open MP4 (also available through the file dialog)")
     args = parser.parse_args(argv)
     root = tk.Tk()
     app = BeaconApp(root, scenario_index=args.scenario, outdir=args.outdir,
                     autostart=not args.no_autostart, diagnostics=args.diagnostics,
-                    exit_on_complete=args.exit_on_complete)
+                    exit_on_complete=args.exit_on_complete, profile=args.profile, video=args.video)
     root.mainloop()
     return 1 if app.error_message else 0
 

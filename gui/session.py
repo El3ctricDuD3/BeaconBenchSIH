@@ -115,19 +115,23 @@ class Session:
     Simulation time is frame based, independent of GUI delays and pause duration.
     """
 
-    def __init__(self, settings, source=None):
+    def __init__(self, settings, source=None, profile=None):
+        self.profile = profile
         self.settings = settings
         self.scenario = settings.scenario
         self.source = source if source is not None else ConfiguredSource(settings)
+        self.is_video = not self.source.steerable and hasattr(self.source, "fps")
+        self.dt = 1.0 / float(getattr(self.source, "fps", fs.FPS_NOMINAL))
         self.detector = fs.Detector()
-        self.tracker = fs.Tracker()
+        self.tracker = fs.Tracker(dt=self.dt)
         self.controller = fs.Controller(max_slew=settings.slew)
         self.pan = self.tilt = 0.0
         self.index = self.locked_frames = 0
-        self.total_frames = int(self.scenario.duration_s * fs.FPS_NOMINAL)
+        self.total_frames = int(getattr(self.source, "n_frames", self.scenario.duration_s / self.dt))
         if self.total_frames < 1:
             raise ValueError("A run must contain at least one frame.")
         self.errors = []
+        self.rows = []
         self.acquisition = self.reacquisition = self.loss_started = None
         self.was_locked = False
         self.compute_seconds = 0.0
@@ -140,14 +144,19 @@ class Session:
     def step(self):
         if self.done:
             raise StopIteration("The run is complete.")
-        t = self.index * fs.DT
+        t = self.index * self.dt
+        started = time.perf_counter()
         img = self.source.frame(t, self.pan, self.tilt)
+        if self.profile is not None:
+            self.profile.record("video_decode" if self.is_video else "simulation", started)
         started = time.perf_counter()
         predicted = self.tracker.pos if self.tracker.locked else None
         detection = self.detector.detect(img, predict=predicted)
         z = (detection[0], detection[1]) if detection else None
         self.tracker.step(z, detection[2] if detection else 0.0)
         self.compute_seconds += time.perf_counter() - started
+        if self.profile is not None:
+            self.profile.record("detection_tracking", started)
         locked = self.tracker.locked
         if locked and self.acquisition is None:
             self.acquisition = t
@@ -166,10 +175,17 @@ class Session:
                 self.errors.append(error)
         self.last = {
             "image": img, "time": t, "truth": truth, "position": position,
-            "detection": z, "error": error,
+            "detection": z, "error": error, "snr": float(detection[2]) if detection else None,
             "lock": "locked" if locked else ("lost" if self.acquisition is not None else "searching"),
             "pan": self.pan, "tilt": self.tilt,
         }
+        if self.is_video:
+            self.rows.append({"frame": self.index, "time_s": t, "locked": locked,
+                              "snr": self.last["snr"],
+                              "centroid": tuple(float(v) for v in z) if z is not None else None,
+                              "track": tuple(float(v) for v in position) if locked else None,
+                              "truth": None, "error_px": None})
+        started = time.perf_counter()
         if locked and self.source.steerable:
             # Convert through the existing controller's pixel scale. This preserves
             # the angular slew cap and the tracker coordinate system for custom FOV.
@@ -180,8 +196,15 @@ class Session:
             tilt = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, self.tilt + dy))
             self.tracker.ego_shift((pan - self.pan) / scale, (tilt - self.tilt) / scale)
             self.pan, self.tilt = pan, tilt
+        if self.profile is not None:
+            self.profile.record("control", started)
         self.index += 1
         return self.last
+
+    def close(self):
+        close = getattr(self.source, "close", None)
+        if close is not None:
+            close()
 
     def result(self):
         if not self.done:
@@ -213,6 +236,12 @@ def export_session(session, outdir=None):
     Lane C currently hardcodes 4x3 in build_log(). Reuse its serializer/summary;
     do not silently label a custom-camera result as the published geometry.
     """
+    if session.is_video:
+        if not session.done:
+            raise ValueError("Only completed runs can be exported.")
+        destination = Path(outdir or default_outdir())
+        destination.mkdir(parents=True, exist_ok=True)
+        return (reporting.write_frame_log({"rows": session.rows}, destination / "video_centroids.csv"),)
     jp, sp = reporting.write_performance_log([session.result()], outdir or default_outdir())
     settings = session.settings
     if settings.fov_x != fs.FOV_X_DEG or settings.slew != fs.MAX_SLEW_DEG_S:

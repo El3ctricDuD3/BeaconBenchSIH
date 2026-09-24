@@ -1,0 +1,4 @@
+{
+  "launch_to_tk_ready_seconds": 2.1540912,
+  "method": "Process launch to first Tk idle callback, sampled every 25 ms; includes one-file extraction."
+}

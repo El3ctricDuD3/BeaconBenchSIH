@@ -1,0 +1,56 @@
+{
+  "phase": "complete",
+  "frames_displayed": 600,
+  "active_wall_seconds": 26.432645900000352,
+  "display_fps": 22.699203184952136,
+  "window_ready_seconds": 0.0334784000297077,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "frozen": false,
+  "log_paths": [
+    "before-1/performance_log.json",
+    "before-1/performance_summary.txt"
+  ],
+  "error": null,
+  "frames_processed": 600,
+  "processing_fps": 47.07794012406197,
+  "profile": {
+    "simulation": {
+      "calls": 600,
+      "total_ms": 5209.370000404306,
+      "mean_ms": 8.682283334007177,
+      "p95_ms": 10.232074969098903
+    },
+    "detection_tracking": {
+      "calls": 600,
+      "total_ms": 12747.544400102925,
+      "mean_ms": 21.245907333504874,
+      "p95_ms": 25.56623001873958
+    },
+    "control": {
+      "calls": 600,
+      "total_ms": 7.524199667386711,
+      "mean_ms": 0.012540332778977852,
+      "p95_ms": 0.01690495701041072
+    },
+    "array_to_image": {
+      "calls": 600,
+      "total_ms": 27.94390037888661,
+      "mean_ms": 0.04657316729814435,
+      "p95_ms": 0.059614988276734934
+    },
+    "tk_image_and_overlays": {
+      "calls": 600,
+      "total_ms": 4667.953199415933,
+      "mean_ms": 7.779921999026556,
+      "p95_ms": 9.663314995123072
+    },
+    "tk_metrics": {
+      "calls": 600,
+      "total_ms": 284.80469953501597,
+      "mean_ms": 0.47467449922502664,
+      "p95_ms": 0.6347150017973033
+    }
+  },
+  "context": "concurrent-full-verification",
+  "variant": "before"
+}
