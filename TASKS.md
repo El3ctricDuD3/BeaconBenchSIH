@@ -93,7 +93,7 @@ were crashes introduced by TASK-A7, which is why A8 is first.
 | [TASK-A14](tasks/TASK-A14.md) | the annexure's default scenario inside the application: 2000 x 2000 screen, camera at centre, random initial target, search then handover in `run()` | A10 | QUEUED |
 | [TASK-A12](tasks/TASK-A12.md) | low light, jitter 20, impulse noise: median prefilter, matched filter, jitter in the measurement noise, each tested alone first | A9 | QUEUED |
 | [TASK-A13](tasks/TASK-A13.md) | a coded beacon the terminal verifies before handover: authentication of the pointing target, never called encryption | research | **BLOCKED on research** |
-| [TASK-A15](tasks/TASK-A15.md) | the learned scorer inside the shipped loop as an opt-in through `make_detector`, A/B rerun on the final tracker | A12 | QUEUED |
+| [TASK-A15](tasks/TASK-A15.md) | the learned scorer inside the shipped loop as an opt-in through `make_detector`, A/B rerun on the final tracker | A12 | **opt-in DONE** #46 `8a49647` (`run.detector: learned`; A/B rerun identical, classical 9, learned 10 of 12); the rerun on the final tracker waits for A12 |
 
 Acquisition across the three lane A stages: **29.8% -> 49.4% -> 89.2%** within ISRO's 2
 second target, median **3.750 s -> 2.033 s -> 0.167 s**. It is not 100%; roughly one spawn in

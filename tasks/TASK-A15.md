@@ -1,5 +1,14 @@
 # TASK-A15: the learned scorer inside the shipped loop, as an opt-in
 
+> **Status 2026-09-25 00:00: item 1 and item 3's field DONE, #46 (`8a49647`).** The scenario field
+> is `run.detector` (`classical`, the default, or `learned`), optional in format version 2, and
+> `make_detector` refuses any other name. The A/B rerun on this branch was identical to
+> `baseline/ai_scorer_results.json` in every deterministic field of all 12 scenarios (classical
+> 9 of 12, learned 10 of 12), so the default stays classical. Also fixed: `AIDetector` bounded
+> its windows by the 640 x 480 constants and returned `None` on a 2000 x 2000 frame. The scorer
+> trains once per process, 21.7 s. **Open:** item 2, the A/B on the round's final tracker, after
+> A12; the GUI selector, which lane A is building now (checklist row A10).
+
 Lane A. Round 3, task 8 of 8. About one day.
 
 ## The gap

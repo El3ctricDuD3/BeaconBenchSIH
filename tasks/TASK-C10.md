@@ -1,10 +1,10 @@
 # TASK-C10: the claims the audit disproved, then the submission deck and text
 
 **The 30 September schedule, 2026-09-24: read `SUBMISSION-CHECKLIST.md` first.** Your items are
-K1 to K6, with times: today K1 (part 3's A9 and decision 8 numbers into the report, manual and
-portal text) and K2 (step 4b screenshots); Fri K3; **Sat 26 the freeze, merged by 18:00**
-(K4), whose `number | file:line` table the demo video also quotes; Sun the cold skim read
-(K5); Mon standby (K6). Nilay submits Mon 28, not the 30th.
+K1 to K6, with times. **Changed Thu 23:20 by Nilay: the boundary is Mon 28 15:00.** Sat 26 18:00
+is now a freeze rehearsal (the whole pass, `check_freeze.py` PASS); the final freeze (K4) is
+merged by **Mon 15:00**, carrying every lane A merge up to Mon 10:00. Its `number | file:line`
+table is what the demo video quotes. Sun the cold skim read (K5). Nilay submits Mon 28 20:00.
 
 Lane C. **Part 1 and part 2 start now.** Part 3 waits for lane A to re-baseline. Open one
 pull request per part.
@@ -460,6 +460,31 @@ conservative, not false; leave them.
 2000 x 2000 videos the first locked frames err by up to 39.45 px, because the filter starts
 at rest; after a 0.9 s dropout the worst error is 101.94 to 862.33 px across the 5 held-out
 videos; and on 1 of the 5 the track stays locked on 11 of 27 frames with no beacon.
+
+### TASK-A15, merged #46 `8a49647` (2026-09-25): the learned scorer is in the loop, as an option
+
+Source: #46's description (the A/B rerun on that branch was identical to
+`baseline/ai_scorer_results.json` in every deterministic field) and `core/fsoc_spike.py`'s
+`make_detector`. **No number moves**; three sentences change. Use these, or tighter wording with
+the same facts:
+
+- **Slide 4 row**, replacing "AI in the shipped loop | A/B only: 10 of 12 | A15: learned scorer,
+  opt-in | planned": **"AI in the shipped loop | learned scorer, opt-in: 10 of 12 vs 9 | A15:
+  scenario field run.detector | done"**. If lane A's selector in the app window merges before
+  your final freeze (checklist row A10), "scenario field" can become "scenario file or app window".
+- **Abstract**, replacing "The learned spot scorer is not yet in the shipped loop; in an A/B
+  against the classical detector it meets 10 of 12 against 9, the extra one at 4.5% loss against
+  a 5% limit.": **"The learned spot scorer runs inside the tracking loop as an option, chosen by
+  the scenario field run.detector; the classical detector stays the default. On the same twelve
+  scenarios it meets 10 of 12 against the classical 9, the extra one at 4.5% loss against a 5%
+  limit."**
+- **Description**, replacing "Putting the scorer into the shipped loop as an option is planned
+  (A15).": **"Since A15 the scorer runs inside the shipped loop as an option (run.detector:
+  learned in a scenario file); the classical detector stays the default because the scorer wins
+  on one scenario and abstains on the worst case."**
+- **Report and manual:** the report's AI section says the same, and the manual's scenario-file
+  parameter table gains `run.detector` (`classical` or `learned`, optional, default classical).
+  The one-off training when a learned scenario starts takes about 22 s on the i7-1360P.
 
 ## You own
 
