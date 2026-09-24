@@ -73,6 +73,7 @@ python acquisition_cdf.py     # 500 random spawns on the full screen. This one i
 python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 seeds each
 python random_motion.py       # random target motion in clear air, 20 seeds
 python random_motion_hypotheses.py  # why it fails: four hypotheses on the tuning seeds
+python fullscreen_video.py    # makes its own .mp4s at 640x480, 1080p, 2000x2000 and measures speed, dropout, acquisition
 ```
 
 Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,

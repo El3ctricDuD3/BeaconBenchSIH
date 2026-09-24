@@ -494,11 +494,36 @@ class ArrayFrameSource(FrameSource):
 # ----------------------------------------------------------------------------
 # Detection: background estimate, adaptive threshold, windowed centre of gravity.
 # ----------------------------------------------------------------------------
+def _box3(f, y0, y1, x0, x1):
+    """The 3x3 box mean over rows y0:y1 and columns x0:x1 of `f`.
+
+    Neighbours wrap at the frame edge exactly as np.roll does, and the nine are added in the
+    same order the full-frame version used, so any region is bit-identical to the same
+    region of the whole frame smoothed at once (test_detector_region_smoothing_is_exact).
+    """
+    fh, fw = f.shape
+    sub = f[np.ix_(np.arange(y0 - 1, y1 + 1) % fh, np.arange(x0 - 1, x1 + 1) % fw)]
+    h, w = y1 - y0, x1 - x0
+    acc = np.zeros((h, w), dtype=f.dtype)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            acc += sub[1 - dy:1 - dy + h, 1 - dx:1 - dx + w]
+    return acc / 9.0
+
+
 class Detector:
     """Median-MAD threshold, 3x3 box smoothing to suppress impulse noise, then a
     windowed centre of gravity. When the tracker is locked the search is confined
     to a region of interest around the prediction, which is what stops a
     salt-and-pepper spike at the frame edge from capturing the track."""
+
+    # TASK-A10, speed at full screen; the numbers are in its pull request. Each was
+    # a separate pre-registered hypothesis and can be switched off alone for measurement
+    # (core/fullscreen_video.py). A third, a cold search on 4 x 4 block means, was measured
+    # and not kept: in alternating paired runs it bought 1% against up to 8.6% run-to-run
+    # spread, and it changed which noise peak an unlocked search finds.
+    ROI_SMOOTHING = True   # S2: once locked, smooth only near the prediction. Exact.
+    STATS_STEP = 4         # S1: frames above 640x480, median and MAD from every 4th pixel
 
     def __init__(self, k=6.0, win=9, flat_top=False):
         self.k = k
@@ -521,15 +546,14 @@ class Detector:
         # annexure says it "covers a complete screen". Clamping a 1920x1080 frame to W
         # and H would have searched its top-left corner and nothing else.
         fh, fw = f.shape[:2]
-        med = float(np.median(f))
-        mad = float(np.median(np.abs(f - med))) + 1e-6
+        # A frame larger than the 640x480 sensor is a supplied full-screen video (TASK-A10).
+        # Only there does the decimated estimate below apply, so every simulated result, all
+        # of them at 640x480, is untouched by construction.
+        big = fh * fw > W * H
+        s = f[::self.STATS_STEP, ::self.STATS_STEP] if (big and self.STATS_STEP > 1) else f
+        med = float(np.median(s))
+        mad = float(np.median(np.abs(s - med))) + 1e-6
         sigma = 1.4826 * mad
-
-        acc = np.zeros_like(f)
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                acc += np.roll(np.roll(f, dy, axis=0), dx, axis=1)
-        sm = acc / 9.0
         # box smoothing divides the noise standard deviation by 3
         thr = med + self.k * (sigma / 3.0)
 
@@ -540,10 +564,21 @@ class Detector:
             ry0, ry1 = int(max(0, py - roi)), int(min(fh, py + roi + 1))
             if rx1 - rx0 < 3 or ry1 - ry0 < 3:
                 return None
+            if self.ROI_SMOOTHING:
+                # Smooth only what the search and the centroid window below can reach. Same
+                # neighbours and order as the full-frame version, so bit-identical there.
+                m = 7 * self.win + 3
+                sm = np.zeros_like(f)
+                y0_, y1_ = max(0, ry0 - m), min(fh, ry1 + m)
+                x0_, x1_ = max(0, rx0 - m), min(fw, rx1 + m)
+                sm[y0_:y1_, x0_:x1_] = _box3(f, y0_, y1_, x0_, x1_)
+            else:
+                sm = _box3(f, 0, fh, 0, fw)
             sub = sm[ry0:ry1, rx0:rx1]
             jy, jx = np.unravel_index(int(np.argmax(sub)), sub.shape)
             iy, ix = jy + ry0, jx + rx0
         else:
+            sm = _box3(f, 0, fh, 0, fw)
             iy, ix = np.unravel_index(int(np.argmax(sm)), sm.shape)
 
         if sm[iy, ix] < thr:

@@ -341,6 +341,8 @@ SMOKE = {
     "random_motion_hypotheses.py": [("core", ["random_motion_hypotheses.py", "--quick"],
                                     "reflect", None)],
     "video_roundtrip.py": [("core", ["video_roundtrip.py", "--quick"], ".mp4 H.264", "av")],
+    "fullscreen_video.py": [("core", ["fullscreen_video.py", "--quick"], "first 10 locked frames",
+                             "av")],
     "shape_motion_results.py": [("core", ["shape_motion_results.py", "--quick"],
                                  "The Gaussian remains ours", None)],
     "make_evidence.py": [("core", ["make_evidence.py", "--quick"], "quick run", None)],

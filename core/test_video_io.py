@@ -95,6 +95,38 @@ def test_detector_searches_a_frame_larger_than_the_sensor():
     assert d2 is not None and math.hypot(d2[0] - cx, d2[1] - cy) < 0.5, d2
 
 
+def test_detector_region_smoothing_is_exact():
+    """TASK-A10: smoothing only a region must equal smoothing the frame, bit for bit.
+
+    The locked search now smooths near the prediction instead of the whole frame. That is
+    an optimisation, not a change of method, only if every value it reads is identical,
+    including at the frame edges, where the old np.roll version wrapped around.
+    """
+    rng = np.random.default_rng(3)
+    for h, w in ((480, 640), (37, 53)):
+        f = rng.normal(40.0, 9.0, (h, w)).astype(np.float32)
+        acc = np.zeros_like(f)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                acc += np.roll(np.roll(f, dy, axis=0), dx, axis=1)
+        full = acc / 9.0
+        assert np.array_equal(fs._box3(f, 0, h, 0, w), full)
+        for y0, y1, x0, x1 in ((0, 5, 0, 7), (h - 4, h, w - 6, w), (3, h - 2, 10, 20)):
+            assert np.array_equal(fs._box3(f, y0, y1, x0, x1), full[y0:y1, x0:x1]), (y0, x0)
+
+    # and the detector's answer, locked, with the region path on and off
+    img = rng.normal(30.0, 6.0, (480, 640)).astype(np.float32)
+    img[200:230, 300:330] += 150.0 * np.exp(-((np.mgrid[200:230, 300:330][1] - 314.3) ** 2
+                                              + (np.mgrid[200:230, 300:330][0] - 215.6) ** 2)
+                                             / (2 * 2.5 ** 2))
+    for flat_top in (False, True):
+        det = fs.Detector(flat_top=flat_top)
+        on = det.detect(img, predict=(310.0, 212.0))
+        det.ROI_SMOOTHING = False
+        off = det.detect(img, predict=(310.0, 212.0))
+        assert on == off, (flat_top, on, off)
+
+
 def test_probe_reads_rate_and_geometry_from_the_file():
     sc = fs.Scenario("probe check", motion="circular", noise_sigma=6.0)
     frames, _ = _render(sc, n=50)
