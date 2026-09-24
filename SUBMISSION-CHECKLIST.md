@@ -88,6 +88,8 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 | N3 | Nilay, 2 min | Team ID to Krishna | **done Thu 23:00: Team ID 163605** (slide 1; `check_freeze.py` needs it as a not-a-measurement row) |
 | A3 | lane A + Nilay's merge | A10 speed PR merged on `RESULT: PASS`; its number into TASK-C10 part 3; message Krishna with the hash | **done Thu 12:10** (`12fa0ba`): Krishna can take K3's A10 item today |
 | K3 | Krishna | slide 1 Team ID; slide 2's arrow to like-for-like **42.5% -> 89.2%**; best screenshot on slide 3; the A10 number into slide 4, abstract, description and report | **done Thu** (#42 merged 22:30) **except the Team ID**, which waits on N3; the manual's section 5 also merged (#43) |
+| A8 | lane A (cloud agent, from Thu 23:30) | **a blind screener-style review** of deck draft 3 and the portal text against SIH's 9 idea-stage criteria, then a ranked fix list, on branch `review/screening-2026-09-25` | fix list to Krishna by Fri 12:00 |
+| A9 | lane A (cloud agent, from Thu 23:30) | **TASK-A15**: the learned scorer selectable in the loop through a scenario field, classical stays the default, no published number moves. The statement's expected solution says "AI-assisted", and slide 4 now says "A/B only" | PR merged by Fri 22:00, or dropped and the deck stays as is |
 | A4 | lane A | rebuild the executable from main after A3; dry-run every shot on it | **done Thu 12:08**: `_main/packaging/dist/BeaconBench.exe`, dry run clean |
 | N4 | Nilay, 45 min, 18:00 to 19:00 | **recording session.** Nilay operates the application himself from the shot list and presses Record (Xbox Game Bar, window capture, so no desktop or tool leaks in). Lane A checks each take's frames on the file before the next | every shot has one clean take |
 
@@ -95,7 +97,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 
 | # | who | what | done when |
 |---|---|---|---|
-| K4 | Krishna | **the freeze pass** (TASK-C10 part 2), with the freeze table and `check_freeze.py` already on main (#44, Thu): every number traced at the freeze commit into the freeze table; PDF exported; 6 slides; headings unchanged; at most 150 words a slide; under 10 MB; character counts measured; text blocks ASCII only | PR merged by 18:00; PDF, 3 blocks and freeze table handed to Nilay |
+| K4 | Krishna | **the freeze pass** (TASK-C10 part 2), with the freeze table and `check_freeze.py` already on main (#44, Thu). First apply A8's fixes and, if A9 merged, its slide 4 row and abstract sentence (lane A sends the exact text); add Team ID 163605 as a not-a-measurement row: every number traced at the freeze commit into the freeze table; PDF exported; 6 slides; headings unchanged; at most 150 words a slide; under 10 MB; character counts measured; text blocks ASCII only | PR merged by 18:00; PDF, 3 blocks and freeze table handed to Nilay |
 | A5 | lane A | silent cut of the video: real footage, sticker captions, no voice yet; every number checked by key against K4's freeze table; the narration script sized against the Sarvam voice's slowest measured rate | cut and script ready by 20:00 |
 | N5 | Nilay, 20 min | merge K4; approve the silent cut's look and timing, and the narration script | by 21:00 |
 
