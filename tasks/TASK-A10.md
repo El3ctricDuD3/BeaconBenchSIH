@@ -15,6 +15,26 @@ gives as 2000 x 2000 pixels.
 The detector's raw centroid is fine: within 10 px on 99.3 to 99.7% of frames on the audit's
 five continuous full-screen videos. The losses are in speed and in the tracker.
 
+**The zero-velocity restart shows on the simulator's own baseline too, found 2026-09-24.**
+Nilay saw the error jump near 11 s while watching `baseline clear circular` in the GUI. The
+per-frame log (`reporting/performance_log.py --only baseline`) shows the scripted dropout
+(9.55 to 10.45 s) working as designed: 5 frames of coasting, lock dropped at 9.733 s, lock back
+at 10.533 s, 0.80 s re-acquisition. After more than 20 misses the track is discarded and
+`Tracker.start()` restarts it with velocity and acceleration at zero, so on the circle it lags,
+then overshoots: 2.70 px at 10.600 s, 0.23, back up to 0.84 at 10.967 s, settled by about 11.3 s.
+That one transient is the scenario's published maximum, 2.70 px. A throwaway probe on main
+(nothing edited; velocity set from the two detections on the second hit after `start()`):
+
+| baseline clear circular | mean | max | p95 | loss | re-acquisition |
+|---|---:|---:|---:|---:|---:|
+| as shipped | 0.116 px | 2.702 px | 0.516 px | 4.33% | 0.80 s |
+| probe, velocity from 2 detections | 0.056 px | 0.274 px | 0.121 px | 4.33% | 0.80 s |
+
+That is a probe on one scenario and one seed, not item 5's result. Item 5 still states its
+hypothesis and acceptance test first, then runs the whole grid and every study the report's
+provenance table names, and re-baselines with a before-and-after table: the restart runs on
+every scenario that loses lock, so `max` and `p95` should move on most of the twelve.
+
 ## Definition of done
 
 1. **Reproduce and commit** the three findings on videos we generate: 640 x 480, 1920 x 1080
