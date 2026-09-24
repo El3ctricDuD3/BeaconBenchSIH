@@ -27,7 +27,7 @@ well it does it, see [the technical report](technical-report.md).
 | | |
 |---|---|
 | Python | 3.9 or later. Verified on 3.13 in CI and 3.14.6 locally |
-| Packages | NumPy and Pillow for everything except reading a video. A supplied `.mp4` also needs PyAV (`av`). The graphical interface needs `tkinter`, which ships with Python |
+| Packages | NumPy and Pillow for everything except reading a video. A supplied `.mp4` also needs PyAV (`av`). The graphical interface needs `tkinter`, which ships with Python, and PyAV too if it opens a video |
 | Disk | under 50 MB including the virtual environment; PyAV adds about 70 MB |
 | Network | none, at runtime |
 | GPU | none |
@@ -93,8 +93,8 @@ ships its own build of ffmpeg, so nothing else has to be installed on the machin
 python -m pip install av
 ```
 
-Two things need it: *Tracking a supplied video* in section 3, and `core/video_roundtrip.py`.
-Everything else runs without it.
+Three things need it: *Tracking a supplied video* in section 3, opening a video in the window
+(section 5.4), and `core/video_roundtrip.py`. Everything else runs without it.
 
 **5. Confirm it works.**
 
@@ -130,8 +130,9 @@ That run's performance log differs from the headless log for the same scenario *
 throughput fields**. Acquisition time, mean tracking error, target loss and re-acquisition
 time are identical, which is the evidence for section 5's claim that the window runs the same
 tracker rather than a second copy of it. The check exercised the launch commands and the
-options in 5.5; it did not press the buttons, so the control descriptions in 5.1 are read
-from the merged `gui/` source rather than from a session with a human at the keyboard.
+options then listed in section 5.6; it did not press the buttons, so the control descriptions
+in 5.1 are read from the merged `gui/` source rather than from a session with a human at the
+keyboard.
 
 One result from that run is worth more than the installation check itself. The clean
 environment resolved **NumPy 2.5.3**, while `baseline/` was produced on **2.5.2**, and the
@@ -147,6 +148,14 @@ published figures to every printed decimal, and the video command in section 3 t
 frames of the crf 18 file it wrote, producing the CSV with no truth or error columns and nothing
 else. Lane A ran the same command on a 25 fps file and got timestamps 0.04 s apart. Without the
 decoder, the command stops with the message section 7 quotes and writes nothing.
+
+**Section 5's video mode was checked on 2026-09-24**, against the merged TASK-B5 source on the
+same host, Python 3.14.6 with PyAV 18.1.0, not in a fresh environment. `gui/main.py` with
+`--video`, `--exit-on-complete`, `--outdir` and `--diagnostics` tracked a 640 x 480 file of 600
+frames made by `gui/make_test_video.py`, wrote `video_centroids.csv` with 600 rows and no truth
+or error columns, and exited 0. A 1280 x 720 file logged centroids beyond x = 640. A missing
+file and a `.txt` file each left the simulator selected, wrote nothing and exited 1, and
+`--scenario 11` was refused. Again no button was pressed, so 5.1 is read from the source.
 
 ---
 
@@ -236,7 +245,8 @@ same reason no pass-or-fail summary is written. Section 6.5 describes the column
 
 The pointing loop stays open, because a recording cannot be steered. If the file is not
 640 x 480, positions are in the file's own pixels and the printed header says so. Without the
-decoder the command stops with one sentence saying how to install it, and writes nothing.
+decoder the command stops with one sentence saying how to install it, and writes nothing. The
+window tracks a video the same way from **Open MP4…**, section 5.4.
 
 ### The other experiments
 
@@ -285,7 +295,7 @@ python gui/main.py
 ```
 
 Opens the desktop window and starts the baseline scenario. Section 5 describes the controls,
-the readouts and what the window does not do.
+the readouts, tracking a supplied video in the window, and what the window does not do.
 
 ### The acceptance gate
 
@@ -506,14 +516,15 @@ regenerate it.
 | `docs/page_count.py` | `--min N`, `--max N` | Acceptable page range. Default 10 and 15 |
 | | `--no-pdf` | Count pages without writing the PDF |
 | `docs/check_provenance.py` | `--self-test` | Run the checker's own regression tests |
-| `gui/main.py` | five options | Listed in [section 5.5](#55-command-line-options) beside the window they change |
+| `gui/main.py` | seven options | Listed in [section 5.6](#56-command-line-options) beside the window they change |
 
 ---
 
 ## 5. The graphical interface
 
 The desktop window is the Functional Verification deliverable. It runs the same tracker the
-command line runs, one frame at a time, and shows what it is doing while it does it.
+command line runs, one frame at a time, and shows what it is doing while it does it. It tracks
+one of two sources: the simulator, which it starts on, or a supplied `.mp4` (section 5.4).
 
 ```bash
 python gui/main.py
@@ -522,29 +533,44 @@ python gui/main.py --no-autostart
 
 The first starts the baseline scenario immediately; the second opens on the configuration
 controls with nothing running, which is what you want before changing parameters. It needs
-`tkinter`, which ships with Python, and no other UI package. Nothing reaches the network. A
-one-file Windows executable is built from the same source; see `packaging/README.md`.
+`tkinter`, which ships with Python, and no other UI package; opening a video also needs PyAV,
+which the executable bundles. Nothing reaches the network. A one-file Windows executable is
+built from the same source; see `packaging/README.md`.
 
 ### 5.1 The controls
 
-There are three buttons and a scenario list.
+Three source buttons run along the top of the window; the scenario list, the parameter fields
+and Start, Pause and Reset sit on the right.
 
 | Control | What it does |
 |---|---|
+| **Open MP4…** | Opens a file dialog for an `.mp4` and switches the window to video mode, section 5.4. A file that will not open, or is not an `.mp4`, leaves the window as it was and says why in one line. Disabled during a run, and when the PyAV decoder is missing, in which case the window says so and the simulator still works |
+| **Use simulator** | Leaves video mode and restores the scenario controls |
+| **Save centroid CSV…** | After a video run completes, saves its per-frame centroid log wherever you choose, `video_centroids.csv` by default. Disabled otherwise |
 | Scenario list | Any of the 12 classical scenarios. Choosing one restores that preset's parameter values |
-| **Start** | Runs 600 frames, 20 s of simulation at the nominal 30 FPS. Every frame is processed and displayed; none are skipped. While paused this same button reads **Resume** and continues the run |
-| **Pause** | Freezes the frame counter, the random generators, the camera and the filter |
-| **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed. Your parameter edits are kept; choose the preset again to restore its defaults |
+| **Start** | Runs the source from its first frame: 600 frames, 20 s of simulation at the nominal 30 FPS, or every frame of a video at the file's own frame rate. While paused this same button reads **Resume** and continues the run; after a log that could not be saved it reads **Retry save** |
+| **Pause** | Freezes the frame counter, the random generators, the camera and the filter, and on a video the source time |
+| **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed, or from a video's first frame. Your parameter edits are kept; choose the preset again to restore its defaults |
 
-Configuration is locked while a run is active or paused. A complete run writes both
-performance-log files and Reset re-enables the controls for another. Closing or resetting an
-incomplete run writes nothing, so a partial run cannot be mistaken for a finished one. Every
-run contains a forced dropout near 10 s, which is where the re-acquisition figure comes from.
+**Every frame is processed; not every frame is displayed.** Processing follows the source's
+clock, 30 frames a second for a scenario and the file's own rate for a video. The display has a
+schedule of its own, 30 repaints a second, and draws the latest processed frame, so on
+a slow or busy machine it can skip one. Nothing else is skipped: simulation time, the
+controller, the errors and the saved results are the same either way, and the last frame is
+always drawn.
+
+Configuration is locked while a run is active or paused. A complete scenario run writes both
+performance-log files, a complete video run writes `video_centroids.csv`, and Reset re-enables
+the controls for another. Closing or resetting an incomplete run writes nothing, so a partial
+run cannot be mistaken for a finished one. Every scenario run contains a forced dropout near
+10 s, which is where the re-acquisition figure comes from.
 
 ### 5.2 The parameter fields
 
 These are the quantities of section 4, exposed with validation. Every field rejects blanks,
-non-numbers, NaN, infinity and out-of-range values before a run starts.
+non-numbers, NaN, infinity and out-of-range values before a run starts. In video mode every
+field and the scenario list are disabled: a recording's noise, motion and camera are whatever
+the file holds.
 
 | Field | Range | Where the range comes from |
 |---|---|---|
@@ -572,43 +598,80 @@ displays a notice in both cases rather than leaving you to know it.
 
 The amber square is the detector's measurement, the mint ring is the filter's estimate and the
 blue cross is the simulated ground truth. They disagree in noisy scenes, which is the point of
-showing all three; a frame with no detection simply has no amber square. All three are
-captured before ego-motion compensation, so they belong to the frame you are looking at.
+showing all three; a frame with no detection simply has no amber square, and a video, which
+has no ground truth, has no blue cross. All three are captured before ego-motion compensation,
+so they belong to the frame you are looking at.
 
-Three tiles show display FPS, simulation time and mean error over locked frames. A panel
-beside the controls shows acquisition time, current error, maximum error, processing rate and
-camera pan/tilt, and the caption above the image reads searching, locked or lost. Error
-statistics count locked frames only, exactly as the headless runner does, and "locked" is the
-filter's own state including its short coasting period rather than a judgement made against
-ground truth.
+The caption above the image names the source, `CAMERA VIEW / 640 × 480 px` or `VIDEO /` with
+the file's own size, and reads searching, locked or lost. Four tiles show display FPS, source
+time, mean error over locked frames and the detection's SNR. A panel beside the controls shows
+acquisition time, current error, maximum error, processing rate, camera pan/tilt and the
+centroid in source pixels. Under the tiles, one line describes the source and a second states
+its main limit; the line at the foot of the window says what the run is doing and, when it
+finishes, where its output went. Error statistics count locked frames only, exactly as the
+headless runner does, and "locked" is the filter's own state including its short coasting
+period rather than a judgement made against ground truth.
 
 **Display FPS and processing rate are different measurements and neither substitutes for the
 other.** Processing rate is detection plus tracking only, the same definition as the headless
 log and the figure ISRO's 20 FPS target is scored against. Display FPS is wall-clock across
-the whole run including rendering and pacing, with pause time excluded. Lane B measured
-display FPS between 12.90 and 21.17 on its reference machine depending on load and on whether
-the window was in the foreground — the low end is below 20 — while the scored processing
-figure on that machine was 24.7 to 34.5 FPS. A quiet machine does better: the clean-environment
-run used to check this section measured 28.13 display FPS over 600 frames. Expect your own
-number to differ, and read it as a property of the machine rather than of the tracker.
+the whole run including rendering and pacing, with pause time excluded. Since TASK-B5 the
+display repaints on a schedule of 30 a second, and a run that keeps up reads a little over 30
+because the clock stops at the last frame: a 600-frame scenario spans 599 frame intervals, so
+it reads at most 30.05. Lane B measured 26.48 to 30.01
+display FPS on its machine (12.90 to 21.17 before B5), and lane A 29.96 to 30.02 on another,
+where processing ran at 74.58 to 78.07 FPS (`gui/B5-EVIDENCE.md`). On the laptop this section
+was last checked on, an Intel Core Ultra 7 155H on 2026-09-24, the baseline scenario displayed
+30.03 FPS and processed 120.35; a 640 x 480 video displayed 27.34 FPS, drawing 555 of its 600
+frames, and processed all 600 at 128.71. Expect your own numbers to differ, and read them as a
+property of the machine rather than of the tracker.
 
-### 5.4 What the window does not do
+### 5.4 A supplied video
 
-It runs the in-field-of-view, single-target classical tracking simulation. It is not the
-full-screen acquisition experiment, the learned scorer or the external video path, and it does
-not present its own in-field acquisition latency as a full-screen acquisition result. The
-compound worst case stays selectable and stays a failure, at the published 449.33 px mean
-error and 90.2% controller saturation. Opening a video in the window is not available yet, and
-the window does not open scenario files; section 3 has the commands for both.
+**Open MP4…** reads the file's resolution, frame rate and frame count, and **Start** tracks
+every frame at the file's own rate. Tracking runs in the file's own pixels, whatever its size;
+only the preview and its overlays are scaled to fit the 640 x 480 view, keeping the aspect
+ratio. A 1280 x 720 file, for example, logs centroids beyond x = 640.
 
-### 5.5 Command-line options
+A recording carries no ground truth and cannot be steered, so video mode changes what the
+window claims:
+
+- the scenario list and every parameter field are disabled;
+- the camera is never steered: pan/tilt reads **Disabled (video)** and the loop is open, as on
+  the command line (section 3);
+- current and maximum error read **Unavailable** and mean error **N/A**, no truth marker is
+  drawn, and no pass-or-fail verdict is given;
+- detection SNR, the centroid in source pixels and the lock state stay on screen. Read them
+  together: compression can hold a confident lock on a wrong position, and SNR is the field
+  that falls when it does. SNR on its own is not an accuracy score.
+
+When the last frame is processed the window writes `video_centroids.csv` to the output folder
+of section 5.6 and prints its path; **Save centroid CSV…** writes another copy wherever you
+choose. It is the per-frame log the command line writes for a video, described in section 6.5:
+frame, time, lock state, SNR, measured centroid and tracked position, one row per frame, with
+no truth or error columns. A blank centroid means no detection in that frame, and a blank track
+means the filter was not locked.
+
+### 5.5 What the window does not do
+
+It runs the in-field-of-view, single-target classical tracking simulation, or tracks a supplied
+video. It is not the full-screen acquisition experiment or the learned scorer, and it does not
+present its own in-field acquisition latency as a full-screen acquisition result. The compound
+worst case stays selectable and stays a failure, at the published 449.33 px mean error and
+90.2% controller saturation. It does not open scenario files, so square targets and the
+optional spiral and sinusoidal motions are not in its list either; section 3 has the commands
+for them.
+
+### 5.6 Command-line options
 
 | Option | Meaning |
 |---|---|
 | `--scenario N` | Start on scenario 0 to 10 instead of the baseline. The twelfth, linear platform motion, is in the window's list but not accepted here yet: the option still allows 0 to 10 (`gui/main.py`) |
+| `--video PATH` | Open that `.mp4` at start, as **Open MP4…** does, and run it unless `--no-autostart` is given. A file that will not open leaves the simulator selected and nothing running, with the reason in the window; with `--exit-on-complete` the program then exits with status 1 |
 | `--no-autostart` | Open on the configuration controls without running |
-| `--outdir PATH` | Write the performance log somewhere other than `reporting/out/` |
+| `--outdir PATH` | Write the performance log, or a video's `video_centroids.csv`, somewhere other than `reporting/out/` |
 | `--diagnostics PATH` | Write GUI timing evidence, separately from the performance log |
+| `--profile` | Add per-stage timings to the diagnostics |
 | `--exit-on-complete` | Close after one run, for build smoke tests |
 
 The executable defaults its output to `%LOCALAPPDATA%/BeaconBench/reporting/out`, because a
@@ -744,7 +807,7 @@ external source and writes its own CSV, with no summary.
 Every run of `python reporting/performance_log.py` also writes one CSV per scenario,
 `frames_<scenario>.csv`, beside the two files above: one row per frame, the centroiding log both
 Benchmark bands name. So does any `trace()` result passed to `write_performance_log()`. A plain
-`run()` result gets none, and that includes the runs the window saves. `performance_log.json` names each run's
+`run()` result gets none, and that includes the scenario runs the window saves; a video run in the window writes this CSV as `video_centroids.csv`, section 5.4. `performance_log.json` names each run's
 file under `per_frame_log` and describes every column under `per_frame_log_columns`, so the
 summary explains the CSV without this manual.
 
@@ -796,6 +859,10 @@ field(s)` names the fields to add. Nothing ran and nothing was written; fix the 
 **`ModuleNotFoundError: No module named 'tkinter'`** — only the graphical interface needs it.
 It ships with Python on Windows and macOS; on Debian or Ubuntu install `python3-tk`. Nothing
 in sections 3, 4 or 6 depends on it.
+
+**Open MP4… is greyed out** — the PyAV decoder is not installed, and the window says so under
+the parameter fields. Install it with `python -m pip install av`, or use the executable, which
+bundles it. The simulator works without it.
 
 **The GUI window shows fewer than 20 display FPS** — that is display FPS, not the scored
 throughput. Section 5.3 explains the difference; the number ISRO's target applies to is the
