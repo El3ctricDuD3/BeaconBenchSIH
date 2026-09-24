@@ -60,7 +60,7 @@ need. Do not reach across.
 
 ## Running it
 
-Requires Python 3 with NumPy and Pillow. Reading a supplied `.mp4`, which Benchmark
+Requires Python 3.11 or newer with NumPy and Pillow. Reading a supplied `.mp4`, which Benchmark
 Performance-2 needs, additionally requires `av`; everything else runs without it. No GPU, no
 cloud, no internet, no external dataset, no downloaded model.
 
@@ -72,6 +72,7 @@ python ai_scorer.py           # classical vs learned-scorer A/B across all 11 sc
 python acquisition_cdf.py     # 500 random spawns on the full screen. This one is slow
 python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 seeds each
 python random_motion.py       # random target motion in clear air, 20 seeds
+python random_motion_hypotheses.py  # why it fails: four hypotheses on the tuning seeds
 ```
 
 Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,
@@ -89,10 +90,12 @@ that is a finding to report, not a number to quietly update.
 
 | measured | result | ISRO target |
 |---|---|---|
-| scenarios meeting all 5 targets | 9 of 12 classical, 9 of 12 with the learned scorer: since TASK-A11 the scorer adds none (7 of 11 and 8 of 11 before) | |
+| scenarios meeting all 5 targets | 9 of 12 classical, 10 of 12 with the learned scorer since TASK-A9, which adds random walk, lowlight (9 and 9 after TASK-A11; 7 of 11 and 8 of 11 before) | |
 | best mean tracking error | 0.09 px | 10 px or less |
 | external frame source (Benchmark Performance-2 path) | 0.36 px, 5 of 5 targets | 10 px or less |
-| salt and pepper 10%, the annexure maximum | 9.02 px classical, meets all four since TASK-A11 (11.68 px before) | 10 px or less |
+| salt and pepper 10%, the annexure maximum | 8.22 px classical since TASK-A9 (9.02 after TASK-A11, 11.68 before), meets all four | 10 px or less |
+| random motion in clear air at default settings, one of the four mandatory motions | since TASK-A9, 10 of 10 report seeds (10 to 19) hold 10 px and 5% loss, 0 of 10 before; tuning seeds 0 to 9, 8 of 10 | 10 px or less |
+| jitter 20 px/frame, the annexure maximum | **14.06 px, worse since TASK-A9** (11.04 px before, max 46.20 -> 92.31 px); fails | 10 px or less |
 | linear platform motion at the annexure's 20 px/frame | 6.44 px, 4.33% loss (the forced dropout); p95 50.66 px, because each turn still costs a few frames | 10 px or less |
 | re-acquisition after a forced dropout | 0.80 s | 1 s or less |
 | throughput | 22 to 41 FPS on this machine | 20 FPS or more |
@@ -142,7 +145,7 @@ performance log with a per-frame centroid series (#15). `GAPS-AGAINST-THE-RUBRIC
 annexure-by-annexure record.
 
 **An independent audit on 2026-09-23 found failures the results table above does not show**
-(`docs/submission/JUDGE-REPORT.md`). Random motion fails in clear air at default settings;
+(`docs/submission/JUDGE-REPORT.md`). Random motion failed in clear air at default settings (TASK-A9: 10 of 10 report seeds now hold);
 a supplied video at 2000 x 2000 px runs at 5.44 FPS against a 20 FPS target; a lock can be
 held on noise; the platform scenario is a 20 px oscillation, not the annexure's linear motion
 at up to 20 px/frame; and no scenario starts with the target outside the field of view, which

@@ -300,18 +300,19 @@ def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_chara
 
     A fifth of the annexure's maximum impulse density, 2%, in rain with noise 15 and
     Poisson, on an 800x600 camera at 8 deg/s. Isolated by changing ONE thing at a time,
-    mean error in px, before and since TASK-A11's tracker change:
+    mean error in px, before TASK-A11's tracker change, since it, and since TASK-A9's
+    (REINIT_TOL_PX 4 -> 12, 2026-09-24):
 
-                                                  before A11   since A11
-        as written, 800x600, 8 deg/s, rain            263.79       26.74
-        no salt and pepper                              3.16        3.16   <- rescues it
-        no Poisson                                    109.60      100.24
-        clear air instead of rain                     214.99       48.25
-        640x480, 8 deg/s    (the sensor alone)        232.06       80.20
-        800x600, 5 deg/s    (the slew cap alone)      132.59      318.55
-        640x480, 5 deg/s    (the default camera)      312.86      226.80
+                                                  before A11   since A11   since A9
+        as written, 800x600, 8 deg/s, rain            263.79       26.74      25.36
+        no salt and pepper                              3.16        3.16       3.16   <- rescues it
+        no Poisson                                    109.60      100.24      92.90
+        clear air instead of rain                     214.99       48.25      48.25
+        640x480, 8 deg/s    (the sensor alone)        232.06       80.20      78.94
+        800x600, 5 deg/s    (the slew cap alone)      132.59      318.55     318.55
+        640x480, 5 deg/s    (the default camera)      312.86      226.80     217.87
 
-    What both columns support, and only this: the impulse noise is necessary, since removing
+    What all three columns support, and only this: the impulse noise is necessary, since removing
     it alone takes the run to 3.16 px; no other single change rescues it; and it still fails
     the 10 px target as written.
 
@@ -335,7 +336,7 @@ def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_chara
 
     assert clean["err_mean_px"] < 10.0, clean["err_mean_px"]
     assert hard["err_mean_px"] > 10.0, (
-        f"this is published as a failure at 26.74 px and it came back at "
+        f"this is published as a failure at 25.36 px and it came back at "
         f"{hard['err_mean_px']:.2f} px. If something improved, re-measure and rewrite "
         f"the docstring; do not delete the test.")
     rescued = {k: v for k, v in others.items() if v <= 10.0}

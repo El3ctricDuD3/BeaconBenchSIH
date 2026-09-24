@@ -609,8 +609,15 @@ class Tracker:
     # rejected detections agree with each other, moving at a steady velocity to within
     # REINIT_TOL_PX of a straight line, the track restarts on them instead of coasting.
     # Impulse noise cannot trigger it: spikes land at random places, not on a line.
+    #
+    # The tolerance was 4 px until TASK-A9. A random target changes velocity by about
+    # 5.6 px/frame every frame, so its own path bent more than 4 px across three frames and
+    # the restart never fired: the tracker gated out 239 of 573 detections the detector had
+    # right to 0.05 px. Tuned on random motion, clear air, seeds 0 to 9 (4 px: 0 of 10 hold,
+    # 8 px: 5, 12 px: 8), then reported once on seeds 10 to 19: 10 of 10.
     REINIT_AFTER = 3
-    REINIT_TOL_PX = 4.0
+    REINIT_TOL_PX = 12.0
+    COAST_FRAMES = 5     # frames without a measurement before the lock is dropped
 
     def __init__(self, dt=DT, q=900.0, gate_chi2=13.8,   # chi2, 2 dof, ~99.9%
                  deg_per_px=DEG_PER_PX):
@@ -673,7 +680,7 @@ class Tracker:
             self.miss += 1
             self.hits = 0
             self._rejected = []
-            if self.miss > 5:            # coast a few frames before declaring loss
+            if self.miss > self.COAST_FRAMES:   # coast a few frames before declaring loss
                 self.locked = False
                 if self.miss > 20:       # give up and allow a full-frame re-search
                     self.x = None
@@ -708,7 +715,7 @@ class Tracker:
                 # Dropping the lock to reconfirm instead would cost 3 frames per turn, about
                 # 15% loss at 20 px/frame, which fails the loss target this exists to meet.
                 return
-            if self.miss > 5:
+            if self.miss > self.COAST_FRAMES:
                 self.locked = False
             return
         self._rejected = []

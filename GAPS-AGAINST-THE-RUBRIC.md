@@ -68,12 +68,29 @@ scenario the 0.36 px claim came from, 600 frames, PyAV 18.1.0:
 | `.mp4`, H.264 crf 23 | 0.595 | 3.505 | 54.075 | 4.50 |
 | `.mp4`, H.264 crf 28 | **20.138** | 102.462 | 794.705 | 2.17 |
 
+**Re-measured 2026-09-24, under TASK-A9: the crf 23 and crf 28 rows above are out of date.**
+They moved with TASK-A11's tracker change on 2026-09-23, whose PR (#26) said every tracker
+study was re-measured and missed this one. Same file, scenario and code path, measured on
+`main` after A11 and again with A9's change, identical both times:
+
+| path | mean px | rmse px | max px | loss % |
+|---|---:|---:|---:|---:|
+| `.mp4`, H.264 crf 23 | 0.335 | 1.363 | 23.866 | 4.33 |
+| `.mp4`, H.264 crf 28 | **7.036** | 35.996 | 227.315 | 0.50 |
+
+The arrays and crf 18 rows did not move. At crf 28 the **mean now meets** the 10 px target,
+so the next paragraph's "costs us the band" no longer holds for the mean. The tail says the
+same thing it did: RMSE 36.0 px and a 227.3 px worst frame at 0.50% loss, so on some frames
+the tracker still returns a confident wrong position. The rows above stay as TASK-A5's record.
+
 Compression at a quality a viewer would call excellent costs 0.001 px. Compression at a
-quality a viewer would still call watchable costs us the band: 20.1 px against a 10 px
-target. **We do not choose the encoder ISRO uses.**
+quality a viewer would still call watchable cost us the band when TASK-A5 measured it,
+20.1 px against a 10 px target; since TASK-A11 the mean is 7.036 px, inside the target,
+with a 227.3 px worst frame and 36.0 px RMSE. **We do not choose the encoder ISRO uses.**
 
 Read the loss column before concluding the tracker would tell us. At crf 28 loss is
-2.17%, *better* than crf 18's 4.33%. Nothing reports trouble. The tracker holds lock on
+0.50% since TASK-A11 (2.17% at TASK-A5), *better* than crf 18's 4.33%. Nothing reports
+trouble. The tracker holds lock on
 compression artefacts and returns a confident wrong answer, which is the worst of the
 available failure modes. SNR is the one channel that visibly collapses, which is why
 TASK-B5 now requires SNR on screen for the video path.
