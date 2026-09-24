@@ -2,8 +2,9 @@
 
 SIH 2026 problem statement 26169, ISRO / Department of Space.
 
-**Every number in this report is regenerated from a committed output file.** The [provenance table](#appendix-a-provenance-of-every-number) names
-the file and the script for each one; `python docs/check_provenance.py` verifies it.
+**Every number in this report traces to a committed file.** The [provenance table](#appendix-a-provenance-of-every-number) names it, with the script,
+specification or code it comes from; `python docs/check_provenance.py` checks that each cited file
+exists and that every decimal in the text is accounted for.
 
 **Hardware.** Unless a figure says otherwise it comes from `baseline/`, produced on the
 reference machine on 2026-09-18, re-baselined by TASK-A11 on 2026-09-23 and by TASK-A9 on
@@ -435,6 +436,14 @@ frame it was handed, so larger video never locked; fixed, simulated numbers unch
 Saturation on this path is **0.0%**, a finding, not a good result: it runs **open-loop**, as a
 recording ignores pan commands and closing a loop around one only saturates the gimbal.
 
+**A supplied video covers a complete screen, and at that size it was slow:** an independent audit
+timed 5.44 FPS on a 2000 x 2000 video. TASK-A10 estimates the background on a decimated frame
+and, once locked, smooths only near the prediction, tracking identical: on five held-out videos
+of that size the median is now **39.00 FPS end to end**, 35.92 with a 0.9 s dropout, slowest
+35.30, on one quiet laptop. A10's tracker half is open: the filter starts at rest, so the first
+locked frames err by up to 39.45 px, and after the dropout the worst error is 101.94 to
+862.33 px, with lock on 5 to 11 of 27 beaconless frames.
+
 ### The two results that miss ISRO's targets
 
 These are published deliberately: a stated limit is a design specification, an unstated one is
@@ -482,15 +491,13 @@ It costs margin: all-sky at 12.5 deg puts the background at 176 counts, 79 below
 and cuts contrast from 39.5 to 13.2 SNR against a detector floor of 5.0, threefold.
 
 **The compound worst case fails.** With every disturbance at its annexure maximum simultaneously,
-linear platform motion at 20 px/frame included, mean tracking error is **449.33 px** (411.60 with the 20 px
-wobble in its place) against a 10 px target, target loss is **13.50%** against a 5% target, and controller
+linear platform motion at 20 px/frame included, mean tracking error is **449.33 px** (411.60 with the 20 px wobble) against a 10 px target, target loss is **13.50%** against a 5% target, and controller
 saturation is **90.2%** (92.5). That saturation is the explanation rather than an extra symptom: the gimbal
 is at its slew cap for more than nine frames in ten, so the controller is no longer regulating, it is
 commanding maximum correction almost continuously and still not keeping up. Mean error of 449.33
 px on a 640 px sensor puts the estimate most of a frame from the truth, so the system is not tracking
 the beacon there in any useful sense. It is the boundary of the operating envelope and is reported as
-such. The learned scorer's 76.795 px here is abstention at 93.7% target loss, not an improvement;
-section 5 sets out why.
+such. The learned scorer's 76.795 px here is abstention at 93.7% loss; section 5 says why.
 
 ### Impulse noise below the annexure maximum
 
@@ -660,7 +667,7 @@ not checked: in prose they would raise more false alarms than findings.
 | GEO-2 | Nominal frame rate 30 FPS | `core/fsoc_spike.py` | `FPS_NOMINAL`, a declared constant |
 | TRK-1 | 26.7 px per frame of correction authority at the slew cap; gimbal travel limit plus or minus 2.5 deg | `core/fsoc_spike.py` | printed by `main()`; `GIMBAL_LIMIT_DEG` |
 | PLT-1 | Wobble of 20 px amplitude at 0.8 Hz, peaking at 3.35 px/frame; the annexure's linear rate a separate attribute since TASK-A11 | `core/fsoc_spike.py` | comments on `platform_wobble_px`, `platform_px` |
-| PLT-2 | Linear platform, 5 to 20 px/frame, seeds 5 to 9 reported: 0 of 20 held before TASK-A11, 20 of 20 after, mean 0.78, 1.77, 3.58, 6.44 px, loss 4.33%; grid run p95 50.66 px; 3.75 deg/s at 20 px/frame; turning at 200 px | `baseline/platform_boundary.json`, `baseline/platform_boundary_before.json`, `tasks/TASK-C10.md`, `baseline/scenario_baseline.json` | `core/platform_boundary.py`; means over the report seeds, lane A's A11 record |
+| PLT-2 | Linear platform, 5 to 20 px/frame, seeds 5 to 9 reported: 0 of 20 held before TASK-A11, 20 of 20 after, mean 0.78, 1.77, 3.58, 6.44 px, loss 4.33%; grid run p95 50.66 px; 3.75 deg/s at 20 px/frame; turning at 200 px | `baseline/platform_boundary.json`, `baseline/platform_boundary_before.json`, `tasks/TASK-C10.md`, `baseline/scenario_baseline.json` | `core/platform_boundary.py`; means over report seeds; lane A's A11 record |
 | TRK-2 | Restart after 3 rejected detections on a line within 12 px, 4 px before TASK-A9; search window 70 px, widening 40 px a missed frame | `core/fsoc_spike.py`, `tasks/TASK-C10.md` | `REINIT_AFTER`, `REINIT_TOL_PX`, `SEARCH_ROI_PX`, `SEARCH_ROI_GROWTH_PX`; the old value from lane A's A9 record |
 
 ### Measured tracking results
@@ -676,12 +683,13 @@ not checked: in prose they would raise more false alarms than findings.
 | PERF-3 | In-memory frame source, never encoded: 0.36 px mean error, all four deterministic targets met, controller saturation 0.0% because the path is open-loop | `baseline/scenario_baseline.json` | as above |
 | VID-1 | Round trip on the same scenario, seed and 600 frames, PyAV 18.1.0: arrays 0.362 px mean, 0.882 px RMSE, 6.479 px max, 4.33% loss; H.264 crf 18 0.363, 0.883, 6.509, 4.33%; compression at crf 18 costs 0.001 px | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5 |
 | VID-2 | Since TASK-A11, identical after A9: crf 23 0.335 px mean, 1.363 RMSE, 23.866 max, 4.33% loss; crf 28 7.036 px, 35.996, 227.315, 0.50%. As first published: crf 23 0.595, 3.505, 54.075, 4.50%; crf 28 20.138, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5, re-measured under TASK-A9 |
-| PERF-4 | Salt and pepper at the annexure maximum, 8.22 px classical, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
+| VID-3 | 2000 x 2000 video, end to end: 5.44 FPS in the audit; after TASK-A10, one quiet laptop (i7-1360P), 5 held-out videos: median 39.00 FPS, 35.92 with a 0.9 s dropout, slowest 35.30, tracking identical. Open: first locked frames up to 39.45 px; after the dropout, worst 101.94 to 862.33 px, lock on 5 to 11 of 27 frames without a beacon | 5.44: `docs/submission/JUDGE-REPORT.md`; the rest: `baseline/fullscreen_video.json` | the audit's re-execution; `core/fullscreen_video.py` |
+| PERF-4 | Salt and pepper at the annexure maximum, 8.22 px, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
 | SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched, all targets met on 9 of 12, as the Gaussian; loss within a point, ahead on 6 of 9 by at most 1.37 px, behind on 3 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-24 and 2026-09-22 |
 | SHP-2 | Flux-matched square against the published Gaussian: salt and pepper 3.63 px at 3.67% loss against 8.22 px at 0.83%; random walk lowlight 15.40 px at 3.67% against 13.14 px at 1.00%; worst case 67.18 px at 34.83% against 449.33 px at 13.50%, holding the target 65.17% of the run against 86.50% | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
 | SHP-3 | Plateau bias on a 20 px square, argmax at a corner: -2.29 px in each axis, 3.24 px | `core/test_target_shapes.py` | its flat-top test and docstring |
 | RND-1 | Random motion, clear air, default noise, 20 s. After TASK-A9's fix: report seeds 10 to 19, 10 of 10 hold; tuning seeds 0 to 9, 8 of 10; all 20, mean 6.80 to 9.15 px, 0.85 to 3.20 px inside 10 px, p95 29.16 to 34.68 px. Before: 0 of 20, mean 13.13 to 18.29 px, median 15.11, loss 6.17 to 14.67%; four pre-registered hypotheses refuted | `baseline/random_motion.json`, `tasks/TASK-C10.md` | `core/random_motion.py`; before values and hypotheses from lane A's A9 record |
-| IMP-1 | 2% salt and pepper, rain, noise 15, Poisson, 800 x 600 at 8 deg/s: 25.36 px since TASK-A9, 26.74 px before it, 263.79 before TASK-A11. Without the impulse noise 3.16 px; without Poisson 92.90 px; clear air 48.25 px; the default camera, 640 x 480 and 5 deg/s, 217.87 px | `core/test_scenario_io.py` | docstring of its impulse-noise test, all three columns |
+| IMP-1 | 2% salt and pepper, rain, noise 15, Poisson, 800 x 600 at 8 deg/s: 25.36 px since TASK-A9, 26.74 before it, 263.79 before TASK-A11. Without impulse noise 3.16 px; without Poisson 92.90 px; clear air 48.25 px; default camera, 640 x 480 at 5 deg/s, 217.87 px | `core/test_scenario_io.py` | its impulse-noise docstring |
 
 ### Acquisition: over the full screen, and searching wider before handover
 
@@ -695,7 +703,7 @@ not checked: in prose they would raise more false alarms than findings.
 | CDF-6 | Superseded 2026-09-02 figures, over acquired runs only: median 2.367 s, p90 5.1 s, p95 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | withdrawn; superseded and not regenerable |
 | WFA-1 | Nine cells, 120 seeded spawns each at a 10 deg/s cap, no timeouts; tiling follows the field, 25 waypoints at 4 deg and 9 at 12.5 deg | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
 | WFA-2 | 12.5 deg: 89.2% within 2 s, median 0.167 s, timed after handover to 4 deg. 8.0 deg: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
-| WFA-3 | Sky fraction 0.0 to 1.0, same result in every cell; all-sky at 12.5 deg: background 176 counts, contrast 13.2 SNR against 39.5 all-dark, floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
+| WFA-3 | Sky fraction 0.0 to 1.0, same result in every cell; all-sky at 12.5 deg: background 176 counts, SNR 13.2 against 39.5 all-dark, floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
 
 ### Learned scorer, always beside its classical baseline
 

@@ -2,9 +2,9 @@
 
 Draft 3, 2026-09-24, TASK-C10 part 3: TASK-A9's numbers and decision 8's worst case, the
 checklist's stale claims 1 to 3. Every number below comes from a committed file at main
-`082c224` and is re-traced to `file:line` at the Saturday 26 September freeze. "5.44 FPS" stays
-until the A10 number replaces it in its own PR (checklist K3). Draft 1 quoted the technical
-report at `7aded40`; four of its claims were disproved by the independent audit
+`082c224` and is re-traced to `file:line` at the Saturday 26 September freeze. Checklist K3
+added TASK-A10's speed result (#39), 39.00 FPS, beside the audit's 5.44 FPS. Draft 1 quoted the
+technical report at `7aded40`; four of its claims were disproved by the independent audit
 (`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
 starts in view, and anything implying all four mandatory motions pass. The portal textareas are
@@ -18,9 +18,9 @@ deck to meet its word budget is in block 3.
 | field | cap | target | measured |
 |---|---|---|---|
 | 1. Idea Title | 100 characters | 95 or fewer | 95, option A, final |
-| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,467 |
-| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 14,759 |
-| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 148, 116, 148, 147, 130 |
+| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,479 |
+| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 14,956 |
+| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 149, 147, 130 |
 
 Character counts are measured, not estimated. The command skips its own fence, which is
 tagged, and prints the title, the abstract and the description in that order:
@@ -55,9 +55,9 @@ It runs on an ordinary laptop with no GPU, no cloud service and no network conne
 
 Three things are unique to this entry, each measured. First, search wide and track narrow: over random spawns on the annexure's 2000 px screen, searching with the 4 degree tracking field at 5 degrees per second acquires within 2 s in 29.8% of 500 spawns, while searching at a 12.5 degree field at 10 degrees per second, then handing over to the tracking field, does so in 89.2% of 120. That is a study script, not yet the application, and one spawn in nine still misses, so the target is missed at every configuration measured. Second, it identifies the designated target: with an identical distractor on screen, the stock tracker spent 46.67% of its locked frames on the wrong target, and the opt-in identity detector brings that to 0.00%. Third, it is honest about supplied video: a recording carries no ground truth, so on a supplied .mp4 the software exports the per-frame centroid track for comparison against the values ISRO holds, and invents no error figure. In our own H.264 round trip the error is 0.363 px.
 
-We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 449.33 px and the controller is saturated 90.2% of the time. Low light under random motion fails at 13.14 px, 20 px/frame jitter fails, and a full-screen 2000 x 2000 video ran at 5.44 frames per second in an independent audit, against the 20 target. Each has a fix started or planned. Two mandatory motions that failed on every seed were fixed this week and measured on seeds held out from tuning: linear platform motion now holds on all 20 report seeds from 5 to 20 px/frame, and random motion in clear air on all 10, with a thin margin. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px.
+We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 449.33 px and the controller is saturated 90.2% of the time. Low light under random motion fails at 13.14 px, 20 px/frame jitter fails, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Each has a fix started or planned. Three failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, and a 2000 x 2000 video runs at 39.00 frames per second end to end, median of 5 videos on one laptop, against 5.44 in an independent audit. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px.
 
-The learned spot scorer is measured in an A/B against the classical detector and is not yet in the shipped loop: the classical loop meets 9 of 12, the scorer 10 of 12, the extra one at 4.5% loss against a 5% limit. There is no encryption at this stage: coarse alignment carries no user data, and what this stage secures is the pointing itself.
+The learned spot scorer is not yet in the shipped loop; in an A/B against the classical detector it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. There is no encryption at this stage: coarse alignment carries no user data, and what this stage secures is the pointing itself.
 
 Scenarios load from files written in the annexure's parameter names, and a verification gate reruns all twelve on every change and matches every result to the last decimal, on Windows and on a Linux CI runner. All five deliverables the annexure names exist: a standalone executable with a GUI, modular source, a technical report, a user manual and an automatically generated performance log. Everything is measured in simulation, the environment the problem statement asks for.
 ```
@@ -115,7 +115,7 @@ Measured results, all in simulation
 - Random motion in clear air at default settings, one of the annexure's mandatory motions: 0 of 20 seeds held before this week's fix; after it, all 10 report seeds, held out from tuning, meet 10 px and 5% loss, every mean inside the target by 0.85 to 3.20 px. The fix was found after four pre-registered hypotheses were refuted, and it made 20 px/frame jitter worse, 11.04 to 14.06 px.
 - Supplied video, our own H.264 round trip: 0.363 px at quality 18; at quality 28 a 7.036 px mean but a 35.996 px RMSE.
 - Scintillation at Rytov variance 3.81: accuracy holds at 0.504 px, but target loss reaches 7.00% against a 5% target.
-- Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner, as low as 13.8 FPS on a heavily loaded laptop, and 5.44 FPS on a 2000 x 2000 video in an independent audit, against a 20 FPS target.
+- Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video an independent audit measured 5.44 FPS end to end against the 20 FPS target; since this week's change it is 39.00 FPS, the median of 5 held-out videos, 35.92 with a 0.9 s dropout, on one quiet laptop, with every tracking value unchanged.
 
 Where AI is used, and where it is not
 The annexure says AI methods may be used. The shipped loop is classical. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 13.14 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. It lowers the compound worst case to 76.80 px only by declining to lock, at 93.67% loss. We report that as abstention, not accuracy. Putting the scorer into the shipped loop as an option is planned (A15).
@@ -128,9 +128,9 @@ The complete loop runs, packaged as a standalone Windows executable with a GUI. 
 
 What fails today, and what is being done
 - Low light (13.14 px under random motion), 20 px/frame jitter (14.06 px at 6.67% loss, worse than 11.04 px before the random-motion fix) and impulse noise in combination (2% salt and pepper in rain: 25.36 px) fail. Planned: a median prefilter, a matched filter, and jitter in the measurement noise, each tested alone first (A12).
-- A supplied 2000 x 2000 video runs at 5.44 FPS end to end against 20, and the tracker holds a false lock through a 1 s dropout. Planned: background statistics from a decimated frame, search only a window once locked, and velocity initialised from the first detections (A10).
+- On a supplied 2000 x 2000 video the filter starts at rest, so the first locked frames err by up to 39.45 px, and after a 0.9 s dropout the worst error is 101.94 to 862.33 px across 5 held-out videos, with lock reported on some frames that have no beacon. Being fixed: velocity initialised from the first detections, and lock only with a measurement (A10, second half, started).
 - Full-screen acquisition exists as a study, not in the application, whose scenes start the beacon in view. Planned: the annexure's default scenario inside the application, a 2000 x 2000 screen with a random initial target, searched then handed over (A14).
-- Fixed this week: linear platform motion, 0 of 20 report seeds holding before the change and 20 of 20 after (A11, done); random motion in clear air, found failing by an independent audit, 0 of 20 seeds before and 10 of 10 report seeds after, with a thin margin (A9, done).
+- Fixed this week, each measured above: linear platform motion (A11), random motion in clear air, found failing by an independent audit (A9), and 2000 x 2000 video speed (A10, first half).
 
 The two published failure boundaries
 - Full-screen acquisition within 2 s: 29.8% of 500 random spawns at a 5 degree per second slew, and 89.2% of 120 when the search runs at a 12.5 degree field at 10 degrees per second. It misses at every configuration measured.
@@ -184,9 +184,9 @@ Two acquisition figures in our 2 September deck were wrong, one of them in our f
    interception depends on a narrow beam aimed at the right partner [source needed]"*. It is
    cut from the deck and from both text blocks rather than asserted. With a source, it goes
    back in all three places, with the reference added to slide 6 and block 3.
-6. **Prototype screenshots.** Slide 3 still shows the tracking loop's own rendered frames
-   (`tracked-frames.png`, below). Screenshots of the executable are TASK-C10 step 4b, in
-   `prototype/` once that PR merges; the best one goes on slide 3 in checklist K3.
+6. **Prototype screenshots.** Slide 3 now shows the real executable,
+   `prototype/s2-scenario-live.png` from TASK-C10 step 4b (#41), in place of rendered frames.
+   Slide 2's title is title A, in the template's IDEA TITLE placeholder.
 7. **Reference links** in block 3 and on slide 6 were fetched on 2026-09-01 for the internal
    round and are carried over, not re-fetched. They are re-checked at the freeze.
 8. **The compound worst case is every annexure maximum again.** Decision 8 (#35) moved its
@@ -198,8 +198,10 @@ Two acquisition figures in our 2 September deck were wrong, one of them in our f
 | file | what it shows | made by |
 |---|---|---|
 | `acquisition-cdf.png` | slide 4: acquisition over the full 2000 px screen | drawn from `baseline/acquisition_cdf.json` and `baseline/wide_fov_acquisition.json`; unchanged by A11, which re-measured both |
-| `tracked-frames.png` | slide 3: the tracking loop 6 s into four runs | `core/make_evidence.py` at `c625f79`, run from a scratch directory, its 2 x 2 sheet cut into a 1 x 4 strip with the numeric header bars removed. Those bars quoted each panel's own 6 s mean, which differs from the published grid and would have put untraceable numbers on the slide |
+| `prototype/s2-scenario-live.png` | slide 3: the executable running salt and pepper 10%, the annexure maximum | a real screen capture of `BeaconBench.exe` built from `082c224`; `prototype/README.md` (#41) has the run and the build |
 | slide 6 chart | angular turbulence effects in pixels | native PowerPoint chart; values from `docs/sources/atmosphere-scales.txt`, the 1e-14, 5 km row |
 
 `panel-fixed.png`, draft 1's slide 3 figure, is deleted: its labels quoted "classical 11.7 px,
-AI 3.6 px" and "420 px", both superseded by A11.
+AI 3.6 px" and "420 px", both superseded by A11. `tracked-frames.png`, draft 2's, is deleted too:
+it was rendered at `c625f79`, before A9 changed the tracker and decision 8 the worst case it
+showed, and the real executable now takes its place.
