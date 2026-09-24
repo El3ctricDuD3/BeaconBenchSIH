@@ -491,7 +491,7 @@ It costs margin: all-sky at 12.5 deg puts the background at 176 counts, 79 below
 and cuts contrast from 39.5 to 13.2 SNR against a detector floor of 5.0, threefold.
 
 **The compound worst case fails.** With every disturbance at its annexure maximum simultaneously,
-linear platform motion at 20 px/frame included, mean tracking error is **449.33 px** (411.60 with the 20 px wobble) against a 10 px target, target loss is **13.50%** against a 5% target, and controller
+linear platform motion at 20 px/frame included, mean tracking error is **449.33 px** (411.60 with the 20 px wobble in its place) against a 10 px target, target loss is **13.50%** against a 5% target, and controller
 saturation is **90.2%** (92.5). That saturation is the explanation rather than an extra symptom: the gimbal
 is at its slew cap for more than nine frames in ten, so the controller is no longer regulating, it is
 commanding maximum correction almost continuously and still not keeping up. Mean error of 449.33
