@@ -55,7 +55,7 @@ at the ceiling and anything added needs something cut.
 | [TASK-C7](tasks/TASK-C7.md) | scintillation and multi-target identity into the report, caveats intact | A2, A3 merged | **DONE** #13, report now **15 pages, at the ceiling** |
 | [TASK-C8](tasks/TASK-C8.md) | **per-frame centroiding log + BP-2 centroid export + RMSE.** "Log of Centroiding error" is a named criterion in bands worth **60%** and we emit summaries only | nothing | **DONE** #15, truth and error columns absent on a supplied video, not zero |
 | [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close | A6, A7, B5 | **DONE** #18 and #23. Part 2 caught two wrong claims in lane A's own brief by re-running them |
-| [TASK-C10](tasks/TASK-C10.md) | the claims the audit disproved in the report and manual, then **the submission deck and portal text**: at most 150 words a slide, three innovations with a number each, an honest answer on encryption. **Freeze Sat 26 Sept** | part 1 partly on A8, A9 | **NEXT** |
+| [TASK-C10](tasks/TASK-C10.md) | the claims the audit disproved in the report and manual, then **the submission deck and portal text**: at most 150 words a slide, three innovations with a number each, an honest answer on encryption. **Freeze Sat 26 Sept** | part 1 partly on A8, A9 | **IN PROGRESS**: part 1 and part 3 through A10 merged (#40, #42, #43), screenshots #41, freeze table and `check_freeze.py` #44; **freeze Sat 26** |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
