@@ -3,6 +3,21 @@
 Rewritten 2026-09-24 10:50 IST. Replaces the 22-23 Sept version, whose Shivam items are done
 (#16) or moved to lane C (TASK-C10 step 4b). Read this before `TASKS.md`.
 
+> **CHANGED Thu 24, 23:20, Nilay: the boundary is Mon 28 Sept 15:00 IST, not the Saturday
+> freeze.** "We will do everything to make this the best version possible." Every change, code,
+> deck, text and video, is merged by **Mon 15:00**; then only checks, and the submit gate.
+> What this moves:
+> - **Lane A keeps building until the boundary**, each change merged only on its pre-registered
+>   bars and guards and a CI log that prints `RESULT: PASS`: A15 tonight (#46), then the AI
+>   selector in the app window (Fri, the GUI builds its own detector today), then A12, A10's
+>   tracker half and A14 as time allows. **The last merge that moves a published number is
+>   Mon 10:00**, so Krishna has 5 hours to carry it.
+> - **Krishna's freeze (K4) moves to Mon 15:00.** Saturday 18:00 becomes a freeze *rehearsal*:
+>   the whole freeze pass on that day's main, `check_freeze.py` PASS, so Monday is deltas only.
+> - **Recording stays Fri 18:00.** A take is redone on Mon morning only if a merge changes what
+>   the window shows. The video's numbers come from Monday's freeze table.
+> - **Submit stays Mon 20:00** after the gate; Tue 29 and Wed 30 remain margin.
+
 **Hard cutoff: Wed 30 Sept, portal form, team leader only. Our submit date: Mon 28 Sept by
 20:00 IST.** Tue 29 and Wed 30 are margin and nothing new enters the submission on them. A
 portal outage or a lost evening on the 30th must cost us nothing.
@@ -89,7 +104,8 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 | A3 | lane A + Nilay's merge | A10 speed PR merged on `RESULT: PASS`; its number into TASK-C10 part 3; message Krishna with the hash | **done Thu 12:10** (`12fa0ba`): Krishna can take K3's A10 item today |
 | K3 | Krishna | slide 1 Team ID; slide 2's arrow to like-for-like **42.5% -> 89.2%**; best screenshot on slide 3; the A10 number into slide 4, abstract, description and report | **done Thu** (#42 merged 22:30) **except the Team ID**, which waits on N3; the manual's section 5 also merged (#43) |
 | A8 | lane A (cloud agent, from Thu 23:30) | **a blind screener-style review** of deck draft 3 and the portal text against SIH's 9 idea-stage criteria, then a ranked fix list, on branch `review/screening-2026-09-25` | fix list to Krishna by Fri 12:00 |
-| A9 | lane A (cloud agent, from Thu 23:30) | **TASK-A15**: the learned scorer selectable in the loop through a scenario field, classical stays the default, no published number moves. The statement's expected solution says "AI-assisted", and slide 4 now says "A/B only" | PR merged by Fri 22:00, or dropped and the deck stays as is |
+| A9 | lane A (this session; the cloud run was stopped) | **TASK-A15**: the learned scorer selectable in the loop through a scenario field, classical stays the default, no published number moves. The statement's expected solution says "AI-assisted", and slide 4 now says "A/B only" | #46 ready Thu 23:25 (A/B rerun identical, 9 and 10 of 12); merge on RESULT: PASS |
+| A10 | lane A | **the AI selector in the app window**: the GUI calls `make_detector`, a Detector: classical / learned control, a notice for the 21.7 s one-off training; exe rebuilt | merged by Fri 15:00 for the 18:00 recording, else by Mon 10:00 and one take redone |
 | A4 | lane A | rebuild the executable from main after A3; dry-run every shot on it | **done Thu 12:08**: `_main/packaging/dist/BeaconBench.exe`, dry run clean |
 | N4 | Nilay, 45 min, 18:00 to 19:00 | **recording session.** Nilay operates the application himself from the shot list and presses Record (Xbox Game Bar, window capture, so no desktop or tool leaks in). Lane A checks each take's frames on the file before the next | every shot has one clean take |
 
@@ -97,7 +113,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 
 | # | who | what | done when |
 |---|---|---|---|
-| K4 | Krishna | **the freeze pass** (TASK-C10 part 2), with the freeze table and `check_freeze.py` already on main (#44, Thu). First apply A8's fixes and, if A9 merged, its slide 4 row and abstract sentence (lane A sends the exact text); add Team ID 163605 as a not-a-measurement row: every number traced at the freeze commit into the freeze table; PDF exported; 6 slides; headings unchanged; at most 150 words a slide; under 10 MB; character counts measured; text blocks ASCII only | PR merged by 18:00; PDF, 3 blocks and freeze table handed to Nilay |
+| K4 | Krishna | **Sat 18:00 rehearsal, Mon 15:00 final: the freeze pass** (TASK-C10 part 2), with the freeze table and `check_freeze.py` already on main (#44, Thu). First apply A8's fixes and, if A9 merged, its slide 4 row and abstract sentence (lane A sends the exact text); add Team ID 163605 as a not-a-measurement row: every number traced at the freeze commit into the freeze table; PDF exported; 6 slides; headings unchanged; at most 150 words a slide; under 10 MB; character counts measured; text blocks ASCII only | rehearsal merged Sat 18:00; **final merged Mon 15:00**, then PDF, 3 blocks and freeze table to Nilay |
 | A5 | lane A | silent cut of the video: real footage, sticker captions, no voice yet; every number checked by key against K4's freeze table; the narration script sized against the Sarvam voice's slowest measured rate | cut and script ready by 20:00 |
 | N5 | Nilay, 20 min | merge K4; approve the silent cut's look and timing, and the narration script | by 21:00 |
 
@@ -114,7 +130,7 @@ Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are liste
 
 | # | who | what | done when |
 |---|---|---|---|
-| K6 | Krishna | standby 10:00 to 18:00 for fixes from A6 or K5 only; no new content | |
+| K6 | Krishna | carry lane A's merges up to 10:00 into the deck and text, then the final freeze by 15:00; after 15:00 fixes from A6 or K5 only | final freeze 15:00 |
 | N7 | Nilay, 15 min | upload the video to YouTube as **unlisted**; open the link in a logged-out window and play it through; paste it into the portal | plays logged out |
 | N8 | Nilay, 15 min | the gate below, then **SUBMIT**; save the confirmation page as PDF into `sih-2026/submitted/` | **by 20:00** |
 
