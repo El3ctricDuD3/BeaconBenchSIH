@@ -127,6 +127,33 @@ def test_detector_region_smoothing_is_exact():
         assert on == off, (flat_top, on, off)
 
 
+def test_detector_finds_a_beacon_on_a_noiseless_black_frame():
+    """TASK-A12's low-light correction takes the noise from the upper half of a frame mostly at 0.
+    On a frame that is 0 everywhere but the beacon, that half is flat too, and the SNR divided by
+    zero. It must detect the beacon instead, as the MAD branch always did.
+    """
+    img = np.zeros((480, 640), np.uint8)
+    img[200:206, 300:306] = 200
+    d = fs.Detector().detect(img)
+    assert d is not None and abs(d[0] - 302.5) < 1e-3 and abs(d[1] - 202.5) < 1e-3, d
+    assert np.isfinite(d[2]) and d[2] > 0, d
+
+
+def test_detector_median_is_exact():
+    """TASK-A12: the column-sort 3x3 median must equal np.median of the nine, edges wrapping.
+
+    The report seeds were run on a 19-exchange network over float32 copies and the median was
+    then rewritten for speed on the uint8 frame. The report stands only if every value is the
+    same, so ties are forced with 2 and 3 grey levels, and odd sizes test the wrap.
+    """
+    rng = np.random.default_rng(5)
+    for levels, (h, w) in ((2, (37, 53)), (3, (480, 640)), (256, (41, 29))):
+        img = rng.integers(0, levels, (h, w)).astype(np.uint8)
+        ref = np.median(np.stack([np.roll(np.roll(img, dy, axis=0), dx, axis=1)
+                                  for dy in (-1, 0, 1) for dx in (-1, 0, 1)]), axis=0)
+        assert np.array_equal(fs._median3(img), ref), (levels, h, w)
+
+
 def test_decimated_statistics_leave_simulated_sizes_exact():
     """S1 (TASK-A10) must not touch a frame the size of a simulated scenario.
 

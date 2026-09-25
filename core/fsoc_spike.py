@@ -524,11 +524,38 @@ def _box3(f, y0, y1, x0, x1):
     return acc / 9.0
 
 
+def _med3(a, b, c):
+    return np.maximum(np.minimum(a, b), np.minimum(np.maximum(a, b), c))
+
+
+def _median3(f):
+    """The 3x3 median of the whole frame, edges wrapping as np.roll does (TASK-A12, I).
+
+    Exact, not approximate: sort each column of three, then the median of the largest minimum,
+    the median of the medians and the smallest maximum is the median of all nine. It matched
+    np.median on 300 random frames with ties and on 180 scene frames. Run on the uint8 frame
+    through views of one padded copy, two passes cost 1.19 ms at 640x480; a 19-exchange network
+    on nine float32 copies cost 14.03 ms and took salt and pepper from 120.5 to 30.7 FPS.
+    """
+    fh, fw = f.shape
+    p = np.pad(f, 1, mode="wrap")
+    a, b, c = p[:fh], p[1:fh + 1], p[2:]
+    lo = np.minimum(np.minimum(a, b), c)
+    hi = np.maximum(np.maximum(a, b), c)
+    mid = _med3(a, b, c)
+    x0, x1, x2 = slice(0, fw), slice(1, fw + 1), slice(2, fw + 2)
+    return _med3(np.maximum(np.maximum(lo[:, x0], lo[:, x1]), lo[:, x2]),
+                 _med3(mid[:, x0], mid[:, x1], mid[:, x2]),
+                 np.minimum(np.minimum(hi[:, x0], hi[:, x1]), hi[:, x2]))
+
+
 class Detector:
     """Median-MAD threshold, 3x3 box smoothing to suppress impulse noise, then a
     windowed centre of gravity. When the tracker is locked the search is confined
     to a region of interest around the prediction, which is what stops a
-    salt-and-pepper spike at the frame edge from capturing the track."""
+    salt-and-pepper spike at the frame edge from capturing the track. A frame
+    clipped at 0, or carrying impulses at 255, gets the two TASK-A12 corrections
+    below; any other frame is detected exactly as before them."""
 
     # TASK-A10, speed at full screen; the numbers are in its pull request. Each was
     # a separate pre-registered hypothesis and can be switched off alone for measurement
@@ -537,6 +564,15 @@ class Detector:
     # spread, and it changed which noise peak an unlocked search finds.
     ROI_SMOOTHING = True   # S2: once locked, smooth only near the prediction. Exact.
     STATS_STEP = 4         # S1: frames above 640x480, median and MAD from every 4th pixel
+
+    # TASK-A12, pre-registered on main (d797afd), tuned on seeds 0 to 9 and frozen; the trials,
+    # the two addenda and the report-seed result are in tasks/TASK-A12.md. Each acts only when
+    # its condition is measured in the frame (no other published scene has more than 10.4% of
+    # pixels at 0 or any at 255), so a scene without it is untouched. Switchable for measurement.
+    CLIP_AWARE = True       # L: over 25% of pixels at 0, noise from the upper half of the background
+    CLIP_TRIGGER = 0.25
+    IMPULSE_MEDIAN = True   # I: over 0.5% of pixels at 255, a 3x3 median, twice, before the box
+    IMPULSE_TRIGGER = 0.005
 
     def __init__(self, k=6.0, win=9, flat_top=False):
         self.k = k
@@ -565,12 +601,34 @@ class Detector:
         # approximated the 800x600 scenarios of core/test_scenario_io.py and moved a published
         # result, IMP-1, from 25.36 to 32.41 px. No published simulated scenario is that large.
         big = fh * fw > 4 * W * H
-        s = f[::self.STATS_STEP, ::self.STATS_STEP] if (big and self.STATS_STEP > 1) else f
+        n = 3        # the box's side: smoothing divides the noise standard deviation by it
+        own = None   # under impulse noise, the smoothed map the threshold is set on
+        if self.IMPULSE_MEDIAN and np.count_nonzero(img >= 255) > self.IMPULSE_TRIGGER * fh * fw:
+            # Twice: at 10% impulse noise 5% of pixels are salt, and 5 or more of 9 neighbours
+            # are salt about 12 times a frame. One pass leaves those at 255, a smoothed 78.67
+            # counts that won the search while the beacon was hidden; the second removes them.
+            f = _median3(_median3(img)).astype(np.float32)
+            # "MAD / 3" assumes the box averages independent pixels, which a median breaks: the
+            # smoothed map spreads 2.46 counts where the rule assumes 0.99. So the threshold
+            # comes from the map it is compared with. With the beacon hidden, 0 pixels pass it,
+            # against 4,119 by the rule after one pass at 10% impulse noise and 1,852 at 2%.
+            own = _box3(f, 0, fh, 0, fw)
+            n = 1
+        base = own if own is not None else f
+        s = base[::self.STATS_STEP, ::self.STATS_STEP] if (big and self.STATS_STEP > 1) else base
         med = float(np.median(s))
-        mad = float(np.median(np.abs(s - med))) + 1e-6
-        sigma = 1.4826 * mad
-        # box smoothing divides the noise standard deviation by 3
-        thr = med + self.k * (sigma / 3.0)
+        if self.CLIP_AWARE and np.count_nonzero(s <= 0) > self.CLIP_TRIGGER * s.size:
+            # A frame clipped at 0 has lost its lower half, and the MAD with it: at 48.7% of
+            # pixels clipped it read the noise as 1.48 against a true 10, so a threshold of 3.97
+            # passed noise peaks of 18.22 while the beacon was hidden. The upper half is intact
+            # while fewer than half are clipped, and gives 10.38, a threshold of 21.76. Floored at
+            # the MAD branch's own minimum, 1.4826e-6: a noiseless frame, black but for the beacon,
+            # has a flat upper half, sigma 0, and divided by zero in the SNR below.
+            sigma = max((float(np.percentile(s, 75)) - med) / 0.6745, 1.4826e-6)
+        else:
+            mad = float(np.median(np.abs(s - med))) + 1e-6
+            sigma = 1.4826 * mad
+        thr = med + self.k * (sigma / n)
 
         if predict is not None:
             px, py = predict
@@ -579,7 +637,9 @@ class Detector:
             ry0, ry1 = int(max(0, py - roi)), int(min(fh, py + roi + 1))
             if rx1 - rx0 < 3 or ry1 - ry0 < 3:
                 return None
-            if self.ROI_SMOOTHING:
+            if own is not None:
+                sm = own
+            elif self.ROI_SMOOTHING:
                 # Smooth only what the search and the centroid window below can reach. Same
                 # neighbours and order as the full-frame version, so bit-identical there.
                 m = 7 * self.win + 3
@@ -593,7 +653,7 @@ class Detector:
             jy, jx = np.unravel_index(int(np.argmax(sub)), sub.shape)
             iy, ix = jy + ry0, jx + rx0
         else:
-            sm = _box3(f, 0, fh, 0, fw)
+            sm = own if own is not None else _box3(f, 0, fh, 0, fw)
             iy, ix = np.unravel_index(int(np.argmax(sm)), sm.shape)
 
         if sm[iy, ix] < thr:
@@ -625,7 +685,7 @@ class Detector:
         yy, xx = np.mgrid[y0:y1, x0:x1]
         cx = float((patch * xx).sum() / tot)
         cy = float((patch * yy).sum() / tot)
-        snr = (float(sm[iy, ix]) - med) / (sigma / 3.0)
+        snr = (float(sm[iy, ix]) - med) / (sigma / n)
         return cx, cy, snr
 
 
@@ -686,6 +746,20 @@ class Tracker:
     REINIT_AFTER = 3
     REINIT_TOL_PX = 12.0
     COAST_FRAMES = 5     # frames without a measurement before the lock is dropped
+    # TASK-A12, candidate J, pre-registered on main (d797afd). NOT SHIPPED: off, and kept so the
+    # negative result reproduces (core/hard_conditions.py --set Tracker.JITTER_Q=True). Camera
+    # jitter moves the beacon by up to 20 px a frame, which the model cannot predict, so the gate
+    # rejected detections that were right to 0.06 px. When the median innovation over the last
+    # JITTER_WINDOW locked frames is above JITTER_TRIGGER_PX and at most JITTER_MAX_PX (twice the
+    # annexure's 20 px/frame; above it the window holds impulses or noise, p5 43.0 px), its
+    # variance is added to the process noise of position, so the filter follows the detections.
+    # It lifted jitter 20 px/frame from 0 to 38 of 40 tuning cells, but random motion in clear air
+    # crosses the same trigger with no jitter at all (median above 10 px on 55 to 70% of windows),
+    # and on random-motion report seed 14 it took loss from 4.50% to 23.67%, a guard it must keep.
+    JITTER_Q = False
+    JITTER_TRIGGER_PX = 10.0
+    JITTER_MAX_PX = 40.0
+    JITTER_WINDOW = 15
 
     def __init__(self, dt=DT, q=900.0, gate_chi2=13.8,   # chi2, 2 dof, ~99.9%
                  deg_per_px=DEG_PER_PX):
@@ -712,6 +786,7 @@ class Tracker:
         self.miss = 0
         self.hits = 0
         self._rejected = []     # consecutive gated-out detections, in the current camera frame
+        self._innovations = []  # |innovation| of the last JITTER_WINDOW locked detections
 
     def ego_shift(self, dpan_deg, dtilt_deg):
         """The camera moved, so every image-plane position shifts by the negative
@@ -757,6 +832,14 @@ class Tracker:
         r = max(1.0, 400.0 / max(snr, 1.0))     # measurement noise from SNR
         R = np.diag([r, r])
         y = np.array([z[0], z[1]], float) - self.H @ self.x
+        if self.JITTER_Q and self.locked:
+            self._innovations = (self._innovations + [float(np.hypot(*y))])[-self.JITTER_WINDOW:]
+            med = float(np.median(self._innovations))
+            if (len(self._innovations) == self.JITTER_WINDOW
+                    and self.JITTER_TRIGGER_PX < med <= self.JITTER_MAX_PX):
+                s2 = (med / 1.1774) ** 2      # a 2-D Gaussian's median radius is 1.1774 sigma
+                self.P[0, 0] += s2
+                self.P[1, 1] += s2
         S = self.H @ self.P @ self.H.T + R
         try:
             Sinv = np.linalg.inv(S)

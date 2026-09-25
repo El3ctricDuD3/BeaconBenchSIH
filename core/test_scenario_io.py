@@ -296,31 +296,36 @@ def test_a_scenario_we_did_not_author_loads_and_runs():
 
 
 def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_characterised():
-    """The first scenario we did not author found a failure our published grid understates.
+    """The first scenario we did not author found a failure our published grid understated.
 
     A fifth of the annexure's maximum impulse density, 2%, in rain with noise 15 and
-    Poisson, on an 800x600 camera at 8 deg/s. Isolated by changing ONE thing at a time,
-    mean error in px, before TASK-A11's tracker change, since it, and since TASK-A9's
-    (REINIT_TOL_PX 4 -> 12, 2026-09-24):
+    Poisson, on an 800x600 camera at 8 deg/s. Isolated by changing ONE thing at a time, mean
+    error in px: before TASK-A11's tracker change, since it, since TASK-A9's (REINIT_TOL_PX
+    4 -> 12, 2026-09-24), and since TASK-A12's impulse correction (2026-09-25, below):
 
-                                                  before A11   since A11   since A9
-        as written, 800x600, 8 deg/s, rain            263.79       26.74      25.36
-        no salt and pepper                              3.16        3.16       3.16   <- rescues it
-        no Poisson                                    109.60      100.24      92.90
-        clear air instead of rain                     214.99       48.25      48.25
-        640x480, 8 deg/s    (the sensor alone)        232.06       80.20      78.94
-        800x600, 5 deg/s    (the slew cap alone)      132.59      318.55     318.55
-        640x480, 5 deg/s    (the default camera)      312.86      226.80     217.87
+                                                  before A11   since A11   since A9   since A12
+        as written, 800x600, 8 deg/s, rain            263.79       26.74      25.36        2.93
+        no salt and pepper                              3.16        3.16       3.16        3.16
+        no Poisson                                    109.60      100.24      92.90        3.67
+        clear air instead of rain                     214.99       48.25      48.25        2.72
+        640x480, 8 deg/s    (the sensor alone)        232.06       80.20      78.94        2.88
+        800x600, 5 deg/s    (the slew cap alone)      132.59      318.55     318.55        2.94
+        640x480, 5 deg/s    (the default camera)      312.86      226.80     217.87        2.78
 
-    What all three columns support, and only this: the impulse noise is necessary, since removing
-    it alone takes the run to 3.16 px; no other single change rescues it; and it still fails
-    the 10 px target as written.
+    Until A12 the impulse noise was necessary to the failure, since removing it alone took the
+    run to 3.16 px, and no other single change rescued it. The failure was the forced dropout:
+    with the beacon hidden the detector found impulses and noise, the track locked onto them
+    and chased them until the beacon returned. Since A12 a 3x3 median runs twice and the
+    threshold comes from the map it is compared with, so nothing passes it while the beacon
+    is hidden: the case meets 10 px as written, and every single change stays between 2.72
+    and 3.67 px. Every row now loses 14.44% of the run, 26 of 180 frames, the forced dropout,
+    as the row without impulse noise always did; the 3.33% "as written" had before A12 was
+    the track holding a lock on noise through the dropout, not tracking.
 
-    What they do not support is any ranking of the other factors. Before A11 the 640x480
-    sensor alone was better than 800x600 here; since A11 it is worse. The order moved when
-    the tracker changed, so it was never a property of the scenario, and it is no longer
-    asserted. (CORRECTED 2026-09-23, #23 and #24: an earlier docstring drew geometry and
-    contrast conclusions from this table that it did not support either.)
+    What the table does not support is any ranking of the other factors: before A11 the
+    640x480 sensor alone was better than 800x600 here, and since A11 it was worse. (CORRECTED
+    2026-09-23, #23 and #24: an earlier docstring drew geometry and contrast conclusions from
+    this table that it did not support either.)
     """
     base = dict(motion="figure8", atmosphere="rain", noise_sigma=15.0, salt_pepper=0.02,
                 poisson=True, jitter_px=6.0, platform_wobble_px=4.0, spot_px=7.0,
@@ -335,14 +340,14 @@ def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_chara
                                 ("slew cap alone", {"max_slew_deg_s": 5.0}))}
 
     assert clean["err_mean_px"] < 10.0, clean["err_mean_px"]
-    assert hard["err_mean_px"] > 10.0, (
-        f"this is published as a failure at 25.36 px and it came back at "
-        f"{hard['err_mean_px']:.2f} px. If something improved, re-measure and rewrite "
+    assert hard["err_mean_px"] <= 10.0, (
+        f"published at 2.93 px since TASK-A12 and it came back at {hard['err_mean_px']:.2f} px: "
+        f"the impulse correction in Detector.detect() stopped working. Re-measure and rewrite "
         f"the docstring; do not delete the test.")
-    rescued = {k: v for k, v in others.items() if v <= 10.0}
-    assert not rescued, f"a single change other than the impulse noise rescued it: {rescued}"
-    print(f"        2% impulse noise: {clean['err_mean_px']:.2f} px without it, "
-          f"{hard['err_mean_px']:.2f} with it; no other single change rescues it "
+    worse = {k: v for k, v in others.items() if v > 10.0}
+    assert not worse, f"a single change took it back above 10 px: {worse}"
+    print(f"        2% impulse noise: {hard['err_mean_px']:.2f} px as written, "
+          f"{clean['err_mean_px']:.2f} without it; each single change "
           f"({', '.join(f'{k} {v:.2f}' for k, v in others.items())})")
 
 

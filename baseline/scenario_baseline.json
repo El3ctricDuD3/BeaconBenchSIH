@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-24",
+  "generated": "2026-09-25",
   "note": "Exact per-scenario values. det_met counts ISRO's four machine-independent targets (acquisition, error, loss, re-acquisition). Throughput is excluded on purpose: it moves with machine load and is checked against a floor.",
   "scenarios": {
     "baseline clear circular": {
@@ -37,13 +37,13 @@
     },
     "random walk, lowlight": {
       "acq": 0.07,
-      "err": 13.14,
-      "p95": 32.56,
-      "max": 367.55,
-      "loss": 1.0,
-      "reacq": 0.03,
+      "err": 10.84,
+      "p95": 39.42,
+      "max": 59.88,
+      "loss": 4.33,
+      "reacq": 0.8,
       "fps": null,
-      "sat": 7.4,
+      "sat": 6.6,
       "det_met": 3.0
     },
     "fog + poisson": {
@@ -59,13 +59,13 @@
     },
     "salt&pepper 10% (annexure max)": {
       "acq": 0.07,
-      "err": 8.22,
-      "p95": 0.81,
-      "max": 450.39,
-      "loss": 0.83,
-      "reacq": 0.03,
+      "err": 0.14,
+      "p95": 0.59,
+      "max": 2.84,
+      "loss": 4.33,
+      "reacq": 0.8,
       "fps": null,
-      "sat": 4.9,
+      "sat": 1.4,
       "det_met": 4.0
     },
     "jitter 20px/frame (max)": {
@@ -114,13 +114,13 @@
     },
     "WORST CASE all-max": {
       "acq": 0.07,
-      "err": 449.33,
-      "p95": 971.87,
-      "max": 1187.78,
-      "loss": 13.5,
+      "err": 53.25,
+      "p95": 168.6,
+      "max": 287.15,
+      "loss": 27.83,
       "reacq": 0.03,
       "fps": null,
-      "sat": 90.2,
+      "sat": 66.1,
       "det_met": 2.0
     },
     "platform linear, 20 px/frame": {

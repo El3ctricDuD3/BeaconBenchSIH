@@ -47,6 +47,9 @@ than 45 minutes of him on any day, and nothing on Sun 27 asks more than 30.
 3. "Both arms meet 9 of 12" -> classical 9, **learned scorer 10** (#38).
 4. "2000 x 2000 video at 5.44 FPS" -> **39.00 FPS median end to end on 5 held-out videos**
    (35.92 with a dropout), merged in #39; TASK-C10 part 3 has the table and wording.
+5. TASK-A12, if merged by Mon 10:00: low light and impulse noise fixed on held-out seeds, jitter
+   not (J failed a guard and ships off); the worst case **still fails, at 53.25 px, 27.83%
+   loss, 66.1%**; IMP-1 25.36 -> 2.93 px. TASK-C10 part 3 has every moved number by row ID.
 
 **The idea-stage criteria** (SIH guidelines slide 20, no official weights): novelty,
 complexity, clarity and prescribed format, feasibility, practicability, sustainability, scale

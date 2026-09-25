@@ -493,6 +493,119 @@ the same facts:
   parameter table gains `run.detector` (`classical` or `learned`, optional, default classical).
   The one-off training when a learned scenario starts takes about 22 s on the i7-1360P.
 
+### TASK-A12, in review on `lane-a/a12-hard-conditions` (2026-09-25): low light and impulse noise fixed, jitter not
+
+**Applies only if the PR merges by Mon 10:00.** If it does not, nothing below goes into the
+submission and every number above stands. Source: the PR's description and `tasks/TASK-A12.md`
+(pre-registration, two addenda, result). Two detector corrections, each acting only on a frame
+that shows its condition: **L**, over 25% of pixels clipped at 0, takes the noise from the
+unclipped upper half; **I**, over 0.5% of pixels at 255, runs a 3x3 median twice and takes the
+threshold from the map it is compared with. **J**, the jitter fix, held 38 of 40 tuning cells but
+broke random motion in clear air (report seed 14, loss 4.50% -> 23.67%), so it is **not shipped**
+and is published as a negative result. **The headline stays 9 of 12.**
+
+**Held-out seeds 10 to 19, run once (`baseline/hard_conditions.json`)**, each condition on the
+four mandatory motions, 10 seeds each, holding the four machine-independent targets:
+
+| condition | before | after | pre-registered bar |
+|---|---:|---:|---|
+| low light, noise 10 | 8 of 40 | **30 of 40** | 25, met |
+| low light, noise 6 | 10 of 40 | **34 of 40** | 25, met |
+| jitter 20 px/frame | 0 of 40 | 0 of 40 | 20, **not met: J not shipped** |
+| salt and pepper 10% | 10 of 40 | **40 of 40** | 32, met |
+| 2% impulse in rain (IMP-1) | 25.36 px | **2.93 px** at 14.44% loss | under 10 px, met |
+
+Low light under random motion still fails on most seeds (0 and 4 of 10), at 10.20 to 11.84 px
+median: random motion's thin margin, not detection. IMP-1's 14.44% loss is its forced dropout,
+26 of 180 frames, as it always was without impulse noise.
+
+**The grid (`baseline/scenario_baseline.json`), 3 rows moved, 10 identical:**
+
+| scenario | mean error | p95 | max | loss | re-acq | sat | targets |
+|---|---|---|---|---|---|---|---|
+| random walk, lowlight | 13.14 -> **10.84 px** | 32.56 -> 39.42 | 367.55 -> 59.88 | 1.00 -> 4.33% | 0.03 -> 0.80 s | 7.4 -> 6.6% | still fails |
+| salt&pepper 10% (annexure max) | 8.22 -> **0.14 px** | 0.81 -> 0.59 | 450.39 -> 2.84 | 0.83 -> 4.33% | 0.03 -> 0.80 s | 4.9 -> 1.4% | meets all four |
+| WORST CASE all-max | 449.33 -> **53.25 px** | 971.87 -> 168.60 | 1187.78 -> 287.15 | 13.50 -> **27.83%** | 0.03, same | 90.2 -> **66.1%** | **still fails** |
+
+**The compound worst case still fails** and stays published as the boundary: 53.25 px and
+27.83% target loss, controller saturated 66.1% of the time ("two frames in three", not "more
+than nine in ten"). Quote 449.33 px as the value before A12 wherever the history is told.
+
+**By row ID:** PERF-TABLE the three rows above; PERF-1 unchanged (9 of 12); PERF-2 the worst
+case as above; PERF-4 salt and pepper 0.14 px (8.22 before A12, 9.02 before A9). IMP-1: as
+written 2.93 px; no salt and pepper 3.16, same; no Poisson 3.67; clear air 2.72; 640 x 480 at
+8 deg/s 2.88; 800 x 600 at 5 deg/s 2.94; default camera 2.78; every row 14.44% loss.
+`core/test_scenario_io.py` has a "since A12" column, and lines 301 and 307 still hold the 2%
+and the as-written row. AI-3: classical salt and pepper 8.217 -> **0.143 px** at 4.3% loss,
+now better than the learned 2.000 px; classical random walk lowlight 13.138 -> **10.842 px** at
+4.3%, the learned 7.284 px unchanged, still the scorer's one conversion. AI-4: classical
+449.333 -> **53.252 px** at 27.8%; the learned 76.795 px at 93.7% is unchanged, so **"it lowers
+the compound worst case to 76.80 px" is no longer true**. Write "on the compound worst case it
+declines to lock, 76.80 px at 93.67% loss, where the classical detector reaches 53.25 px at
+27.83%". AI-1, AI-2 (9 and 10 of 12, nine unchanged by the scorer) and AI-5 unchanged.
+
+**SHP-1 and SHP-2, `docs/sources/shape-motion-results.txt`, yours to regenerate on a quiet
+machine** (its `[n/5]` columns count throughput). Lane A's run of this branch, to check yours
+against:
+
+| row | before | after |
+|---|---|---|
+| random walk, lowlight: gaussian / square equal peak / flux-matched | 13.14 / 15.34 / 15.40 px | 10.84 / 10.66 / 11.36 px, all 4.33% loss |
+| salt and pepper: gaussian / equal peak / flux-matched | 8.22 / 3.15 / 3.63 px | 0.14 / 0.13 / 0.16 px, all 4.33% loss |
+| worst case: gaussian / equal peak / flux-matched | 449.33 / 114.44 / 67.18 px | 53.25 / 63.02 / 47.98 px; loss 27.83 / 25.67 / 17.33% |
+
+SHP-1 becomes: loss within a point on 11 of 12 (was 9); flux-matched ahead on 6 of 11 by at most
+1.37 px, behind on 5 by up to 0.55 px; still 9 of 12 for both shapes. SHP-2 becomes: salt and
+pepper 0.16 px at 4.33% against 0.14 px at 4.33%; random walk lowlight 11.36 px at 4.33%
+against 10.84 px at 4.33%; worst case 47.98 px at 17.33% against 53.25 px at 27.83%, holding
+the target 82.67% of the run against 72.17%. The script's "read these first" list shrinks from
+3 rows to 1, the worst case.
+
+**Slide 4, as #51 left it (task codes gone, plain words).** The row "Low light, jitter, impulse
+noise | jitter 11.04 → 14.06 px; 2% impulse 25.36 px | Median prefilter, noise and jitter models |
+planned" becomes, in two rows if the budget allows: "Low light, impulse noise | held-out seeds:
+low light 18 → 64 of 80, salt and pepper 10 → 40 of 40; 2% impulse 25.36 → 2.93 px | Noise from
+the unclipped half; median twice | done" and "Jitter, 20 px/frame | 14.06 px; a fix held 38 of
+40 but broke random motion | Not shipped; needs a new trigger | open". In one row: "Low light,
+impulse noise; jitter | 18 → 64 of 80 and 10 → 40 of 40 held-out seeds, 2% impulse 25.36 → 2.93
+px; jitter still 14.06 px | Median prefilter, noise estimate; jitter model failed a guard | done;
+jitter open". The row "Compound worst case | 449.33 px, 90.2% saturation" becomes "53.25 px,
+27.83% loss, 66.1% saturation".
+
+**Freeze table.** Values: `salt_pepper_max_error_px` 0.14, `salt_pepper_max_loss_pct` 4.33,
+`lowlight_random_error_px` 10.84, `worst_case_error_px` 53.25, `worst_case_loss_pct` 27.83,
+`worst_case_saturation_pct` 66.1 ("two frames in three", not "more than nine frames in ten"),
+`impulse_combination_error_px` 2.93. Citations: the five `target_*` rows move from
+`core/fsoc_spike.py:935` to `:1018`. New keys, if slide 4 quotes them, cite
+`baseline/hard_conditions.json` lines 5 to 18. On this branch merged with main at `e317910`,
+`check_freeze.py` reports exactly these 11 problems and no other.
+
+**Portal text, line numbers as of main `e317910`.** Line 63: the worst case as above, and "low
+light under random motion fails at 13.14 px" -> 10.84 px. Line 126: "from 13.14 px to 7.28 px"
+-> from 10.84 px, and the worst-case sentence as in AI-4. Line 135: replace "Planned: a median
+prefilter, a noise estimate that ignores clipped pixels, and jitter in the motion noise, each
+tested alone first" with the measured result: low light and salt and pepper held on held-out
+seeds (18 -> 64 of 80, 10 -> 40 of 40), 2% impulse 25.36 -> 2.93 px; still failing, low light
+under random motion (10.84 px) and 20 px/frame jitter (14.06 px), whose fix failed a guard.
+Line 142: the worst case, "449.33 px mean error, 13.50% target loss, and the controller
+saturated 90.2% of the time, so the gimbal is at its slew cap for more than nine frames in ten"
+-> 53.25 px, 27.83% target loss, saturated 66.1% of the time, two frames in three; it still
+fails. Line 147: the impulse item is fixed, 2.93 px.
+
+**Unchanged, re-measured on and off to prove it:** PLT-2 (every field), RND-1 (random motion
+and its hypotheses, every field), SCI-1 to SCI-3, MT-1 to MT-4, WFA-1 to WFA-3 (9 cells x 120
+seeds), VID-1 and VID-2 on the cloud VM (on and off identical at crf 18, 23, 28), SHP-3,
+CDF-1 to CDF-4 (all 500 spawns per arm), VID-3 on the cloud VM's own encodes (seeds 11 to 15
+at 2000 x 2000 and seed 7 at three sizes, every tracking field), TUR-1 to TUR-3, ATM-1 to
+ATM-3, and LOG-1 and LOG-2 (the per-frame CSV identical). SPEC, GEO's geometry, TRK, PLT-1, HW
+and TST are constants or structure and cannot move.
+
+**Yours or a laptop's to regenerate, FPS in the file:** `baseline/performance_log.json` (GEO-1's
+file; its salt and pepper panel 12.40 -> 0.14 px, worst-case panel 395.33 -> 50.39 px; geometry
+unchanged), `baseline/ai_scorer_results.json`, `docs/sources/shape-motion-results.txt`,
+`baseline/fullscreen_video.json`. The cloud VM's H.264 encode differs from the laptop's, so the
+video rows (VID-1's .mp4 rows, VID-2, VID-3) are confirmed on the laptop.
+
 ## You own
 
 `reporting/`, `docs/`.

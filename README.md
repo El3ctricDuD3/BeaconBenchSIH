@@ -95,7 +95,7 @@ that is a finding to report, not a number to quietly update.
 | scenarios meeting all 5 targets | 9 of 12 classical, 10 of 12 with the learned scorer since TASK-A9, which adds random walk, lowlight (9 and 9 after TASK-A11; 7 of 11 and 8 of 11 before) | |
 | best mean tracking error | 0.09 px | 10 px or less |
 | external frame source (Benchmark Performance-2 path) | 0.36 px, 5 of 5 targets | 10 px or less |
-| salt and pepper 10%, the annexure maximum | 8.22 px classical since TASK-A9 (9.02 after TASK-A11, 11.68 before), meets all four | 10 px or less |
+| salt and pepper 10%, the annexure maximum | 0.14 px classical since TASK-A12, meets all four; held on 40 of 40 held-out seeds across the four motions, 10 of 40 before (8.22 px since TASK-A9, 9.02 after TASK-A11, 11.68 before) | 10 px or less |
 | random motion in clear air at default settings, one of the four mandatory motions | since TASK-A9, 10 of 10 report seeds (10 to 19) hold 10 px and 5% loss, 0 of 10 before; tuning seeds 0 to 9, 8 of 10 | 10 px or less |
 | jitter 20 px/frame, the annexure maximum | **14.06 px, worse since TASK-A9** (11.04 px before, max 46.20 -> 92.31 px); fails | 10 px or less |
 | linear platform motion at the annexure's 20 px/frame | 6.44 px, 4.33% loss (the forced dropout); p95 50.66 px, because each turn still costs a few frames | 10 px or less |
@@ -103,7 +103,7 @@ that is a finding to report, not a number to quietly update.
 | throughput | 22 to 41 FPS on this machine | 20 FPS or more |
 | full-screen acquisition on the 2000 x 2000 px screen, 500 random spawns | 29.8% within 2 s at a 5 deg/s slew, median 3.750 s; 49.4% at 10 deg/s, median 2.033 s | 2 s or less |
 | the same, searching at a 12.5 deg field then handing over to the 4 deg tracking field, 120 spawns | 89.2% within 2 s, median 0.167 s | 2 s or less |
-| all disturbance maxima at once, platform motion linear at 20 px/frame | fails at 449.33 px, 90.2% controller saturation (411.60 px with the 20 px wobble before 2026-09-23; 420.07 px before TASK-A11) | published as the boundary |
+| all disturbance maxima at once, platform motion linear at 20 px/frame | fails at 53.25 px and 27.83% target loss, 66.1% controller saturation, since TASK-A12 (449.33 px at 13.50% loss and 90.2% before it; 411.60 px with the 20 px wobble before 2026-09-23; 420.07 px before TASK-A11) | published as the boundary |
 
 The full-screen acquisition rows and the compound worst case are the honest ones. Acquisition
 misses the target at every configuration measured, and the compound worst case fails. Both
