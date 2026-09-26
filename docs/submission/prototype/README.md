@@ -15,6 +15,15 @@ source run. Nothing in them is drawn, generated or composited.
 | smoke test | `./packaging/smoke.ps1 -Python python`: PASS, 600 frames, both performance logs written. With `-Video`: PASS, all 600 frames decoded and exported without an external ffmpeg. Both in `smoke.ps1`'s clean virtual environment, on a host that still has Python installed |
 | machine | Intel Core Ultra 7 155H laptop, Windows 11, 1920 x 1080 display at 100% scaling |
 
+**s2 was re-captured on Fri 25 September** from a build of
+`2f51696ed07feceab5e3e0452f881380c0323e90`, main with TASK-A12 (#52), whose detector change
+moved this scenario from 8.22 px to 0.14 px. Same PyInstaller line, packages and machine;
+`BeaconBench.exe` 59,054,413 bytes, SHA-256
+`51a82d82183e62076111045619c6dba06e171767e4240374eb8f623b611a7a01`;
+`./packaging/smoke.ps1 -Python python -Executable <it>`: PASS, 600 frames, both performance logs
+written. s1 and s3 are from the `082c224` build above and were not re-captured; neither is in
+the deck.
+
 ## The images
 
 Each was taken from a burst captured every 0.5 s through a whole run, and chosen from it.
@@ -24,7 +33,7 @@ screen.
 | file | run | what the evaluator is meant to see |
 |---|---|---|
 | `s1-video-tracking.png` | `BeaconBench.exe --video simulated-beacon-640x480.mp4 --outdir centroid-log`, 14.87 s into the video | the video path: `VIDEO / 640 x 480 px`, LOCKED, the detection box on the beacon, detection SNR 99.3, current and maximum error **Unavailable** and mean error **N/A** because a recording has no ground truth, camera pan and tilt **Disabled (video)**, and every parameter field greyed out |
-| `s2-scenario-live.png` | `BeaconBench.exe --scenario 5 --outdir scenario-log`: salt and pepper 10%, the annexure maximum, 19.57 s into the 20 s run | the overlay holding the beacon through visibly heavy impulse noise, with the live statistics panel and the camera still steering. The mean error tile is the running mean, 8.38 px at that moment. The completed run logged **8.22 px, 0.83% loss, 0.03 s re-acquisition, 5 of 5 targets**, identical to that row of `baseline/scenario_baseline.json` |
+| `s2-scenario-live.png` | `BeaconBench.exe --scenario 5 --outdir scenario-log` on the `2f51696` build: salt and pepper 10%, the annexure maximum, 19.80 s into the 20 s run | the overlay holding the beacon through visibly heavy impulse noise, with the live statistics panel, the camera still steering, and the Detector control (#48) on its default, classical. The mean error tile is the running mean, 0.14 px at that moment. The completed run logged **0.14 px, 4.33% loss, 0.80 s re-acquisition, 2.84 px maximum, 5 of 5 targets**, identical to that row of `baseline/scenario_baseline.json` since TASK-A12. The `082c224` capture showed 8.38 px and logged 8.22 px, 0.83% loss |
 | `s3-csv-export.png` | the end of the s1 run: `centroid-log/video_centroids.csv`, which the application exports when a video completes, opened in Excel beside the window | the per-frame centroid log: header row `frame, time_s, locked, snr, centroid_x_px, centroid_y_px, track_x_px, track_y_px`, one row per frame (600), **no truth or error column**, and no track coordinates on the two frames before lock. The window shows the run complete and where the log was saved |
 
 The video is our own render, not an ISRO file: `python -m gui.make_test_video --out

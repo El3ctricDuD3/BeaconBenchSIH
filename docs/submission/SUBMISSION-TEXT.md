@@ -1,13 +1,17 @@
 # SIH 2026 national stage, idea submission text. PS 26169, team Mastaadmi6
 
 Draft 3, 2026-09-24, TASK-C10 part 3: TASK-A9's numbers and decision 8's worst case, the
-checklist's stale claims 1 to 3. Every number below comes from a committed file at main
-`082c224` and is re-traced to `file:line` at the Saturday 26 September freeze. Checklist K3
+checklist's stale claims 1 to 3. Every number below comes from a committed file on main and
+is traced to `file:line` in `FREEZE-TABLE.md`, re-resolved at each freeze pass. Checklist K3
 added TASK-A10's speed result (#39), 39.00 FPS, beside the audit's 5.44 FPS. TASK-A15 (#46, #48,
 Fri 25) made the learned scorer an option in the loop and the app window: three sentences and
 slide 4's AI row changed, and no number. The screening review's low-risk point, Fri 25: the
 internal task codes (A9 to A15) are gone from slide 4 and the description, in plain words, and
-the description's planned A12 line names what A12 pre-registered. Draft 1 quoted the
+the description's planned A12 line names what A12 pre-registered. TASK-A12 (#52, Fri 25)
+then fixed low light and impulse noise on held-out seeds, jitter not, and moved the compound
+worst case to 53.25 px, 27.83% loss and 66.1% saturation (449.33 px and 90.2% before): the
+checklist's stale claim 5, carried into both blocks, slides 3 and 4 and the freeze table, with
+slide 3's screenshot re-captured from an executable built on that commit. Draft 1 quoted the
 technical report at `7aded40`; four of its claims were disproved by the independent audit
 (`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
@@ -22,8 +26,8 @@ deck to meet its word budget is in block 3.
 | field | cap | target | measured |
 |---|---|---|---|
 | 1. Idea Title | 100 characters | 95 or fewer | 95, option A, final |
-| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,539: 39 over our target since A15's sentence, far inside the cap |
-| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 15,069: 69 over our target, far inside the cap |
+| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,651: 151 over our target since A15's and A12's sentences, far inside the cap |
+| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 15,580: 580 over our target since A12's results, far inside the cap |
 | 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 149, 147, 130 |
 
 Character counts are measured, not estimated. The command skips its own fence, which is
@@ -60,7 +64,7 @@ It runs on an ordinary laptop with no GPU, no cloud service and no network conne
 
 Three things are unique to this entry, each measured. First, search wide and track narrow: over random spawns on the annexure's 2000 px screen, searching with the 4 degree tracking field at 5 degrees per second acquires within 2 s in 29.8% of 500 spawns, while searching at a 12.5 degree field at 10 degrees per second, then handing over to the tracking field, does so in 89.2% of 120. That is a study script, not yet the application, and one spawn in nine still misses, so the target is missed at every configuration measured. Second, it identifies the designated target: with an identical distractor on screen, the stock tracker spent 46.67% of its locked frames on the wrong target, and the opt-in identity detector brings that to 0.00%. Third, it is honest about supplied video: a recording carries no ground truth, so on a supplied .mp4 the software exports the per-frame centroid track for comparison against the values ISRO holds, and invents no error figure. In our own H.264 round trip the error is 0.363 px.
 
-We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 449.33 px and the controller is saturated 90.2% of the time. Low light under random motion fails at 13.14 px, 20 px/frame jitter fails, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Each has a fix started or planned. Three failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, and a 2000 x 2000 video runs at 39.00 frames per second end to end, median of 5 videos on one laptop, against 5.44 in an independent audit. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px.
+We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 53.25 px, target loss is 27.83% and the controller is saturated 66.1% of the time. Low light under random motion fails at 10.84 px, 20 px/frame jitter fails, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Four failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, low light and salt and pepper noise on 64 of 80 and 40 of 40 runs, and a 2000 x 2000 video runs at 39.00 frames per second end to end, median of 5 videos on one laptop, against 5.44 in an independent audit. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px, and a jitter fix that broke random motion was not shipped.
 
 The learned spot scorer runs inside the tracking loop as an option, chosen by the scenario field run.detector, and the classical detector stays the default; it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. There is no encryption at this stage: coarse alignment carries no user data, and what this stage secures is the pointing itself.
 
@@ -106,7 +110,7 @@ Python 3, NumPy and Pillow on the tracking path. PyAV, which bundles its own ffm
 
 Pipeline
 1. Frame source. Either the simulated scene, a 640 x 480 monochrome sensor over a 4 x 3 degree field by default at 109 microradians per pixel, so the 10 px target is 1.091 milliradians, with sensor size, field of view, slew rate, target shape and size set per scenario; or a supplied .mp4, read frame by frame, which cannot be steered.
-2. Detection. A median and MAD adaptive threshold after 3 x 3 smoothing against impulse noise, then a windowed centre of gravity for sub-pixel position. Once locked, the search is confined to a window around the prediction. A flat-topped square target is centred on its plateau rather than its first bright pixel.
+2. Detection. A median and MAD adaptive threshold after 3 x 3 smoothing against impulse noise, then a windowed centre of gravity for sub-pixel position. On a frame with heavy impulse noise a 3 x 3 median runs twice first, and on a dark frame whose noise is clipped at zero the noise level is taken from the unclipped half. Once locked, the search is confined to a window around the prediction. A flat-topped square target is centred on its plateau rather than its first bright pixel.
 3. Tracking. A constant-acceleration Kalman filter with innovation gating, in a frame compensated for the camera's own motion. Lock needs three consecutive accepted detections. When the target turns and rejected detections agree on a straight line, the track restarts on them instead of coasting.
 4. Control. Proportional-integral pan and tilt with integral anti-windup, rate-limited to the slew cap and clamped to the travel limit.
 5. Logging. Every run writes the annexure's performance fields, a per-frame centroid log and RMSE.
@@ -115,7 +119,7 @@ Measured results, all in simulation
 - Nine of twelve disturbance scenarios meet all four machine-independent targets: acquisition, error, loss and re-acquisition. In these the beacon starts in view, so their acquisition time is not evidence of search; acquisition is measured separately, above.
 - Best mean tracking error 0.09 px, on a straight line through haze.
 - Re-acquisition after a forced dropout: 0.80 s against 1 s.
-- Salt and pepper at 10%, the annexure maximum: 8.22 px mean error at 0.83% loss, meeting all four. It failed at 11.68 px before this week's tracker changes.
+- Salt and pepper at 10%, the annexure maximum: 0.14 px mean error at 4.33% loss, meeting all four. It was 8.22 px before this week's detector change, and failed at 11.68 px before this week's tracker changes.
 - Linear platform motion at 20 px/frame, the annexure's mandatory motion at its maximum: 6.44 px mean error, with a p95 of 50.66 px because each turn still costs a few frames. It holds on all 20 report seeds from 5 to 20 px/frame, against 0 of 20 before the change. "Linear" is our reading, constant speed turning back after 200 px, because the annexure gives a rate and no range.
 - Random motion in clear air at default settings, one of the annexure's mandatory motions: 0 of 20 seeds held before this week's fix; after it, all 10 report seeds, held out from tuning, meet 10 px and 5% loss, every mean inside the target by 0.85 to 3.20 px. The fix was found after four pre-registered hypotheses were refuted, and it made 20 px/frame jitter worse, 11.04 to 14.06 px.
 - Supplied video, our own H.264 round trip: 0.363 px at quality 18; at quality 28 a 7.036 px mean but a 35.996 px RMSE.
@@ -123,7 +127,7 @@ Measured results, all in simulation
 - Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video an independent audit measured 5.44 FPS end to end against the 20 FPS target; since this week's change it is 39.00 FPS, the median of 5 held-out videos, 35.92 with a 0.9 s dropout, on one quiet laptop, with every tracking value unchanged.
 
 Where AI is used, and where it is not
-The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 13.14 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. It lowers the compound worst case to 76.80 px only by declining to lock, at 93.67% loss. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
+The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 10.84 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. On the compound worst case it declines to lock, 76.80 px at 93.67% loss, where the classical detector reaches 53.25 px at 27.83%. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
 
 
 3. FEASIBILITY AND VIABILITY
@@ -132,19 +136,19 @@ What already exists
 The complete loop runs, packaged as a standalone Windows executable with a GUI. The executable and the command line both open a supplied .mp4 and export the centroid track. A 14-check verification gate reruns all twelve scenarios and compares every value against a committed baseline to the last decimal, on Windows and on a Linux CI runner, and runs every command the README and user manual document, the video ones where PyAV is installed, so a documented command that crashes fails the gate.
 
 What fails today, and what is being done
-- Low light (13.14 px under random motion), 20 px/frame jitter (14.06 px at 6.67% loss, worse than 11.04 px before the random-motion fix) and impulse noise in combination (2% salt and pepper in rain: 25.36 px) fail. Planned: a median prefilter, a noise estimate that ignores clipped pixels, and jitter in the motion noise, each tested alone first.
+- Low light under random motion (10.84 px) and 20 px/frame jitter (14.06 px at 6.67% loss, worse than 11.04 px before the random-motion fix) fail. A jitter fix held on tuning seeds but broke random motion in clear air, so it is not shipped; it needs a new trigger. Since this week's detector change, low light and impulse noise otherwise hold on held-out seeds: low light on 64 of 80 runs, from 18, salt and pepper at 10% on 40 of 40, from 10, and 2% salt and pepper in rain at 2.93 px, from 25.36.
 - On a supplied 2000 x 2000 video the filter starts at rest, so the first locked frames err by up to 39.45 px, and after a 0.9 s dropout the worst error is 101.94 to 862.33 px across 5 held-out videos, with lock reported on some frames that have no beacon. Being fixed: velocity initialised from the first detections, and lock only with a measurement (started).
 - Full-screen acquisition exists as a study, not in the application, whose scenes start the beacon in view. Planned: the annexure's default scenario inside the application, a 2000 x 2000 screen with a random initial target, searched then handed over.
-- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by an independent audit, and 2000 x 2000 video speed.
+- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by an independent audit, low light and impulse noise on held-out seeds, and 2000 x 2000 video speed.
 
 The two published failure boundaries
 - Full-screen acquisition within 2 s: 29.8% of 500 random spawns at a 5 degree per second slew, and 89.2% of 120 when the search runs at a 12.5 degree field at 10 degrees per second. It misses at every configuration measured.
-- The compound worst case, every disturbance at its annexure maximum at once, linear 20 px/frame platform motion included: 449.33 px mean error, 13.50% target loss, and the controller saturated 90.2% of the time, so the gimbal is at its slew cap for more than nine frames in ten and is no longer regulating.
+- The compound worst case, every disturbance at its annexure maximum at once, linear 20 px/frame platform motion included: 53.25 px mean error, 27.83% target loss, and the controller saturated 66.1% of the time, so the gimbal is at its slew cap two frames in three. It still fails; before this week's detector change it was 449.33 px.
 
 Risks, each measured
 1. Search, not detection, limits acquisition, as above. Strategy: search wide, then track narrow, which the annexure's user-defined field of view permits outright.
 2. Rate saturation at the disturbance maxima, as in the compound worst case. Strategy: state the boundary with its measurement, and measure whether a faster loop lowers saturation without lowering error, which would point at the detector instead.
-3. Impulse noise below the annexure maximum, in combination with rain, Poisson noise and jitter: 2% salt and pepper fails at 25.36 px. Strategy: a detector change, measured on the same scenario before adoption.
+3. Impulse noise below the annexure maximum, in combination with rain, Poisson noise and jitter: 2% salt and pepper failed at 25.36 px. This week's detector change, measured on the same scenario before adoption, brings it to 2.93 px.
 4. Encoder quality of supplied video: at quality 28 the mean error stays inside the target, 7.036 px, but the RMSE reaches 35.996 px and the worst frame 227.315 px while target loss falls to 0.50%, because the tracker holds lock on compression artefacts. Strategy: signal-to-noise is logged beside every centroid, so a degraded file shows up as the cause.
 5. Throughput depends on the machine, so a slow evaluation machine can fail the 20 FPS target on scenarios that pass everywhere else. The four machine-independent targets are reported apart from throughput for that reason.
 
@@ -198,13 +202,15 @@ Two acquisition figures in our 2 September deck were wrong, one of them in our f
 8. **The compound worst case is every annexure maximum again.** Decision 8 (#35) moved its
    platform motion from the 20 px wobble to linear 20 px/frame, so both blocks now say "every
    disturbance at its annexure maximum" and quote 449.33 px and 90.2%, not 411.60 px and 92.5%.
+   TASK-A12 (#52, Fri 25) moved it again, to 53.25 px, 27.83% loss and 66.1%, which both blocks
+   and slide 4 now quote; the description keeps 449.33 px as the value before A12.
 
 ## The figures the deck uses
 
 | file | what it shows | made by |
 |---|---|---|
 | `acquisition-cdf.png` | slide 4: acquisition over the full 2000 px screen | drawn from `baseline/acquisition_cdf.json` and `baseline/wide_fov_acquisition.json`; unchanged by A11, which re-measured both |
-| `prototype/s2-scenario-live.png` | slide 3: the executable running salt and pepper 10%, the annexure maximum | a real screen capture of `BeaconBench.exe` built from `082c224`; `prototype/README.md` (#41) has the run and the build |
+| `prototype/s2-scenario-live.png` | slide 3: the executable running salt and pepper 10%, the annexure maximum | a real screen capture of `BeaconBench.exe` built from `2f51696`, re-captured after TASK-A12 moved this run from 8.22 px to 0.14 px; `prototype/README.md` has the run and the build |
 | slide 6 chart | angular turbulence effects in pixels | native PowerPoint chart; values from `docs/sources/atmosphere-scales.txt`, the 1e-14, 5 km row |
 
 `panel-fixed.png`, draft 1's slide 3 figure, is deleted: its labels quoted "classical 11.7 px,

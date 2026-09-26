@@ -5,10 +5,10 @@
 committed file that holds it. The video's facts file copies from here by key and takes no
 number from anywhere else.
 
-**Draft**, traced on main at `f0b706c` with TASK-A15 carried into the deck and text (#50) and slide
-4's task codes in plain words, Fri 25 September IST. Still to come: the freeze rehearsal on Sat 26 September and the final freeze at
-the boundary, Mon 28 September 15:00 IST. Each re-resolves every line, and the check must print
-`RESULT: PASS`.
+**Draft**, traced on main at `2f51696` with TASK-A12 (#52) carried into the deck and text, and
+slide 3's screenshot re-captured from an executable built on that commit, Fri 25 September IST.
+Still to come: the freeze rehearsal on Sat 26 September and the final freeze at the boundary,
+Mon 28 September 15:00 IST. Each re-resolves every line; the check must print `RESULT: PASS`.
 
 `python docs/submission/check_freeze.py` checks it at whatever commit it runs on:
 
@@ -30,11 +30,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:935` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:935` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:935` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:935` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:935` | at least 20 |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1018` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1018` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1018` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1018` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1018` | at least 20 |
 | marking_functional_verification_pct | 20% | description | `README.md:122` | the four-band marking scheme |
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:123` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:124` |  |
@@ -56,7 +56,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:365` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:80` | our reading of 'linear' |
 | detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:511` | `_box3`, against impulse noise |
-| lock_confirm_detections | three | description | `core/fsoc_spike.py:671` | consecutive accepted detections before lock |
+| lock_confirm_detections | three | description | `core/fsoc_spike.py:731` | consecutive accepted detections before lock |
 
 ### The scenario suite
 
@@ -66,20 +66,23 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | scenarios_meeting_four_targets | 9 of 12 | slide 4, abstract, description | `docs/technical-report.md:681` | 'Nine of twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
 | best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:18` | straight line through haze |
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
-| salt_pepper_max_error_px | 8.22 px | slide 3, description | `baseline/scenario_baseline.json:62` |  |
-| salt_pepper_max_loss_pct | 0.83% | description | `baseline/scenario_baseline.json:65` |  |
+| salt_pepper_max_error_px | 0.14 px | slide 3, description | `baseline/scenario_baseline.json:62` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
+| salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:65` |  |
+| salt_pepper_max_error_before_a12_px | 8.22 px | description | `tasks/TASK-C10.md:527` | before TASK-A12 |
 | salt_pepper_max_error_before_px | 11.68 px | description | `docs/sources/shape-motion-results-a7.txt:64` | before TASK-A11 and TASK-A9 |
-| lowlight_random_error_px | 13.14 px | abstract, description | `baseline/scenario_baseline.json:40` | a published failure |
+| lowlight_random_error_px | 10.84 px | abstract, description | `baseline/scenario_baseline.json:40` | a published failure |
 | jitter_max_error_px | 14.06 px | slide 4, abstract, description | `baseline/scenario_baseline.json:73` | a published failure |
 | jitter_max_loss_pct | 6.67% | description | `baseline/scenario_baseline.json:76` |  |
-| jitter_max_error_before_px | 11.04 px | slide 4, abstract, description | `docs/sources/shape-motion-results-a11.txt:70` | before TASK-A9 |
+| jitter_max_error_before_px | 11.04 px | abstract, description | `docs/sources/shape-motion-results-a11.txt:70` | before TASK-A9 |
 | platform_linear_max_error_px | 6.44 px | description | `baseline/scenario_baseline.json:128` |  |
 | platform_linear_max_p95_px | 50.66 px | description | `baseline/scenario_baseline.json:129` |  |
-| worst_case_error_px | 449.33 px | slide 4, abstract, description | `baseline/scenario_baseline.json:117` | every annexure maximum at once, a published failure |
-| worst_case_loss_pct | 13.50% | description | `baseline/scenario_baseline.json:120` |  |
-| worst_case_saturation_pct | 90.2% | slide 4, abstract, description | `baseline/scenario_baseline.json:123` | 'more than nine frames in ten' |
-| impulse_combination_density_pct | 2% | slide 4, description | `core/test_scenario_io.py:301` | in rain, with Poisson noise and jitter |
-| impulse_combination_error_px | 25.36 px | slide 4, description | `core/test_scenario_io.py:307` | a published failure |
+| worst_case_error_px | 53.25 px | slide 4, abstract, description | `baseline/scenario_baseline.json:117` | every annexure maximum at once, a published failure |
+| worst_case_loss_pct | 27.83% | slide 4, abstract, description | `baseline/scenario_baseline.json:120` |  |
+| worst_case_error_before_px | 449.33 px | description | `tasks/TASK-C10.md:528` | before TASK-A12 |
+| worst_case_saturation_pct | 66.1% | slide 4, abstract, description | `baseline/scenario_baseline.json:123` | 'two frames in three' |
+| impulse_combination_density_pct | 2% | description | `core/test_scenario_io.py:301` | in rain, with Poisson noise and jitter |
+| impulse_combination_error_px | 2.93 px | description | `core/test_scenario_io.py:307` | since TASK-A12's detector change, inside 10 px |
+| impulse_combination_error_before_px | 25.36 px | description | `core/test_scenario_io.py:307` | before TASK-A12, a published failure |
 
 ### Held-out seeds
 
@@ -91,6 +94,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | random_seeds_held | 10 of 10 | slide 4, abstract, description | `tasks/TASK-C10.md:358` | report seeds 10 to 19, held out; '10/10' on slide 4 |
 | random_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:164` | before TASK-A9 |
 | random_margin_px | 0.85 to 3.20 px | description | `tasks/TASK-C10.md:364` | inside the 10 px target |
+| lowlight_held_out | 64 of 80 | slide 4, abstract, description | `tasks/TASK-C10.md:588` | low light at noise 10 and 6, 30 + 34 of 40 in `baseline/hard_conditions.json`; '64/80' on slide 4 |
+| lowlight_held_out_before | 18 of 80 | description | `tasks/TASK-C10.md:588` | before TASK-A12, 8 + 10 of 40 |
+| salt_pepper_held_out | 40 of 40 | slide 4, abstract, description | `baseline/hard_conditions.json:16` | report seeds 10 to 19 on the four mandatory motions; '40/40' on slide 4 |
+| salt_pepper_held_out_before | 10 | description | `baseline/hard_conditions.json:8` | of 40, before TASK-A12 |
 | random_hypotheses_refuted | four | description | `docs/technical-report.md:691` | pre-registered, all refuted |
 
 ### Acquisition
