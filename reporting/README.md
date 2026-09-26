@@ -60,7 +60,7 @@ before where they were already self-describing.
 
 The log reports what the run measured. It does not round a failure up, drop a scenario that
 looks bad, or summarise twelve scenarios as "mostly passing". Two of our published results
-miss ISRO's targets. The compound worst case, 449.33 px with 90.2% controller saturation, is
+miss ISRO's targets. The compound worst case, 53.25 px with 27.83% target loss and 66.1% controller saturation, is
 one of the scenarios logged here, and the summary shows it failing with the targets it missed
 listed. Full-screen acquisition, within 2 s in 29.8% of 500 random spawns at 5 deg/s and in
 89.2% of 120 when the search runs at a 12.5 deg field, so missed at every configuration

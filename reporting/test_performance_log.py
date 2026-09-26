@@ -40,8 +40,8 @@ PASSING = {
 }
 FAILING = {
     "scenario": "WORST CASE all-max", "frames": 600, "acq_s": 0.06666666666666667,
-    "reacq_s": 0.03333333333333499, "err_mean_px": 449.33, "err_max_px": 1187.78,
-    "err_p95_px": 971.87, "loss_pct": 13.5, "fps": 33.98, "sat_pct": 90.2,
+    "reacq_s": 0.03333333333333499, "err_mean_px": 53.25, "err_max_px": 287.15,
+    "err_p95_px": 168.6, "loss_pct": 27.83, "fps": 33.98, "sat_pct": 66.1,
 }
 # A run that never locks. core.fsoc_spike.run() leaves `errs` empty, falls back to an
 # all-NaN array, and nanmean of that is NaN. No committed scenario reaches this, but lane
@@ -98,7 +98,7 @@ def test_failing_run_names_which_targets_it_missed():
     text = summarise(build_log([PASSING, FAILING]))
     assert "WORST CASE all-max" in text
     assert "FAIL" in text
-    assert "449.33" in text, "the published failure boundary must appear unrounded"
+    assert "53.25" in text, "the published failure boundary must appear unrounded"
     assert "1/2" in text, "the header must state how many scenarios met every target"
 
 

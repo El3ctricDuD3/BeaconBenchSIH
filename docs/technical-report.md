@@ -142,7 +142,7 @@ since a recording has no truth; `--scenario FILE` logs scenario files, each at i
 Each frame is searched for the brightest compact region consistent with a beacon, globally, or near
 the previous estimate while locked, which is cheaper and rejects distractors. The detector returns a
 position and a signal-to-noise figure, or nothing: under salt-and-pepper noise at the annexure
-maximum, frames with no candidate over threshold are common, and the filter coasts through them.
+maximum, frames with no candidate over threshold are common, and the filter coasts through them. TASK-A12 added two corrections, each only on a frame that shows its condition: a 3 x 3 median twice under heavy impulse noise, and a noise level from the unclipped half on a dark frame.
 
 ### Identity: which target, and keeping it
 
@@ -215,31 +215,30 @@ fit the data, not whether it helps. The evidence that it helps is the A/B below.
 
 ### The A/B against the classical baseline
 
-Both arms run all twelve scenarios. Nine are unchanged to three decimal places, so the scorer
-does not perturb cases the classical detector already handles. **For the three that change,
-target loss is shown beside error:** error is averaged over locked frames only, so a scorer
-that declines to lock reports a smaller error over a smaller sample.
+Both arms run all twelve scenarios, rerun together on the TASK-A12 commit. Nine are unchanged to
+three decimal places, so the scorer does not perturb cases the classical detector already handles.
+**For the three that change, target loss is shown beside error:** error is averaged over locked frames only,
+so a scorer that declines to lock reports a smaller error over a smaller sample.
 
 | Scenario | Classical err | Learned err | Classical loss | Learned loss | Targets |
 |---|---|---|---|---|---|
-| Salt and pepper 10% (annexure maximum) | 8.217 px | **2.000 px** | 0.8% | 2.7% | 10 px, under 5% |
-| Random walk, lowlight | 13.138 px | **7.284 px** | 1.0% | 4.5% | 10 px, under 5% |
-| Compound worst case | 449.333 px | 76.795 px | 13.5% | **93.7%** | 10 px, under 5% |
+| Salt and pepper 10% (annexure maximum) | **0.143 px** | 2.000 px | 4.3% | 2.7% | 10 px, under 5% |
+| Random walk, lowlight | 10.842 px | **7.284 px** | 4.3% | 4.5% | 10 px, under 5% |
+| Compound worst case | **53.252 px** | 76.795 px | 27.8% | **93.7%** | 10 px, under 5% |
 | Scenarios meeting all five targets, quiet machine | **9 of 12** | **10 of 12** | — | — | — |
 
 **The scorer adds one scenario to the count.** It first converted salt and pepper at the
 annexure maximum, 11.685 px to 3.585 px, for 7 of 11 against 8 of 11, which TASK-A8 reproduced
 after the audit found the A/B script crashing; TASK-A11's tracker change then let the classical
 arm pass that scenario alone, and both arms met 9 of 12. Since TASK-A9 the learned arm converts
-random walk under low light, 13.138 px to 7.284 px with re-acquisition in 0.833 s, inside all
-five targets but at 4.5% loss against a 5% limit: a thin margin. It still lowers salt and
-pepper to 2.000 px, a gain on a scenario that already passes.
+random walk under low light, 10.842 px (13.138 before TASK-A12) to 7.284 px with re-acquisition
+in 0.833 s, inside all five targets but at 4.5% loss against a 5% limit: a thin margin. On salt
+and pepper TASK-A12's classical detector, 0.143 px, now beats the scorer's 2.000 px.
 
 **The compound worst case is not an improvement and must not be read as one.** Target loss
-rises from 13.5% to **93.7%**, so the learned arm holds lock on roughly **38 of 600 frames** and
-its 76.795 px is the error over those 38. It is **designed abstention**: a confidently wrong
-position is acted on, and the classical arm at 449.333 px is exactly that, so declining to lock
-is arguably the safer failure at the edge of the envelope. It is not banked here as accuracy.
+rises from 27.8% to **93.7%**, so the learned arm holds lock on roughly **38 of 600 frames** and
+its 76.795 px is the error over those 38, worse than the classical 53.252 px (449.333 before
+TASK-A12). It is **designed abstention**, and it is not banked here as accuracy.
 
 ## 6. Test methodology
 
@@ -337,25 +336,26 @@ in seconds, loss and saturation in percent; "Met" counts the four machine-indepe
 | baseline clear circular | 0.07 | 0.12 | 0.52 | 2.70 | 4.33 | 0.80 | 1.4 | 4/4 |
 | straight line, haze | 0.07 | **0.09** | 0.26 | 1.15 | 4.33 | 0.80 | 1.4 | 4/4 |
 | figure8, rain | 0.07 | 0.44 | 2.01 | 7.32 | 4.33 | 0.80 | 0.3 | 4/4 |
-| random walk, lowlight | 0.07 | *13.14* (23.65) | 32.56 (74.68) | 367.55 (630.13) | 1.00 (3.83) | 0.03 | 7.4 (15.1) | 3/4 |
+| random walk, lowlight | 0.07 | *10.84* (13.14) | 39.42 (32.56) | 59.88 (367.55) | 4.33 (1.00) | 0.80 (0.03) | 6.6 (7.4) | 3/4 |
 | fog + poisson | 0.07 | 0.36 | 1.39 | 4.84 | 4.33 | 0.80 | 1.4 | 4/4 |
-| salt&pepper 10% (annexure max) | 0.07 | 8.22 (9.02) | 0.81 (1.56) | 450.39 | 0.83 (1.00) | 0.03 | 4.9 | 4/4 |
+| salt&pepper 10% (annexure max) | 0.07 | 0.14 (8.22) | 0.59 (0.81) | 2.84 (450.39) | 4.33 (0.83) | 0.80 (0.03) | 1.4 (4.9) | 4/4 |
 | jitter 20px/frame (max) | 0.07 | *14.06* (11.04) | 38.31 (27.68) | 92.31 (46.20) | *6.67* (6.00) | 0.03 | 1.8 (1.4) | 2/4 |
 | platform wobble, 20 px amplitude | 0.07 | 3.41 | 5.02 | 27.84 | 4.33 | 0.80 | 1.7 | 4/4 |
 | platform linear, 20 px/frame | 0.07 | 6.44 | 50.66 | 80.63 | 4.33 | 0.80 | 35.2 | 4/4 |
 | small spot 5px | 0.07 | 0.16 | 0.67 | 3.10 | 4.33 | 0.80 | 1.4 | 4/4 |
 | large spot 20px | 0.07 | 0.21 | 0.62 | 2.92 | 4.33 | 0.80 | 1.4 | 4/4 |
-| **WORST CASE all-max** | 0.07 | ***449.33*** (411.60) | 971.87 (818.15) | 1187.78 (980.39) | ***13.50*** (13.00) | 0.03 | ***90.2*** (92.5) | 2/4 |
+| **WORST CASE all-max** | 0.07 | ***53.25*** (449.33) | 168.60 (971.87) | 287.15 (1187.78) | ***27.83*** (13.50) | 0.03 | ***66.1*** (90.2) | 2/4 |
 | prerendered handoff (arrays, not video) | 0.07 | 0.36 | 1.63 | 6.48 | 4.33 | 0.80 | 0.0 | 4/4 |
 
-Bracketed values are the published ones before the change that last moved them: TASK-A9's
-tracker change of 2026-09-24 on three rows, and linear platform motion replacing the wobble on
-the worst case. **Nine of the twelve grid scenarios meet all four machine-independent
-targets**, against seven of eleven before TASK-A11. Three do not, and they are discussed below
-rather than averaged away. **Random walk under low light now fails on the two together:**
-random motion alone holds in clear air since TASK-A9 (below), and with low light this run
-misses the error target at 13.14 px. **Jitter at 20 px/frame paid for that fix**, 11.04 to
-14.06 px, its worst frame 46.20 to 92.31 px; TASK-A12 addresses jitter.
+Bracketed values are the published ones before the change that last moved them: TASK-A9's tracker
+change of 2026-09-24 on jitter, and TASK-A12's detector correction of 2026-09-25 on three rows, after
+which the track no longer holds on noise while the beacon is hidden, so loss and re-acquisition count
+the forced dropout, 4.33% and 0.80 s, as in the clean rows. **Nine of the twelve grid scenarios meet
+all four machine-independent targets**, against seven of eleven before TASK-A11. Three do not, and
+they are discussed below rather than averaged away. **Random walk under low light fails on the
+two together:** random motion alone holds in clear air since TASK-A9 (below), and with low light this
+run misses the error target at 10.84 px. **Jitter at 20 px/frame paid for that fix**, 11.04 to 14.06 px, its worst
+frame 46.20 to 92.31 px; TASK-A12's jitter change failed a guard and is not shipped (below).
 
 ### What passes, and by how much
 
@@ -390,18 +390,10 @@ the target by 0.85 to 3.20 px, p95 29.16 to 34.68 px: a pass on the report seeds
 diffraction-limited at 0.14 px (section 6), so the sensor records the optics' blur of a point,
 which a Gaussian models; the annexure's default square is the image of an extended object. The
 square is measured, not adopted, and flux-matched: at equal peak it carries 1.48 times the light.
-
-| Scenario | Gaussian, published | Square, flux-matched |
-|---|---|---|
-| salt and pepper 10% | 8.22 px, 0.83% loss | 3.63 px, **3.67%** loss |
-| random walk, lowlight | 13.14 px, 1.00% loss | 15.40 px, **3.67%** loss |
-| WORST CASE all-max | 449.33 px, 13.50% loss | 67.18 px, **34.83%** loss |
-
-**Both shapes meet every target on 9 of 12** (8 of 11 against 7 before TASK-A11), and the square's lower
-errors above are not better tracking: each averages fewer frames, the effect section 5 warns of, and
-on random walk the square is behind. The worst case's 67.18 px averages the 65.17% of the run the
-square held, against the Gaussian's 86.50%. Where loss agrees within a point, the square is ahead on
-six of nine by at most 1.37 px and behind on three, by up to 0.55 px. Measuring it found a bias: `argmax`
+**Both shapes meet every target on 9 of 12** (8 of 11 against 7 before TASK-A11). Loss agrees within
+a point on eleven of twelve since TASK-A12, and there the square is ahead on six by at most 1.37 px
+and behind on five, by up to 0.55 px. On the worst case it holds the target 82.67% of the run at
+47.98 px, against the Gaussian's 72.17% at 53.25 px: different frames, so not a ranking. Measuring it found a bias: `argmax`
 on a flat top returns a corner, so the centroid window sat off-centre and read a 20 px square **3.24 px**
 wrong, inside the 10 px target and so invisible to every pass-fail check; the detector now centres on
 the plateau, for squares only. Spiral and sinusoidal, optional in the annexure and kept apart from the
@@ -491,23 +483,22 @@ It costs margin: all-sky at 12.5 deg puts the background at 176 counts, 79 below
 and cuts contrast from 39.5 to 13.2 SNR against a detector floor of 5.0, threefold.
 
 **The compound worst case fails.** With every disturbance at its annexure maximum simultaneously,
-linear platform motion at 20 px/frame included, mean tracking error is **449.33 px** (411.60 with the 20 px wobble in its place) against a 10 px target, target loss is **13.50%** against a 5% target, and controller
-saturation is **90.2%** (92.5). That saturation is the explanation rather than an extra symptom: the gimbal
-is at its slew cap for more than nine frames in ten, so the controller is no longer regulating, it is
-commanding maximum correction almost continuously and still not keeping up. Mean error of 449.33
-px on a 640 px sensor puts the estimate most of a frame from the truth, so the system is not tracking
-the beacon there in any useful sense. It is the boundary of the operating envelope and is reported as
-such. The learned scorer's 76.795 px here is abstention at 93.7% loss; section 5 says why.
+linear platform motion at 20 px/frame included, mean tracking error is **53.25 px** against a 10 px
+target, target loss is **27.83%** against a 5% target, and controller saturation is **66.1%**: the gimbal
+is at its slew cap two frames in three and still not keeping up. Before TASK-A12 they were 449.33 px,
+13.50% and 90.2%; only the detector changed, so much of that failure was detection, not control
+authority. It is the boundary of the operating envelope and is reported as such. The learned
+scorer's 76.795 px here is abstention at 93.7% loss; section 5 says why.
 
-### Impulse noise below the annexure maximum
+### Low light, impulse noise and jitter, on held-out seeds
 
-**The grid understates what impulse noise can do.** Its impulse run, 10% salt and pepper in clear air, now
-passes at 8.22 px. The first scenario written by hand, 2% in rain with noise 15, Poisson, jitter and
-platform motion on an 800 x 600 camera at 8 deg/s, fails at **25.36 px** (263.79 before TASK-A11) and
-passes at 3.16 px without the impulse noise. Without Poisson it still fails at 92.90 px, in clear air at
-48.25 px, on the default camera at 217.87 px: a fifth of the annexure's density breaks it, and no one of
-those changes rescues it. How the other factors rank reversed when the tracker changed, so no
-ranking is claimed; the fix is a detector change, TASK-A12.
+TASK-A12 pre-registered a bar for each, then ran report seeds 10 to 19 once on the four mandatory
+motions (`baseline/hard_conditions.json`). **Low light holds 64 of 80 runs, from 18**; under random motion
+it still fails, median 10.20 and 11.84 px at noise 6 and 10, random motion's thin margin. **Salt and
+pepper at 10% holds 40 of 40, from 10.** The first scenario written by hand, 2% impulse in rain with
+noise 15, Poisson, jitter and platform motion on an 800 x 600 camera at 8 deg/s, failed at 25.36 px and
+meets 10 px at **2.93 px**. **Jitter holds 0 of 40 before and after**: its change held 38 of 40 tuning cells but
+broke random motion in clear air, report seed 14 at 23.67% loss, so it is not shipped, a negative result.
 
 ### Turbulence: validated, not asserted
 
@@ -600,13 +591,13 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18; at crf 28 7.036 px mean but **35.996 px RMSE**, 227.315 px worst frame | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | 29.8% to 49.4% at a single field; 89.2%, median 0.167 s, searching at 12.5 deg and handing over | **not met for every spawn**, one in nine misses |
-| Survives every disturbance maximum at once | 449.33 px, 90.2% saturation | **not supported** |
-| Tracks through impulse noise | 8.22 px at 10% in clear air; 25.36 px at 2% in rain | **not supported** in combination |
+| Survives every disturbance maximum at once | 53.25 px, 27.83% loss, 66.1% saturation | **not supported** |
+| Tracks through impulse noise and low light | 40 of 40 and 64 of 80 held-out runs; 2.93 px at 2% in rain | since TASK-A12, **not low light under random motion** |
 | Turbulence model matches theory | exponent 1.652 vs 1.667 | supported; screens not in use |
 | Tracks through scintillation | 0.504 px at Rytov 3.81, but 7.00% loss | accuracy holds, **loss missed** when severe |
 | Identifies and holds a designated target among distractors | stock 46.67% of locked frames on the wrong one; identity detector 0.00% at every separation | supported, with the opt-in detector |
 | Sustains 20 FPS | hardware-dependent, see section 6 | conditional |
-| The learned scorer improves on the classical baseline | 10 of 12 against 9: random walk lowlight, at 4.5% loss; the worst-case error drop is abstention at 93.7% loss | by one scenario, **thin margin**; A/B only |
+| The learned scorer improves on the classical baseline | 10 of 12 against 9: random walk lowlight, at 4.5% loss; on the worst case it abstains, 93.7% loss | by one scenario, **thin margin**; A/B only |
 
 ## 8. Future improvements
 
@@ -642,10 +633,10 @@ and publishing the simulated limits first makes that comparison.
 
 ### What would change our minds
 
-The compound worst case fails at 90.2% controller saturation. If a faster control loop or a
-higher slew cap brought saturation down without improving mean error, the problem is not
-control authority and the detector would be the place to look. That experiment is cheap, has
-not been run, and is the next thing we would do.
+The compound worst case fails at 66.1% controller saturation, down from 90.2% when TASK-A12
+changed only the detector. If a faster control loop or a higher slew cap brought what remains
+down without improving mean error, the rest is not control authority either and the detector
+is still the place to look. That experiment is cheap, has not been run, and is next.
 
 ---
 
@@ -677,19 +668,20 @@ not checked: in prose they would raise more false alarms than findings.
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
 | PERF-TABLE | The full 13-row table, every field, verbatim | `baseline/scenario_baseline.json` | as above |
-| A9-1 | The table's bracketed values, before TASK-A9 on three rows and before linear platform motion on the worst case, saturation 15.1 and 1.4 among them; jitter 11.04 to 14.06 px, worst frame 46.20 to 92.31 px | `tasks/TASK-C10.md`, `docs/sources/shape-motion-results-a11.txt`, `baseline/scenario_baseline.json` | lane A's A9 and decision 8 records; `core/shape_motion_results.py` after TASK-A11 |
+| A9-1 | The table's bracketed values: before TASK-A12 on three rows, before TASK-A9 on jitter, 11.04 to 14.06 px, worst frame 46.20 to 92.31 px | `tasks/TASK-C10.md`, `docs/sources/shape-motion-results-a11.txt` | lane A's A9 and A12 records; `core/shape_motion_results.py` after TASK-A11 |
+| A12-2 | Report seeds 10 to 19, once: low light 64 of 80 against 18, under random motion median 10.20 and 11.84 px; salt and pepper 40 of 40 against 10; jitter 0 of 40, its change broke random motion, seed 14 at 23.67% loss | `baseline/hard_conditions.json`, `tasks/TASK-A12.md` | `core/hard_conditions.py` |
 | PERF-1 | 9 of 12 scenarios meet all four machine-independent targets; 7 of 11 before TASK-A11 | `baseline/scenario_baseline.json` | as above |
-| PERF-2 | Best mean error 0.09 px; acquisition 0.07 s everywhere; re-acquisition 0.80 s. Worst case, every annexure maximum with linear platform motion: 449.33 px mean error, 13.50% loss, 90.2% saturation; 411.60 px and 92.5% with the 20 px wobble in its place | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above; the wobble values from lane A's decision 8 record |
+| PERF-2 | Best mean error 0.09 px; acquisition 0.07 s everywhere; re-acquisition 0.80 s. Worst case, every annexure maximum with linear platform motion: 53.25 px mean error, 27.83% loss, 66.1% saturation since TASK-A12; 449.33 px, 13.50% and 90.2% before it | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above; the before values from lane A's A12 record |
 | PERF-3 | In-memory frame source, never encoded: 0.36 px mean error, all four deterministic targets met, controller saturation 0.0% because the path is open-loop | `baseline/scenario_baseline.json` | as above |
 | VID-1 | Round trip on the same scenario, seed and 600 frames, PyAV 18.1.0: arrays 0.362 px mean, 0.882 px RMSE, 6.479 px max, 4.33% loss; H.264 crf 18 0.363, 0.883, 6.509, 4.33%; compression at crf 18 costs 0.001 px | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5 |
 | VID-2 | Since TASK-A11, identical after A9: crf 23 0.335 px mean, 1.363 RMSE, 23.866 max, 4.33% loss; crf 28 7.036 px, 35.996, 227.315, 0.50%. As first published: crf 23 0.595, 3.505, 54.075, 4.50%; crf 28 20.138, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5, re-measured under TASK-A9 |
 | VID-3 | 2000 x 2000 video, end to end: 5.44 FPS in the audit; after TASK-A10, one quiet laptop (i7-1360P), 5 held-out videos: median 39.00 FPS, 35.92 with a 0.9 s dropout, slowest 35.30, tracking identical. Open: first locked frames up to 39.45 px; after the dropout, worst 101.94 to 862.33 px, lock on 5 to 11 of 27 frames without a beacon | 5.44: `docs/submission/JUDGE-REPORT.md`; the rest: `baseline/fullscreen_video.json` | the audit's re-execution; `core/fullscreen_video.py` |
-| PERF-4 | Salt and pepper at the annexure maximum, 8.22 px, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
-| SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched, all targets met on 9 of 12, as the Gaussian; loss within a point, ahead on 6 of 9 by at most 1.37 px, behind on 3 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-24 and 2026-09-22 |
-| SHP-2 | Flux-matched square against the published Gaussian: salt and pepper 3.63 px at 3.67% loss against 8.22 px at 0.83%; random walk lowlight 15.40 px at 3.67% against 13.14 px at 1.00%; worst case 67.18 px at 34.83% against 449.33 px at 13.50%, holding the target 65.17% of the run against 86.50% | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
+| PERF-4 | Salt and pepper at the annexure maximum, 0.14 px since TASK-A12, 8.22 px before it, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
+| SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched, all targets met on 9 of 12, as the Gaussian; loss within a point on 11 of 12 since TASK-A12, ahead on 6 by at most 1.37 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-25 and 2026-09-22 |
+| SHP-2 | Flux-matched square against the published Gaussian since TASK-A12: salt and pepper 0.16 px against 0.14 px, random walk lowlight 11.36 px against 10.84 px, all at 4.33% loss; worst case 47.98 px at 17.33% against 53.25 px at 27.83%, holding the target 82.67% of the run against 72.17% | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
 | SHP-3 | Plateau bias on a 20 px square, argmax at a corner: -2.29 px in each axis, 3.24 px | `core/test_target_shapes.py` | its flat-top test and docstring |
 | RND-1 | Random motion, clear air, default noise, 20 s. After TASK-A9's fix: report seeds 10 to 19, 10 of 10 hold; tuning seeds 0 to 9, 8 of 10; all 20, mean 6.80 to 9.15 px, 0.85 to 3.20 px inside 10 px, p95 29.16 to 34.68 px. Before: 0 of 20, mean 13.13 to 18.29 px, median 15.11, loss 6.17 to 14.67%; four pre-registered hypotheses refuted | `baseline/random_motion.json`, `tasks/TASK-C10.md` | `core/random_motion.py`; before values and hypotheses from lane A's A9 record |
-| IMP-1 | 2% salt and pepper, rain, noise 15, Poisson, 800 x 600 at 8 deg/s: 25.36 px since TASK-A9, 26.74 before it, 263.79 before TASK-A11. Without impulse noise 3.16 px; without Poisson 92.90 px; clear air 48.25 px; default camera, 640 x 480 at 5 deg/s, 217.87 px | `core/test_scenario_io.py` | its impulse-noise docstring |
+| IMP-1 | 2% salt and pepper, rain, noise 15, Poisson, 800 x 600 at 8 deg/s: 2.93 px since TASK-A12, 25.36 before it, 26.74 before TASK-A9, 263.79 before TASK-A11. Without impulse noise 3.16 px | `core/test_scenario_io.py` | its impulse-noise docstring |
 
 ### Acquisition: over the full screen, and searching wider before handover
 
@@ -710,9 +702,9 @@ not checked: in prose they would raise more false alarms than findings.
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
 | AI-1 | Training accuracy 0.997 | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-2 | Classical 9 of 12 and learned 10 of 12 scenarios meet all five targets; nine of twelve unchanged by the scorer on error, loss and re-acquisition | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-3 | Salt and pepper 10%: classical 8.217 px at 0.8% loss, learned 2.000 px at 2.7% loss. Random walk lowlight: classical 13.138 px at 1.0% loss, learned 7.284 px at 4.5% loss with 0.833 s re-acquisition, inside all five targets | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
-| AI-4 | Compound worst case: classical 449.333 px at 13.5% loss, learned 76.795 px at 93.7% loss | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-2 | Classical 9 of 12 and learned 10 of 12 scenarios meet all five targets; nine of twelve unchanged by the scorer on error, loss and re-acquisition | `docs/sources/ai-scorer-results.txt` | `core/ai_scorer.py`, both arms on the TASK-A12 commit |
+| AI-3 | Salt and pepper 10%: classical 0.143 px at 4.3% loss since TASK-A12, learned 2.000 px at 2.7%. Random walk lowlight: classical 10.842 px at 4.3%, 13.138 before; learned 7.284 px at 4.5% with 0.833 s re-acquisition, inside all five targets | `docs/sources/ai-scorer-results.txt`, `baseline/ai_scorer_results.json` | as AI-2; the before values from the committed run |
+| AI-4 | Compound worst case: classical 53.252 px at 27.8% loss since TASK-A12, 449.333 before; learned 76.795 px at 93.7% | `docs/sources/ai-scorer-results.txt`, `baseline/ai_scorer_results.json` | as AI-3 |
 | AI-6 | Before TASK-A11: salt and pepper 11.685 px classical, 3.585 px learned; 7 of 11 and 8 of 11, reproduced by TASK-A8. After TASK-A11 and before TASK-A9, both arms 9 of 12 | `tasks/TASK-C10.md` | `core/ai_scorer.py`, as TASK-A8 printed it; lane A's A11 record |
 | AI-5 | The learned arm locks on about 38 of 600 worst-case frames | `baseline/ai_scorer_results.json` | from AI-4 |
 

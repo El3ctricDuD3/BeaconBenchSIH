@@ -666,8 +666,8 @@ means the filter was not locked.
 
 It runs the in-field-of-view, single-target tracking simulation with either detector, or tracks
 a supplied video. It is not the full-screen acquisition experiment, and it does not present its own in-field acquisition latency as a full-screen acquisition result. The compound
-worst case stays selectable and stays a failure, at the published 449.33 px mean error and
-90.2% controller saturation. It does not open scenario files, so square targets and the
+worst case stays selectable and stays a failure, at the published 53.25 px mean error, 27.83%
+target loss and 66.1% controller saturation. It does not open scenario files, so square targets and the
 optional spiral and sinusoidal motions are not in its list either; section 3 has the commands
 for them.
 

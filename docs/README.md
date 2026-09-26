@@ -79,7 +79,7 @@ the three blocks of `SUBMISSION-TEXT.md` needs a row naming the place that quote
 to the line of a committed file that holds it, or listed as not a measurement, such as a slide
 number, an identifier or a year. A traced line must hold the number as quoted, allowing for
 rounding and for a fraction quoted as a percentage, so `89.2%` passes against `0.8917` and
-`449.34` fails against `449.33`. The same run checks the freeze's mechanical limits: 6 slides
+`53.26` fails against `53.25`. The same run checks the freeze's mechanical limits: 6 slides
 with the template's headings, at most 150 words on a content slide by TASK-C10's own count,
 the PDF under 10 MB with 6 pages, each block inside its character cap, ASCII only. It reads
 the `.pptx` with the standard library, because `python-pptx` is not on the allowlist.
