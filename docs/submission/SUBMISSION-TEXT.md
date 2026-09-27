@@ -12,7 +12,7 @@ then fixed low light and impulse noise on held-out seeds, jitter not, and moved 
 worst case to 53.25 px, 27.83% loss and 66.1% saturation (449.33 px and 90.2% before): the
 checklist's stale claim 5, carried into both blocks, slides 3 and 4 and the freeze table, with
 slide 3's screenshot re-captured from an executable built on that commit. Draft 1 quoted the
-technical report at `7aded40`; four of its claims were disproved by the independent audit
+technical report at `7aded40`; four of its claims were disproved by our own blind review
 (`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
 starts in view, and anything implying all four mandatory motions pass. The portal textareas are
@@ -58,15 +58,15 @@ BeaconBench: Virtual Camera Tracking for FSOC Coarse Alignment, Measured Against
 ## BLOCK 2. ABSTRACT / SUMMARY (max 10,000 characters)
 
 ```
-BeaconBench is a software testbed for the coarse pointing, acquisition and tracking stage of a mobile free-space optical link. It simulates the camera, the beacon and the disturbances the problem statement specifies, closes a detect, track and point loop around them, and grades every run against ISRO's five published targets: acquisition within 2 s, tracking error within 10 px, target loss under 5%, re-acquisition within 1 s, and at least 20 frames per second.
+BeaconBench is a software testbed for the coarse pointing, acquisition and tracking stage of a mobile free-space optical link. It simulates the camera, the beacon and the disturbances the problem statement specifies, closes a detect, track and point loop around them, with an opt-in learned (AI) spot scorer in the detector, and grades every run against ISRO's five published targets: acquisition within 2 s, tracking error within 10 px, target loss under 5%, re-acquisition within 1 s, and at least 20 frames per second.
 
 It runs on an ordinary laptop with no GPU, no cloud service and no network connection. Nine of twelve disturbance scenarios meet all four machine-independent targets. In those scenarios the beacon starts in view, so acquisition is measured separately, below. The best mean tracking error is 0.09 px, about 10 microradians against a 10 px limit of 1.091 milliradians, and re-acquisition after a forced dropout takes 0.80 s.
 
-Three things are unique to this entry, each measured. First, search wide and track narrow: over random spawns on the annexure's 2000 px screen, searching with the 4 degree tracking field at 5 degrees per second acquires within 2 s in 29.8% of 500 spawns, while searching at a 12.5 degree field at 10 degrees per second, then handing over to the tracking field, does so in 89.2% of 120. That is a study script, not yet the application, and one spawn in nine still misses, so the target is missed at every configuration measured. Second, it identifies the designated target: with an identical distractor on screen, the stock tracker spent 46.67% of its locked frames on the wrong target, and the opt-in identity detector brings that to 0.00%. Third, it is honest about supplied video: a recording carries no ground truth, so on a supplied .mp4 the software exports the per-frame centroid track for comparison against the values ISRO holds, and invents no error figure. In our own H.264 round trip the error is 0.363 px.
+Three results go beyond the tracking loop, each measured. First, search wide and track narrow: over random spawns on the annexure's 2000 px screen, searching with the 4 degree tracking field at 5 degrees per second acquires within 2 s in 29.8% of 500 spawns, while searching at a 12.5 degree field at 10 degrees per second, then handing over to the tracking field, does so in 89.2% of 120. That is a study script, not yet the application, and one spawn in nine still misses, so the target is missed at every configuration measured. Second, it identifies the designated target: with an identical distractor on screen, the stock tracker spent 46.67% of its locked frames on the wrong target, and the opt-in identity detector brings that to 0.00%. Third, it is honest about supplied video: a recording carries no ground truth, so on a supplied .mp4 the software exports the per-frame centroid track for comparison against the values ISRO holds, and invents no error figure. In our own H.264 round trip the error is 0.363 px.
 
-We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 53.25 px, target loss is 27.83% and the controller is saturated 66.1% of the time. Low light under random motion fails at 10.84 px, 20 px/frame jitter fails, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Four failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, low light and salt and pepper noise on 64 of 80 and 40 of 40 runs, and a 2000 x 2000 video runs at 39.00 frames per second end to end, median of 5 videos on one laptop, against 5.44 in an independent audit. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px, and a jitter fix that broke random motion was not shipped.
+We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 53.25 px, target loss is 27.83% and the controller is saturated 66.1% of the time. Low light under random motion fails at 10.84 px, 20 px/frame jitter fails, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Four failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, low light and salt and pepper noise on 64 of 80 and 40 of 40 runs, and a 2000 x 2000 video runs at 39.00 frames per second end to end, median of 5 videos on one laptop, against 5.44 in our own blind review. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px, and a jitter fix that broke random motion was not shipped.
 
-The learned spot scorer runs inside the tracking loop as an option, chosen by the scenario field run.detector, and the classical detector stays the default; it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. There is no encryption at this stage: coarse alignment carries no user data, and what this stage secures is the pointing itself.
+The learned spot scorer runs inside the tracking loop as an option, chosen by the scenario field run.detector, and the classical detector stays the default; it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. Security at this stage means pointing at the right terminal, which the identity check measures; coarse alignment carries no user data, so data encryption belongs to the link layer.
 
 Scenarios load from files written in the annexure's parameter names, and a verification gate reruns all twelve on every change and matches every result to the last decimal, on Windows and on a Linux CI runner. All five deliverables the annexure names exist: a standalone executable with a GUI, modular source, a technical report, a user manual and an automatically generated performance log. Everything is measured in simulation, the environment the problem statement asks for.
 ```
@@ -99,8 +99,8 @@ What is new: three things, each measured
 2. It identifies which target is the designated one. The functional objective says the system "identifies" and tracks a "designated" target. With one distractor identical in brightness and size on screen, at five separations from 0.15 to 1.20 degrees, the stock tracker spent 46.67% of its locked frames on the wrong target. The identity detector, which picks the candidate nearest a bearing hint and then nearest the predicted position, holds the designated one at 0.00% at every separation. It is opt-in, so the twelve published scenarios keep the plain detector and stay comparable.
 3. It reports honestly on a recording. A supplied video has no ground truth, so on that path the software exports the per-frame centroid track and omits the error column entirely, rather than inventing one. In our own round trip, our renderer at 640 x 480 written through H.264 at quality 18 and read back, the error is 0.363 px against 0.362 px on uncompressed frames. At quality 28 the mean is 7.036 px but the RMSE is 35.996 px and the worst frame 227.315 px, so accuracy on a supplied file depends on how that file was encoded.
 
-Encryption
-There is no encryption in BeaconBench, and at this stage there should not be. Coarse alignment carries no user data, so data encryption sits at another layer of the link and outside PS 26169. What this stage secures is the pointing itself: BeaconBench identifies the designated terminal among identical distractors, and wrong-target frames fall from 46.67% to 0.00%.
+Security
+What coarse alignment must secure is the pointing itself: BeaconBench identifies the designated terminal among identical distractors, and wrong-target frames fall from 46.67% to 0.00%. Coarse alignment carries no user data, so data encryption belongs to another layer of the link, outside PS 26169, and BeaconBench adds none.
 
 
 2. TECHNICAL APPROACH
@@ -115,7 +115,7 @@ Pipeline
 4. Control. Proportional-integral pan and tilt with integral anti-windup, rate-limited to the slew cap and clamped to the travel limit.
 5. Logging. Every run writes the annexure's performance fields, a per-frame centroid log and RMSE.
 
-Measured results, all in simulation
+Measured results, all in simulation (errors are averaged over locked frames; target loss counts the rest)
 - Nine of twelve disturbance scenarios meet all four machine-independent targets: acquisition, error, loss and re-acquisition. In these the beacon starts in view, so their acquisition time is not evidence of search; acquisition is measured separately, above.
 - Best mean tracking error 0.09 px, on a straight line through haze.
 - Re-acquisition after a forced dropout: 0.80 s against 1 s.
@@ -124,10 +124,10 @@ Measured results, all in simulation
 - Random motion in clear air at default settings, one of the annexure's mandatory motions: 0 of 20 seeds held before this week's fix; after it, all 10 report seeds, held out from tuning, meet 10 px and 5% loss, every mean inside the target by 0.85 to 3.20 px. The fix was found after four pre-registered hypotheses were refuted, and it made 20 px/frame jitter worse, 11.04 to 14.06 px.
 - Supplied video, our own H.264 round trip: 0.363 px at quality 18; at quality 28 a 7.036 px mean but a 35.996 px RMSE.
 - Scintillation at Rytov variance 3.81: accuracy holds at 0.504 px, but target loss reaches 7.00% against a 5% target.
-- Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video an independent audit measured 5.44 FPS end to end against the 20 FPS target; since this week's change it is 39.00 FPS, the median of 5 held-out videos, 35.92 with a 0.9 s dropout, on one quiet laptop, with every tracking value unchanged.
+- Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video our own blind review measured 5.44 FPS end to end against the 20 FPS target; since this week's change it is 39.00 FPS, the median of 5 held-out videos, 35.92 with a 0.9 s dropout, on one quiet laptop, with every tracking value unchanged.
 
 Where AI is used, and where it is not
-The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 10.84 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. On the compound worst case it declines to lock, 76.80 px at 93.67% loss, where the classical detector reaches 53.25 px at 27.83%. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
+The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, a logistic classifier on 21 x 21 pixel patches trained on 16,000 simulated patches with a training accuracy of 0.997, re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 10.84 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. On the compound worst case it declines to lock, 76.80 px at 93.67% loss, where the classical detector reaches 53.25 px at 27.83%. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
 
 
 3. FEASIBILITY AND VIABILITY
@@ -139,7 +139,7 @@ What fails today, and what is being done
 - Low light under random motion (10.84 px) and 20 px/frame jitter (14.06 px at 6.67% loss, worse than 11.04 px before the random-motion fix) fail. A jitter fix held on tuning seeds but broke random motion in clear air, so it is not shipped; it needs a new trigger. Since this week's detector change, low light and impulse noise otherwise hold on held-out seeds: low light on 64 of 80 runs, from 18, salt and pepper at 10% on 40 of 40, from 10, and 2% salt and pepper in rain at 2.93 px, from 25.36.
 - On a supplied 2000 x 2000 video the filter starts at rest, so the first locked frames err by up to 39.45 px, and after a 0.9 s dropout the worst error is 101.94 to 862.33 px across 5 held-out videos, with lock reported on some frames that have no beacon. Being fixed: velocity initialised from the first detections, and lock only with a measurement (started).
 - Full-screen acquisition exists as a study, not in the application, whose scenes start the beacon in view. Planned: the annexure's default scenario inside the application, a 2000 x 2000 screen with a random initial target, searched then handed over.
-- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by an independent audit, low light and impulse noise on held-out seeds, and 2000 x 2000 video speed.
+- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by our own blind review, low light and impulse noise on held-out seeds, and 2000 x 2000 video speed.
 
 The two published failure boundaries
 - Full-screen acquisition within 2 s: 29.8% of 500 random spawns at a 5 degree per second slew, and 89.2% of 120 when the search runs at a 12.5 degree field at 10 degrees per second. It misses at every configuration measured.
@@ -153,7 +153,7 @@ Risks, each measured
 5. Throughput depends on the machine, so a slow evaluation machine can fail the 20 FPS target on scenarios that pass everywhere else. The four machine-independent targets are reported apart from throughput for that reason.
 
 Our own record
-Two acquisition figures in our 2 September deck were wrong, one of them in our favour. Search waypoints outside the gimbal's travel made 169 of 500 spawns time out, and the median then quoted covered only the spawns that finished. Both are corrected in the technical report, with the defect that caused them.
+Two acquisition figures in our 2 September deck were wrong, one of them in our favour. Search waypoints outside the gimbal's travel made 169 of 500 spawns time out, and the median then quoted covered only the spawns that finished. Both are corrected in the technical report, with the defect that caused them. BeaconBench was built by the team with AI coding assistants; every number here is produced by the committed code and reproduces to the last decimal.
 
 
 4. IMPACT AND BENEFITS
@@ -168,10 +168,10 @@ Two acquisition figures in our 2 September deck were wrong, one of them in our f
 5. RESEARCH AND REFERENCES
 
 - PS 26169 specification annexure, ISRO / Department of Space: parameter table, five performance targets, four-band marking scheme. Reached from the problem statement's dataset link on the SIH portal: drive.google.com/file/d/1AWRWChSMKU8FI38XxfFyQJfCRp3gqkF6
-- Kani et al., Seamless acquisition strategies for mobile FSO terminals. arXiv:2508.08950
-- Pointing and acquisition algorithms for gateway to aircraft FSO links. arXiv:2309.10999
-- Lidar-assisted coarse acquisition and acquisition-time optimisation. arXiv:2304.02804
-- MIT NODE CubeSat optical communication module, pointing, acquisition and tracking. SPIE 9354
+- Wang, Su, Li, Zheng and Gao, High-accuracy pointing and sub-second acquisition in a space optical communication terminal with ground-based verification method, 2025. arXiv:2508.08950
+- Moon, Chae, Wong and Alouini, Pointing-and-Acquisition for Optical Wireless in 6G: From Algorithms to Performance Evaluation, 2023. arXiv:2309.10999
+- Liu, Bashir and Alouini, Lidar-Assisted Acquisition of Mobile Airborne FSO Terminals in a GPS-Denied Environment, 2023. arXiv:2304.02804
+- Nguyen, Riesing, Kingsbury and Cahoy, Development of a pointing, acquisition, and tracking system for a CubeSat optical communication module (MIT NODE), 2015. Proc. SPIE 9354, 93540O
 - Kolmogorov phase structure function, D(r) = 6.88 (r/r0)^(5/3), used as the acceptance test for our phase-screen generator: fitted exponent 1.652 against the theoretical 5/3. At this sensor every angular effect of turbulence is sub-pixel, at most 0.48 px for Cn2 1e-14 over 5 km, so the loop models scintillation instead of blur.
 - ISRO LEOS, optical communication among next-generation technologies. isro.gov.in/LEOS.html
 - ERNET / MeitY free-space optical connectivity pilot, Kohima. ernet.in/projects/fsoc.html

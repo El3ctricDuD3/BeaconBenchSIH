@@ -161,6 +161,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
 | scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:142` |  |
+| scorer_patch_size_px | 21 x 21 | description | `core/ai_scorer.py:34` | the learned scorer's input patch, `P = 21` |
 | scorer_training_accuracy | 0.997 | description | `docs/sources/ai-scorer-results.txt:14` |  |
 | ab_classical_scenarios | 9 | slide 4, abstract, description | `docs/sources/ai-scorer-results.txt:29` | the classical arm of the A/B; 'vs 9' on slide 4 |
 | ab_learned_scenarios | 10 | slide 4, abstract, description | `docs/sources/ai-scorer-results.txt:44` | '10 of 12'; an option in the loop since TASK-A15 (#46), classical the default |
@@ -202,6 +203,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 26169 | slide 1, slide 6, description | the problem statement's ID |
 | 9354 | slide 6, description | the SPIE volume of the MIT NODE paper |
 | 2508.08950 | slide 6, description | an arXiv identifier |
+| 2025 | slide 6, description | a publication year, arXiv:2508.08950 |
+| 2023 | slide 6, description | a publication year, arXiv:2309.10999 and arXiv:2304.02804 |
+| 2015 | slide 6, description | a publication year, Proc. SPIE 9354 |
+| 93540O | description | the SPIE article number |
 | 2309.10999 | slide 6, description | an arXiv identifier |
 | 2304.02804 | slide 6, description | an arXiv identifier |
 | 1 | description | section and list numbering, and the band name Benchmark Performance-1 |
