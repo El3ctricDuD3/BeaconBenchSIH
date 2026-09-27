@@ -64,7 +64,8 @@ class BeaconApp:
         self.window_ready_seconds = None
         self.variables = {key: tk.StringVar(root) for key in FIELDS}
         self.metrics = {key: tk.StringVar(root, "—") for key in (
-            "fps", "time", "acq", "current", "mean", "max", "lock", "compute", "pointing", "snr", "centroid")}
+            "fps", "time", "acq", "current", "mean", "max", "lock", "loss", "reacq", "compute",
+            "pointing", "snr", "centroid")}
         self.status = tk.StringVar(root, "Ready — configure the next run, then press Start.")
         self.message = tk.StringVar(root, "")
         self.scenario_name = tk.StringVar(root, self.catalog[scenario_index].name)
@@ -75,6 +76,12 @@ class BeaconApp:
         self.training_error = None    # what the training thread raised, shown instead of "ready"
         self._build()
         self.load_scenario()
+        # 1120 x 960 holds the panel at 100% display scaling; at 125-150% the same widgets need
+        # more pixels, so grow the window to its content rather than clip the statistics.
+        self.root.update_idletasks()
+        width, height = max(1120, self.root.winfo_reqwidth()), max(960, self.root.winfo_reqheight())
+        self.root.minsize(width, height)
+        self.root.geometry(f"{width}x{height}")
         if video is not None and not self.open_video(video):
             self.error_message = self.message.get()
             autostart = False
@@ -216,8 +223,11 @@ class BeaconApp:
         stats = ttk.Frame(right, style="Panel.TFrame", padding=14)
         stats.grid(row=6, sticky="ew")
         stats.columnconfigure(1, weight=1)
+        # All five of ISRO's targets are on screen while a run is live: acquisition, error, loss,
+        # re-acquisition and the processing rate.
         for row, (label, key) in enumerate((("Acquisition time", "acq"), ("Current error", "current"),
-                                           ("Maximum error", "max"), ("Processing rate", "compute"),
+                                           ("Maximum error", "max"), ("Target loss", "loss"),
+                                           ("Re-acquisition time", "reacq"), ("Processing rate", "compute"),
                                            ("Camera pan / tilt", "pointing"), ("Centroid (source px)", "centroid"))):
             ttk.Label(stats, text=label, style="Panel.TLabel").grid(row=row, column=0, sticky="w", pady=1)
             ttk.Label(stats, textvariable=self.metrics[key], style="Panel.TLabel",
@@ -508,6 +518,15 @@ class BeaconApp:
         self.metrics["mean"].set(f"{sum(session.errors) / len(session.errors):.2f} px" if session.errors else "—")
         self.metrics["max"].set(f"{max(session.errors):.2f} px" if session.errors else "—")
         self.metrics["lock"].set(snapshot["lock"].upper())
+        # the same counters and formula as the exported log's loss_pct and reacq_s
+        self.metrics["loss"].set(f"{100.0 * (1.0 - session.locked_frames / session.index):.2f} %"
+                                 if session.index else "-")
+        if session.loss_started is not None and not session.was_locked:
+            self.metrics["reacq"].set("Searching")   # lost now, even after an earlier re-acquisition
+        elif session.reacquisition is not None:
+            self.metrics["reacq"].set(f"{session.reacquisition:.3f} s")
+        else:
+            self.metrics["reacq"].set("No loss yet")
         self.lock_label.configure(foreground=ACCENT if snapshot["lock"] == "locked" else WARNING)
         self.metrics["compute"].set(f"{session.index / session.compute_seconds:.1f} FPS")
         self.metrics["pointing"].set(f"{snapshot['pan']:+.2f} / {snapshot['tilt']:+.2f} deg")

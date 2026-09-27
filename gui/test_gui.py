@@ -122,6 +122,21 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(log["runs"][0]["frames"], 6)
             self.app.reset()
 
+    def test_live_loss_and_reacquisition_match_the_exported_result(self):
+        # A full run of scenario 0 passes its forced dropout near 10 s, so the readouts see a
+        # real loss and re-acquisition from the session's own transitions, none set by hand.
+        self.app.start()
+        self.advance(self.app.session.total_frames)
+        self.assertEqual(self.app.phase, "complete")
+        result = self.app.session.result()
+        self.assertIsNotNone(result["reacq_s"])
+        self.assertEqual(self.app.metrics["loss"].get(), f"{result['loss_pct']:.2f} %")
+        self.assertEqual(self.app.metrics["reacq"].get(), f"{result['reacq_s']:.3f} s")
+        # a later loss reads as searching, not as the first re-acquisition's time
+        self.app.session.was_locked, self.app.session.loss_started = False, 15.0
+        self.app.update_metrics(self.app.latest_snapshot)
+        self.assertEqual(self.app.metrics["reacq"].get(), "Searching")
+
     def test_failed_save_can_be_retried_and_reset_restores_start(self):
         self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.1)
         self.app.start()
