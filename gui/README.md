@@ -50,7 +50,7 @@ smoothness is a live-demonstration quality goal, not a failed ISRO processing ta
 |---|---|---|
 | Gaussian noise | 0–20 grey levels | `Scenario.noise_sigma`, annexure maximum |
 | Impulse noise | 0–0.10 fraction | `Scenario.salt_pepper`, annexure maximum |
-| Turbulence | 0–3.806 Rytov variance | `core/scintillation_run.py`, additional scintillation experiments; zero preserves the 11 presets |
+| Turbulence | 0–3.806 Rytov variance | `core/scintillation_run.py`, additional scintillation experiments; zero preserves the 12 presets |
 | Platform vibration | 0–20 px/frame | `Scenario.platform_px`, annexure maximum |
 | Camera jitter | 0–20 px/frame | `Scenario.jitter_px`, annexure maximum |
 | Target speed | 0.25–2 × nominal | GUI-selected experimental range, not an annexure limit; nominal is each core trajectory |
@@ -72,8 +72,8 @@ This is the existing in-FOV, single-target classical tracking simulation. It doe
 to run the separate full-screen acquisition experiment or the learned scorer. It does open
 an `.mp4`, with the decoder bundled into the executable (see "MP4 input and centroid export" below). The
 published compound worst case remains selectable and remains a failure; its committed
-reference is **449.33 px** mean error and **90.2%** saturation since 2026-09-23 (420.07 px
-and 92.0% before TASK-A11). The historical
+reference is **53.25 px** mean error, 27.83% target loss and **66.1%** saturation since TASK-A12
+(2026-09-25; 449.33 px and 90.2% from 2026-09-23, 420.07 px and 92.0% before TASK-A11). The historical
 full-screen result was **30% of 500 spawns within 2 s**; the supplied updated acquisition
 baseline/board reports 49.4% for lane A's improved configuration. The GUI does not substitute
 its in-FOV acquisition latency for either full-screen measurement.
@@ -82,7 +82,7 @@ its in-FOV acquisition latency for either full-screen measurement.
 
 `session.py` orchestrates core's `SceneFrameSource`, `Detector`, `Tracker` and `Controller`
 one frame at a time. It never changes core globals or copies the detector/filter algorithms.
-The reporting module supplies the 11 presets and `write_performance_log` supplies the format.
+The reporting module supplies the 12 presets and `write_performance_log` supplies the format.
 
 Source runs write the usual `reporting/out/performance_log.json` and
 `reporting/out/performance_summary.txt`. Each completed run replaces these two current-run
@@ -103,7 +103,7 @@ python -m unittest gui.test_gui -v
 python verify.py --lane b --base main
 ```
 
-The first suite compares every non-timing result to core's runner for all 11 presets with
+The first suite compares every non-timing result to core's runner for all 12 presets with
 a shortened forced-dropout run; it also covers open-loop sources, custom geometry/speed,
 invalid values and report failures. The second uses real Tk widgets to exercise pause,
 resume, reset, validation, completion/export and retrying a failed save.

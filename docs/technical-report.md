@@ -248,7 +248,7 @@ Twelve scenarios vary motion type, atmosphere, sensor noise, impulsive noise, pl
 jitter and beacon spot size. Where the annexure specifies a maximum, the scenario uses the
 annexure's maximum rather than a value we chose: salt and pepper at 10%, jitter at 20 px/frame, and
 since TASK-A11 linear platform motion at 20 px/frame, the twelfth. **Before that, this report called
-another scenario the platform maximum, until an independent audit showed otherwise:** `platform
+another scenario the platform maximum, until our own blind review showed otherwise:** `platform
 wobble, 20 px amplitude` oscillates at 0.8 Hz and peaks at 3.35 px/frame, a sixth of the annexure's
 rate. `WORST CASE all-max` applies every annexure maximum at once, and since 2026-09-24 that
 includes linear platform motion in place of the wobble; it is not expected to pass, and section 7
@@ -428,7 +428,7 @@ frame it was handed, so larger video never locked; fixed, simulated numbers unch
 Saturation on this path is **0.0%**, a finding, not a good result: it runs **open-loop**, as a
 recording ignores pan commands and closing a loop around one only saturates the gimbal.
 
-**A supplied video covers a complete screen, and at that size it was slow:** an independent audit
+**A supplied video covers a complete screen, and at that size it was slow:** our own blind review
 timed 5.44 FPS on a 2000 x 2000 video. TASK-A10 estimates the background on a decimated frame
 and, once locked, smooths only near the prediction, tracking identical: on five held-out videos
 of that size the median is now **39.00 FPS end to end**, 35.92 with a 0.9 s dropout, slowest

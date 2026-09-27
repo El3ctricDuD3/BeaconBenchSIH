@@ -132,7 +132,7 @@ Safe to open the pull request. Paste this output into the description.
 
 The historical full-screen result remains **30% within 2 s over 500 spawns**,
 and the compound failure boundary then remained **420.07 px / 92.0% saturation**
-(before TASK-A11; it is 449.33 px / 90.2% since 2026-09-23).
+(before TASK-A11; 449.33 px / 90.2% from 2026-09-23, and 53.25 px / 66.1% since TASK-A12 on 2026-09-25).
 No core, reporting, baseline, task-board or shared-manual files were edited.
 
 ## Rebuilt standalone
@@ -393,4 +393,4 @@ when paused after one frame). Two assertions in `gui/test_video.py` failed on th
 pass now; all 20 GUI tests pass. The executable measured above was built before that fix; it
 changes the text of one tile and one status line, not the processing or display schedule, so
 the executable was not rebuilt for it. `gui/README.md` no longer says the GUI has no MP4
-decoder, and its worst-case reference is the current 449.33 px and 90.2%.
+decoder, and its worst-case reference was then the current 449.33 px and 90.2% (53.25 px and 66.1% since TASK-A12, 2026-09-25).

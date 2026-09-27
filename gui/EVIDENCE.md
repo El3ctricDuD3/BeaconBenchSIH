@@ -144,10 +144,11 @@ machine or Windows VM without Python was not available and is not claimed tested
   corrects only the existing camera/angular fields for a custom run, using lane C's
   summary renderer. A future `write_performance_log(..., geometry=...)` API would remove
   that adapter; no reporting source changes were made.
-- This GUI demonstrates core's in-FOV classical tracker. It does not implement full-screen
-  search, the learned scorer or an MP4 decoder. The worst-case baseline still reports
+- As of 2026-09-20 this GUI demonstrated core's in-FOV classical tracker. It still does not
+  implement full-screen search; an MP4 decoder (TASK-B5) and the learned scorer (TASK-A15,
+  #48) have since been added. The worst-case baseline then reported
   **420.07 px / 92.0% saturation**. (Both as of 2026-09-20: TASK-B5 added MP4 input with a
-  bundled decoder, and the worst case is 449.33 px / 90.2% since 2026-09-23.) The historical full-screen acquisition result was
+  bundled decoder, and the worst case was 449.33 px / 90.2% from 2026-09-23 and is 53.25 px / 66.1% since TASK-A12 on 2026-09-25.) The historical full-screen acquisition result was
   **30% within 2 s over 500 spawns**; the supplied updated board reports lane A's 49.4%
   improved configuration. Neither number is replaced by the GUI's in-FOV latency.
 - Network access is unnecessary at runtime. No runtime dependency beyond NumPy, Pillow

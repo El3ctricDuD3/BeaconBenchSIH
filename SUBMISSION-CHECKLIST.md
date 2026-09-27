@@ -1,5 +1,82 @@
 # The 30 September submission: who does what, and when
 
+## THE PLAN FROM SAT 26, UPDATED MON 28 (read this first; it supersedes every schedule below)
+
+> **Mon 28, 01:30, after the final audit** (Codex plus three independent reviewers; the full
+> write-up is outside the repo, `sih-2026/a9-measurements/audit-2026-09-28/FINAL-AUDIT.md`).
+> Nilay's decisions: merge #55 and #56; the text says "our own blind review" not "an independent
+> audit" and "measured" not "unique"; one neutral AI-assistance line in the description;
+> **content freeze Tue 29 20:00, submit Wed 30 12:00** (the portal closes 30 Sept at an
+> unknown hour); A14 in the cloud with a **merge gate Tue 10:00**. Monday's order: text fixes
+> (#55), live target-loss and re-acquisition readouts in the window, every test file run once,
+> the idle-laptop pass overnight (video speed on the shipped code, the AI results with held-out
+> accuracy 0.9965), portal fields checked Mon 10:00, recording Mon 15:00. Not before Wednesday:
+> the tracker false-lock fix, one frame loop, a neural detector, IMM, jitter, a README rewrite.
+
+Written Sat 26 Sept after lane A's audit (`sih-2026/a9-measurements/audit-2026-09-26/AUDIT.md`):
+lane A 58/90, Codex blind 61/90, Thursday's blind screening 56/90, on SIH's nine criteria.
+
+**Boundary, moved by Nilay (Sat 26: "we have time til wednesday"): final freeze Tue 29 Sept
+15:00 IST, submit Tue 29 by 20:00, Wed 30 is margin (the portal closes 30 Sept).** The last merge
+that moves a number is Mon 28 18:00.
+
+### The end goal at the freeze
+
+| level | deck and portal text | video (optional field) |
+|---|---|---|
+| **Minimum: ships whatever happens** | main's deck and text (#53, #54) plus the citation fix (#55's P0 half) and the video speed measured on the shipped code; `check_freeze.py` PASS and CI `RESULT: PASS` on the freeze commit; 6 slides, at most 150 words each, under 10 MB | none needed; if a cut exists by the freeze, it goes |
+| **Target: planned** | plus #55's clarity and AI-visibility edits (approved by Nilay Sat 26), and A14's in-app result if its PR merges by Mon 18:00 | about 3 minutes, real screen recording, narrated, showing all eight of the PS's functions |
+| **Stretch: if time** | plus a larger annotated screenshot on slide 3, a dated roadmap line to the December finale, the ERNET link surviving the PDF export | an A14 take (the in-app search) |
+
+### Decisions, Sat 26, Nilay
+1. #53 and #54 merged (lane A, after CI and CodeRabbit; #54 rebased onto #53's squash, one-line difference, #53's own fix).
+2. Deck edits: clarity on slides 2 and 4, AI visible on slides 2 and 3, encryption reframed as pointing security. **The title stays** (decision 1).
+3. Video: about 3 minutes.
+4. A14 goes in, in a cloud session (`sih-2026/PROMPT-CLOUD-A14-2026-09-26.md`, reviewed by Codex and corrected on six points it verified in the code).
+
+### Who does what, by priority
+
+| ID | priority | task | owner | when | status |
+|---|---|---|---|---|---|
+| P0.1 | must | merge #53, #54 | lane A | Sat | **done** (`ef15a21`, `abf8181`) |
+| P0.2 | must | citation fix (arXiv:2508.08950 is Wang et al. 2025, not "Kani et al."); real titles for three more | lane A | Sat | in #55 |
+| P0.3 | must | video speed re-measured on an idle laptop (`a9-measurements/a12_regen.py`), baselines PR, then 39.00 updated in its six places | lane A; Nilay frees the laptop 45 min | Sat or overnight | waiting on an idle laptop |
+| P0.4 | must | executable rebuilt from main, smoke-tested, hash recorded | lane A (lane B's, Shivam away) | before recording | |
+| P0.5 | must | record the takes (A to D, plus E: disturbances configured live, F: the generated performance log) | Nilay + lane A, about 1.5 h | Sat evening | |
+| P0.6 | must | silent cut, Nilay approves; Sarvam voice, Nilay approves one beat; final render | lane A; Nilay 25 min | Sun | |
+| P0.7 | must | final freeze: `check_freeze.py`, CI, PDF, text blocks and the video's facts from one commit | lane A | **Tue 15:00** | |
+| P0.8 | must | portal draft; YouTube unlisted, played logged out; **submit** | Nilay | draft Mon evening, submit **Tue by 20:00** | |
+| P0.9 | must | the portal's idea counter for PS 26169 (35 of 500 on Sat 26); submit at once if it passes 300 | lane A reports | every morning | |
+| P1.1 | should | #55: clarity, AI visible, encryption reframed | lane A; **Nilay approves the PR** | Sat | open |
+| P1.2 | should | A14 in a cloud session; PR by Mon 12:00, merged by Mon 18:00 on its pre-registered guards | cloud session; Nilay starts it (1 min) | now | prompt ready |
+| P1.3 | should | A14's numbers into the deck, text and report; exe rebuilt; the A14 take | lane A; Nilay 15 min | Mon evening, Tue morning | |
+| P1.4 | should | stale lines: `gui/README.md`, `gui/EVIDENCE.md`, `gui/B5-EVIDENCE.md`, `TASKS.md` | lane A | Sat | this PR |
+| P1.5 | should | Codex blind re-review of the final PDF and text, errors only | lane A | Mon | |
+| P1.6 | should | the rebuilt executable run on a second laptop: three scenarios and one .mp4 | Shivam, 15 min | Sun evening | |
+| P1.7 | could | a cold read of the final PDF and text, errors only | Krishna | Tue 12:00 to 14:00 | optional |
+| P2 | could | larger annotated screenshot (slide 3), roadmap line, ERNET link in the PDF | lane A | if time | |
+
+### By day
+- **Sat 26:** #55 for approval; the plan (this PR); Nilay starts the A14 cloud session; the idle-laptop pass (P0.3) when Nilay says, else overnight; executable rebuilt; recording in the evening.
+- **Sun 27:** silent cut and approval; voice sample, approval, full narration; speed number into the deck and text; Shivam's second-laptop run.
+- **Mon 28:** A14 PR by 12:00, reviewed and merged by 18:00 if its guards hold; its numbers into the docs; counter check.
+- **Tue 29:** A14 take and final render by 12:00; Krishna's optional cold read 12:00 to 14:00; **freeze 15:00**; Nilay uploads, pastes and **submits by 20:00**.
+- **Wed 30:** margin only.
+
+### If the plan changes
+- **The laptop is never quiet:** the speed pass runs overnight; if that is void too, the
+  shipped-code measurement is waived as an explicit exception to the minimum, and the deck says "39.00 FPS, measured before this week's detector change" with the paired +1.44 ms a frame beside it, never an estimate.
+- **A14 misses Mon 18:00, or fails a guard:** nothing of it ships; the deck keeps "planned" and the result is published after the submission.
+- **Recording slips:** Sun 10:00; last chance Mon evening with the 90 s storyboard.
+- **Sarvam fails:** the captions-only cut, or Nilay's own voice.
+- **#55 is not approved by Sun 18:00:** its P0 citation fix ships alone.
+- **The counter passes 300:** submit the latest frozen state at once.
+- **The portal fails on Tuesday:** Wednesday is margin.
+
+### Rules added Sat 26
+- **Before starting any docs or number task, list the open PRs** (`gh pr list`). Lane A duplicated #53 and #54 on Fri 25 because it did not.
+- **Every citation is checked against its source** (arXiv's API, the publisher's page) before it ships. One on slide 6 named authors and a title that do not exist.
+
 Rewritten 2026-09-24 10:50 IST. Replaces the 22-23 Sept version, whose Shivam items are done
 (#16) or moved to lane C (TASK-C10 step 4b). Read this before `TASKS.md`.
 
@@ -188,7 +265,8 @@ Margin. Nothing enters the BeaconBench submission. See the second idea, below.
 - [ ] Title at most 100, abstract at most 10,000, description at most 50,000 characters, as
       pasted (read back from A6's screenshots), ASCII only.
 - [ ] Technology Bucket chosen.
-- [ ] Video: unlisted, plays logged out, 90 s or less, real screen footage only, every
+- [ ] Video: unlisted, plays logged out, about 3 minutes (Nilay, Sat 26; the annexure suggests
+      3 to 5), real screen footage only, every
       on-screen number in its facts file.
 - [ ] K5's skim list is empty or every item is fixed.
 

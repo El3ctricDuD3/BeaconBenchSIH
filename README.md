@@ -47,7 +47,7 @@ repository's history, the research repository, or any prior conversation.
 | `packaging/` | lane B | the PyInstaller build of the standalone executable |
 | `reporting/` | lane C | the annexure's performance log, the per-frame centroid log, and the truth-free export for a supplied video |
 | `docs/` | lane C | technical report, user manual, and the submission drafts in `docs/submission/` |
-| `scenarios/` | lane A | the eleven as files in the annexure's own field names, read by `python -m core.scenario_io` |
+| `scenarios/` | lane A | twelve scenario files in the annexure's own field names, read by `python -m core.scenario_io` |
 | `tasks/` | shared | one file per task. `TASKS.md` is the board |
 | `baseline/` | shared, read-only | committed reference outputs. Diff against these to prove you changed no measured number |
 | `briefs/` | shared | the task briefs |
@@ -69,7 +69,7 @@ cd core
 python fsoc_spike.py          # 11 disturbance scenarios + the external-frame-source path
 python test_finite_screen.py  # turbulence generator against Kolmogorov theory
 python test_learned_in_loop.py  # the learned scorer in the loop: default classical, A/B reproduced
-python ai_scorer.py           # classical vs learned-scorer A/B across all 11 scenarios
+python ai_scorer.py           # classical vs learned-scorer A/B across all 12 scenarios
 python acquisition_cdf.py     # 500 random spawns on the full screen. This one is slow
 python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 seeds each
 python random_motion.py       # random target motion in clear air, 20 seeds
@@ -146,7 +146,7 @@ executable (#12), the technical report and user manual (lane C, #13 and #14), an
 performance log with a per-frame centroid series (#15). `GAPS-AGAINST-THE-RUBRIC.md` has the
 annexure-by-annexure record.
 
-**An independent audit on 2026-09-23 found failures the results table above does not show**
+**Our own blind review on 2026-09-23 found failures the results table above does not show**
 (`docs/submission/JUDGE-REPORT.md`). Random motion failed in clear air at default settings (TASK-A9: 10 of 10 report seeds now hold);
 a supplied video at 2000 x 2000 px runs at 5.44 FPS against a 20 FPS target; a lock can be
 held on noise; the platform scenario is a 20 px oscillation, not the annexure's linear motion
