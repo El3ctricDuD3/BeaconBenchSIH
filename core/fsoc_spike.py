@@ -542,7 +542,7 @@ class SceneFrameSource(FrameSource):
         # so advance the scintillation state before the occlusion test, not inside it
         scint = self._scintillation(t)
 
-        occluded = abs(t - sc.induce_loss_at_s) < 0.45      # forced dropout
+        occluded = not beacon_visible(sc, t)      # forced dropout, one test shared with TASK-A24
         if not occluded:
             # render every target, designated first, each only in a local window for speed.
             # Distractors are identical in brightness and size: a dimmer one would make the
@@ -1241,6 +1241,8 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
     loss_started = None
     was_locked = False
     t_compute = 0.0
+    # TASK-A24: loss on the frames where the beacon is visible, re-acquisition from reappearance
+    vis = VisibleFrames(visibility(src))
 
     for i in range(n):
         t = i * dt
@@ -1270,6 +1272,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
         if (not was_locked) and trk.locked and loss_started is not None and reacq_time is None:
             reacq_time = t - loss_started
         was_locked = trk.locked
+        vis.step(t, trk.locked)
 
         if trk.locked:
             locked_frames += 1
@@ -1319,30 +1322,141 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
         "loss_pct": 100.0 * (1.0 - locked_frames / n),
         "fps": fps,
         "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),
+        **vis.result(),
     }
 
 
 TARGETS = {"acq_s": 2.0, "err_mean_px": 10.0, "loss_pct": 5.0, "reacq_s": 1.0, "fps": 20.0}
 
 
+# ----------------------------------------------------------------------------
+# TASK-A24: target loss while the beacon is visible, re-acquisition from its reappearance.
+#
+# ISRO's problem statement names the targets (acquisition <= 2 s, tracking error <= 10 px,
+# target loss < 5%, re-acquisition <= 1 s, >= 20 FPS) but not when loss and re-acquisition
+# are measured. Every scenario forces a 0.9 s blackout, 27 frames at 30 fps, in which there
+# is no beacon to hold. loss_pct counts those frames as lost, so a perfect run reads 4.33%,
+# and reacq_s runs from the tracker's loss declaration, so its 0.800 s is mostly the blackout.
+# Nilay's decision of 2026-09-28: "visible and reappearance first, strict beside". verdict()
+# scores the two measures below; loss_pct and reacq_s stay in every result, unchanged.
+# ----------------------------------------------------------------------------
+def beacon_visible(sc, t):
+    """Whether the scene shows the beacon at time t: always, except the forced blackout of
+    0.45 s either side of `sc.induce_loss_at_s`. SceneFrameSource.frame() renders by this test."""
+    return not abs(t - sc.induce_loss_at_s) < 0.45
+
+
+def visibility(source):
+    """A function of time saying whether `source` shows the beacon, or None if it cannot know.
+
+    A simulated scene knows its blackout. Any other source declares it by carrying a `visible`
+    attribute, a function of time, as frames we rendered from a scenario can; a supplied
+    recording carries none, so its two visible-frame measures are None.
+    """
+    declared = getattr(source, "visible", None)
+    if declared is not None:
+        return declared
+    if isinstance(source, SceneFrameSource):
+        return lambda t: beacon_visible(source.sc, t)
+    return None
+
+
+class VisibleFrames:
+    """The two measures the verdict scores, counted frame by frame (TASK-A24).
+
+    loss_visible_pct            of the frames from the first locked one on where the beacon
+                                is visible, the percentage not locked. "From the first lock"
+                                leaves out a search for a target whose start is not given;
+                                "visible" leaves out the forced blackout.
+    reacq_from_reappearance_s   from the first visible frame after the blackout to the first
+                                locked frame at or after it, so 0.0 when the lock was held
+                                through. Only for a blackout seen after the first lock: a
+                                first lock after it is acquisition, not re-acquisition.
+
+    Each is None when it cannot be measured: the source cannot say when the beacon is visible
+    (a supplied recording), the run never locked, or, for re-acquisition, no blackout followed
+    the first lock or the beacon reappeared and was never locked again. run(), trace() in
+    reporting/performance_log.py and gui/session.py's Session each step one on every frame at
+    the tracking field, after that frame's lock is known.
+    """
+
+    def __init__(self, visible):
+        self.visible = visible
+        self.locked_once = False
+        self.frames = self.lost = 0
+        self.hidden = False          # a blackout frame has passed since the first lock
+        self.reappeared = None       # the time of the first visible frame after it
+        self.reacq = None
+
+    def step(self, t, locked):
+        if self.visible is None:
+            return
+        self.locked_once = self.locked_once or locked
+        if not self.locked_once:
+            return
+        if not self.visible(t):
+            self.hidden = True
+            return
+        self.frames += 1
+        self.lost += not locked
+        if self.hidden and self.reappeared is None:
+            self.reappeared = t
+        if self.reappeared is not None and self.reacq is None and locked:
+            self.reacq = t - self.reappeared
+
+    def result(self):
+        return {"loss_visible_pct": 100.0 * self.lost / self.frames if self.frames else None,
+                "reacq_from_reappearance_s": self.reacq,
+                # TASK-A24 fix (CodeRabbit #75, core/fsoc_spike.py:1422): whether a blackout
+                # actually reappeared, so scored_reacq() can tell "nothing to measure" apart
+                # from "reappeared and never relocked".
+                "reacq_reappeared": self.reappeared is not None}
+
+
+def scored_loss(r):
+    """The target loss verdict() scores: on visible frames, or loss_pct where a run has none."""
+    v = r.get("loss_visible_pct")
+    return r["loss_pct"] if v is None else v
+
+
+def scored_reacq(r):
+    """The re-acquisition time verdict() scores: from reappearance, or reacq_s where a run has
+    nothing to measure. None passes exactly where reacq_s's own None always has: no
+    reappearance was even observed, so there was no loss to recover from. A beacon that
+    reappeared and was never locked again is a real failure, not "nothing to measure": score
+    it as a miss, never fall back to the earlier strict value (CodeRabbit on #75)."""
+    v = r.get("reacq_from_reappearance_s")
+    if v is not None:
+        return v
+    if r.get("reacq_reappeared"):
+        return float("inf")
+    return r["reacq_s"]
+
+
 def verdict(r):
     ok = []
     ok.append(r["acq_s"] is not None and r["acq_s"] <= TARGETS["acq_s"])
     ok.append(r["err_mean_px"] <= TARGETS["err_mean_px"])
-    ok.append(r["loss_pct"] < TARGETS["loss_pct"])
-    ok.append(r["reacq_s"] is None or r["reacq_s"] <= TARGETS["reacq_s"])
+    ok.append(scored_loss(r) < TARGETS["loss_pct"])
+    reacq = scored_reacq(r)
+    ok.append(reacq is None or reacq <= TARGETS["reacq_s"])
     ok.append(r["fps"] >= TARGETS["fps"])
     return sum(ok), len(ok)
 
 
 def fmt(r):
+    """One scenario's line. Loss and re-acquisition print the scored measure first and the
+    strict one in brackets; None where a run cannot measure it."""
     a = f"{r['acq_s']:.2f}" if r["acq_s"] is not None else "none"
     ra = f"{r['reacq_s']:.2f}" if r["reacq_s"] is not None else "-"
+    lv, rv = r.get("loss_visible_pct"), r.get("reacq_from_reappearance_s")
+    lv = "None" if lv is None else f"{lv:.2f}"
+    rv = "None" if rv is None else f"{rv:.3f}"
     p, q = verdict(r)
     return (f"{r['scenario']:<34} acq {a:>5}s  err {r['err_mean_px']:>6.2f}px "
             f"(p95 {r['err_p95_px']:>6.2f}, max {r['err_max_px']:>7.2f})  "
-            f"loss {r['loss_pct']:>5.2f}%  reacq {ra:>5}s  {r['fps']:>6.1f} FPS  "
-            f"sat {r['sat_pct']:>5.1f}%   [{p}/{q}]")
+            f"loss {lv:>5}% ({r['loss_pct']:.2f}%)  reacq {rv:>5}s ({ra}s)  "
+            f"{r['fps']:>6.1f} FPS  sat {r['sat_pct']:>5.1f}%   [{p}/{q}]")
 
 
 def scenarios():
@@ -1411,7 +1525,9 @@ def main():
     print(f"slew cap {MAX_SLEW_DEG_S} deg/s = {MAX_SLEW_DEG_S*DT/DEG_PER_PX:.1f} px/frame "
           f"of correction authority at {FPS_NOMINAL:.0f} fps")
     print("targets: acq <=2s, err <=10px, loss <5%, reacq <=1s, fps >=20")
-    print("-" * 132)
+    print("loss is scored on frames where the beacon is visible and reacq from its reappearance "
+          "(TASK-A24); the strict values, counting the forced 0.9 s blackout, are in brackets")
+    print("-" * 152)
 
     results = []
     for sc in scenarios():
@@ -1419,7 +1535,7 @@ def main():
         results.append(r)
         print(fmt(r))
 
-    print("-" * 132)
+    print("-" * 152)
     passed = sum(1 for r in results if verdict(r)[0] == verdict(r)[1])
     print(f"scenarios meeting all 5 published targets: {passed} of {len(results)}")
 
@@ -1435,7 +1551,9 @@ def main():
         t = i * DT
         frames.append(gen.frame(t, pan, tilt))
         truths.append(gen.truth(t))
-    r2 = run(sc, source=ArrayFrameSource(frames, truths))
+    ext = ArrayFrameSource(frames, truths)
+    ext.visible = visibility(gen)     # TASK-A24: rendered here, so its blackout is known
+    r2 = run(sc, source=ext)
     print(fmt(r2))
     print("tracker consumed externally supplied frames with no change to detect/track/log.")
 

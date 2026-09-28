@@ -12,6 +12,8 @@
    "err_p95_px": 29.247,
    "loss_pct": 4.333,
    "sat_pct": 5.226,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 317,
     "frames": 600,
@@ -32,6 +34,8 @@
    "err_p95_px": 31.446,
    "loss_pct": 4.5,
    "sat_pct": 8.202,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 298,
     "frames": 600,
@@ -52,6 +56,8 @@
    "err_p95_px": 33.156,
    "loss_pct": 4.333,
    "sat_pct": 7.143,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 229,
     "frames": 600,
@@ -72,6 +78,8 @@
    "err_p95_px": 34.237,
    "loss_pct": 11.0,
    "sat_pct": 8.614,
+   "loss_visible_pct": 7.005,
+   "reacq_from_reappearance_s": 1.333,
    "generator": {
     "pinned_frames": 305,
     "frames": 600,
@@ -92,6 +100,8 @@
    "err_p95_px": 32.983,
    "loss_pct": 4.333,
    "sat_pct": 9.408,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 274,
     "frames": 600,
@@ -112,6 +122,8 @@
    "err_p95_px": 33.392,
    "loss_pct": 4.5,
    "sat_pct": 13.787,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 224,
     "frames": 600,
@@ -132,6 +144,8 @@
    "err_p95_px": 29.825,
    "loss_pct": 4.333,
    "sat_pct": 6.272,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 372,
     "frames": 600,
@@ -152,6 +166,8 @@
    "err_p95_px": 31.24,
    "loss_pct": 4.333,
    "sat_pct": 10.976,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 321,
     "frames": 600,
@@ -172,6 +188,8 @@
    "err_p95_px": 32.43,
    "loss_pct": 12.333,
    "sat_pct": 7.414,
+   "loss_visible_pct": 8.406,
+   "reacq_from_reappearance_s": 1.6,
    "generator": {
     "pinned_frames": 329,
     "frames": 600,
@@ -192,6 +210,8 @@
    "err_p95_px": 30.026,
    "loss_pct": 4.5,
    "sat_pct": 6.981,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 382,
     "frames": 600,
@@ -212,6 +232,8 @@
    "err_p95_px": 30.496,
    "loss_pct": 4.5,
    "sat_pct": 5.585,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 214,
     "frames": 600,
@@ -232,6 +254,8 @@
    "err_p95_px": 31.333,
    "loss_pct": 4.333,
    "sat_pct": 5.749,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 238,
     "frames": 600,
@@ -252,6 +276,8 @@
    "err_p95_px": 31.315,
    "loss_pct": 4.333,
    "sat_pct": 6.098,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 306,
     "frames": 600,
@@ -272,6 +298,8 @@
    "err_p95_px": 30.111,
    "loss_pct": 4.333,
    "sat_pct": 7.491,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 276,
     "frames": 600,
@@ -292,6 +320,8 @@
    "err_p95_px": 30.282,
    "loss_pct": 4.5,
    "sat_pct": 9.773,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 232,
     "frames": 600,
@@ -312,6 +342,8 @@
    "err_p95_px": 29.164,
    "loss_pct": 4.5,
    "sat_pct": 6.108,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 332,
     "frames": 600,
@@ -332,6 +364,8 @@
    "err_p95_px": 34.684,
    "loss_pct": 4.333,
    "sat_pct": 16.028,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 295,
     "frames": 600,
@@ -352,6 +386,8 @@
    "err_p95_px": 32.463,
    "loss_pct": 4.333,
    "sat_pct": 15.331,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 294,
     "frames": 600,
@@ -372,6 +408,8 @@
    "err_p95_px": 30.27,
    "loss_pct": 4.667,
    "sat_pct": 5.42,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 315,
     "frames": 600,
@@ -392,6 +430,8 @@
    "err_p95_px": 31.981,
    "loss_pct": 4.333,
    "sat_pct": 13.589,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
    "generator": {
     "pinned_frames": 327,
     "frames": 600,

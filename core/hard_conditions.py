@@ -55,7 +55,10 @@ BASELINE = ROOT / "baseline" / "scenario_baseline.json"
 # verify.py's field, run()'s key, and the decimals fsoc_spike.fmt() prints, which verify.py parses
 GRID_FIELDS = (("acq", "acq_s", 2), ("err", "err_mean_px", 2), ("p95", "err_p95_px", 2),
                ("max", "err_max_px", 2), ("loss", "loss_pct", 2), ("reacq", "reacq_s", 2),
-               ("sat", "sat_pct", 1))
+               ("sat", "sat_pct", 1),
+               # TASK-A24, as fmt() prints them and verify.py parses them
+               ("loss_visible", "loss_visible_pct", 2),
+               ("reacq_reappear", "reacq_from_reappearance_s", 3))
 
 
 def holds(r):
@@ -63,6 +66,15 @@ def holds(r):
             and r["err_mean_px"] <= fs.TARGETS["err_mean_px"]
             and r["loss_pct"] < fs.TARGETS["loss_pct"]
             and (r["reacq_s"] is None or r["reacq_s"] <= fs.TARGETS["reacq_s"]))
+
+
+def holds_visible(r):
+    """holds(), with loss and re-acquisition scored as verdict() scores them since TASK-A24."""
+    reacq = fs.scored_reacq(r)
+    return (r["acq_s"] is not None and r["acq_s"] <= fs.TARGETS["acq_s"]
+            and r["err_mean_px"] <= fs.TARGETS["err_mean_px"]
+            and fs.scored_loss(r) < fs.TARGETS["loss_pct"]
+            and (reacq is None or reacq <= fs.TARGETS["reacq_s"]))
 
 
 def apply(overrides):
@@ -81,8 +93,10 @@ def job(args):
     overrides, label, kw = args
     apply(overrides)
     r = fs.run(fs.Scenario(label, **kw))
-    return label, {k: r[k] for k in ("err_mean_px", "err_p95_px", "err_max_px", "loss_pct",
-                                    "acq_s", "reacq_s")}, holds(r)
+    return label, {**{k: r[k] for k in ("err_mean_px", "err_p95_px", "err_max_px", "loss_pct",
+                                       "acq_s", "reacq_s", "loss_visible_pct",
+                                       "reacq_from_reappearance_s")},
+                   "holds_visible": holds_visible(r)}, holds(r)
 
 
 def grid_job(args):
@@ -100,17 +114,22 @@ def grid_job(args):
         for k in range(int(sc.duration_s * fs.FPS_NOMINAL)):
             frames.append(gen.frame(k * fs.DT, 0.0, 0.0))
             truths.append(gen.truth(k * fs.DT))
-        r = fs.run(sc, source=fs.ArrayFrameSource(frames, truths))
+        ext = fs.ArrayFrameSource(frames, truths)
+        ext.visible = fs.visibility(gen)     # as fsoc_spike.main() declares it (TASK-A24)
+        r = fs.run(sc, source=ext)
     got = {f: None if r[key] is None else float(f"{r[key]:.{nd}f}") for f, key, nd in GRID_FIELDS}
     got["det_met"] = float(holds_count(got))
     return r["scenario"], got
 
 
 def holds_count(s):
-    """verify.det_met: how many of the four machine-independent targets a grid line meets."""
+    """verify.det_met: how many of the four machine-independent targets a grid line meets, loss
+    and re-acquisition scored on TASK-A24's pair where the line has it."""
+    loss = s["loss"] if s.get("loss_visible") is None else s["loss_visible"]
+    reacq = s["reacq"] if s.get("reacq_reappear") is None else s["reacq_reappear"]
     return ((s["acq"] is not None and s["acq"] <= fs.TARGETS["acq_s"])
-            + (s["err"] <= fs.TARGETS["err_mean_px"]) + (s["loss"] < fs.TARGETS["loss_pct"])
-            + (s["reacq"] is None or s["reacq"] <= fs.TARGETS["reacq_s"]))
+            + (s["err"] <= fs.TARGETS["err_mean_px"]) + (loss < fs.TARGETS["loss_pct"])
+            + (reacq is None or reacq <= fs.TARGETS["reacq_s"]))
 
 
 def guard(overrides, out=None):
@@ -185,6 +204,8 @@ def main(argv=None):
     total = sum(h for _, _, h in cells)
     print(f"\n{total} of {len(cells)} cells hold; seeds {args.seeds}; overrides {overrides or 'none'}; "
           f"detector {args.detector}")
+    print(f"{sum(r['holds_visible'] for _, r, _ in cells)} of {len(cells)} hold with loss on visible "
+          f"frames and re-acquisition from reappearance, as verdict() scores them (TASK-A24)")
     if args.quick:
         # 2 s cells end before every forced dropout (10 s, and 3 s for IMP-1), so a quick "hold"
         # has not met the part of the run where these conditions failed

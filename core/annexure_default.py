@@ -21,10 +21,13 @@ wanders into, the 4 x 3 deg field. R2a and R2b put the application beside
 core/wide_fov_acquisition.py on the study's seeds: its scene at the study's settings, R2a in the
 study's own setting (a one-frame handover), R2b in the application's (a handover at the cap).
 
-Every target of every run is reported, the four machine-independent ones by the unchanged
-verdict(): loss over ALL frames, as the twelve are scored, counts the search as loss. Loss after
-acquisition is given beside it, and a re-acquisition that passes because nothing was lost is
-said to be vacuous rather than counted as measured.
+Every target of every run is reported, the four machine-independent ones twice. "meets" and
+"four_met" are the strict pair as first published: loss over ALL frames, as the twelve were scored,
+counts the search as loss. Loss after acquisition is given beside it, and a re-acquisition that
+passes because nothing was lost is said to be vacuous rather than counted as measured. Since
+TASK-A24 verdict() scores loss on the frames where the beacon is visible, from the first lock on,
+and re-acquisition from the beacon's reappearance after the forced blackout; "four_met_visible"
+and the cells' "*_visible" and "reacq_reappear_*" counts are that verdict's.
 """
 
 import argparse
@@ -123,8 +126,16 @@ def describe(sc, r):
     after_ok = out["loss_after_acq_pct"] is not None and out["loss_after_acq_pct"] < t["loss_pct"]
     out["four_met_loss_from_first_lock"] = sum((out["meets"]["acquisition"], out["meets"]["error"],
                                                 after_ok, out["meets"]["reacquisition"]))
-    assert out["four_met"] + out["meets"]["fps"] == fs.verdict(r)[0], sc.name
     assert 0.0 <= r["loss_pct"] <= 100.0
+    # TASK-A24: the two measures core's verdict() scores, and the four targets scored on them;
+    # "meets" and "four_met" above stay the strict pair, unchanged
+    out["loss_visible_pct"] = r["loss_visible_pct"]
+    out["reacq_from_reappearance_s"] = r["reacq_from_reappearance_s"]
+    reacq = fs.scored_reacq(r)
+    out["four_met_visible"] = (out["meets"]["acquisition"] + out["meets"]["error"]
+                               + (fs.scored_loss(r) < t["loss_pct"])
+                               + (reacq is None or reacq <= t["reacq_s"]))
+    assert out["four_met_visible"] + out["meets"]["fps"] == fs.verdict(r)[0], sc.name
     return out
 
 
@@ -135,6 +146,9 @@ def cell(runs):
     after = [x["loss_after_acq_pct"] for x in runs if x["loss_after_acq_pct"] is not None]
     reacq = [x["reacq_s"] for x in runs if x["reacq_s"] is not None]
     errs = [x["err_mean_px"] for x in runs if x["err_mean_px"] is not None]
+    visible = [x["loss_visible_pct"] for x in runs if x["loss_visible_pct"] is not None]
+    reappear = [x["reacq_from_reappearance_s"] for x in runs
+                if x["reacq_from_reappearance_s"] is not None]
     return {
         "runs": n,
         "started_outside_tracking_field": sum(not x["start_in_tracking_field"] for x in runs),
@@ -159,6 +173,12 @@ def cell(runs):
             all(y["meets"]["acquisition"] for y in runs if y["seed"] == s)
             for s in {x["seed"] for x in runs}),
         "fps_min": round(min(x["fps"] for x in runs if x["fps"] is not None), 1),
+        # TASK-A24: scored as verdict() now scores, on visible frames and from reappearance
+        "loss_under_5pct_visible": sum(fs.scored_loss(x) < 5.0 for x in runs),
+        "loss_visible_pct_median": round(statistics.median(visible), 3) if visible else None,
+        "reacq_reappear_measured": len(reappear),
+        "reacq_reappear_within_1s": sum(v <= 1.0 for v in reappear),
+        "all_four_visible": sum(x["four_met_visible"] == 4 for x in runs),
     }
 
 
@@ -226,6 +246,12 @@ def _write(result, seeds, wall, reproduction=None):
                  "of loss_pct; starts_within_2s_every_run counts a start once, since acquisition "
                  "follows the start and not the motion. "
                  "fps was measured with the runs spread over worker processes, so it is a floor."),
+        "note_a24": ("TASK-A24: verdict() now scores loss_visible_pct, over the frames from the "
+                     "first lock on where the beacon is visible, and reacq_from_reappearance_s, "
+                     "from the first visible frame after the forced blackout to the first locked "
+                     "frame at or after it. four_met_visible and the cells' "
+                     "loss_under_5pct_visible, reacq_reappear_* and all_four_visible count targets "
+                     "that way; every earlier field, the strict pair included, is unchanged."),
         "seeds": list(seeds), "workers": WORKERS, "wall_s": round(wall, 1),
         "machine": f"{platform.processor()} / {platform.system()} {platform.release()} / "
                    f"Python {platform.python_version()}",

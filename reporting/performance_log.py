@@ -189,6 +189,7 @@ def trace(sc, source=None, n_frames=None):
     acq_time = reacq_time = loss_started = None
     was_locked = False
     t_compute = 0.0
+    vis = fs.VisibleFrames(fs.visibility(src))   # TASK-A24, stepped where run() steps it
 
     for i in range(n):
         t = i * dt
@@ -226,6 +227,7 @@ def trace(sc, source=None, n_frames=None):
         if (not was_locked) and trk.locked and loss_started is not None and reacq_time is None:
             reacq_time = t - loss_started
         was_locked = trk.locked
+        vis.step(t, trk.locked)
 
         # Captured before the controller moves the camera, which is when run() measures
         # error, so the track, the centroid and the truth all belong to this frame.
@@ -279,6 +281,7 @@ def trace(sc, source=None, n_frames=None):
         "loss_pct": 100.0 * (1.0 - locked_frames / n),
         "fps": fps,
         "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),
+        **vis.result(),
         "rmse_px": rmse,
         "geometry": geometry(sc),
         "rows": rows,
@@ -367,7 +370,9 @@ def _targets(r):
     reading core's own TARGETS dict, and `record()` asserts the totals still agree.
     """
     t = fs.TARGETS
-    acq, reacq = r["acq_s"], r["reacq_s"]
+    # TASK-A24: loss and re-acquisition as core's verdict() scores them, on visible frames and
+    # from reappearance where the run has those, else strict; _loss_lines() prints both.
+    acq, loss, reacq = r["acq_s"], fs.scored_loss(r), fs.scored_reacq(r)
     return [
         ("acquisition time",
          "never acquired" if acq is None else _show(acq, ".2f", "s"),
@@ -378,9 +383,9 @@ def _targets(r):
          f"<= {t['err_mean_px']:g} px",
          r["err_mean_px"] <= t["err_mean_px"]),
         ("target loss",
-         _show(r["loss_pct"], ".2f", "%"),
+         _show(loss, ".2f", "%"),
          f"< {t['loss_pct']:g} %",
-         r["loss_pct"] < t["loss_pct"]),
+         loss < t["loss_pct"]),
         ("re-acquisition time",
          "no dropout" if reacq is None else _show(reacq, ".2f", "s"),
          f"<= {t['reacq_s']:g} s",
@@ -442,6 +447,10 @@ def record(r):
         "per_frame_log": r.get("per_frame_log"),
         "target_loss_pct": _finite(r["loss_pct"]),
         "controller_saturation_pct": _finite(r["sat_pct"]),
+        # --- TASK-A24, the two the verdict scores; null when the source cannot say when the
+        # beacon is visible (a supplied recording) or there was nothing to measure ---
+        "target_loss_visible_pct": _finite(r.get("loss_visible_pct")),
+        "reacquisition_from_reappearance_s": _finite(r.get("reacq_from_reappearance_s")),
         # at the run's own angular scale; a bare run() dict carries none, so the default
         "mean_tracking_error_mrad": _finite(r["err_mean_px"] * _urad_per_px(g) / 1000.0),
         "geometry": g,
@@ -483,6 +492,25 @@ def build_log(results):
     }
 
 
+def _loss_lines(x):
+    """TASK-A24: loss and re-acquisition both ways, labelled plainly. The verdict scores the
+    first of each; a run whose source cannot say when the beacon is visible is scored strict."""
+    lv, rv = x.get("target_loss_visible_pct"), x.get("reacquisition_from_reappearance_s")
+    loss = _show(x["target_loss_pct"], ".2f", "%")
+    reacq = x["reacquisition_time_s"]
+    reacq = "no loss declared" if reacq is None else _show(reacq, ".3f", "s")
+    return [
+        "  loss and re-acquisition, the verdict scoring the first of each",
+        "    target loss              "
+        + (f"{lv:.2f} % while visible ({loss} over all frames)"
+           if lv is not None else f"{loss} over all frames (visibility unknown for this run)"),
+        "    re-acquisition           "
+        + (f"{rv:.3f} s from reappearance ({reacq} from the loss declaration)"
+           if rv is not None else f"not measured from reappearance ({reacq} from the loss "
+                                  f"declaration)"),
+    ]
+
+
 def _summary_block(x):
     """The per-scenario detail: ISRO's five targets, then its seven named fields."""
     out = [f"SCENARIO: {x['scenario']}",
@@ -492,6 +520,7 @@ def _summary_block(x):
            f"  {'-' * 58}"]
     for t in x["targets"]:
         out.append(f"  {t['target']:<22}{t['measured']:>16}{t['required']:>16}   {t['verdict']}")
+    out += [""] + _loss_lines(x)
     reacq = x["reacquisition_time_s"]
     proc, per_frame = x["processing_time_s"], x["processing_time_per_frame_ms"]
     processing = ("unavailable" if proc is None or per_frame is None
@@ -544,18 +573,22 @@ def summarise(log):
         f"Scenarios meeting all five ISRO targets: {log['scenarios_meeting_all_targets']}",
         "",
         f"  {'scenario':<34}{'verdict':>8}{'mean err px':>13}{'acq s':>8}"
-        f"{'loss %':>9}{'FPS':>8}",
-        f"  {'-' * 80}",
+        f"{'loss %':>9}{'(all %)':>9}{'FPS':>8}",
+        f"  {'-' * 89}",
     ]
     def col(v, spec, w):
         return (("n/a" if v is None else f"{v:{spec}}")).rjust(w)
 
     for x in runs:
+        # TASK-A24: the loss the verdict scored, on visible frames where the run has them, and
+        # the strict one, over all frames, beside it
+        visible, strict = x.get("target_loss_visible_pct"), x["target_loss_pct"]
         head.append(
             f"  {x['scenario']:<34}{x['verdict']:>8}"
             f"{col(x['mean_tracking_error_px'], '.2f', 13)}"
             f"{col(x['acquisition_time_s'], '.2f', 8)}"
-            f"{col(x['target_loss_pct'], '.2f', 9)}"
+            f"{col(strict if visible is None else visible, '.2f', 9)}"
+            f"{'(' + col(strict, '.2f', 0) + ')':>9}"
             f"{col(x['frames_per_second'], '.1f', 8)}"
         )
 

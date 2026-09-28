@@ -486,6 +486,10 @@ def main(argv=None):
     print(f"  error max    {r['err_max_px']:.5f} px")
     print(f"  loss         {r['loss_pct']:.5f} %")
     print(f"  re-acquire   {'never' if r['reacq_s'] is None else format(r['reacq_s'], '.3f')} s")
+    # TASK-A24: the pair the verdict scores; the two lines above are the strict ones
+    lv, rv = r["loss_visible_pct"], r["reacq_from_reappearance_s"]
+    print(f"  loss while visible       {'none' if lv is None else format(lv, '.5f') + ' %'}")
+    print(f"  re-acquire, reappearance {'none' if rv is None else format(rv, '.3f') + ' s'}")
     # Two different numbers, and conflating them is an easy mistake to make in a hurry.
     # Processing Speed is the scored target at 20 FPS; the 30 fps nominal rate is the
     # simulated camera's own cadence and is not a throughput requirement.

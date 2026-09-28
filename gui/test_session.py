@@ -140,6 +140,12 @@ class SessionTests(unittest.TestCase):
         while not session.done:
             stages.append(session.step()["stage"])
         got = session.result()
+        # TASK-A24: the two visible-frame measures are among the values compared, and on this
+        # run both are measured: the search ends before the blackout, which the lock then meets
+        for key in ("loss_visible_pct", "reacq_from_reappearance_s"):
+            self.assertIsNotNone(want[key], key)
+            self.assertIn(key, logged)
+            self.assertIn(key, got)
         for key in want.keys() - {"fps"}:
             for loop, value in (("trace", logged[key]), ("Session", got[key])):
                 with self.subTest(key=key, loop=loop):

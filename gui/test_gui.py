@@ -123,8 +123,13 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.app.phase, "complete")
         result = self.app.session.result()
         self.assertIsNotNone(result["reacq_s"])
-        self.assertEqual(self.app.metrics["loss"].get(), f"{result['loss_pct']:.2f} %")
-        self.assertEqual(self.app.metrics["reacq"].get(), f"{result['reacq_s']:.3f} s")
+        # TASK-A24: the scored measure, visible frames and reappearance, then the strict one
+        self.assertEqual(self.app.metrics["loss"].get(),
+                         f"{result['loss_visible_pct']:.2f} % ({result['loss_pct']:.2f} %)")
+        self.assertEqual(self.app.metrics["reacq"].get(),
+                         f"{result['reacq_from_reappearance_s']:.3f} s ({result['reacq_s']:.3f} s)")
+        self.assertEqual(self.app.metrics["loss"].get(), "0.35 % (4.33 %)")
+        self.assertEqual(self.app.metrics["reacq"].get(), "0.067 s (0.800 s)")
         # a later loss reads as searching, not as the first re-acquisition's time
         self.app.session.was_locked, self.app.session.loss_started = False, 15.0
         self.app.update_metrics(self.app.latest_snapshot)

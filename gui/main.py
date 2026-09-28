@@ -262,8 +262,8 @@ class BeaconApp:
         # All five of ISRO's targets are on screen while a run is live: acquisition, error, loss,
         # re-acquisition and the processing rate.
         for row, (label, key) in enumerate((("Acquisition time", "acq"), ("Current error", "current"),
-                                           ("Maximum error", "max"), ("Target loss", "loss"),
-                                           ("Re-acquisition time", "reacq"), ("Processing rate", "compute"),
+                                           ("Maximum error", "max"), ("Target loss (visible; strict)", "loss"),
+                                           ("Re-acquisition (reappearance; strict)", "reacq"), ("Processing rate", "compute"),
                                            ("Camera pan / tilt", "pointing"), ("Centroid (source px)", "centroid"))):
             ttk.Label(stats, text=label, style="Panel.TLabel").grid(row=row, column=0, sticky="w", pady=1)
             ttk.Label(stats, textvariable=self.metrics[key], style="Panel.TLabel",
@@ -587,13 +587,20 @@ class BeaconApp:
         self.metrics["lock"].set(snapshot["lock"].upper())
         if snapshot.get("stage") is not None:
             self.caption.configure(text=STAGE_CAPTIONS[snapshot["stage"]])
-        # the same counters and formula as the exported log's loss_pct and reacq_s
-        self.metrics["loss"].set(f"{100.0 * (1.0 - session.locked_frames / session.index):.2f} %"
-                                 if session.index else "-")
+        # TASK-A24: the verdict's measures, loss on visible frames and re-acquisition from
+        # reappearance, then in brackets the strict ones from the same counters and formula as
+        # the exported log's loss_pct and reacq_s. n/a: this source cannot say when the beacon
+        # is visible; -: nothing to measure yet.
+        visible, none = session.visible.result(), "n/a" if session.visible.visible is None else "-"
+        loss, reacq = visible["loss_visible_pct"], visible["reacq_from_reappearance_s"]
+        strict = (f"{100.0 * (1.0 - session.locked_frames / session.index):.2f} %"
+                  if session.index else "-")
+        self.metrics["loss"].set(f"{none if loss is None else f'{loss:.2f} %'} ({strict})")
         if session.loss_started is not None and not session.was_locked:
             self.metrics["reacq"].set("Searching")   # lost now, even after an earlier re-acquisition
-        elif session.reacquisition is not None:
-            self.metrics["reacq"].set(f"{session.reacquisition:.3f} s")
+        elif session.reacquisition is not None or reacq is not None:
+            strict = "no loss" if session.reacquisition is None else f"{session.reacquisition:.3f} s"
+            self.metrics["reacq"].set(f"{none if reacq is None else f'{reacq:.3f} s'} ({strict})")
         else:
             self.metrics["reacq"].set("No loss yet")
         self.lock_label.configure(foreground=ACCENT if snapshot["lock"] == "locked" else WARNING)

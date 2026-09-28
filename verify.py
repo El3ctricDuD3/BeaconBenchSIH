@@ -92,8 +92,8 @@ SCEN_RE = re.compile(
     r"acq\s+(?P<acq>[\d.]+|None)s?\s+"
     r"err\s+(?P<err>[\d.]+)px\s+"
     r"\(p95\s+(?P<p95>[\d.]+),\s+max\s+(?P<max>[\d.]+)\)\s+"
-    r"loss\s+(?P<loss>[\d.]+)%\s+"
-    r"reacq\s+(?P<reacq>[\d.]+|None)s?\s+"
+    r"loss\s+(?P<loss_visible>[\d.]+|None)%\s+\((?P<loss>[\d.]+)%\)\s+"
+    r"reacq\s+(?P<reacq_reappear>[\d.]+|None)s\s+\((?P<reacq>[\d.]+|None)s?\)\s+"
     r"(?P<fps>[\d.]+)\s+FPS\s+"
     r"sat\s+(?P<sat>[\d.]+)%\s+"
     r"\[(?P<met>\d)/5\]"
@@ -103,23 +103,45 @@ SCEN_RE = re.compile(
 # an Ubuntu CI runner, and across a loaded and an unloaded machine. FPS is deliberately
 # absent, and so is the printed 5-target count, because both move with machine speed.
 EXACT_FIELDS = ["acq", "err", "p95", "max", "loss", "reacq", "sat", "det_met"]
+# TASK-A24's two measures, which the verdict scores: target loss on the frames where the beacon
+# is visible, and re-acquisition from its reappearance after the forced blackout. "loss" and
+# "reacq" above stay the strict ones, byte for byte.
+EXACT_FIELDS += ["loss_visible", "reacq_reappear"]
+NEW_FIELDS = ("loss_visible", "reacq_reappear")
 
 # ISRO's five targets. The first four are machine-independent; throughput is not, so it is
 # scored separately rather than folded into a count that then looks non-deterministic.
 DETERMINISTIC_TARGETS = 4
 
 # The published headline: scenarios in the grid meeting all four deterministic targets.
-HEADLINE = 10
+# Counted on the pair the verdict scores since TASK-A24, loss on visible frames and re-acquisition
+# from reappearance (Nilay, 2026-09-28: "11 of 12, strict beside"): 11 of 12, 10 of 12 counting
+# the forced blackout.
+HEADLINE = 11
 
 
 def det_met(s):
-    """How many of ISRO's four machine-independent targets this scenario meets."""
+    """How many of ISRO's four machine-independent targets this scenario meets.
+
+    Loss and re-acquisition are scored as core's verdict() scores them since TASK-A24: on the
+    frames where the beacon is visible and from its reappearance, and on the strict values only
+    for a run that has neither (core/fsoc_spike.py, scored_loss and scored_reacq).
+    """
+    loss = s["loss"] if s.get("loss_visible") is None else s["loss_visible"]
+    reacq = s["reacq"] if s.get("reacq_reappear") is None else s["reacq_reappear"]
     n = 0
     n += bool(s["acq"] is not None and s["acq"] <= 2.0)
     n += bool(s["err"] <= 10.0)
-    n += bool(s["loss"] < 5.0)
-    n += bool(s["reacq"] is None or s["reacq"] <= 1.0)
+    n += bool(loss < 5.0)
+    n += bool(reacq is None or reacq <= 1.0)
     return float(n)
+
+
+def det_met_strict(s):
+    """det_met on the strict pair: loss over all frames and re-acquisition from the loss declaration.
+    Since TASK-A24 the compound worst case passes on the scored pair and is published as failing on
+    this one (strict loss 5.83%), so the boundary check reads it here."""
+    return det_met({**s, "loss_visible": None, "reacq_reappear": None})
 
 
 results = []
@@ -157,6 +179,8 @@ def parse(out):
             d = m.groupdict()
             name = d.pop("name").strip()
             s = {k: (None if v == "None" else float(v)) for k, v in d.items()}
+            for k in NEW_FIELDS:    # after the strict fields, so the committed file only gains lines
+                s[k] = s.pop(k)
             s["det_met"] = det_met(s)
             scen[name] = s
     return scen
@@ -217,8 +241,9 @@ def check_claims(scen, out, fps_floor, enforce_fps):
           "disturbances stopped being applied; that is not an improvement.")
     if worst:
         check("boundary still fails, as published",
-              worst["det_met"] < DETERMINISTIC_TARGETS,
-              f"worst case now meets {worst['det_met']}/4, so it stopped being the worst case")
+              det_met_strict(worst) < DETERMINISTIC_TARGETS,
+              f"worst case now meets {det_met_strict(worst)}/4 on the strict pair, so it stopped being "
+              "the worst case")
 
     # Throughput. ISRO's target is 20 FPS. This is the one number that moves with machine
     # speed and background load, so locally it is reported and not enforced; CI runs on a

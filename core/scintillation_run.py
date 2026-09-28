@@ -53,6 +53,8 @@ def main(cases=CASES, taus=TAUS, duration_s=20.0, write=True):
     print(f"  {'scenario':<34}{'tau':>6}{'err mean':>11}{'err p95':>10}{'loss':>8}"
           f"{'reacq':>8}{'met':>6}")
     print("  " + "-" * 83)
+    print("  loss and reacq above are strict, all frames; met scores loss on visible frames "
+          "and re-acquisition from reappearance instead (CodeRabbit on #75)")
 
     rows = []
     for name, rytov, origin in cases:
@@ -65,7 +67,11 @@ def main(cases=CASES, taus=TAUS, duration_s=20.0, write=True):
                          "conditions": origin, "targets_met": met,
                          "err_mean_px": r["err_mean_px"], "err_p95_px": r["err_p95_px"],
                          "loss_pct": r["loss_pct"], "acq_s": r["acq_s"],
-                         "reacq_s": r["reacq_s"], "fps": r["fps"]})
+                         "reacq_s": r["reacq_s"],
+                         # TASK-A24: the pair verdict(), and so targets_met, now scores
+                         "loss_visible_pct": r["loss_visible_pct"],
+                         "reacq_from_reappearance_s": r["reacq_from_reappearance_s"],
+                         "fps": r["fps"]})
             reacq = "n/a" if r["reacq_s"] is None else f"{r['reacq_s']:.2f}"
             print(f"  {name:<34}{tau * 1000:>4.0f}ms{r['err_mean_px']:>11.3f}"
                   f"{r['err_p95_px']:>10.3f}{r['loss_pct']:>7.2f}%{reacq:>8}{met:>5}/5",
@@ -79,6 +85,7 @@ def main(cases=CASES, taus=TAUS, duration_s=20.0, write=True):
         "reference_no_scintillation": {
             "err_mean_px": r0["err_mean_px"], "loss_pct": r0["loss_pct"],
             "targets_met": met0,
+            "loss_visible_pct": r0["loss_visible_pct"],     # TASK-A24
         },
         "rows": rows,
     }

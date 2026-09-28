@@ -156,6 +156,9 @@ class Session:
         self.acquisition = self.reacquisition = self.loss_started = None
         self.was_locked = False
         self.compute_seconds = 0.0
+        # TASK-A24: loss on visible frames and re-acquisition from reappearance, core's counter,
+        # stepped where run() steps it
+        self.visible = fs.VisibleFrames(fs.visibility(self.source))
         self.last = None
 
     @property
@@ -222,6 +225,7 @@ class Session:
         if not self.was_locked and locked and self.loss_started is not None and self.reacquisition is None:
             self.reacquisition = t - self.loss_started
         self.was_locked = locked
+        self.visible.step(t, locked)
         truth = self.source.truth(t)
         position = self.tracker.pos
         error = None
@@ -277,6 +281,7 @@ class Session:
             "loss_pct": 100.0 * (1.0 - self.locked_frames / self.index),
             "fps": self.index / self.compute_seconds if self.compute_seconds else float("inf"),
             "sat_pct": 100.0 * self.controller.saturated_frames / max(1, self.locked_frames),
+            **self.visible.result(),
         }
         start = fs.initial_target_px(self.scenario)
         if start is not None:

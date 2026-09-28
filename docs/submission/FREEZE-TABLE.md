@@ -30,11 +30,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1325` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1325` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1325` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1325` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1325` | at least 20 |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1329` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1329` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1329` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1329` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1329` | at least 20 |
 | marking_functional_verification_pct | 20% | description | `README.md:124` | the four-band marking scheme |
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:125` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:126` |  |
@@ -63,23 +63,23 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
 | scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:672` | 'twelve' in words too |
-| scenarios_meeting_four_targets | 10 of 12 | slide 4, abstract, description | `baseline/hard_conditions_a19.json:4` | 'Ten of twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json`; 9 of 12 before TASK-A19 |
-| best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:18` | straight line through haze |
+| scenarios_meeting_four_targets | 10 of 12 | slide 4, abstract, description | `baseline/hard_conditions_a19.json:5` | 'Ten of twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json`; 9 of 12 before TASK-A19 |
+| best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:20` | straight line through haze |
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
-| salt_pepper_max_error_px | 0.14 px | slide 3, description | `baseline/scenario_baseline.json:62` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
-| salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:65` |  |
+| salt_pepper_max_error_px | 0.14 px | slide 3, description | `baseline/scenario_baseline.json:72` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
+| salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:75` |  |
 | salt_pepper_max_error_before_a12_px | 8.22 px | description | `tasks/TASK-C10.md:527` | before TASK-A12 |
 | salt_pepper_max_error_before_px | 11.68 px | description | `docs/sources/shape-motion-results-a7.txt:64` | before TASK-A11 and TASK-A9 |
-| lowlight_random_error_px | 10.84 px | abstract, description | `baseline/scenario_baseline.json:40` | a published failure |
-| jitter_max_error_px | 0.92 px | slide 4, description | `baseline/scenario_baseline.json:73` | meets all four targets since TASK-A19 |
-| jitter_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:76` | since TASK-A19 |
+| lowlight_random_error_px | 10.84 px | abstract, description | `baseline/scenario_baseline.json:46` | a published failure |
+| jitter_max_error_px | 0.92 px | slide 4, description | `baseline/scenario_baseline.json:85` | meets all four targets since TASK-A19 |
+| jitter_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:88` | since TASK-A19 |
 | jitter_max_error_before_px | 11.04 px | abstract, description | `docs/sources/shape-motion-results-a11.txt:70` | before TASK-A9 |
-| platform_linear_max_error_px | 6.44 px | description | `baseline/scenario_baseline.json:128` |  |
-| platform_linear_max_p95_px | 50.66 px | description | `baseline/scenario_baseline.json:129` |  |
-| worst_case_error_px | 3.88 px | slide 4, abstract, description | `baseline/scenario_baseline.json:117` | every annexure maximum at once, a published failure; since TASK-A19 it fails on loss |
-| worst_case_loss_pct | 5.83% | slide 4, abstract, description | `baseline/scenario_baseline.json:120` | over the 5% target |
+| platform_linear_max_error_px | 6.44 px | description | `baseline/scenario_baseline.json:150` |  |
+| platform_linear_max_p95_px | 50.66 px | description | `baseline/scenario_baseline.json:151` |  |
+| worst_case_error_px | 3.88 px | slide 4, abstract, description | `baseline/scenario_baseline.json:137` | every annexure maximum at once, a published failure; since TASK-A19 it fails on loss |
+| worst_case_loss_pct | 5.83% | slide 4, abstract, description | `baseline/scenario_baseline.json:140` | over the 5% target |
 | worst_case_error_before_px | 449.33 px | description | `tasks/TASK-C10.md:528` | before TASK-A12 |
-| worst_case_saturation_pct | 36.5% | slide 4, abstract, description | `baseline/scenario_baseline.json:123` | 'more than one frame in three' |
+| worst_case_saturation_pct | 36.5% | slide 4, abstract, description | `baseline/scenario_baseline.json:143` | 'more than one frame in three' |
 | jitter_max_error_before_a19_px | 14.06 px | abstract, description | `tasks/TASK-A19.md:18` | before TASK-A19, a published failure |
 | jitter_max_loss_before_a19_pct | 6.67% | description | `tasks/TASK-A19.md:18` | before TASK-A19 |
 | worst_case_error_before_a19_px | 53.25 px | description | `tasks/TASK-A19.md:19` | before TASK-A19 |
@@ -103,7 +103,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | lowlight_held_out_before | 18 of 80 | description | `tasks/TASK-C10.md:588` | before TASK-A12, 8 + 10 of 40 |
 | salt_pepper_held_out | 40 of 40 | slide 4, abstract, description | `baseline/hard_conditions.json:16` | report seeds 10 to 19 on the four mandatory motions; '40/40' on slide 4 |
 | salt_pepper_held_out_before | 10 | description | `baseline/hard_conditions.json:8` | of 40, before TASK-A12 |
-| jitter_held_out | 39 of 40 | abstract, description | `baseline/hard_conditions_a19.json:3` | report seeds 10 to 19 on the four mandatory motions, TASK-A19; 0 of 40 before |
+| jitter_held_out | 39 of 40 | abstract, description | `baseline/hard_conditions_a19.json:4` | report seeds 10 to 19 on the four mandatory motions, TASK-A19; 0 of 40 before |
 | random_hypotheses_refuted | four | description | `docs/technical-report.md:682` | pre-registered, all refuted |
 
 ### Acquisition
@@ -184,9 +184,9 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| scintillation_severe_rytov | 3.81 | description | `baseline/scintillation_results.json:89` | Rytov variance 3.806 |
-| scintillation_severe_error_px | 0.504 px | description | `baseline/scintillation_results.json:93` |  |
-| scintillation_severe_loss_pct | 7.00% | description | `baseline/scintillation_results.json:95` | fails the 5% target |
+| scintillation_severe_rytov | 3.81 | description | `baseline/scintillation_results.json:102` | Rytov variance 3.806 |
+| scintillation_severe_error_px | 0.504 px | description | `baseline/scintillation_results.json:106` |  |
+| scintillation_severe_loss_pct | 7.00% | description | `baseline/scintillation_results.json:108` | fails the 5% target |
 | turbulence_worst_cn2 | 1e-14 | slide 6, description | `docs/sources/atmosphere-scales.txt:20` | Cn2 |
 | turbulence_worst_path_km | 5 km | slide 6, description | `docs/sources/atmosphere-scales.txt:20` |  |
 | turbulence_seeing_px | 0.48 px | slide 6, description | `docs/sources/atmosphere-scales.txt:20` | seeing disc, the largest angular effect; slide 6 chart |

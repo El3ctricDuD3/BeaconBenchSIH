@@ -42,8 +42,12 @@ class VideoTests(unittest.TestCase):
             self.assertGreater(session.last["detection"][0], 640)
             with VideoFrameSource(self.path) as reference:
                 expected = fs.run(fs.Scenario("reference"), reference)
-            for key in ("frames", "acq_s", "reacq_s", "loss_pct", "sat_pct"):
+            for key in ("frames", "acq_s", "reacq_s", "loss_pct", "sat_pct",
+                        "loss_visible_pct", "reacq_from_reappearance_s"):
                 self.assertEqual(session.result()[key], expected[key], key)
+            # TASK-A24: a supplied recording cannot say when the beacon is visible, so null
+            self.assertIsNone(session.result()["loss_visible_pct"])
+            self.assertIsNone(session.result()["reacq_from_reappearance_s"])
             with tempfile.TemporaryDirectory() as directory:
                 (path,) = export_session(session, directory)
                 with path.open(newline="") as file:

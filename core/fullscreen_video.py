@@ -118,6 +118,16 @@ def measure(path, sc, truths):
                   "decode_ms_per_frame": 1000.0 * t_decode / n}
 
 
+def _visible(rows):
+    """core's VisibleFrames over this study's own rows: a frame is visible when its beacon is
+    present, so the measures verdict() scores since TASK-A24 come out as run() computes them."""
+    present = {r["t"]: not r["absent"] for r in rows}
+    v = fs.VisibleFrames(present.__getitem__)
+    for r in rows:
+        v.step(r["t"], r["locked"])
+    return v.result()
+
+
 def summarise(rows, timing):
     n = len(rows)
     errs = [r["err"] for r in rows if r["err"] is not None]
@@ -133,6 +143,8 @@ def summarise(rows, timing):
         **{k: round(v, 3) for k, v in timing.items()},
         "acq_s": None if first is None else round(rows[first]["t"], 3),
         "loss_pct": round(100.0 * (1 - sum(r["locked"] for r in rows) / n), 3),
+        # TASK-A24: generated here, so each frame's beacon is known present or absent
+        **{k: None if v is None else round(v, 3) for k, v in _visible(rows).items()},
         "track_mean_px": round(float(np.mean(errs)), 3) if errs else None,
         "track_rmse_px": round(float(np.sqrt(np.mean(np.square(errs)))), 3) if errs else None,
         "track_max_px": round(float(np.max(errs)), 3) if errs else None,

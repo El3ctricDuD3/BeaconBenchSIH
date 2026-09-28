@@ -38,16 +38,19 @@ import core.fsoc_spike as fs  # noqa: E402
 def _row(name, r):
     acq = f"{r['acq_s']:.2f}" if r["acq_s"] is not None else " none"
     reacq = f"{r['reacq_s']:.2f}" if r["reacq_s"] is not None else "   -"
+    # TASK-A24: the loss verdict() scores, on visible frames, beside the strict one
+    lv = r["loss_visible_pct"]
+    lv = f"{lv:.2f}" if lv is not None else "   -"
     met, of = fs.verdict(r)
     return (f"{name:<34} {acq:>5}  {r['err_mean_px']:>8.2f}  {r['err_p95_px']:>8.2f}  "
-            f"{r['err_max_px']:>9.2f}  {r['loss_pct']:>6.2f}  {reacq:>5}  "
+            f"{r['err_max_px']:>9.2f}  {r['loss_pct']:>6.2f}  {lv:>6}  {reacq:>5}  "
             f"{r['sat_pct']:>5.1f}   [{met}/{of}]")
 
 
 def _head(title):
     print(f"\n{title}")
     h = (f"{'scenario':<34} {'acq':>5}  {'mean px':>8}  {'p95 px':>8}  {'max px':>9}  "
-         f"{'loss%':>6}  {'reacq':>5}  {'sat%':>5}   targets")
+         f"{'loss%':>6}  {'vis%':>6}  {'reacq':>5}  {'sat%':>5}   targets")
     print(h)
     print("-" * len(h))
     return len(h)

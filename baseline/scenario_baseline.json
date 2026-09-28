@@ -11,6 +11,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "straight line, haze": {
@@ -22,6 +24,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "figure8, rain": {
@@ -33,6 +37,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 0.3,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "random walk, lowlight": {
@@ -44,6 +50,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 6.6,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 3.0
     },
     "fog + poisson": {
@@ -55,6 +63,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "salt&pepper 10% (annexure max)": {
@@ -66,6 +76,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "jitter 20px/frame (max)": {
@@ -77,6 +89,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "platform wobble, 20 px amplitude": {
@@ -88,6 +102,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.7,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "small spot 5px": {
@@ -99,6 +115,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "large spot 20px": {
@@ -110,6 +128,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 1.4,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "WORST CASE all-max": {
@@ -121,7 +141,9 @@
       "reacq": 0.03,
       "fps": null,
       "sat": 36.5,
-      "det_met": 3.0
+      "loss_visible": 1.93,
+      "reacq_reappear": 0.333,
+      "det_met": 4.0
     },
     "platform linear, 20 px/frame": {
       "acq": 0.07,
@@ -132,6 +154,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 35.2,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     },
     "prerendered handoff": {
@@ -143,6 +167,8 @@
       "reacq": 0.8,
       "fps": null,
       "sat": 0.0,
+      "loss_visible": 0.35,
+      "reacq_reappear": 0.067,
       "det_met": 4.0
     }
   }
