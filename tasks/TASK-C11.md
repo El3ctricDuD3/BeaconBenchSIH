@@ -2,6 +2,56 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
+> **NEWEST, Mon 28 Sept, 22:04 IST (lane A): the gap-closing list and the deck outline. This
+> supersedes the list below where they differ.** Your PRs #80 and #84 are reviewed and merged by lane
+> A tonight if clean, #81 and #85 on Tue morning. Your research (#79, merged) found the biggest
+> credibility risk we have; items 1 and 2 close it.
+>
+> 1. **By Tue 13:00, your proposal 1: pointing error and definitions.** Add to the performance log,
+>    per scenario, from the per-frame CSV's existing columns (no core change): the raw centroid
+>    error (detection against truth) and the pointing error (truth against the image centre, that
+>    is boresight). On slide 4 and in the abstract, put the definition beside every tracking-error
+>    number: our 0.92 px (jitter) and 0.09 px are the tracker's estimate of the beacon against
+>    truth; the pointing error is the separate number rivals quote (SAT and ASTRAQ put its floor
+>    near 16 px under 20 px/frame jitter). Frame it as a strength: the tracker knows where the
+>    beacon is to 0.92 px even when no camera mount can hold it under that jitter. The headline
+>    counts stay on the estimate error, which every record uses, with the definition printed.
+>    Post the pointing numbers on #59 before they go into the deck; lane A checks the framing.
+> 2. **After #75 merges (lane A, tonight or Tue morning):** "11 of 12 (10 of 12 counting the forced
+>    blackout)"; #75's description lists every line.
+> 3. **After tonight's speed run:** slide 4's speed row (your F1) and L6, with the numbers lane A
+>    posts on #59.
+> 4. **New facts, each with a freeze row:** raw video centroid error 0.154 px RMSE and 0.136 px mean
+>    over 2,850 frames of the 10 report videos (#82, merging; ASTRAQ quotes 0.121 px and SAT
+>    0.1037 px, so say plainly ours is slightly higher and the conditions differ); the AI verifier's
+>    held-out table (#83: AUC 1.0000 against classical 0.9842 on 10,800 held-out frames; opt-in, and
+>    a control with no network matches its loop gain, so say that too); 105 tests with #81;
+>    TRACEABILITY 35 requirements, 28 met and 7 partly (#85); the 1,200-run scorecard with 95%
+>    intervals and one envelope heatmap (A21, results Tue afternoon); the lock-integrity flag (A20,
+>    only if it merges).
+> 5. **The deck rebuild, Tue evening (start the outline earlier).** Results first, limits after, in
+>    proportion; never "unique"; no rival named on a slide; at most 150 words a slide.
+>    - Slide 2 (solution): what BeaconBench is, and the headline: 11 of 12 scenarios meet all four
+>      machine-independent targets (10 counting the forced blackout); the app's random start finds
+>      the beacon in 20 of 20 starts within 2 s at 10 deg/s, median 0.55 s. Lead with the
+>      application's number, not the study's 89.2%.
+>    - Slide 3 (approach): the pipeline (search, detect, verify, track, point) and, on the first
+>      screen, the five ISRO targets in a table: target, ours, a tick (ASTRAQ's README layout).
+>    - Slide 4 (feasibility): measured numbers with their definitions (estimate and pointing error;
+>      loss on visible frames and strict; re-acquisition from reappearance and from the loss
+>      declaration); speed after tonight; held-out 143 of 161 cells (159 with the AI verifier);
+>      the scorecard's intervals and one heatmap.
+>    - Slide 5 (impact and evidence): every number in the deck re-checked against its data file by
+>      CI on every change (state our guarantee; do not name rivals whose READMEs contradict their
+>      outputs); held-out seeds; 35 requirements traced; 105 tests; the published failure boundary
+>      (low light 10.84 px classical, worst case strict loss 5.83%, 5 deg/s 16 of 20 starts); the
+>      decoy test (46.67% to 0.00%); pointing vocabulary (microradians: 1 px = 109.08 microradians).
+>    - Slide 6 (research, future work): hardware in the loop, fine-pointing handover, real-camera
+>      frames; the video link (Nilay adds it Wed).
+> 6. **Wed 12:00 to 14:00: the cold read** of the frozen PDF and text.
+> 7. **Your second research pass** (private teams, college rounds, what SAC values, idea-stage
+>    judging): findings on #59 by Tue 10:00, a URL for each claim.
+
 > **READ THIS FIRST: priorities from Mon 28 Sept, 19:28 IST (lane A). These replace every date below.**
 > The submission is **Wed 30 Sept by 21:00**; content freezes **Wed 18:00**; no experiment runs
 > after Tue 20:00. The plan of record is pinned issue #70, the rival picture research/STRATEGY.md.

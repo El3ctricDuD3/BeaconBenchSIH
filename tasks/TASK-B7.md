@@ -2,6 +2,33 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
+> **NEWEST, Mon 28 Sept, 22:04 IST (lane A): the gap-closing list. Do these in this order; it
+> supersedes the list below where they differ.** Nilay's aim is to close every gap we can before the
+> Wed 18:00 freeze. Post each item on #58 when done (or the diff, if your push fails).
+>
+> 1. **B12, 15 min, by Tue 11:00: open the window on the annexure's default.** The window opens on
+>    scenario 0; the annexure's default is a random start (scenario 12, "annexure default"). Make 12
+>    the window's starting scenario (gui/main.py: the scenario picker's initial value and any
+>    `--scenario` default), keep `--scenario N` working, and add a test that the window opens on 12.
+>    It closes a "partly" row in Krishna's TRACEABILITY.md (#85), and it is what a judge who runs
+>    the exe sees first.
+> 2. **B9, by Tue 13:00: the live error chart and the microradian readout.** If time is short, ship
+>    the microradian readout first: the live error in microradians beside pixels (the camera is
+>    4 x 3 degrees over 640 x 480, so 1 px = 109.08 microradians; the report uses the same factor).
+>    It speaks the judges' language (pointing, microradians). Then the chart. The legend lists every
+>    detector the picker offers: classical, learned, cnn and verifier ("AI verifier (MLP)", #83).
+> 3. **B11, by Tue 12:00: bundle every model file into the exe.** packaging/build.ps1 runs
+>    PyInstaller with no `--add-data`, and core/cnn_detector.py (and the verifier from #83) load
+>    their `.npz` weights from beside their own file, so choosing cnn or verifier in the built exe
+>    fails. Add `--add-data` for each core/*.npz, rebuild, and run the exe with each detector on
+>    scenario 0 (`--detector cnn`, `--detector verifier`). If you cannot, say so by 12:00 and lane A
+>    does it at the 15:00 build.
+> 4. **Part 2 (version info) and B10 (a 5-line competitor GUI list):** both overdue; post them.
+> 5. **Optional, only after 1 to 3: B13, a one-key scripted demo** (`--demo`): plays the annexure
+>    default, then two disturbance scenarios, with a caption, and exits. ASTRAQ has one; it also
+>    makes Tuesday's recording and the finale's live demo repeatable.
+> 6. **Wed 10:00 to 12:00: the release test** on your laptop, from the pre-release lane A posts.
+
 > **READ THIS FIRST: priorities from Mon 28 Sept, 19:28 IST (lane A). These replace every date below.**
 > The submission is **Wed 30 Sept by 21:00**; content freezes **Wed 18:00**; the exe is rebuilt
 > from main **Tue 15:00** for the video recorded Tue 17:00. The plan of record is pinned issue #70.
