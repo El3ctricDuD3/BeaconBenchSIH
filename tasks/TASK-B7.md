@@ -2,6 +2,14 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
+> **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
+> the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
+> solution and owner. Think about better solutions, especially for C3 (3D view), C10 (live charts)
+> and C16 (live demo), and post them on #58. **New for you: B14, a 3D mission view
+> (tasks/TASK-B14.md), by Tue 15:00, after B12, B11 and B9.** Presentation rule for anything a
+> judge reads: lead with strengths; a limit is work in progress with its exact number, never a
+> failure.
+
 > **NEWEST, Mon 28 Sept, 22:04 IST (lane A): the gap-closing list. Do these in this order; it
 > supersedes the list below where they differ.** Nilay's aim is to close every gap we can before the
 > Wed 18:00 freeze. Post each item on #58 when done (or the diff, if your push fails).

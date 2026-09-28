@@ -2,6 +2,17 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
+> **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
+> the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
+> solution and owner. Think about better solutions, especially for C1 (estimate against pointing
+> error), C2 (mission framing) and C15 (what strong private teams will show), and post them on #59.
+> **New standing presentation rule (Nilay):** lead with strengths; every limit is work in progress
+> with its exact number, never something we "failed"; never round, hide or change a number.
+> **C14, new for you:** rewrite past wording in the deck, SUBMISSION-TEXT.md, the technical report
+> and the manual to that rule (words such as "fails", "failure" and "missed" in judge-facing text),
+> keeping every number and freeze row. **C2:** when TASK-A27's mission pass lands (Tue afternoon),
+> its figure and microradian numbers go on slide 4 or 5.
+
 > **NEWEST, Mon 28 Sept, 22:04 IST (lane A): the gap-closing list and the deck outline. This
 > supersedes the list below where they differ.** Your PRs #80 and #84 are reviewed and merged by lane
 > A tonight if clean, #81 and #85 on Tue morning. Your research (#79, merged) found the biggest
