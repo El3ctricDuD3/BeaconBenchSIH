@@ -107,6 +107,9 @@ PLACEMENT_STREAM = 14
 #: The search field of the two-stage acquisition core/wide_fov_acquisition.py measured best
 #: (TASK-A4): at 12.5 deg over 640 px the whole default screen is one frame wide.
 SEARCH_FOV_X_DEG = 12.5
+#: TASK-A16: the application hands over to the tracking field once the target will be inside it
+#: less this margin on each side, 40 px of the tracking field (tasks/TASK-A16.md).
+HANDOVER_MARGIN_DEG = 0.25
 #: The share of the 18-count pedestal that is sky, and so scales with pixel solid angle when the
 #: field widens. The study swept it, 0, 0.5 and 1.0, with the same result in every cell; the
 #: application takes the end that costs the most contrast, 175.8 counts of background at 12.5 deg.
@@ -1050,6 +1053,20 @@ def search_waypoints(fov_x_deg, width, height, limits):
             for x, y, _ in pts]
 
 
+def sweep_waypoints(fov_x_deg, width, height, limits):
+    """The application's search order, TASK-A16. Where the search field spans the screen's width
+    from pan 0, as the 12.5 deg field spans the default 2000 px screen, the camera never pans: the
+    centre, then the tilt that puts the field's lower edge on the screen's, then its upper edge, and
+    round again. The centre view misses only the bands beyond 4.69 deg of elevation; the first stop
+    that sees the far one is 4.69 deg of slew away, against 33.84 for the expanding square. Any
+    other screen, wider or taller than three views, keeps search_waypoints()."""
+    half_x, half_y = fov_x_deg / 2.0, fov_x_deg * height / width / 2.0
+    if half_x + 1e-9 < limits[0] or limits[1] > 3.0 * half_y + 1e-9:
+        return search_waypoints(fov_x_deg, width, height, limits)
+    e = max(0.0, limits[1] - half_y)
+    return [(0.0, 0.0), (0.0, -e), (0.0, e)]
+
+
 class Acquisition:
     """The two-stage acquisition TASK-A4 measured best, one component every frame loop shares.
 
@@ -1076,7 +1093,7 @@ class Acquisition:
     ENABLED = True
 
     def __init__(self, search_fov_deg, width, height, slew_deg_s, limits, make_stage,
-                 instant_handover=False, dt=DT):
+                 instant_handover=False, dt=DT, waypoints=None, switch_box_deg=None):
         self.w, self.h = width, height
         self.search_deg_per_px = search_fov_deg / width
         self.limits = limits
@@ -1085,7 +1102,10 @@ class Acquisition:
         self.instant = instant_handover
         self.stage = self.drawn = "search"
         self.detector, self.tracker, self.controller = make_stage("search")
-        self.waypoints = search_waypoints(search_fov_deg, width, height, limits)
+        self.waypoints = waypoints or search_waypoints(search_fov_deg, width, height, limits)
+        # TASK-A16: (half width, half height) in deg of the offset at which the application hands
+        # over to the tracking field; None keeps the one-step rule alone, as the study has it
+        self.switch_box = switch_box_deg
         self.wp = 0
         self.detection = None
 
@@ -1123,6 +1143,14 @@ class Acquisition:
                     return tp, tt
                 self.stage = "handover"
                 dpan, dtilt = self.max_step * (tp - pan) / dist, self.max_step * (tt - tilt) / dist
+                if self.switch_box is not None:
+                    # TASK-A16: the next frame, after this capped step, will hold the target
+                    # inside the tracking field less its margin, so it is drawn at that field
+                    ox = (trk.pos[0] - self.w / 2.0) * self.search_deg_per_px - dpan
+                    oy = (trk.pos[1] - self.h / 2.0) * self.search_deg_per_px - dtilt
+                    if abs(ox) <= self.switch_box[0] and abs(oy) <= self.switch_box[1]:
+                        self.detector, self.tracker, self.controller = self.make_stage("track")
+                        self.stage = "confirm"
             elif trk.x is not None:
                 self.stage = "search"
                 dpan, dtilt = ctl.update(trk.x[0] - self.w / 2.0, trk.x[1] - self.h / 2.0)
@@ -1171,8 +1199,14 @@ def make_acquisition(sc, dt=DT, detector=None, slew_deg_s=None):
         dpp = SEARCH_FOV_X_DEG / sc.width if field == "search" else sc.deg_per_px
         return (det, Tracker(dt=dt, deg_per_px=dpp),
                 Controller(max_slew=slew, deg_per_px=dpp, dt=dt))
+    # TASK-A16: the application's order and its earlier handover; the study keeps its own
+    half_x, half_y = sc.fov_x_deg / 2.0, sc.fov_x_deg * sc.height / sc.width / 2.0
     return Acquisition(SEARCH_FOV_X_DEG, sc.width, sc.height, slew, sc.pointing_limit_deg,
-                       stage, dt=dt)
+                       stage, dt=dt,
+                       waypoints=sweep_waypoints(SEARCH_FOV_X_DEG, sc.width, sc.height,
+                                                 sc.pointing_limit_deg),
+                       switch_box_deg=(max(0.0, half_x - HANDOVER_MARGIN_DEG),
+                                       max(0.0, half_y - HANDOVER_MARGIN_DEG)))
 
 
 # ----------------------------------------------------------------------------
@@ -1345,9 +1379,10 @@ def scenarios():
         ]
 
 
-#: TASK-A14's report seeds, pre-registered in tasks/TASK-A14.md: disjoint from every seed run
-#: before the method was frozen. Its tuning seeds were 0 to 9.
-ANNEXURE_DEFAULT_SEEDS = tuple(range(200, 220))
+#: The grid's report seeds, TASK-A16's held-out set, pre-registered in tasks/TASK-A16.md: disjoint
+#: from every seed this grid ran before its freeze. TASK-A14's, 200 to 219, are now seen; the tuning
+#: seeds are 0 to 9.
+ANNEXURE_DEFAULT_SEEDS = tuple(range(300, 320))
 
 
 def annexure_default_scenarios(seeds=ANNEXURE_DEFAULT_SEEDS, slew_deg_s=MAX_SLEW_DEG_S):

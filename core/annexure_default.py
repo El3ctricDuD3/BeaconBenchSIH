@@ -1,7 +1,8 @@
 """TASK-A14: the annexure's default scenario, measured through the application's own run().
 
     python annexure_default.py                        # tuning seeds 0 to 9, every arm; prints
-    python annexure_default.py --seeds report --write # seeds 200 to 219, once, writes the baseline
+    python annexure_default.py --seeds report --write # seeds 300 to 319, once, writes the baseline
+    python annexure_default.py --seeds a14 --out FILE # TASK-A14's report seeds 200 to 219, now seen
     python annexure_default.py --reproduce dry        # R2a and R2b on seeds 120 to 139
     python annexure_default.py --reproduce study      # R2a and R2b on the study's seeds 0 to 119
     python annexure_default.py --fps                  # the GUI's entry, 5 times, one at a time
@@ -42,7 +43,8 @@ if str(ROOT) not in sys.path:
 
 import core.fsoc_spike as fs  # noqa: E402
 
-SEEDS = {"tune": tuple(range(10)), "report": fs.ANNEXURE_DEFAULT_SEEDS}
+SEEDS = {"tune": tuple(range(10)), "report": fs.ANNEXURE_DEFAULT_SEEDS,
+         "a14": tuple(range(200, 220))}   # TASK-A14's report seeds, seen since TASK-A16
 ARMS = {  # name: (slew cap deg/s, Acquisition.ENABLED)
     "A": (5.0, True),
     "B": (10.0, True),
@@ -117,6 +119,10 @@ def describe(sc, r):
         "fps": r["fps"] >= t["fps"]}
     out["four_met"] = sum(out["meets"][k] for k in ("acquisition", "error", "loss",
                                                      "reacquisition"))
+    # TASK-A16: the same four with loss counted from the first lock, as the deck presents it
+    after_ok = out["loss_after_acq_pct"] is not None and out["loss_after_acq_pct"] < t["loss_pct"]
+    out["four_met_loss_from_first_lock"] = sum((out["meets"]["acquisition"], out["meets"]["error"],
+                                                after_ok, out["meets"]["reacquisition"]))
     assert out["four_met"] + out["meets"]["fps"] == fs.verdict(r)[0], sc.name
     assert 0.0 <= r["loss_pct"] <= 100.0
     return out
@@ -146,6 +152,12 @@ def cell(runs):
         "reacq_no_loss_vacuous": sum(x["reacq"] == "no loss, vacuous pass" for x in runs),
         "reacq_lost_never": sum(x["reacq"] == "lost, never re-acquired" for x in runs),
         "all_four": sum(x["four_met"] == 4 for x in runs),
+        "all_four_loss_from_first_lock": sum(x["four_met_loss_from_first_lock"] == 4 for x in runs),
+        "starts": len({x["seed"] for x in runs}),
+        # acquisition follows the start, so a start counts once: every one of its runs within 2 s
+        "starts_within_2s_every_run": sum(
+            all(y["meets"]["acquisition"] for y in runs if y["seed"] == s)
+            for s in {x["seed"] for x in runs}),
         "fps_min": round(min(x["fps"] for x in runs if x["fps"] is not None), 1),
     }
 
@@ -178,9 +190,10 @@ def _print_grid(result, seeds, wall):
           f"{WORKERS} workers")
     cols = ("acquired_within_2s", "acq_median_s", "error_within_10px",
             "loss_under_5pct_all_frames", "loss_under_5pct_after_acquisition", "reacq_within_1s",
-            "reacq_measured", "reacq_no_loss_vacuous", "reacq_lost_never", "all_four", "fps_min")
+            "reacq_measured", "reacq_no_loss_vacuous", "reacq_lost_never", "all_four",
+            "all_four_loss_from_first_lock", "fps_min")
     head = ("<=2 s", "acq med", "err<=10", "loss<5", "after<5", "re<=1", "re meas",
-            "re none", "re lost", "all 4", "FPS min")
+            "re none", "re lost", "all 4", "4, lock", "FPS min")
     for arm, a in result.items():
         what = "search" if a["search"] else "no search (before TASK-A14)"
         print(f"\narm {arm}: {what}, {a['slew_cap_deg_s']:g} deg/s")
@@ -192,12 +205,16 @@ def _print_grid(result, seeds, wall):
         void = t["started_outside_tracking_field"] < t["runs"] / 2
         print(f"  started outside the 4 x 3 deg field: {t['started_outside_tracking_field']} of "
               f"{t['runs']}{'  VOID: the search was not tested' if void else ''}")
+        print(f"  starts whose every run acquires within 2 s: {t['starts_within_2s_every_run']} of "
+              f"{t['starts']}")
 
 
 def _write(result, seeds, wall, reproduction=None):
     doc = {
-        "generator": "core/annexure_default.py --seeds report --write",
-        "pre_registration": "tasks/TASK-A14.md, Pre-registration, committed 2026-09-28",
+        "generator": "core/annexure_default.py --seeds report --write --with-reproduction FILE",
+        "pre_registration": ("tasks/TASK-A14.md, Pre-registration, committed 2026-09-28; the search "
+                             "order, the handover and the report seeds 300..319 are "
+                             "tasks/TASK-A16.md's, pre-registered the same day"),
         "note": ("The annexure's default scenario: a random start on the 2000 x 2000 screen, the "
                  "camera at its centre, each of the four mandatory motions, every other value the "
                  "Scenario default (clear air, noise 6, 10 px Gaussian, 640 x 480 over 4 x 3 deg, "
@@ -205,6 +222,9 @@ def _write(result, seeds, wall, reproduction=None):
                  "over all frames, as the twelve are scored and verdict() counts it, so the search "
                  "counts as loss; loss_after_acq_pct is over the frames from the first lock. A "
                  "re-acquisition of null with nothing lost passes vacuously and is labelled so. "
+                 "four_met_loss_from_first_lock counts the four targets with that loss in place "
+                 "of loss_pct; starts_within_2s_every_run counts a start once, since acquisition "
+                 "follows the start and not the motion. "
                  "fps was measured with the runs spread over worker processes, so it is a floor."),
         "seeds": list(seeds), "workers": WORKERS, "wall_s": round(wall, 1),
         "machine": f"{platform.processor()} / {platform.system()} {platform.release()} / "
@@ -268,6 +288,7 @@ def fps(times=5):
 
 
 def main(argv=None):
+    global WORKERS
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--seeds", choices=SEEDS, default="tune")
     ap.add_argument("--arms", default=",".join(ARMS), help="comma-separated, from A, B, T0")
@@ -275,13 +296,17 @@ def main(argv=None):
                     help="write baseline/annexure_default.json; report seeds only")
     ap.add_argument("--reproduce", choices=REPRODUCTION_SEEDS,
                     help="R2a and R2b beside the study instead of the grid")
-    ap.add_argument("--out", metavar="FILE", help="with --reproduce: where to write its JSON")
+    ap.add_argument("--out", metavar="FILE",
+                    help="where to write the JSON of --reproduce or of a grid run; never the baseline")
+    ap.add_argument("--workers", type=int, default=WORKERS,
+                    help=f"worker processes (default {WORKERS}); fewer when the machine is shared")
     ap.add_argument("--with-reproduction", metavar="FILE",
                     help="with --write: a --reproduce study JSON to store beside the grid")
     ap.add_argument("--fps", action="store_true", help="throughput of the window's entry")
     ap.add_argument("--quick", action="store_true",
                     help="smoke test: one 2 s run per arm on seed 0; writes nothing")
     a = ap.parse_args(argv)
+    WORKERS = max(1, a.workers)
     if a.fps:
         fps()
         return 0
@@ -308,7 +333,11 @@ def main(argv=None):
                        for k in ("R2a", "R2b"))):
             raise SystemExit(f"{a.with_reproduction} is not a --reproduce study result on "
                              f"seeds 0..119; only that one is stored beside the grid")
-    grid(SEEDS[a.seeds], arms, write=a.write, reproduction=reproduction)
+    result = grid(SEEDS[a.seeds], arms, write=a.write, reproduction=reproduction)
+    if a.out:
+        Path(a.out).write_text(json.dumps({"seeds": list(SEEDS[a.seeds]), "arms": result},
+                                          indent=1, allow_nan=False) + "\n", encoding="utf-8")
+        print(f"wrote {a.out}")
     return 0
 
 

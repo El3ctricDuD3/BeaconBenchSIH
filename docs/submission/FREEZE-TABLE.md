@@ -30,11 +30,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1291` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1291` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1291` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1291` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1291` | at least 20 |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1325` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1325` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1325` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1325` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1325` | at least 20 |
 | marking_functional_verification_pct | 20% | description | `README.md:124` | the four-band marking scheme |
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:125` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:126` |  |
@@ -55,8 +55,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:24` | the 10 px target as an angle |
 | best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:364` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:80` | our reading of 'linear' |
-| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:627` | `_box3`, against impulse noise |
-| lock_confirm_detections | three | description | `core/fsoc_spike.py:731` | consecutive accepted detections before lock |
+| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:630` | `_box3`, against impulse noise |
+| lock_confirm_detections | three | description | `core/fsoc_spike.py:850` | consecutive accepted detections before lock |
 
 ### The scenario suite
 
