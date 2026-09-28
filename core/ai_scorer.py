@@ -82,6 +82,22 @@ def train(n_per_class=8000, epochs=300, lr=0.5, l2=1e-4):
     return w, b, acc
 
 
+def heldout_accuracy(w, b, n_per_class=4000, seed=26169):
+    """Accuracy on patches the scorer never trained on: the same generator, its own seed.
+
+    Training accuracy alone cannot show the weights generalise; this draws fresh patches
+    from a stream training never touched, and restores the module's stream after.
+    """
+    global RNG
+    saved, RNG = RNG, np.random.default_rng(seed)
+    try:
+        X = np.stack([synth_patch(i < n_per_class) for i in range(2 * n_per_class)])
+    finally:
+        RNG = saved
+    y = np.arange(2 * n_per_class) < n_per_class
+    return float((((X @ w + b) > 0) == y).mean())
+
+
 _TRAINED = None
 _TRAIN_LOCK = threading.Lock()
 
@@ -205,6 +221,9 @@ def main(argv=None):
     # `detector = "learned"` uses, so the two cannot drift apart.
     w, b, acc = train(n_per_class=n, epochs=epochs) if args.quick else trained()
     print(f"  training accuracy: {acc:.4f} on {2 * n:,} synthetic patches")
+    n_held = 500 if args.quick else 4000
+    held = heldout_accuracy(w, b, n_per_class=n_held)
+    print(f"  held-out accuracy: {held:.4f} on {2 * n_held:,} unseen patches")
     scs = fs.scenarios()
     if args.quick:
         scs = [dataclasses.replace(sc, duration_s=2.0)
@@ -223,6 +242,8 @@ def main(argv=None):
             print(fs.fmt(r))
         out[label]["scenarios_passing_all_targets"] = passed
         print(f"  passing all 5 targets: {passed} of {len(scs)}")
+    # appended last so every line the report and freeze table cite keeps its number
+    out["heldout_acc"], out["heldout_patches"] = held, 2 * n_held
     if args.quick:
         print("\nquick run: nothing written")
         return 0
