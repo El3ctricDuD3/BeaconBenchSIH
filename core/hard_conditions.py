@@ -5,6 +5,7 @@
     python hard_conditions.py --set Detector.NAME=VALUE --out FILE.json
     python hard_conditions.py --quick                  # one short cell per condition; writes nothing
     python hard_conditions.py --grid --set ...         # the guard: the published grid under --set
+    python hard_conditions.py --seeds report --detector cnn   # every cell on another detector (A17)
 
 The published grid has one scenario per condition, on one motion and one seed. The audit
 failed each condition across motions and seeds, so a fix is judged here on a matrix: every
@@ -151,6 +152,10 @@ def main(argv=None):
     ap.add_argument("--set", action="append", default=[], metavar="Class.ATTR=VALUE")
     ap.add_argument("--quick", action="store_true", help="one 2 s cell per condition; writes nothing")
     ap.add_argument("--out", type=Path, help="write the cells as JSON here")
+    ap.add_argument("--detector", choices=fs.DETECTORS, default="classical",
+                    help="the spot detector every cell runs (TASK-A17); --grid ignores it")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="worker processes for the cells (default: one per CPU)")
     ap.add_argument("--grid", action="store_true",
                     help="run the published grid under --set against the baseline instead")
     args = ap.parse_args(argv)
@@ -162,11 +167,12 @@ def main(argv=None):
     seeds = SEEDS[args.seeds][:1] if args.quick else SEEDS[args.seeds]
     motions = MOTIONS[:1] if args.quick else MOTIONS
     extra = {"duration_s": 2.0} if args.quick else {}
-    jobs = [(overrides, f"{cond} | {m} | {s}", {**kw, "motion": m, "seed": s, **extra})
+    det = {"detector": args.detector}
+    jobs = [(overrides, f"{cond} | {m} | {s}", {**kw, "motion": m, "seed": s, **det, **extra})
             for cond, kw in CONDITIONS.items() for m in motions for s in seeds]
-    jobs.append((overrides, "IMP-1 | figure8 | 42", {**IMP1, **extra}))
+    jobs.append((overrides, "IMP-1 | figure8 | 42", {**IMP1, **det, **extra}))
     # one process per run: --set patches the module, and a worker must not carry it further
-    with ProcessPoolExecutor(max_tasks_per_child=1) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers, max_tasks_per_child=1) as ex:
         cells = list(ex.map(job, jobs))
 
     print(f"{'condition':<24}{'motion':<10}{'hold':>8}{'mean px, median':>18}{'loss %, median':>17}")
@@ -177,7 +183,8 @@ def main(argv=None):
                   f"{statistics.median(r['err_mean_px'] for r, _ in rs):>15.2f}"
                   f"{statistics.median(r['loss_pct'] for r, _ in rs):>16.2f}")
     total = sum(h for _, _, h in cells)
-    print(f"\n{total} of {len(cells)} cells hold; seeds {args.seeds}; overrides {overrides or 'none'}")
+    print(f"\n{total} of {len(cells)} cells hold; seeds {args.seeds}; overrides {overrides or 'none'}; "
+          f"detector {args.detector}")
     if args.quick:
         # 2 s cells end before every forced dropout (10 s, and 3 s for IMP-1), so a quick "hold"
         # has not met the part of the run where these conditions failed
@@ -185,6 +192,7 @@ def main(argv=None):
               "nothing written")
     elif args.out:
         args.out.write_text(json.dumps({"seeds": args.seeds, "overrides": overrides,
+                                        "detector": args.detector,
                                         "cells": [{"cell": label, **r, "holds": h}
                                                   for label, r, h in cells]}, indent=1) + "\n",
                             encoding="utf-8")

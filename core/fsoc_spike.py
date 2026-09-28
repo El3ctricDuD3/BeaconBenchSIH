@@ -58,13 +58,13 @@ ALL_MOTIONS = MOTIONS + OPTIONAL_MOTIONS
 #: argues it. Square exists because the parameter table lists it and an evaluator may ask.
 SHAPES = ("gaussian", "square")
 
-#: Spot detectors a scenario can ask for, TASK-A15. "classical" is Detector below and the
-#: default. "learned" is core/ai_scorer.py's AIDetector: the same detector with a logistic
-#: scorer re-ranking its top candidate peaks. Classical stays the default because on the
-#: 12-scenario A/B the learned one meets the four machine-independent targets on 10 against
-#: 9, one conversion, and on the compound worst case it lowers the error only by declining
-#: to lock, 93.67% target loss.
-DETECTORS = ("classical", "learned")
+#: Spot detectors a scenario can ask for, TASK-A15 and TASK-A17. "classical" is Detector below
+#: and the default. "learned" is core/ai_scorer.py's AIDetector, a logistic scorer re-ranking its
+#: top peaks: on the 12-scenario A/B it meets the four machine-independent targets on 10 against
+#: 9, and on the compound worst case lowers the error only by declining to lock, 93.67% loss.
+#: "cnn" is core/cnn_detector.py's CNNDetector: this Detector, with a convolutional network
+#: choosing among its own brightest peaks. Measured against both in tasks/TASK-A17.md.
+DETECTORS = ("classical", "learned", "cnn")
 
 #: Platform motion. "Platform Motion: +/- 20 pixels/frame (max.) User selectable.
 #: Default/Mandatory: Linear. Optional: Circular, random, spiral, figure of 8, etc." Each is a
@@ -813,20 +813,20 @@ def make_detector(sc):
     detected with the plateau-aware detector in run() and the plain one in the other two,
     1.79 to 1.89 px of error against 0.03 to 0.11 px on the same 20 px square.
 
-    `sc.detector == "learned"` gives ai_scorer's AIDetector with the weights its A/B
-    publishes, trained once per process and then reused (ai_scorer.trained()). Imported
-    here and not at the top because ai_scorer imports this module. The learned path has no
-    plateau handling, so a square target gets none of flat_top's correction there.
+    `sc.detector == "learned"` gives ai_scorer's AIDetector, trained once per process and then
+    reused (ai_scorer.trained()), with no plateau handling for a square target; "cnn" gives
+    cnn_detector's CNNDetector, weights from core/cnn_weights.npz, flat_top as below. Both are
+    imported here and not at the top because both modules import this one.
     """
-    if sc.detector == "learned":
-        # A script run from core/ imports this module as `fsoc_spike`; everything run from
-        # the repository root imports it as `core.fsoc_spike`. Import ai_scorer the same way,
-        # so it shares this module rather than loading a second copy of it.
+    if sc.detector in ("learned", "cnn"):
+        # Imported as this module was (`fsoc_spike` from core/, `core.fsoc_spike` from the root),
+        # so each shares this module rather than loading a second copy of it.
         if __package__:
-            from . import ai_scorer
+            from . import ai_scorer, cnn_detector
         else:
-            import ai_scorer
-        return ai_scorer.learned_detector()
+            import ai_scorer, cnn_detector  # noqa: E401
+        return (ai_scorer.learned_detector() if sc.detector == "learned"
+                else cnn_detector.cnn_detector(flat_top=(sc.target_shape == "square")))
     if sc.detector != "classical":
         # scenario_io refuses an unknown name in a file; a Scenario built in code does not pass
         # through it, and falling back to classical would report a run nobody asked for

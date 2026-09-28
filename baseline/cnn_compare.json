@@ -1,0 +1,824 @@
+{
+ "note": "TASK-A17 after its held-out runs: the grids side by side, and the network's fail-safe property. Classical's grid: hard_conditions.json['after'].",
+ "grid": {
+  "by_condition": {
+   "lowlight, noise 10": {
+    "cells": 40,
+    "classical": 30,
+    "learned": 39,
+    "cnn": 30
+   },
+   "lowlight, noise 6": {
+    "cells": 40,
+    "classical": 34,
+    "learned": 40,
+    "cnn": 34
+   },
+   "jitter 20 px/frame": {
+    "cells": 40,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   },
+   "salt and pepper 10%": {
+    "cells": 40,
+    "classical": 40,
+    "learned": 27,
+    "cnn": 40
+   },
+   "IMP-1": {
+    "cells": 1,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   }
+  },
+  "by_condition_and_motion": {
+   "lowlight, noise 10 | straight": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 10,
+    "cnn": 10
+   },
+   "lowlight, noise 10 | circular": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 10,
+    "cnn": 10
+   },
+   "lowlight, noise 10 | figure8": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 10,
+    "cnn": 10
+   },
+   "lowlight, noise 10 | random": {
+    "cells": 10,
+    "classical": 0,
+    "learned": 9,
+    "cnn": 0
+   },
+   "lowlight, noise 6 | straight": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 10,
+    "cnn": 10
+   },
+   "lowlight, noise 6 | circular": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 10,
+    "cnn": 10
+   },
+   "lowlight, noise 6 | figure8": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 10,
+    "cnn": 10
+   },
+   "lowlight, noise 6 | random": {
+    "cells": 10,
+    "classical": 4,
+    "learned": 10,
+    "cnn": 4
+   },
+   "jitter 20 px/frame | straight": {
+    "cells": 10,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   },
+   "jitter 20 px/frame | circular": {
+    "cells": 10,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   },
+   "jitter 20 px/frame | figure8": {
+    "cells": 10,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   },
+   "jitter 20 px/frame | random": {
+    "cells": 10,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   },
+   "salt and pepper 10% | straight": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 9,
+    "cnn": 10
+   },
+   "salt and pepper 10% | circular": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 9,
+    "cnn": 10
+   },
+   "salt and pepper 10% | figure8": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 9,
+    "cnn": 10
+   },
+   "salt and pepper 10% | random": {
+    "cells": 10,
+    "classical": 10,
+    "learned": 0,
+    "cnn": 10
+   },
+   "IMP-1 | figure8": {
+    "cells": 1,
+    "classical": 0,
+    "learned": 0,
+    "cnn": 0
+   }
+  },
+  "all_cells": {
+   "cells": 161,
+   "classical": 104,
+   "learned": 106,
+   "cnn": 104
+  },
+  "cnn_vs_classical_max_abs_diff": {
+   "acq_s": 0.0,
+   "reacq_s": 0.0,
+   "err_mean_px": 1.7763568394002505e-15,
+   "err_p95_px": 2.531308496145357e-14,
+   "err_max_px": 0.0,
+   "loss_pct": 0.0
+  },
+  "cnn_none_mismatches": [],
+  "holds_changed": {
+   "learned": {
+    "gained": [
+     "lowlight, noise 10 | random | 10",
+     "lowlight, noise 10 | random | 11",
+     "lowlight, noise 10 | random | 12",
+     "lowlight, noise 10 | random | 13",
+     "lowlight, noise 10 | random | 14",
+     "lowlight, noise 10 | random | 15",
+     "lowlight, noise 10 | random | 16",
+     "lowlight, noise 10 | random | 18",
+     "lowlight, noise 10 | random | 19",
+     "lowlight, noise 6 | random | 10",
+     "lowlight, noise 6 | random | 11",
+     "lowlight, noise 6 | random | 14",
+     "lowlight, noise 6 | random | 16",
+     "lowlight, noise 6 | random | 17",
+     "lowlight, noise 6 | random | 19"
+    ],
+    "lost": [
+     "salt and pepper 10% | circular | 17",
+     "salt and pepper 10% | figure8 | 15",
+     "salt and pepper 10% | random | 10",
+     "salt and pepper 10% | random | 11",
+     "salt and pepper 10% | random | 12",
+     "salt and pepper 10% | random | 13",
+     "salt and pepper 10% | random | 14",
+     "salt and pepper 10% | random | 15",
+     "salt and pepper 10% | random | 16",
+     "salt and pepper 10% | random | 17",
+     "salt and pepper 10% | random | 18",
+     "salt and pepper 10% | random | 19",
+     "salt and pepper 10% | straight | 15"
+    ]
+   },
+   "cnn": {
+    "gained": [],
+    "lost": []
+   }
+  }
+ },
+ "secondary_failsafe": {
+  "label": "SECONDARY ANALYSIS, NOT PRE-REGISTERED; it decides nothing",
+  "rules": {
+   "worse": "worse than classical on any of mean error, target loss, re-acquisition, targets met (grid: holds), by more than 1e-09",
+   "override": "helped if the network's detection is nearer the truth than classical's on that frame by more than 1 px, hurt if farther, else neutral"
+  },
+  "by_set": {
+   "(a) the 12 published": {
+    "cnn": {
+     "better": 0,
+     "equal": 12,
+     "worse": 0,
+     "worse_runs": {},
+     "better_runs": {},
+     "incomparable_fields": {}
+    },
+    "learned": {
+     "better": 0,
+     "equal": 9,
+     "worse": 3,
+     "worse_runs": {
+      "random walk, lowlight": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "salt&pepper 10% (annexure max)": [
+       "err_mean_px"
+      ],
+      "WORST CASE all-max": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s"
+      ]
+     },
+     "better_runs": {},
+     "incomparable_fields": {}
+    }
+   },
+   "(b) the grid, 161 cells": {
+    "cnn": {
+     "better": 0,
+     "equal": 161,
+     "worse": 0,
+     "worse_runs": {},
+     "better_runs": {},
+     "incomparable_fields": {}
+    },
+    "learned": {
+     "better": 76,
+     "equal": 35,
+     "worse": 50,
+     "worse_runs": {
+      "lowlight, noise 10 | random | 14": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "lowlight, noise 10 | random | 15": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "lowlight, noise 10 | random | 17": [
+       "loss_pct"
+      ],
+      "lowlight, noise 10 | random | 18": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "lowlight, noise 6 | random | 14": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "lowlight, noise 6 | random | 15": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "lowlight, noise 6 | random | 17": [
+       "loss_pct",
+       "reacq_s"
+      ],
+      "jitter 20 px/frame | circular | 10": [
+       "loss_pct"
+      ],
+      "jitter 20 px/frame | random | 14": [
+       "loss_pct"
+      ],
+      "salt and pepper 10% | straight | 10": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 11": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 12": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 13": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 14": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 15": [
+       "err_mean_px",
+       "loss_pct",
+       "holds"
+      ],
+      "salt and pepper 10% | straight | 16": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 17": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 18": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | straight | 19": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 10": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 11": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 12": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 13": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 14": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 15": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 16": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 17": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | circular | 18": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | circular | 19": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 10": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 11": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 12": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 13": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 14": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 15": [
+       "err_mean_px",
+       "loss_pct",
+       "holds"
+      ],
+      "salt and pepper 10% | figure8 | 16": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 17": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 18": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | figure8 | 19": [
+       "err_mean_px"
+      ],
+      "salt and pepper 10% | random | 10": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 11": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 12": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 13": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 14": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 15": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 16": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 17": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 18": [
+       "err_mean_px",
+       "holds"
+      ],
+      "salt and pepper 10% | random | 19": [
+       "err_mean_px",
+       "holds"
+      ],
+      "IMP-1 | figure8 | 42": [
+       "err_mean_px"
+      ]
+     },
+     "better_runs": {
+      "lowlight, noise 10 | straight | 10": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 11": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 14": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 15": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 16": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 17": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | straight | 19": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 10": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 11": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 14": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 15": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 16": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 17": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | circular | 19": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 10": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 11": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 14": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 15": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 16": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 17": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | figure8 | 19": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 10 | random | 10": [
+       "err_mean_px",
+       "holds"
+      ],
+      "lowlight, noise 10 | random | 11": [
+       "err_mean_px",
+       "holds"
+      ],
+      "lowlight, noise 10 | random | 12": [
+       "err_mean_px",
+       "holds"
+      ],
+      "lowlight, noise 10 | random | 13": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "holds"
+      ],
+      "lowlight, noise 10 | random | 16": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "holds"
+      ],
+      "lowlight, noise 10 | random | 19": [
+       "err_mean_px",
+       "holds"
+      ],
+      "lowlight, noise 6 | straight | 10": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 11": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 14": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 15": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 16": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 17": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | straight | 19": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 10": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 11": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 14": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 15": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 16": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 17": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | circular | 19": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 10": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 11": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 14": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 15": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 16": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 17": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | figure8 | 19": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | random | 10": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "holds"
+      ],
+      "lowlight, noise 6 | random | 11": [
+       "err_mean_px",
+       "holds"
+      ],
+      "lowlight, noise 6 | random | 12": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | random | 13": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | random | 16": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "holds"
+      ],
+      "lowlight, noise 6 | random | 18": [
+       "err_mean_px"
+      ],
+      "lowlight, noise 6 | random | 19": [
+       "err_mean_px",
+       "holds"
+      ],
+      "jitter 20 px/frame | straight | 10": [
+       "err_mean_px",
+       "loss_pct"
+      ],
+      "jitter 20 px/frame | figure8 | 10": [
+       "err_mean_px",
+       "loss_pct"
+      ],
+      "jitter 20 px/frame | random | 10": [
+       "err_mean_px",
+       "loss_pct"
+      ]
+     },
+     "incomparable_fields": {
+      "lowlight, noise 10 | random | 17": [
+       "reacq_s"
+      ]
+     }
+    }
+   },
+   "(d) worst case, seeds 10 to 19": {
+    "cnn": {
+     "better": 0,
+     "equal": 9,
+     "worse": 1,
+     "worse_runs": {
+      "WORST CASE all-max | 19": [
+       "err_mean_px",
+       "loss_pct"
+      ]
+     },
+     "better_runs": {},
+     "incomparable_fields": {}
+    },
+    "learned": {
+     "better": 0,
+     "equal": 0,
+     "worse": 10,
+     "worse_runs": {
+      "WORST CASE all-max | 10": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "det_met"
+      ],
+      "WORST CASE all-max | 11": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "det_met"
+      ],
+      "WORST CASE all-max | 12": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "det_met"
+      ],
+      "WORST CASE all-max | 13": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "det_met"
+      ],
+      "WORST CASE all-max | 14": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "det_met"
+      ],
+      "WORST CASE all-max | 15": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s"
+      ],
+      "WORST CASE all-max | 16": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s"
+      ],
+      "WORST CASE all-max | 17": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s"
+      ],
+      "WORST CASE all-max | 18": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s"
+      ],
+      "WORST CASE all-max | 19": [
+       "err_mean_px",
+       "loss_pct",
+       "reacq_s",
+       "det_met"
+      ]
+     },
+     "better_runs": {},
+     "incomparable_fields": {}
+    }
+   },
+   "all held-out runs": {
+    "cnn": {
+     "better": 0,
+     "equal": 182,
+     "worse": 1
+    },
+    "learned": {
+     "better": 76,
+     "equal": 44,
+     "worse": 63
+    }
+   }
+  },
+  "overrides": {
+   "(a)": 0,
+   "(b)": 0,
+   "(d)": {
+    "WORST CASE all-max | 19": [
+     116
+    ]
+   }
+  },
+  "override_kinds": {
+   "helped": 1,
+   "neutral": 0,
+   "hurt": 0
+  },
+  "reruns_frame_by_frame": {
+   "WORST CASE all-max | 19": {
+    "rerun_reproduces_record": true,
+    "frames": 600,
+    "overrides": [
+     {
+      "frame": 116,
+      "t_s": 3.867,
+      "track_locked_before": false,
+      "classical_detection_to_truth_px": 407.0904849700185,
+      "network_detection_to_truth_px": 0.10981910682467552,
+      "kind": "helped"
+     }
+    ],
+    "measures": {
+     "classical": {
+      "loss_all_frames_pct": 15.333333333333332,
+      "loss_visible_after_first_lock_pct": 11.733800350262698,
+      "reacq_from_loss_declaration_s": 0.033333333333333326,
+      "reacq_from_reappearance_s": 0.06666666666666667
+     },
+     "cnn": {
+      "loss_all_frames_pct": 35.66666666666667,
+      "loss_visible_after_first_lock_pct": 32.399299474605954,
+      "reacq_from_loss_declaration_s": 0.033333333333333326,
+      "reacq_from_reappearance_s": 3.033333333333333
+     }
+    },
+    "after_first_override": {
+     "frames": 484,
+     "classical_unlocked": 82,
+     "cnn_unlocked": 204,
+     "cnn_first_unlocked_frame": 132,
+     "classical_first_unlocked_frame": 122,
+     "first_frame_track_differs": 116
+    }
+   }
+  }
+ }
+}

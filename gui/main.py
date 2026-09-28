@@ -326,7 +326,7 @@ class BeaconApp:
         else:
             self.caption.configure(text="CAMERA VIEW / 640 × 480 px")
             detector = ("Learned spot scorer (AI)" if self.detector_name.get() == "learned"
-                        else "Classical detector")
+                        else "CNN re-ranker (AI)" if self.detector_name.get() == "cnn" else "Classical detector")
             self.source_details.configure(text=f"30 FPS nominal · {detector} · Forced dropout near 10 s")
             chosen = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
             self.truth_notice.configure(text=(
