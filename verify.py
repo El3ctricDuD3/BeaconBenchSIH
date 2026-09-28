@@ -363,6 +363,11 @@ SMOKE = {
     "docs/check_provenance.py": [(".", ["docs/check_provenance.py"], "RESULT: PASS", None),
                                  (".", ["docs/check_provenance.py", "--self-test"], "ok", None)],
     "docs/page_count.py": [(".", ["docs/page_count.py"], "RESULT: PASS", None)],
+    # Not in the documents a person follows: the freeze table's own check, run here so a merge
+    # that moves a cited line fails CI instead of passing unseen (it happened twice on Mon 28).
+    "docs/submission/check_freeze.py": [
+        (".", ["docs/submission/check_freeze.py"], "RESULT: PASS", None),
+        (".", ["docs/submission/check_freeze.py", "--self-test"], "self-test: PASS", None)],
 }
 NOT_RUN_FLAGS = {("gui/main.py", "--no-autostart"): "opens a window and waits for a person"}
 
