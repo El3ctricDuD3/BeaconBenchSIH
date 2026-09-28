@@ -75,6 +75,7 @@ python platform_boundary.py   # linear platform motion at 5 to 20 px/frame, 10 s
 python random_motion.py       # random target motion in clear air, 20 seeds
 python random_motion_hypotheses.py  # why it fails: four hypotheses on the tuning seeds
 python fullscreen_video.py    # makes its own .mp4s at 640x480, 1080p, 2000x2000 and measures speed, dropout, acquisition
+python annexure_default.py    # the annexure's default: a random start on the 2000 x 2000 screen, searched for, then tracked
 ```
 
 Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,
@@ -103,6 +104,7 @@ that is a finding to report, not a number to quietly update.
 | throughput | 22 to 41 FPS on this machine | 20 FPS or more |
 | full-screen acquisition on the 2000 x 2000 px screen, 500 random spawns | 29.8% within 2 s at a 5 deg/s slew, median 3.750 s; 49.4% at 10 deg/s, median 2.033 s | 2 s or less |
 | the same, searching at a 12.5 deg field then handing over to the 4 deg tracking field, 120 spawns | 89.2% within 2 s, median 0.167 s | 2 s or less |
+| the annexure's default scenario in the application, since TASK-A14: a random start on the 2000 x 2000 screen, camera at its centre, the four mandatory motions, 20 held-out seeds each | acquired 80 of 80; within 2 s 52 of 80 at the default 5 deg/s, median 1.167 s, and 52 of 80 at 10 deg/s, median 0.617 s; every start inside the first search view within 2 s (48 of 48). **All four targets on 0 of 80**: the search counts as target loss | 2 s or less |
 | all disturbance maxima at once, platform motion linear at 20 px/frame | fails at 53.25 px and 27.83% target loss, 66.1% controller saturation, since TASK-A12 (449.33 px at 13.50% loss and 90.2% before it; 411.60 px with the 20 px wobble before 2026-09-23; 420.07 px before TASK-A11) | published as the boundary |
 
 The full-screen acquisition rows and the compound worst case are the honest ones. Acquisition

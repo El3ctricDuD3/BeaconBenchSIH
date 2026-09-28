@@ -295,6 +295,73 @@ def test_a_scenario_we_did_not_author_loads_and_runs():
           f"err {r['err_mean_px']:.3f} px, loss {r['loss_pct']:.2f}%")
 
 
+def test_the_annexure_s_screen_and_start_are_optional_and_checked_by_name():
+    """TASK-A14. `scene` is new: a file without it loads as every file before it did, a 2000 x
+    2000 screen and the target where its motion's path starts, and the twelve are exactly that."""
+    d = to_dict(fs.scenarios()[0])
+    del d["scene"]
+    sc = from_dict(d, source="old.json")
+    assert (sc.world_width_px, sc.world_height_px, sc.initial_target_location) == (
+        2000, 2000, "trajectory"), sc
+    assert all(not s.searches for s in fs.scenarios()), "a published scenario would search"
+    d["scene"] = {"initial_target_location": "random"}
+    assert from_dict(d).initial_target_location == "random"
+    d["scene"]["initial_target_location"] = [1500, 300.5]
+    assert from_dict(d).initial_target_location == (1500.0, 300.5)
+    d["scene"]["initial_target_location"] = [1990, 300]
+    _expect(d, "scene.initial_target_location x must be 24 to 1976", "a start off the screen")
+    d["scene"]["initial_target_location"] = "centre"
+    _expect(d, "scene.initial_target_location must be 'random' or 'trajectory'", "a bad name")
+    d["scene"] = {"world_width_px": 1920}
+    _expect(d, "scene.world_width_px must be 2000 to 20000", "a screen under the annexure's")
+
+
+def test_a_random_start_is_its_own_stream_and_moves_no_other():
+    """The start is drawn from default_rng([seed, 14]): the same seed gives the same start on
+    every motion, and the noise and motion streams are exactly those of the same seed without it."""
+    a = fs.Scenario("a", motion="circular", initial_target_location="random", seed=7)
+    b = fs.Scenario("b", motion="random", initial_target_location="random", seed=7)
+    c = fs.Scenario("c", motion="circular", seed=7)
+    assert fs.initial_target_px(a) == fs.initial_target_px(b) != fs.initial_target_px(
+        fs.Scenario("d", initial_target_location="random", seed=8))
+    sa, sc_ = fs.SceneFrameSource(a), fs.SceneFrameSource(c)
+    assert sa.rng.bit_generator.state == sc_.rng.bit_generator.state
+    assert sa._rs["rng"].bit_generator.state == sc_._rs["rng"].bit_generator.state
+    sa.frame(0.0, 0.0, 0.0)
+    x, y = sa.start_px
+    assert abs((x - 1000) * sa._deg_per_px - sa.start_deg[0]) < 1e-12
+    print(f"        seed 7 starts at ({x:.1f}, {y:.1f}) px on both motions; noise and motion "
+          f"streams untouched")
+
+
+def test_a_random_start_file_runs_through_both_scenario_file_paths():
+    """The annexure's default as a file: `--run` and the performance log both search for it,
+    and both put where it started on record."""
+    import subprocess
+
+    f = ROOT / "scenarios" / "annexure-default" / "annexure-default-random-start.json"
+    assert load(f) == fs.annexure_default(), f"{f.name} has drifted from fs.annexure_default()"
+    p = subprocess.run([sys.executable, "-m", "core.scenario_io", "--run", str(f)],
+                       cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0 and "Traceback" not in p.stderr, p.stderr
+    x, y = fs.initial_target_px(fs.annexure_default())
+    assert f"target starts at ({x:.1f}, {y:.1f}) px, random" in p.stdout, p.stdout
+    want = fs.run(fs.annexure_default())
+    assert f"acquisition  {want['acq_s']:.3f} s" in p.stdout, p.stdout
+    with tempfile.TemporaryDirectory() as d:
+        q = subprocess.run([sys.executable, "reporting/performance_log.py", "--scenario", str(f),
+                            "--outdir", d], cwd=ROOT, capture_output=True, text=True,
+                           timeout=300)
+        assert q.returncode == 0, q.stderr
+        run = json.loads((Path(d) / "performance_log.json").read_text())["runs"][0]
+        header = (Path(d) / run["per_frame_log"]).read_text().splitlines()[0]
+    assert run["scene"]["initial_target_px"] == [x, y], run["scene"]
+    assert run["acquisition_time_s"] == want["acq_s"], run
+    assert header.endswith(",stage"), header
+    print(f"        both paths: start ({x:.1f}, {y:.1f}) px, acquisition {want['acq_s']:.3f} s "
+          f"after the search")
+
+
 def test_impulse_noise_below_the_annexure_maximum_is_a_boundary_we_had_not_characterised():
     """The first scenario we did not author found a failure our published grid understated.
 

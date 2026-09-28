@@ -175,6 +175,23 @@ A11 also changed the tracker's search window, which reaches the GUI through
 Your `gui/README.md` and `gui/EVIDENCE.md` quote the worst case at 420.07 px and 92.0%;
 it is now **411.60 px and 92.5%**.
 
+**3b, wide-field acquisition: the interface A14 landed (#61).** The window already runs it:
+`gui/session.Session` calls core's search, and `--scenario 12` is the annexure's default, after
+the twelve, which keep 0 to 11. Three optional `Scenario` fields, section `scene` in a file:
+
+| field | values | what it is |
+|---|---|---|
+| `world_width_px`, `world_height_px` | 2000 to 20000, default 2000 | the annexure's "Screen Size (min.)": the screen the camera looks at, in pixels of the tracking field. **Not** `width` and `height`, which are the sensor, 640 x 480 |
+| `initial_target_location` | `"random"` (the annexure's default), `(x, y)` screen pixels at least 24 px inside, or `"trajectory"` (the default, and all twelve) | where the target starts; the camera always starts at the screen's centre |
+
+**How to request the acquisition stage:** any start but `"trajectory"` searches.
+`core.fsoc_spike.make_acquisition(sc, dt, detector, slew_deg_s)` returns the component, or None
+for a scenario that does not search; `Session` builds it with the window's Slew limit. Each
+frame's stage is `session.last["stage"]`: `search` and `handover` are drawn at the 12.5 deg search
+field, and every overlay on those frames is in that field's pixels; `confirm` and `tracking` are
+at the 4 x 3 deg field. The window captions the camera view with the stage. A custom FOV is
+refused for a scenario that searches (its search field is fixed at 12.5 deg); target speed works.
+
 **Note on 3a's square target.** Until part 2 lands, the GUI detects squares with the plain
 detector, which the audit measured at 1.79 to 1.89 px on a 20 px square against `run()`'s
 0.03 to 0.11. Offer the option in 3a, and say in that PR that its accuracy is fixed by part

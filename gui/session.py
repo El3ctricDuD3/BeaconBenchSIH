@@ -56,6 +56,11 @@ class Settings:
                 raise ValueError(f"{label}: use {low:g} to {high:g} {unit}.")
             parsed[key] = value
         camera = {key: parsed.pop(key) for key in ("speed", "fov_x", "slew")}
+        if scenario.searches and camera["fov_x"] != fs.FOV_X_DEG:
+            # TASK-A14: its search draws the screen at the 12.5 deg search field, and this window's
+            # FOV control rescales geometry only, so the two are not combined
+            raise ValueError(f"Horizontal FOV: {scenario.name} searches at 12.5 deg and tracks "
+                             f"at the default {fs.FOV_X_DEG:g} deg; leave it at {fs.FOV_X_DEG:g}.")
         changes = [f"{key}={value:g}" for key, value in parsed.items()
                    if value != getattr(scenario, key)]
         changes += [f"{key}={value:g}" for key, value in camera.items()
@@ -109,6 +114,7 @@ class ConfiguredSource(fs.SceneFrameSource):
                           for a, b in zip(self._walk[i], self._walk[i + 1]))
             else:
                 az, el = fs.beacon_truth(target_t, self.sc.motion, self._speed_state)
+            az, el = self._place(az, el)    # TASK-A14: through the start, if it was not given
         if settings.fov_x == fs.FOV_X_DEG:
             return super()._world_to_px(az, el, pan, tilt)
         return ((az - pan) / settings.deg_per_px + fs.W / 2.0,
@@ -135,6 +141,11 @@ class Session:
         self.detector = fs.make_detector(self.scenario)
         self.tracker = fs.Tracker(dt=self.dt)
         self.controller = fs.Controller(max_slew=settings.slew)
+        # TASK-A14: core's search, the one run() and trace() call, for a target whose start the
+        # system is not told; None for the twelve. The window's Slew limit is its cap too.
+        self.searcher = (fs.make_acquisition(self.scenario, self.dt, self.detector, settings.slew)
+                         if self.source.steerable else None)
+        self.limits = self.scenario.pointing_limit_deg
         self.pan = self.tilt = 0.0
         self.index = self.locked_frames = 0
         self.total_frames = int(getattr(self.source, "n_frames", self.scenario.duration_s / self.dt))
@@ -155,6 +166,9 @@ class Session:
         if self.done:
             raise StopIteration("The run is complete.")
         t = self.index * self.dt
+        acq = self.searcher
+        if acq is not None and not acq.done:
+            return self._search(t)
         started = time.perf_counter()
         img = self.source.frame(t, self.pan, self.tilt)
         if self.profile is not None:
@@ -167,6 +181,39 @@ class Session:
         self.compute_seconds += time.perf_counter() - started
         if self.profile is not None:
             self.profile.record("detection_tracking", started)
+        return self._account(t, img, detection)
+
+    def _search(self, t):
+        """One frame of core's search (TASK-A14): drawn at the stage's field, the camera moved by
+        the component. On the frame it locks at the tracking field, the run continues as any
+        other, on the tracker the search hands over."""
+        acq = self.searcher
+        started = time.perf_counter()
+        img = acq.frame(self.source, t, self.pan, self.tilt)
+        if self.profile is not None:
+            self.profile.record("simulation", started)
+        started = time.perf_counter()
+        self.pan, self.tilt = acq.step(img, self.pan, self.tilt)
+        self.compute_seconds += time.perf_counter() - started
+        if self.profile is not None:
+            self.profile.record("detection_tracking", started)
+        detection = acq.detection
+        if acq.done:
+            self.tracker = acq.tracker
+            return self._account(t, img, detection)
+        z = (detection[0], detection[1]) if detection else None
+        self.last = {
+            "image": img, "time": t, "truth": self.source.truth(t),
+            "position": acq.tracker.pos, "detection": z, "error": None,
+            "snr": float(detection[2]) if detection else None,
+            "lock": "searching", "pan": self.pan, "tilt": self.tilt, "stage": acq.drawn,
+        }
+        self.index += 1
+        return self.last
+
+    def _account(self, t, img, detection):
+        """A frame at the tracking field: acquisition, loss, error and pointing, as run() does."""
+        z = (detection[0], detection[1]) if detection else None
         locked = self.tracker.locked
         if locked and self.acquisition is None:
             self.acquisition = t
@@ -188,6 +235,7 @@ class Session:
             "detection": z, "error": error, "snr": float(detection[2]) if detection else None,
             "lock": "locked" if locked else ("lost" if self.acquisition is not None else "searching"),
             "pan": self.pan, "tilt": self.tilt,
+            "stage": "tracking" if self.searcher is not None else None,
         }
         if self.is_video:
             self.rows.append({"frame": self.index, "time_s": t, "locked": locked,
@@ -202,8 +250,8 @@ class Session:
             scale = self.settings.deg_per_px / fs.DEG_PER_PX
             dx, dy = self.controller.update((position[0] - fs.W / 2.0) * scale,
                                              (position[1] - fs.H / 2.0) * scale)
-            pan = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, self.pan + dx))
-            tilt = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, self.tilt + dy))
+            pan = max(-self.limits[0], min(self.limits[0], self.pan + dx))
+            tilt = max(-self.limits[1], min(self.limits[1], self.tilt + dy))
             self.tracker.ego_shift((pan - self.pan) / scale, (tilt - self.tilt) / scale)
             self.pan, self.tilt = pan, tilt
         if self.profile is not None:
@@ -220,7 +268,7 @@ class Session:
         if not self.done:
             raise ValueError("Only completed runs can be exported.")
         errors = np.asarray(self.errors)
-        return {
+        out = {
             "scenario": self.scenario.name, "frames": self.index,
             "acq_s": self.acquisition, "reacq_s": self.reacquisition,
             "err_mean_px": float(np.mean(errors)) if errors.size else float("nan"),
@@ -230,6 +278,10 @@ class Session:
             "fps": self.index / self.compute_seconds if self.compute_seconds else float("inf"),
             "sat_pct": 100.0 * self.controller.saturated_frames / max(1, self.locked_frames),
         }
+        start = fs.initial_target_px(self.scenario)
+        if start is not None:
+            out["scene"] = reporting.scene(self.scenario, start)   # TASK-A14: where it started
+        return out
 
 
 def default_outdir():

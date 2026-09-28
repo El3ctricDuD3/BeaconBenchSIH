@@ -32,6 +32,20 @@ MUTED = "#a3b3c2"
 ACCENT = "#58dfc3"
 WARNING = "#ffc370"
 
+# TASK-A14: what the camera is doing while it looks for a target whose start it is not told
+STAGE_CAPTIONS = {
+    "search": "SEARCHING / 12.5 x 9.4 deg field over the 2000 x 2000 screen",
+    "handover": "HANDOVER / slewing onto the target at the 12.5 deg field",
+    "confirm": "CONFIRMING / 4 x 3 deg tracking field",
+    "tracking": "TRACKING / 4 x 3 deg field",
+}
+
+
+def catalog():
+    """The twelve published scenarios, then the annexure's default, `--scenario 12` (TASK-A14):
+    a random start on the 2000 x 2000 screen that the run searches for."""
+    return scenarios() + [fs.annexure_default()]
+
 
 class BeaconApp:
     def __init__(self, root, *, scenario_index=0, outdir=None, autostart=True,
@@ -39,7 +53,7 @@ class BeaconApp:
                  detector="classical"):
         self.profile = FrameProfile() if profile else None
         self.root = root
-        self.catalog = scenarios()
+        self.catalog = catalog()
         self.outdir = Path(outdir) if outdir else default_outdir()
         self.diagnostics = Path(diagnostics) if diagnostics else None
         self.exit_on_complete = exit_on_complete
@@ -268,7 +282,14 @@ class BeaconApp:
             detector = ("Learned spot scorer (AI)" if self.detector_name.get() == "learned"
                         else "Classical detector")
             self.source_details.configure(text=f"30 FPS nominal · {detector} · Forced dropout near 10 s")
-            self.truth_notice.configure(text="In-FOV tracking demo; acquisition here is not the full-screen search benchmark.")
+            chosen = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
+            self.truth_notice.configure(text=(
+                "The annexure's default: the target starts at a random point on the 2000 x 2000 "
+                "screen and the camera at its centre. It searches at 12.5 deg, then hands over to "
+                "the 4 x 3 deg field; acquisition is the lock after handover."
+                if chosen.searches else
+                "The target starts in view, so acquisition here is detection, not the search: "
+                "the last entry, annexure default, searches."))
             if not self.decoder_ready:
                 self.message.set("MP4 decoder unavailable. Install the optional PyAV dependency or use the bundled app.")
 
@@ -518,6 +539,8 @@ class BeaconApp:
         self.metrics["mean"].set(f"{sum(session.errors) / len(session.errors):.2f} px" if session.errors else "—")
         self.metrics["max"].set(f"{max(session.errors):.2f} px" if session.errors else "—")
         self.metrics["lock"].set(snapshot["lock"].upper())
+        if snapshot.get("stage") is not None:
+            self.caption.configure(text=STAGE_CAPTIONS[snapshot["stage"]])
         # the same counters and formula as the exported log's loss_pct and reacq_s
         self.metrics["loss"].set(f"{100.0 * (1.0 - session.locked_frames / session.index):.2f} %"
                                  if session.index else "-")
@@ -676,7 +699,7 @@ class BeaconApp:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="BeaconBench FSOC desktop tracking demo")
-    count = len(scenarios())
+    count = len(catalog())
     parser.add_argument("--scenario", type=int, choices=range(count), default=0, metavar=f"0..{count - 1}")
     parser.add_argument("--detector", choices=fs.DETECTORS, default="classical",
                         help="learned runs the AI spot scorer (trains once, about 20 s)")

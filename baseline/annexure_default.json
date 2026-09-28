@@ -1,0 +1,8416 @@
+{
+ "generator": "core/annexure_default.py --seeds report --write",
+ "pre_registration": "tasks/TASK-A14.md, Pre-registration, committed 2026-09-28",
+ "note": "The annexure's default scenario: a random start on the 2000 x 2000 screen, the camera at its centre, each of the four mandatory motions, every other value the Scenario default (clear air, noise 6, 10 px Gaussian, 640 x 480 over 4 x 3 deg, 20 s, forced dropout at 10 s). Every value is fsoc_spike.run()'s. loss_pct is over all frames, as the twelve are scored and verdict() counts it, so the search counts as loss; loss_after_acq_pct is over the frames from the first lock. A re-acquisition of null with nothing lost passes vacuously and is labelled so. fps was measured with the runs spread over worker processes, so it is a floor.",
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219
+ ],
+ "workers": 10,
+ "wall_s": 427.6,
+ "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel / Windows 11 / Python 3.13.5",
+ "arms": {
+  "A": {
+   "slew_cap_deg_s": 5.0,
+   "search": true,
+   "cells": {
+    "straight": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 1.1334,
+     "acq_max_s": 9.0,
+     "error_within_10px": 20,
+     "err_mean_px_median": 0.05002881585263929,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 13,
+     "loss_after_acq_pct_median": 4.24,
+     "reacq_measured": 20,
+     "reacq_within_1s": 20,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 57.9
+    },
+    "circular": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 1.2333,
+     "acq_max_s": 9.5,
+     "error_within_10px": 20,
+     "err_mean_px_median": 0.14364370130753104,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 13,
+     "loss_after_acq_pct_median": 4.263,
+     "reacq_measured": 20,
+     "reacq_within_1s": 20,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 57.6
+    },
+    "figure8": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 1.15,
+     "acq_max_s": 9.4667,
+     "error_within_10px": 20,
+     "err_mean_px_median": 0.21764771773298652,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 13,
+     "loss_after_acq_pct_median": 4.244,
+     "reacq_measured": 20,
+     "reacq_within_1s": 20,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 57.8
+    },
+    "random": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 1.15,
+     "acq_max_s": 8.9667,
+     "error_within_10px": 18,
+     "err_mean_px_median": 8.56588585810518,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 11,
+     "loss_after_acq_pct_median": 4.659,
+     "reacq_measured": 20,
+     "reacq_within_1s": 18,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 56.1
+    }
+   },
+   "total": {
+    "runs": 80,
+    "started_outside_tracking_field": 76,
+    "acquired": 80,
+    "acquired_within_2s": 52,
+    "acq_median_s": 1.1667,
+    "acq_max_s": 9.5,
+    "error_within_10px": 78,
+    "err_mean_px_median": 0.21291991947878103,
+    "loss_under_5pct_all_frames": 0,
+    "loss_under_5pct_after_acquisition": 50,
+    "loss_after_acq_pct_median": 4.293,
+    "reacq_measured": 80,
+    "reacq_within_1s": 78,
+    "reacq_no_loss_vacuous": 0,
+    "reacq_lost_never": 0,
+    "all_four": 0,
+    "fps_min": 56.1
+   },
+   "runs": [
+    {
+     "motion": "straight",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 1.5667,
+     "err_mean_px": 0.04853447731476773,
+     "err_p95_px": 0.1406417891311225,
+     "err_max_px": 0.7775731872627553,
+     "loss_pct": 11.833333333333329,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.27272919075819,
+     "loss_after_acq_pct": 4.3399638336347195,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.9,
+     "err_mean_px": 0.09478119157068897,
+     "err_p95_px": 0.6107604667846842,
+     "err_max_px": 1.5361207902423264,
+     "loss_pct": 38.5,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.620640423023396,
+     "loss_after_acq_pct": 6.106870229007634,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.3,
+     "err_mean_px": 0.05350866973736543,
+     "err_p95_px": 0.16920163348244222,
+     "err_max_px": 0.7298958780119372,
+     "loss_pct": 25.5,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.118519635355206,
+     "loss_after_acq_pct": 5.095541401273885,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5333,
+     "err_mean_px": 0.04952564547895625,
+     "err_p95_px": 0.13684659482708975,
+     "err_max_px": 0.7595181042577439,
+     "loss_pct": 6.666666666666665,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.60597430131317,
+     "loss_after_acq_pct": 4.109589041095891,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.3667,
+     "err_mean_px": 0.08092030127694334,
+     "err_p95_px": 0.4290690924922489,
+     "err_max_px": 1.4885138489667182,
+     "loss_pct": 10.833333333333329,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.004291603483196,
+     "loss_after_acq_pct": 4.293381037567084,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.3,
+     "err_mean_px": 0.05970973610744672,
+     "err_p95_px": 0.17788995261058946,
+     "err_max_px": 0.7702317013489254,
+     "loss_pct": 40.5,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 58.84892271975569,
+     "loss_after_acq_pct": 6.299212598425197,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.9667,
+     "err_mean_px": 0.048970983253715995,
+     "err_p95_px": 0.13728424162434363,
+     "err_max_px": 0.7479649488695471,
+     "loss_pct": 8.833333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.98848686511899,
+     "loss_after_acq_pct": 4.203152364273205,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1,
+     "err_mean_px": 0.04852593183515726,
+     "err_p95_px": 0.12935132064324784,
+     "err_max_px": 0.7750044565676193,
+     "loss_pct": 9.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.84921511942186,
+     "loss_after_acq_pct": 4.232804232804233,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 8.4333,
+     "err_mean_px": 0.06560090070566228,
+     "err_p95_px": 0.19982419136691887,
+     "err_max_px": 0.7410242332804067,
+     "loss_pct": 46.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.11113172315887,
+     "loss_after_acq_pct": 6.916426512968299,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7333,
+     "err_mean_px": 0.050106508084328004,
+     "err_p95_px": 0.14457579079573019,
+     "err_max_px": 0.7459620141783898,
+     "loss_pct": 7.666666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.75606856287067,
+     "loss_after_acq_pct": 4.1522491349480966,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1667,
+     "err_mean_px": 0.049951123620950576,
+     "err_p95_px": 0.15928013444847255,
+     "err_max_px": 0.7593465599433222,
+     "loss_pct": 9.83333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.190525686188536,
+     "loss_after_acq_pct": 4.247787610619469,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.9333,
+     "err_mean_px": 0.10083147816955738,
+     "err_p95_px": 0.641923831380678,
+     "err_max_px": 1.5134726806628174,
+     "loss_pct": 38.66666666666667,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 58.82272088718209,
+     "loss_after_acq_pct": 6.122448979591836,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7,
+     "err_mean_px": 0.04792569865979554,
+     "err_p95_px": 0.13319143587731222,
+     "err_max_px": 0.7608509979355755,
+     "loss_pct": 7.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.30932798434946,
+     "loss_after_acq_pct": 4.1450777202072535,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8667,
+     "err_mean_px": 0.06313844655830633,
+     "err_p95_px": 0.1764128112211815,
+     "err_max_px": 1.5214964079216107,
+     "loss_pct": 8.333333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.919638523201336,
+     "loss_after_acq_pct": 4.181184668989547,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7,
+     "err_mean_px": 0.046763997123712105,
+     "err_p95_px": 0.11071388461149888,
+     "err_max_px": 0.7589194829147505,
+     "loss_pct": 7.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.60510760458823,
+     "loss_after_acq_pct": 4.1450777202072535,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.0667,
+     "err_mean_px": 0.0494062067975601,
+     "err_p95_px": 0.13597297326148008,
+     "err_max_px": 0.75113453503999,
+     "loss_pct": 9.333333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.499897634967766,
+     "loss_after_acq_pct": 4.225352112676056,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6667,
+     "err_mean_px": 0.0490115722167729,
+     "err_p95_px": 0.1492026523420586,
+     "err_max_px": 0.743478559314513,
+     "loss_pct": 7.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.490355629437516,
+     "loss_after_acq_pct": 4.137931034482759,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.8667,
+     "err_mean_px": 0.10254521332472302,
+     "err_p95_px": 0.622518796648312,
+     "err_max_px": 1.5451995667289182,
+     "loss_pct": 38.33333333333333,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.83738338631628,
+     "loss_after_acq_pct": 6.091370558375634,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3667,
+     "err_mean_px": 0.04812582662385428,
+     "err_p95_px": 0.13240725488234223,
+     "err_max_px": 0.725109775289077,
+     "loss_pct": 5.833333333333335,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.89407058717756,
+     "loss_after_acq_pct": 4.074702886247878,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 9.0,
+     "err_mean_px": 0.07053427829682644,
+     "err_p95_px": 0.3509787942623336,
+     "err_max_px": 0.7343328511527362,
+     "loss_pct": 49.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 57.94391074062219,
+     "loss_after_acq_pct": 7.2727272727272725,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 1.6,
+     "err_mean_px": 0.5122774879093176,
+     "err_p95_px": 1.6635471947257525,
+     "err_max_px": 28.58882657787304,
+     "loss_pct": 12.16666666666667,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 0.5692599620493358,
+     "fps": 63.21311504735875,
+     "loss_after_acq_pct": 4.528985507246377,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.1,
+     "err_mean_px": 0.16078794254511947,
+     "err_p95_px": 0.725398969119761,
+     "err_max_px": 2.7079617024630647,
+     "loss_pct": 39.5,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5509641873278237,
+     "fps": 59.77968377018318,
+     "loss_after_acq_pct": 6.2015503875969,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.0667,
+     "err_mean_px": 0.1957929039932962,
+     "err_p95_px": 1.1009203607857674,
+     "err_max_px": 2.862785701042796,
+     "loss_pct": 24.33333333333333,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.22026431718061673,
+     "fps": 61.49450589647604,
+     "loss_after_acq_pct": 5.02092050209205,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 0.12025922522295977,
+     "err_p95_px": 0.5310644756285073,
+     "err_max_px": 2.666482467735056,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.35842293906810035,
+     "fps": 62.62866341672508,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.3667,
+     "err_mean_px": 0.12752534480672456,
+     "err_p95_px": 0.568415222880952,
+     "err_max_px": 2.7144546348103873,
+     "loss_pct": 10.833333333333329,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.37383177570093457,
+     "fps": 62.76673246136183,
+     "loss_after_acq_pct": 4.293381037567084,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 8.7333,
+     "err_mean_px": 0.19005181455661352,
+     "err_p95_px": 0.825935624815439,
+     "err_max_px": 3.117278556366453,
+     "loss_pct": 47.66666666666667,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.6369426751592356,
+     "fps": 57.9854436262202,
+     "loss_after_acq_pct": 7.100591715976331,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8667,
+     "err_mean_px": 0.12366588639125997,
+     "err_p95_px": 0.5554504187764476,
+     "err_max_px": 2.7120028581647126,
+     "loss_pct": 8.333333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36363636363636365,
+     "fps": 61.89118288579,
+     "loss_after_acq_pct": 4.181184668989547,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.2,
+     "err_mean_px": 0.4227059663972532,
+     "err_p95_px": 2.725429643095221,
+     "err_max_px": 13.939006731166682,
+     "loss_pct": 9.999999999999998,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.37037037037037035,
+     "fps": 62.5284113431201,
+     "loss_after_acq_pct": 4.25531914893617,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 9.0,
+     "err_mean_px": 0.21886343694313334,
+     "err_p95_px": 1.3878133477454972,
+     "err_max_px": 3.093844124666865,
+     "loss_pct": 49.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.6535947712418301,
+     "fps": 57.58450561504415,
+     "loss_after_acq_pct": 7.2727272727272725,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8,
+     "err_mean_px": 0.12290421799928913,
+     "err_p95_px": 0.5604957635324759,
+     "err_max_px": 2.6382399746730565,
+     "loss_pct": 7.9999999999999964,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36231884057971014,
+     "fps": 63.69213768056789,
+     "loss_after_acq_pct": 4.166666666666667,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.2667,
+     "err_mean_px": 0.3228243009581869,
+     "err_p95_px": 0.7996953433328365,
+     "err_max_px": 15.8681393984253,
+     "loss_pct": 10.33333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.37174721189591076,
+     "fps": 62.742108080283984,
+     "loss_after_acq_pct": 4.270462633451957,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.2333,
+     "err_mean_px": 0.15976205780833752,
+     "err_p95_px": 0.7143032157790973,
+     "err_max_px": 2.668269695922742,
+     "loss_pct": 40.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5571030640668524,
+     "fps": 59.24003564698704,
+     "loss_after_acq_pct": 6.266318537859008,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7,
+     "err_mean_px": 0.11962799558370618,
+     "err_p95_px": 0.5437917767724121,
+     "err_max_px": 2.6844301587651267,
+     "loss_pct": 7.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36036036036036034,
+     "fps": 61.77575583354581,
+     "loss_after_acq_pct": 4.1450777202072535,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8,
+     "err_mean_px": 0.12134309343285087,
+     "err_p95_px": 0.5383514278787462,
+     "err_max_px": 2.6456526555402347,
+     "loss_pct": 7.9999999999999964,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36231884057971014,
+     "fps": 62.85741577623119,
+     "loss_after_acq_pct": 4.166666666666667,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7667,
+     "err_mean_px": 0.12168682022647327,
+     "err_p95_px": 0.5204448416012141,
+     "err_max_px": 2.6396999949457802,
+     "loss_pct": 7.833333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3616636528028933,
+     "fps": 64.06377539856764,
+     "loss_after_acq_pct": 4.15944540727903,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.9667,
+     "err_mean_px": 0.124652030490645,
+     "err_p95_px": 0.556294112266027,
+     "err_max_px": 2.741397630088989,
+     "loss_pct": 8.833333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3656307129798903,
+     "fps": 63.5760828235978,
+     "loss_after_acq_pct": 4.203152364273205,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6667,
+     "err_mean_px": 0.12241006527553248,
+     "err_p95_px": 0.5375338178934128,
+     "err_max_px": 2.6530851714059382,
+     "loss_pct": 7.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3597122302158273,
+     "fps": 61.68965623539753,
+     "loss_after_acq_pct": 4.137931034482759,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.1333,
+     "err_mean_px": 0.15979693951851628,
+     "err_p95_px": 0.6998967901367157,
+     "err_max_px": 2.689056981733723,
+     "loss_pct": 39.666666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5524861878453039,
+     "fps": 58.58918816794899,
+     "loss_after_acq_pct": 6.217616580310881,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3667,
+     "err_mean_px": 0.11805348249187189,
+     "err_p95_px": 0.5314689371620995,
+     "err_max_px": 2.6388913001658856,
+     "loss_pct": 5.833333333333335,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.35398230088495575,
+     "fps": 62.94531250717017,
+     "loss_after_acq_pct": 4.074702886247878,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 9.5,
+     "err_mean_px": 0.7333738356965903,
+     "err_p95_px": 3.2156447161317945,
+     "err_max_px": 14.981837326260841,
+     "loss_pct": 51.5,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.6872852233676976,
+     "fps": 57.56293831228441,
+     "loss_after_acq_pct": 7.619047619047619,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 1.4,
+     "err_mean_px": 0.7859827743024875,
+     "err_p95_px": 3.403424359939773,
+     "err_max_px": 4.840735525609831,
+     "loss_pct": 10.999999999999998,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.37453183520599254,
+     "fps": 62.29727040136129,
+     "loss_after_acq_pct": 4.301075268817204,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.8,
+     "err_mean_px": 0.2747118830604839,
+     "err_p95_px": 1.1391686805572605,
+     "err_max_px": 4.61842310977659,
+     "loss_pct": 38.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5376344086021505,
+     "fps": 58.635258502155764,
+     "loss_after_acq_pct": 6.0606060606060606,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.2,
+     "err_mean_px": 0.9686107868943888,
+     "err_p95_px": 3.3793872531943743,
+     "err_max_px": 5.55502054291621,
+     "loss_pct": 25.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.4444444444444444,
+     "fps": 60.81535141805523,
+     "loss_after_acq_pct": 5.063291139240507,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 0.21260546557249366,
+     "err_p95_px": 0.8878973997102533,
+     "err_max_px": 4.045964877368079,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.35842293906810035,
+     "fps": 62.94401098755603,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.5333,
+     "err_mean_px": 0.2750072518820302,
+     "err_p95_px": 1.0325600653851306,
+     "err_max_px": 3.7560599326042614,
+     "loss_pct": 11.66666666666667,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.37735849056603776,
+     "fps": 62.57337510133069,
+     "loss_after_acq_pct": 4.332129963898917,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.4,
+     "err_mean_px": 0.2786260726927753,
+     "err_p95_px": 1.255565247265124,
+     "err_max_px": 4.364439450292519,
+     "loss_pct": 41.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5649717514124294,
+     "fps": 59.15605837379082,
+     "loss_after_acq_pct": 6.349206349206349,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.9,
+     "err_mean_px": 0.21229801446950955,
+     "err_p95_px": 0.8241962920168879,
+     "err_max_px": 3.8204014227198506,
+     "loss_pct": 8.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36429872495446264,
+     "fps": 61.80130152434472,
+     "loss_after_acq_pct": 4.18848167539267,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1,
+     "err_mean_px": 0.2061954756280774,
+     "err_p95_px": 0.8093573145626093,
+     "err_max_px": 3.7305430465336324,
+     "loss_pct": 9.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3683241252302026,
+     "fps": 62.9029622732416,
+     "loss_after_acq_pct": 4.232804232804233,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 8.8333,
+     "err_mean_px": 0.25809659485266245,
+     "err_p95_px": 1.0384295099519423,
+     "err_max_px": 3.7664075358123066,
+     "loss_pct": 48.16666666666667,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.6430868167202572,
+     "fps": 58.983254332086915,
+     "loss_after_acq_pct": 7.164179104477612,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8,
+     "err_mean_px": 0.2136067220258291,
+     "err_p95_px": 0.8625516697260568,
+     "err_max_px": 3.769991351261956,
+     "loss_pct": 7.9999999999999964,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36231884057971014,
+     "fps": 63.4674851258944,
+     "loss_after_acq_pct": 4.166666666666667,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.2,
+     "err_mean_px": 0.20386054806039233,
+     "err_p95_px": 0.8088841322881102,
+     "err_max_px": 3.718886390439879,
+     "loss_pct": 9.999999999999998,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.37037037037037035,
+     "fps": 62.29448982290026,
+     "loss_after_acq_pct": 4.25531914893617,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.8667,
+     "err_mean_px": 0.2754110935068549,
+     "err_p95_px": 1.1493547225112555,
+     "err_max_px": 4.606434090269767,
+     "loss_pct": 38.33333333333333,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5405405405405406,
+     "fps": 59.1085310464574,
+     "loss_after_acq_pct": 6.091370558375634,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6333,
+     "err_mean_px": 0.21658683964146247,
+     "err_p95_px": 0.8658538279172903,
+     "err_max_px": 4.009143601486453,
+     "loss_pct": 7.166666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3590664272890485,
+     "fps": 61.58522399170675,
+     "loss_after_acq_pct": 4.130808950086059,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8667,
+     "err_mean_px": 0.2148883516640531,
+     "err_p95_px": 0.8472889042292198,
+     "err_max_px": 3.782916830845308,
+     "loss_pct": 8.333333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36363636363636365,
+     "fps": 63.18774528475295,
+     "loss_after_acq_pct": 4.181184668989547,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7333,
+     "err_mean_px": 0.21459973963485468,
+     "err_p95_px": 0.8572657113660084,
+     "err_max_px": 3.841394979954846,
+     "loss_pct": 7.666666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36101083032490977,
+     "fps": 62.48585411429641,
+     "loss_after_acq_pct": 4.1522491349480966,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.0,
+     "err_mean_px": 0.21074456818647663,
+     "err_p95_px": 0.8701031144063698,
+     "err_max_px": 3.753472896542617,
+     "loss_pct": 8.999999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3663003663003663,
+     "fps": 63.327028557396076,
+     "loss_after_acq_pct": 4.2105263157894735,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7333,
+     "err_mean_px": 0.21323437338506837,
+     "err_p95_px": 0.8631631938882738,
+     "err_max_px": 3.856583476320725,
+     "loss_pct": 7.666666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.36101083032490977,
+     "fps": 62.605669890676,
+     "loss_after_acq_pct": 4.1522491349480966,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.8,
+     "err_mean_px": 0.2728816208791687,
+     "err_p95_px": 1.192251674528114,
+     "err_max_px": 4.559217871740533,
+     "loss_pct": 38.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5376344086021505,
+     "fps": 58.72099449392113,
+     "loss_after_acq_pct": 6.0606060606060606,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3667,
+     "err_mean_px": 0.21870859582451055,
+     "err_p95_px": 0.8204081346014706,
+     "err_max_px": 4.403303386934091,
+     "loss_pct": 5.833333333333335,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.35398230088495575,
+     "fps": 63.96300243430152,
+     "loss_after_acq_pct": 4.074702886247878,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 9.4667,
+     "err_mean_px": 0.5849034386424106,
+     "err_p95_px": 2.7150717878789323,
+     "err_max_px": 17.54630939716869,
+     "loss_pct": 51.33333333333333,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 57.75111054390334,
+     "loss_after_acq_pct": 7.594936708860759,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 1.4,
+     "err_mean_px": 10.571933610902086,
+     "err_p95_px": 37.562614981870986,
+     "err_max_px": 110.91100867975403,
+     "loss_pct": 11.333333333333329,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 10.526315789473685,
+     "fps": 60.03466641616227,
+     "loss_after_acq_pct": 4.659498207885305,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.2667,
+     "err_mean_px": 9.158151959221906,
+     "err_p95_px": 35.173373584355176,
+     "err_max_px": 85.00054205753602,
+     "loss_pct": 40.33333333333333,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 15.083798882681565,
+     "fps": 56.96740838029848,
+     "loss_after_acq_pct": 6.282722513089006,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.2333,
+     "err_mean_px": 8.897448403060842,
+     "err_p95_px": 32.19103143296689,
+     "err_max_px": 129.32543657441428,
+     "loss_pct": 25.16666666666667,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 7.349665924276169,
+     "fps": 58.61027478237661,
+     "loss_after_acq_pct": 5.07399577167019,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5667,
+     "err_mean_px": 8.393893231262146,
+     "err_p95_px": 32.60224224870245,
+     "err_max_px": 59.62382766388782,
+     "loss_pct": 6.833333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 7.155635062611807,
+     "fps": 60.4953693538823,
+     "loss_after_acq_pct": 4.11663807890223,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1667,
+     "err_mean_px": 9.044651359206203,
+     "err_p95_px": 30.93753638841105,
+     "err_max_px": 114.35485129677576,
+     "loss_pct": 9.999999999999998,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 7.777777777777778,
+     "fps": 59.82785789997247,
+     "loss_after_acq_pct": 4.424778761061947,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 7.4333,
+     "err_mean_px": 7.605791772288151,
+     "err_p95_px": 29.19520047459211,
+     "err_max_px": 57.82928570091748,
+     "loss_pct": 41.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 7.932011331444759,
+     "fps": 58.64584457686651,
+     "loss_after_acq_pct": 6.36604774535809,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1333,
+     "err_mean_px": 7.994083698341693,
+     "err_p95_px": 30.057964353870748,
+     "err_max_px": 78.30039877657815,
+     "loss_pct": 9.83333333333334,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 9.611829944547136,
+     "fps": 61.032600801184536,
+     "loss_after_acq_pct": 4.41696113074205,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.0667,
+     "err_mean_px": 7.953872914480932,
+     "err_p95_px": 30.686066946760636,
+     "err_max_px": 77.71322557226186,
+     "loss_pct": 9.333333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 8.455882352941176,
+     "fps": 60.510857469982376,
+     "loss_after_acq_pct": 4.225352112676056,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 8.3,
+     "err_mean_px": 8.83163087098459,
+     "err_p95_px": 32.547604551853446,
+     "err_max_px": 75.00273646017992,
+     "loss_pct": 45.49999999999999,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 13.45565749235474,
+     "fps": 58.06256091982016,
+     "loss_after_acq_pct": 6.837606837606837,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1,
+     "err_mean_px": 8.486330967717501,
+     "err_p95_px": 28.546229147923942,
+     "err_max_px": 82.44338269298197,
+     "loss_pct": 9.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 11.233885819521179,
+     "fps": 59.95654948997237,
+     "loss_after_acq_pct": 4.232804232804233,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.4,
+     "err_mean_px": 8.007097245694233,
+     "err_p95_px": 30.615601771005103,
+     "err_max_px": 89.59045587721988,
+     "loss_pct": 11.333333333333329,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 6.015037593984962,
+     "fps": 60.14235334263868,
+     "loss_after_acq_pct": 4.659498207885305,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.7667,
+     "err_mean_px": 9.114321985680741,
+     "err_p95_px": 35.57771870943602,
+     "err_max_px": 116.25639937305775,
+     "loss_pct": 38.33333333333333,
+     "reacq_s": 0.9000000000000004,
+     "sat_pct": 11.08108108108108,
+     "fps": 56.407108076441155,
+     "loss_after_acq_pct": 6.801007556675063,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7333,
+     "err_mean_px": 9.384438953308244,
+     "err_p95_px": 35.44075122418773,
+     "err_max_px": 87.60193564503469,
+     "loss_pct": 7.666666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 9.386281588447654,
+     "fps": 58.75778002985733,
+     "loss_after_acq_pct": 4.1522491349480966,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.1,
+     "err_mean_px": 8.043274456315471,
+     "err_p95_px": 30.13798731650568,
+     "err_max_px": 56.578443691614616,
+     "loss_pct": 9.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 8.839779005524862,
+     "fps": 59.23679608206053,
+     "loss_after_acq_pct": 4.232804232804233,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.8333,
+     "err_mean_px": 8.93523019058137,
+     "err_p95_px": 32.50538094426708,
+     "err_max_px": 106.15961977371464,
+     "loss_pct": 8.499999999999996,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 14.025500910746812,
+     "fps": 59.71760856869027,
+     "loss_after_acq_pct": 4.521739130434782,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.9,
+     "err_mean_px": 8.31003973119902,
+     "err_p95_px": 31.60354104505012,
+     "err_max_px": 72.56670999965282,
+     "loss_pct": 12.16666666666667,
+     "reacq_s": 1.5333333333333332,
+     "sat_pct": 8.159392789373815,
+     "fps": 59.04789462180184,
+     "loss_after_acq_pct": 8.027923211169284,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": false,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5,
+     "err_mean_px": 6.852067873689193,
+     "err_p95_px": 28.571346833539163,
+     "err_max_px": 49.6968305389866,
+     "loss_pct": 6.499999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 6.4171122994652405,
+     "fps": 60.81346153932801,
+     "loss_after_acq_pct": 4.102564102564102,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 6.8,
+     "err_mean_px": 7.949590203267937,
+     "err_p95_px": 29.45607479209758,
+     "err_max_px": 68.64365377783945,
+     "loss_pct": 38.16666666666667,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 4.5822102425876015,
+     "fps": 57.78574446276243,
+     "loss_after_acq_pct": 6.313131313131313,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3,
+     "err_mean_px": 10.31874749972589,
+     "err_p95_px": 38.33635802484372,
+     "err_max_px": 107.09570733277735,
+     "loss_pct": 16.333333333333332,
+     "reacq_s": 2.966666666666667,
+     "sat_pct": 13.346613545816734,
+     "fps": 58.78185365173114,
+     "loss_after_acq_pct": 15.05922165820643,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": false,
+      "loss": false,
+      "reacquisition": false,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 8.9667,
+     "err_mean_px": 8.645440748492856,
+     "err_p95_px": 32.90809408636418,
+     "err_max_px": 85.4484590514886,
+     "loss_pct": 49.0,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 8.49673202614379,
+     "fps": 56.11327211981085,
+     "loss_after_acq_pct": 7.552870090634441,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    }
+   ]
+  },
+  "B": {
+   "slew_cap_deg_s": 10.0,
+   "search": true,
+   "cells": {
+    "straight": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 0.6166,
+     "acq_max_s": 4.7333,
+     "error_within_10px": 20,
+     "err_mean_px_median": 0.05022132429296346,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 18,
+     "loss_after_acq_pct_median": 4.127,
+     "reacq_measured": 20,
+     "reacq_within_1s": 20,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 59.1
+    },
+    "circular": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 0.6333,
+     "acq_max_s": 5.6,
+     "error_within_10px": 20,
+     "err_mean_px_median": 0.13248696870211718,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 17,
+     "loss_after_acq_pct_median": 4.131,
+     "reacq_measured": 20,
+     "reacq_within_1s": 20,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 59.4
+    },
+    "figure8": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 0.6166,
+     "acq_max_s": 4.7,
+     "error_within_10px": 20,
+     "err_mean_px_median": 0.21923788278787398,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 18,
+     "loss_after_acq_pct_median": 4.127,
+     "reacq_measured": 20,
+     "reacq_within_1s": 20,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 59.8
+    },
+    "random": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 20,
+     "acquired_within_2s": 13,
+     "acq_median_s": 0.6333,
+     "acq_max_s": 5.1333,
+     "error_within_10px": 19,
+     "err_mean_px_median": 8.60157168773011,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 13,
+     "loss_after_acq_pct_median": 4.497,
+     "reacq_measured": 20,
+     "reacq_within_1s": 18,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 57.7
+    }
+   },
+   "total": {
+    "runs": 80,
+    "started_outside_tracking_field": 76,
+    "acquired": 80,
+    "acquired_within_2s": 52,
+    "acq_median_s": 0.6166,
+    "acq_max_s": 5.6,
+    "error_within_10px": 79,
+    "err_mean_px_median": 0.21723076334585467,
+    "loss_under_5pct_all_frames": 0,
+    "loss_under_5pct_after_acquisition": 66,
+    "loss_after_acq_pct_median": 4.149,
+    "reacq_measured": 80,
+    "reacq_within_1s": 78,
+    "reacq_no_loss_vacuous": 0,
+    "reacq_lost_never": 0,
+    "all_four": 0,
+    "fps_min": 57.7
+   },
+   "runs": [
+    {
+     "motion": "straight",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 0.8667,
+     "err_mean_px": 0.04741728865178789,
+     "err_p95_px": 0.13939332881927818,
+     "err_max_px": 0.7476841438498131,
+     "loss_pct": 8.333333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.799265852649924,
+     "loss_after_acq_pct": 4.181184668989547,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.6,
+     "err_mean_px": 0.0804844638155064,
+     "err_p95_px": 0.45075752498944055,
+     "err_max_px": 1.508723250478391,
+     "loss_pct": 21.999999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.94359083191511,
+     "loss_after_acq_pct": 4.878048780487805,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 2.2667,
+     "err_mean_px": 0.051270210833748685,
+     "err_p95_px": 0.14815942377785435,
+     "err_max_px": 0.7357394726750351,
+     "loss_pct": 15.333333333333332,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.431503935759935,
+     "loss_after_acq_pct": 4.511278195488722,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3,
+     "err_mean_px": 0.04891813171632692,
+     "err_p95_px": 0.13673888803202097,
+     "err_max_px": 0.7857867796219191,
+     "loss_pct": 5.500000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.92199488503663,
+     "loss_after_acq_pct": 4.060913705583756,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7,
+     "err_mean_px": 0.07993003290771276,
+     "err_p95_px": 0.42336095855283284,
+     "err_max_px": 1.491558477746852,
+     "loss_pct": 7.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.42373640449536,
+     "loss_after_acq_pct": 4.1450777202072535,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.7333,
+     "err_mean_px": 0.05327717276770148,
+     "err_p95_px": 0.16344808014251183,
+     "err_max_px": 0.7614225154388645,
+     "loss_pct": 22.666666666666668,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.79953331997182,
+     "loss_after_acq_pct": 4.918032786885246,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5333,
+     "err_mean_px": 0.04945882513596061,
+     "err_p95_px": 0.131002608946451,
+     "err_max_px": 0.7768319425583456,
+     "loss_pct": 6.666666666666665,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.33557502617955,
+     "loss_after_acq_pct": 4.109589041095891,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 0.04889449857818135,
+     "err_p95_px": 0.13069609203232208,
+     "err_max_px": 0.774656278608153,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.9847529646712,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.4333,
+     "err_mean_px": 0.057441684796954794,
+     "err_p95_px": 0.18352350286802657,
+     "err_max_px": 0.7769098613128669,
+     "loss_pct": 26.16666666666667,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.77039382999507,
+     "loss_after_acq_pct": 5.139186295503212,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.05090959759819323,
+     "err_p95_px": 0.14504276035721758,
+     "err_max_px": 0.7554195082539812,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.74112656340444,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6333,
+     "err_mean_px": 0.048765772905793335,
+     "err_p95_px": 0.14411121961220547,
+     "err_max_px": 0.7574748312906346,
+     "loss_pct": 7.166666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.50937422774754,
+     "loss_after_acq_pct": 4.130808950086059,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.6333,
+     "err_mean_px": 0.0858004678892311,
+     "err_p95_px": 0.4761714408293422,
+     "err_max_px": 1.5156082351714222,
+     "loss_pct": 22.166666666666668,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.00763566025087,
+     "loss_after_acq_pct": 4.887983706720978,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.04674006151206944,
+     "err_p95_px": 0.12079791424911426,
+     "err_max_px": 0.7302320287819039,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.728236035960244,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4667,
+     "err_mean_px": 0.061802644731605655,
+     "err_p95_px": 0.1672089035027012,
+     "err_max_px": 1.5221418689432893,
+     "loss_pct": 6.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.396055026793995,
+     "loss_after_acq_pct": 4.09556313993174,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.047116278636500704,
+     "err_p95_px": 0.10922614830833813,
+     "err_max_px": 0.7777536857564162,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.49666415172899,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5667,
+     "err_mean_px": 0.04953305098773369,
+     "err_p95_px": 0.1386048461592895,
+     "err_max_px": 0.7543888029239852,
+     "loss_pct": 6.833333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.922475516083864,
+     "loss_after_acq_pct": 4.11663807890223,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3667,
+     "err_mean_px": 0.04769755311558132,
+     "err_p95_px": 0.14674047588097208,
+     "err_max_px": 0.7383520487623607,
+     "loss_pct": 5.833333333333335,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.93699383844282,
+     "loss_after_acq_pct": 4.074702886247878,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.6,
+     "err_mean_px": 0.08525404248011441,
+     "err_p95_px": 0.47534818741282014,
+     "err_max_px": 1.5380174822233978,
+     "loss_pct": 21.999999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.57686317039337,
+     "loss_after_acq_pct": 4.878048780487805,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.2333,
+     "err_mean_px": 0.047759041358122915,
+     "err_p95_px": 0.1307827268624052,
+     "err_max_px": 0.7307595198849628,
+     "loss_pct": 5.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 64.12160876478987,
+     "loss_after_acq_pct": 4.0472175379426645,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "straight",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.7333,
+     "err_mean_px": 0.057239215347419915,
+     "err_p95_px": 0.18656784273216548,
+     "err_max_px": 0.7661968701474385,
+     "loss_pct": 27.66666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.09104209033383,
+     "loss_after_acq_pct": 5.240174672489083,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 0.8333,
+     "err_mean_px": 0.48988139827091937,
+     "err_p95_px": 1.6371007448279615,
+     "err_max_px": 28.651219193802426,
+     "loss_pct": 8.333333333333337,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 0.18181818181818182,
+     "fps": 62.189231990744304,
+     "loss_after_acq_pct": 4.3478260869565215,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.7667,
+     "err_mean_px": 0.1468716793835805,
+     "err_p95_px": 0.7168270191911135,
+     "err_max_px": 3.0081139248471076,
+     "loss_pct": 22.83333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.99410882154975,
+     "loss_after_acq_pct": 4.9281314168377826,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 2.2333,
+     "err_mean_px": 0.18246463577978464,
+     "err_p95_px": 0.9975313194094445,
+     "err_max_px": 3.004406459782493,
+     "loss_pct": 15.16666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.39042184596197,
+     "loss_after_acq_pct": 4.50281425891182,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3333,
+     "err_mean_px": 0.11982350170147901,
+     "err_p95_px": 0.5325660381007548,
+     "err_max_px": 2.6618973545232993,
+     "loss_pct": 5.666666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.71343716893907,
+     "loss_after_acq_pct": 4.067796610169491,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7333,
+     "err_mean_px": 0.12022893913133381,
+     "err_p95_px": 0.5312501025983676,
+     "err_max_px": 2.680242197367537,
+     "loss_pct": 7.666666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.76250804932756,
+     "loss_after_acq_pct": 4.1522491349480966,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 5.6,
+     "err_mean_px": 0.14514002122876057,
+     "err_p95_px": 0.6654684399633746,
+     "err_max_px": 2.6499144027440935,
+     "loss_pct": 31.999999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.557868004674646,
+     "loss_after_acq_pct": 5.555555555555555,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5,
+     "err_mean_px": 0.11939961992511093,
+     "err_p95_px": 0.5266699151084953,
+     "err_max_px": 2.621834207284283,
+     "loss_pct": 6.499999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.07183430984504,
+     "loss_after_acq_pct": 4.102564102564102,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 0.4087812241608677,
+     "err_p95_px": 2.707344873806961,
+     "err_max_px": 13.949997935755233,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.81056092419236,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.7,
+     "err_mean_px": 0.14474499827290055,
+     "err_p95_px": 0.7373449604273956,
+     "err_max_px": 2.647243245995704,
+     "loss_pct": 27.500000000000004,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.374328764588626,
+     "loss_after_acq_pct": 5.228758169934641,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4333,
+     "err_mean_px": 0.11821346304832664,
+     "err_p95_px": 0.5254754535122864,
+     "err_max_px": 2.634859746953333,
+     "loss_pct": 6.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.21118587027258,
+     "loss_after_acq_pct": 4.088586030664395,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6667,
+     "err_mean_px": 0.3087842751737682,
+     "err_p95_px": 0.7986755351460785,
+     "err_max_px": 15.88602606022385,
+     "loss_pct": 7.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.621113146363925,
+     "loss_after_acq_pct": 4.137931034482759,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.8333,
+     "err_mean_px": 0.14493625550210393,
+     "err_p95_px": 0.7222946495267144,
+     "err_max_px": 2.973396143357084,
+     "loss_pct": 23.166666666666668,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.50740313682762,
+     "loss_after_acq_pct": 4.948453608247423,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.11779310194681014,
+     "err_p95_px": 0.5329550371049632,
+     "err_max_px": 2.657877272823039,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.36047687787655,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4333,
+     "err_mean_px": 0.1177275557818174,
+     "err_p95_px": 0.5100845569354155,
+     "err_max_px": 2.674886311016346,
+     "loss_pct": 6.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.02739005517398,
+     "loss_after_acq_pct": 4.088586030664395,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.11768772282745336,
+     "err_p95_px": 0.5050719749980592,
+     "err_max_px": 2.658763184860528,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.56122723995709,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5333,
+     "err_mean_px": 0.12015163018732437,
+     "err_p95_px": 0.5199088438283195,
+     "err_max_px": 2.671295855892822,
+     "loss_pct": 6.666666666666665,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.77188858354178,
+     "loss_after_acq_pct": 4.109589041095891,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3667,
+     "err_mean_px": 0.1194118583745933,
+     "err_p95_px": 0.5274373573805262,
+     "err_max_px": 2.700507933777897,
+     "loss_pct": 5.833333333333335,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.337078793772655,
+     "loss_after_acq_pct": 4.074702886247878,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.7667,
+     "err_mean_px": 0.14603462206214468,
+     "err_p95_px": 0.7117181323748897,
+     "err_max_px": 3.007278586414206,
+     "loss_pct": 22.83333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.90707595845046,
+     "loss_after_acq_pct": 4.9281314168377826,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.2333,
+     "err_mean_px": 0.11760435455388189,
+     "err_p95_px": 0.5105019705886535,
+     "err_max_px": 2.6722508793658455,
+     "loss_pct": 5.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.91206616899933,
+     "loss_after_acq_pct": 4.0472175379426645,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "circular",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.9,
+     "err_mean_px": 0.5969704139176601,
+     "err_p95_px": 2.6413873418637617,
+     "err_max_px": 14.921978756776886,
+     "loss_pct": 28.500000000000004,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.005737741687405,
+     "loss_after_acq_pct": 5.298013245033113,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 0.8,
+     "err_mean_px": 0.777876381562835,
+     "err_p95_px": 3.4017587833184897,
+     "err_max_px": 4.822052921936981,
+     "loss_pct": 7.9999999999999964,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.20894959078721,
+     "loss_after_acq_pct": 4.166666666666667,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.5667,
+     "err_mean_px": 0.23177350730942733,
+     "err_p95_px": 0.9943221022850413,
+     "err_max_px": 3.751316796099695,
+     "loss_pct": 21.83333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.800358299827245,
+     "loss_after_acq_pct": 4.8681541582150105,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 2.2333,
+     "err_mean_px": 0.8602360513069841,
+     "err_p95_px": 3.3154343993443813,
+     "err_max_px": 5.58921876971173,
+     "loss_pct": 15.16666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.30282793471407,
+     "loss_after_acq_pct": 4.50281425891182,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3333,
+     "err_mean_px": 0.21622151015492527,
+     "err_p95_px": 0.8409651859150586,
+     "err_max_px": 4.423246207135791,
+     "loss_pct": 5.666666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.00695940929063,
+     "loss_after_acq_pct": 4.067796610169491,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7667,
+     "err_mean_px": 0.2868247177904822,
+     "err_p95_px": 1.1356520278441002,
+     "err_max_px": 3.7520688453985604,
+     "loss_pct": 7.833333333333337,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.3146424681065,
+     "loss_after_acq_pct": 4.15944540727903,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.7,
+     "err_mean_px": 0.22779645040981478,
+     "err_p95_px": 0.9695464511112393,
+     "err_max_px": 3.7775836987209335,
+     "loss_pct": 22.499999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.08783817609512,
+     "loss_after_acq_pct": 4.9079754601226995,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5,
+     "err_mean_px": 0.2169939817395532,
+     "err_p95_px": 0.8510658067276148,
+     "err_max_px": 4.240008359520338,
+     "loss_pct": 6.499999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.33639036063717,
+     "loss_after_acq_pct": 4.102564102564102,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 0.21574575686080694,
+     "err_p95_px": 0.8711801808937729,
+     "err_max_px": 4.052571708396247,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.86310581313336,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.4,
+     "err_mean_px": 0.22223869159093482,
+     "err_p95_px": 0.9612647214094966,
+     "err_max_px": 3.789372901727374,
+     "loss_pct": 26.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.566461963920965,
+     "loss_after_acq_pct": 5.128205128205129,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4333,
+     "err_mean_px": 0.21786215012362065,
+     "err_p95_px": 0.8329150993768781,
+     "err_max_px": 4.285172513983385,
+     "loss_pct": 6.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.98834007001637,
+     "loss_after_acq_pct": 4.088586030664395,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6333,
+     "err_mean_px": 0.21464472578651891,
+     "err_p95_px": 0.8955826434871424,
+     "err_max_px": 4.0685985791965615,
+     "loss_pct": 7.166666666666666,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.282397192761906,
+     "loss_after_acq_pct": 4.130808950086059,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.6,
+     "err_mean_px": 0.2271755112699858,
+     "err_p95_px": 0.9911942820078579,
+     "err_max_px": 3.749906863881493,
+     "loss_pct": 21.999999999999996,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 60.6871852758076,
+     "loss_after_acq_pct": 4.878048780487805,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3667,
+     "err_mean_px": 0.21890344215196933,
+     "err_p95_px": 0.8347393496492154,
+     "err_max_px": 4.4011540723293185,
+     "loss_pct": 5.833333333333335,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.386747255366316,
+     "loss_after_acq_pct": 4.074702886247878,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4667,
+     "err_mean_px": 0.2181623401506031,
+     "err_p95_px": 0.8469525369277762,
+     "err_max_px": 4.239935809406304,
+     "loss_pct": 6.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.65157500425771,
+     "loss_after_acq_pct": 4.09556313993174,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.21746754495215617,
+     "err_p95_px": 0.8190428776317162,
+     "err_max_px": 4.3494628646155435,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.97803326954482,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5333,
+     "err_mean_px": 0.21761870047889553,
+     "err_p95_px": 0.8616372606849856,
+     "err_max_px": 4.239862761153144,
+     "loss_pct": 6.666666666666665,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 62.80025653247683,
+     "loss_after_acq_pct": 4.109589041095891,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 0.21762174320983776,
+     "err_p95_px": 0.8394404086424149,
+     "err_max_px": 4.321121349570562,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.08123443386992,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.5667,
+     "err_mean_px": 0.2295371256072714,
+     "err_p95_px": 0.9735595642985754,
+     "err_max_px": 3.733691206952693,
+     "loss_pct": 21.83333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 61.65095841360707,
+     "loss_after_acq_pct": 4.8681541582150105,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.2333,
+     "err_mean_px": 0.21957232342377866,
+     "err_p95_px": 0.8200545844830138,
+     "err_max_px": 4.586242883831967,
+     "loss_pct": 5.166666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 63.0371878096809,
+     "loss_after_acq_pct": 4.0472175379426645,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.7,
+     "err_mean_px": 0.4472907349532775,
+     "err_p95_px": 1.1393406859397315,
+     "err_max_px": 17.554528448232283,
+     "loss_pct": 27.500000000000004,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.81030384323672,
+     "loss_after_acq_pct": 5.228758169934641,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 0.9,
+     "err_mean_px": 10.543879047786392,
+     "err_p95_px": 36.914621240115196,
+     "err_max_px": 110.57713624429607,
+     "loss_pct": 8.833333333333337,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 0.18281535648994515,
+     "fps": 59.15329569894193,
+     "loss_after_acq_pct": 4.537521815008726,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.7333,
+     "err_mean_px": 9.068749014595229,
+     "err_p95_px": 35.5730729107817,
+     "err_max_px": 85.13863773519063,
+     "loss_pct": 22.666666666666668,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.21551724137931033,
+     "fps": 58.694652068078135,
+     "loss_after_acq_pct": 4.918032786885246,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 2.2667,
+     "err_mean_px": 9.427344109377263,
+     "err_p95_px": 34.820492387204766,
+     "err_max_px": 150.00867916747046,
+     "loss_pct": 15.333333333333332,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.7874015748031497,
+     "fps": 59.818208869078894,
+     "loss_after_acq_pct": 4.511278195488722,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3,
+     "err_mean_px": 8.497367319651037,
+     "err_p95_px": 33.36301783280926,
+     "err_max_px": 59.62130552361911,
+     "loss_pct": 5.500000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.0,
+     "fps": 59.62085666833254,
+     "loss_after_acq_pct": 4.060913705583756,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.7333,
+     "err_mean_px": 9.21324458878029,
+     "err_p95_px": 31.11219399819125,
+     "err_max_px": 114.50687155120741,
+     "loss_pct": 7.833333333333337,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 0.18083182640144665,
+     "fps": 59.87739922927997,
+     "loss_after_acq_pct": 4.325259515570934,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 5.1333,
+     "err_mean_px": 7.648625756684139,
+     "err_p95_px": 29.40545123151796,
+     "err_max_px": 57.762969823936736,
+     "loss_pct": 29.666666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.47393364928909953,
+     "fps": 57.69836658123043,
+     "loss_after_acq_pct": 5.381165919282512,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5333,
+     "err_mean_px": 8.140564426256933,
+     "err_p95_px": 30.776298554062407,
+     "err_max_px": 78.74275995094622,
+     "loss_pct": 6.833333333333336,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 0.35778175313059035,
+     "fps": 60.00916880120634,
+     "loss_after_acq_pct": 4.280821917808219,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 7.919817917245124,
+     "err_p95_px": 30.561201805734523,
+     "err_max_px": 77.44125347560944,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.17921146953405018,
+     "fps": 60.758111154534575,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.6,
+     "err_mean_px": 8.346505523820083,
+     "err_p95_px": 31.1455264722829,
+     "err_max_px": 75.145242831811,
+     "loss_pct": 27.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 1.1415525114155252,
+     "fps": 58.76214715946049,
+     "loss_after_acq_pct": 5.194805194805195,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5,
+     "err_mean_px": 8.705776055809181,
+     "err_p95_px": 28.75880618051863,
+     "err_max_px": 82.46189107777938,
+     "loss_pct": 6.499999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.7130124777183601,
+     "fps": 59.42474116612186,
+     "loss_after_acq_pct": 4.102564102564102,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6667,
+     "err_mean_px": 8.176397588983127,
+     "err_p95_px": 31.51644039840472,
+     "err_max_px": 89.67808474534868,
+     "loss_pct": 7.666666666666666,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 0.9025270758122743,
+     "fps": 60.13456974446484,
+     "loss_after_acq_pct": 4.482758620689655,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.6,
+     "err_mean_px": 9.04786926864951,
+     "err_p95_px": 33.86619688461127,
+     "err_max_px": 116.24161234234329,
+     "loss_pct": 22.499999999999996,
+     "reacq_s": 0.9000000000000004,
+     "sat_pct": 0.8602150537634409,
+     "fps": 58.65564316293571,
+     "loss_after_acq_pct": 5.487804878048781,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 9.008624700425294,
+     "err_p95_px": 33.31260954546715,
+     "err_max_px": 71.21055720361746,
+     "loss_pct": 6.000000000000005,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.3546099290780142,
+     "fps": 59.10273827986899,
+     "loss_after_acq_pct": 4.081632653061225,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.6,
+     "err_mean_px": 8.024611515849555,
+     "err_p95_px": 30.24938876947588,
+     "err_max_px": 56.480298338826024,
+     "loss_pct": 6.999999999999995,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.17921146953405018,
+     "fps": 59.154236971118166,
+     "loss_after_acq_pct": 4.123711340206185,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4,
+     "err_mean_px": 8.870651407188461,
+     "err_p95_px": 31.841389813588638,
+     "err_max_px": 105.92650877196179,
+     "loss_pct": 6.333333333333336,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 0.5338078291814946,
+     "fps": 58.497532409841476,
+     "loss_after_acq_pct": 4.421768707482993,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.5667,
+     "err_mean_px": 8.38216543621456,
+     "err_p95_px": 31.42885591700375,
+     "err_max_px": 72.58111716036876,
+     "loss_pct": 10.499999999999998,
+     "reacq_s": 1.5333333333333332,
+     "sat_pct": 1.1173184357541899,
+     "fps": 59.555014464067796,
+     "loss_after_acq_pct": 7.890222984562607,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": false,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.3333,
+     "err_mean_px": 6.871676265853118,
+     "err_p95_px": 28.408858794040384,
+     "err_max_px": 49.59236722737651,
+     "loss_pct": 5.666666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 0.5300353356890459,
+     "fps": 59.465589878155406,
+     "loss_after_acq_pct": 4.067796610169491,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 3.6667,
+     "err_mean_px": 7.8227904887040225,
+     "err_p95_px": 29.863021903717236,
+     "err_max_px": 68.77463561286528,
+     "loss_pct": 22.499999999999996,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 0.0,
+     "fps": 58.7119674633201,
+     "loss_after_acq_pct": 5.1020408163265305,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.2,
+     "err_mean_px": 9.814955108187048,
+     "err_p95_px": 36.57268318498252,
+     "err_max_px": 107.03179724443252,
+     "loss_pct": 9.166666666666668,
+     "reacq_s": 1.6333333333333346,
+     "sat_pct": 1.834862385321101,
+     "fps": 59.88617912941606,
+     "loss_after_acq_pct": 8.24915824915825,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": false,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": 4.6333,
+     "err_mean_px": 8.777862869438191,
+     "err_p95_px": 33.43102544596283,
+     "err_max_px": 85.43355598259531,
+     "loss_pct": 27.333333333333332,
+     "reacq_s": 0.8333333333333339,
+     "sat_pct": 0.45871559633027525,
+     "fps": 57.95653599817103,
+     "loss_after_acq_pct": 5.422993492407809,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    }
+   ]
+  },
+  "T0": {
+   "slew_cap_deg_s": 5.0,
+   "search": false,
+   "cells": {
+    "straight": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 2,
+     "acquired_within_2s": 1,
+     "acq_median_s": 2.1334,
+     "acq_max_s": 4.2,
+     "error_within_10px": 2,
+     "err_mean_px_median": 0.06440787888479245,
+     "loss_under_5pct_all_frames": 1,
+     "loss_under_5pct_after_acquisition": 1,
+     "loss_after_acq_pct_median": 4.538,
+     "reacq_measured": 2,
+     "reacq_within_1s": 2,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 1,
+     "fps_min": 50.7
+    },
+    "circular": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 4,
+     "acquired_within_2s": 1,
+     "acq_median_s": 2.7167,
+     "acq_max_s": 10.5333,
+     "error_within_10px": 4,
+     "err_mean_px_median": 0.13230355430791235,
+     "loss_under_5pct_all_frames": 1,
+     "loss_under_5pct_after_acquisition": 4,
+     "loss_after_acq_pct_median": 4.292,
+     "reacq_measured": 3,
+     "reacq_within_1s": 3,
+     "reacq_no_loss_vacuous": 1,
+     "reacq_lost_never": 0,
+     "all_four": 1,
+     "fps_min": 50.5
+    },
+    "figure8": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 5,
+     "acquired_within_2s": 2,
+     "acq_median_s": 4.0667,
+     "acq_max_s": 8.8,
+     "error_within_10px": 5,
+     "err_mean_px_median": 0.22402571216148837,
+     "loss_under_5pct_all_frames": 1,
+     "loss_under_5pct_after_acquisition": 2,
+     "loss_after_acq_pct_median": 5.021,
+     "reacq_measured": 5,
+     "reacq_within_1s": 5,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 1,
+     "fps_min": 50.9
+    },
+    "random": {
+     "runs": 20,
+     "started_outside_tracking_field": 19,
+     "acquired": 6,
+     "acquired_within_2s": 3,
+     "acq_median_s": 2.6833,
+     "acq_max_s": 7.9,
+     "error_within_10px": 5,
+     "err_mean_px_median": 8.648680468381079,
+     "loss_under_5pct_all_frames": 0,
+     "loss_under_5pct_after_acquisition": 2,
+     "loss_after_acq_pct_median": 5.566,
+     "reacq_measured": 6,
+     "reacq_within_1s": 5,
+     "reacq_no_loss_vacuous": 0,
+     "reacq_lost_never": 0,
+     "all_four": 0,
+     "fps_min": 50.8
+    }
+   },
+   "total": {
+    "runs": 80,
+    "started_outside_tracking_field": 76,
+    "acquired": 17,
+    "acquired_within_2s": 7,
+    "acq_median_s": 2.9333,
+    "acq_max_s": 10.5333,
+    "error_within_10px": 16,
+    "err_mean_px_median": 0.22402571216148837,
+    "loss_under_5pct_all_frames": 3,
+    "loss_under_5pct_after_acquisition": 9,
+    "loss_after_acq_pct_median": 4.688,
+    "reacq_measured": 16,
+    "reacq_within_1s": 15,
+    "reacq_no_loss_vacuous": 1,
+    "reacq_lost_never": 0,
+    "all_four": 3,
+    "fps_min": 50.5
+   },
+   "runs": [
+    {
+     "motion": "straight",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.74338290168981,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.86642139206879,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.283255343963916,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.78228373052846,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.92181988455985,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.763690227082165,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.186793969807105,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.20986244550852,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.317024674122756,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.66268561170862,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.7084554401246,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.11893074161944,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 4.2,
+     "err_mean_px": 0.08084118054773369,
+     "err_p95_px": 0.31058548586106166,
+     "err_max_px": 6.8505300681888155,
+     "loss_pct": 25.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 3.111111111111111,
+     "fps": 59.22904221819254,
+     "loss_after_acq_pct": 5.063291139240507,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "straight",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.76391527962305,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.56791072020986,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.88239831186805,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.91736069014887,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.85490527591602,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "straight",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.0667,
+     "err_mean_px": 0.047974577221851215,
+     "err_p95_px": 0.1397916916307901,
+     "err_max_px": 0.7475610970881177,
+     "loss_pct": 4.333333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 1.3937282229965158,
+     "fps": 62.20338961279004,
+     "loss_after_acq_pct": 4.013377926421405,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": true,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 4
+    },
+    {
+     "motion": "straight",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.013232480067934,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.75551878181724,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.758209107718166,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.134471276144126,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 10.5333,
+     "err_mean_px": 0.12330941825800779,
+     "err_p95_px": 0.5671075909362502,
+     "err_max_px": 2.590588617975492,
+     "loss_pct": 52.666666666666664,
+     "reacq_s": null,
+     "sat_pct": 4.225352112676056,
+     "fps": 54.93395345551578,
+     "loss_after_acq_pct": 0.0,
+     "reacq": "no loss, vacuous pass",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.08167639609285,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.13007709462659,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.88718758731587,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.34354329097877,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.5303867849761,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.50144951490949,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.7867186087551,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.28286085121455,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.28914496724241,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 2.9333,
+     "err_mean_px": 0.14350378659279225,
+     "err_p95_px": 0.6994723485806155,
+     "err_max_px": 2.9064413702201466,
+     "loss_pct": 18.666666666666664,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 2.8688524590163933,
+     "fps": 60.0928247850631,
+     "loss_after_acq_pct": 4.6875,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.91992258720005,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.28651671553664,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 2.5,
+     "err_mean_px": 0.14129769035781695,
+     "err_p95_px": 0.734646737439069,
+     "err_max_px": 2.821441387394453,
+     "loss_pct": 16.500000000000004,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 2.395209580838323,
+     "fps": 60.58052377557618,
+     "loss_after_acq_pct": 4.571428571428571,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "circular",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.00592486155569,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "circular",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.0667,
+     "err_mean_px": 0.11518686238955657,
+     "err_p95_px": 0.4796323867239785,
+     "err_max_px": 2.629889584456381,
+     "loss_pct": 4.333333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 1.5679442508710801,
+     "fps": 61.394155679339555,
+     "loss_after_acq_pct": 4.013377926421405,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": true,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 4
+    },
+    {
+     "motion": "circular",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.37092649557806,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.4657271846478,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.60796795508076,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.90291764904059,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 4.0667,
+     "err_mean_px": 0.22458537860260924,
+     "err_p95_px": 0.9934188248756692,
+     "err_max_px": 3.7751554023184166,
+     "loss_pct": 24.33333333333333,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 1.9823788546255507,
+     "fps": 59.59444845039724,
+     "loss_after_acq_pct": 5.02092050209205,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.17161070263392,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.68588635992195,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.53199643948232,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.462811546453956,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.77474506546006,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.22753248800181,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.7536080388694,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.43083585339761,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.3,
+     "err_mean_px": 0.20705605710230746,
+     "err_p95_px": 0.8735714588206809,
+     "err_max_px": 3.7365695922753104,
+     "loss_pct": 10.499999999999998,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 2.4208566108007448,
+     "fps": 62.36413324529797,
+     "loss_after_acq_pct": 4.278074866310161,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "figure8",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.673318559132156,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 4.6,
+     "err_mean_px": 0.22402571216148837,
+     "err_p95_px": 0.9832860099061671,
+     "err_max_px": 3.715953225093522,
+     "loss_pct": 27.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 2.73972602739726,
+     "fps": 58.6797341466168,
+     "loss_after_acq_pct": 5.194805194805195,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.87080442442108,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 8.8,
+     "err_mean_px": 0.2714219897019169,
+     "err_p95_px": 1.1138926186779547,
+     "err_max_px": 3.7716129828785907,
+     "loss_pct": 48.0,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 4.166666666666667,
+     "fps": 56.57628551457232,
+     "loss_after_acq_pct": 7.142857142857143,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "figure8",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.16060213626105,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "figure8",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.0667,
+     "err_mean_px": 0.21992160458412827,
+     "err_p95_px": 0.8567217873350687,
+     "err_max_px": 4.660400804660723,
+     "loss_pct": 4.333333333333334,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 1.5679442508710801,
+     "fps": 62.13893073997886,
+     "loss_after_acq_pct": 4.013377926421405,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": true,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 4
+    },
+    {
+     "motion": "figure8",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.04467521658535,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 200,
+     "start_px": [
+      171.649,
+      136.9
+     ],
+     "start_deg": [
+      -5.1772,
+      -5.3944
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.94078518167824,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 201,
+     "start_px": [
+      1718.284,
+      1829.071
+     ],
+     "start_deg": [
+      4.4893,
+      5.1817
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.5087279879299,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 202,
+     "start_px": [
+      1964.597,
+      143.365
+     ],
+     "start_deg": [
+      6.0287,
+      -5.354
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.97965565079513,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 203,
+     "start_px": [
+      783.952,
+      1300.842
+     ],
+     "start_deg": [
+      -1.3503,
+      1.8803
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 7.9,
+     "err_mean_px": 7.860267098051789,
+     "err_p95_px": 31.50241002609646,
+     "err_max_px": 59.236884725737525,
+     "loss_pct": 43.50000000000001,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 6.489675516224189,
+     "fps": 56.468691953997315,
+     "loss_after_acq_pct": 6.6115702479338845,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 204,
+     "start_px": [
+      1787.885,
+      1605.278
+     ],
+     "start_deg": [
+      4.9243,
+      3.783
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.45832198846038,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 205,
+     "start_px": [
+      1130.786,
+      1763.953
+     ],
+     "start_deg": [
+      0.8174,
+      4.7747
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 50.795446966070315,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 206,
+     "start_px": [
+      1327.197,
+      392.72
+     ],
+     "start_deg": [
+      2.045,
+      -3.7955
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.259569363094975,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 207,
+     "start_px": [
+      306.237,
+      1435.193
+     ],
+     "start_deg": [
+      -4.336,
+      2.72
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.339861354292,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 208,
+     "start_px": [
+      768.765,
+      1782.725
+     ],
+     "start_deg": [
+      -1.4452,
+      4.892
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.320313924612556,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 209,
+     "start_px": [
+      765.41,
+      1459.724
+     ],
+     "start_deg": [
+      -1.4662,
+      2.8733
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.471860148639465,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 210,
+     "start_px": [
+      230.582,
+      1440.998
+     ],
+     "start_deg": [
+      -4.8089,
+      2.7562
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 51.4061584928876,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 211,
+     "start_px": [
+      1519.445,
+      1801.026
+     ],
+     "start_deg": [
+      3.2465,
+      5.0064
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 52.009688153727566,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 212,
+     "start_px": [
+      574.233,
+      751.915
+     ],
+     "start_deg": [
+      -2.661,
+      -1.5505
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 1.7,
+     "err_mean_px": 9.026808417848068,
+     "err_p95_px": 33.730074865361,
+     "err_max_px": 71.10399453958509,
+     "loss_pct": 12.5,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 11.619047619047619,
+     "fps": 58.93045699639825,
+     "loss_after_acq_pct": 4.371584699453552,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 213,
+     "start_px": [
+      1501.728,
+      670.97
+     ],
+     "start_deg": [
+      3.1358,
+      -2.0564
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 6.2667,
+     "err_mean_px": 8.314242796575856,
+     "err_p95_px": 29.98832333876239,
+     "err_max_px": 56.48058307496868,
+     "loss_pct": 35.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 10.56701030927835,
+     "fps": 56.56070953961615,
+     "loss_after_acq_pct": 5.825242718446602,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 214,
+     "start_px": [
+      653.203,
+      1352.141
+     ],
+     "start_deg": [
+      -2.1675,
+      2.2009
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 3.6667,
+     "err_mean_px": 8.983118140186301,
+     "err_p95_px": 32.247526095638456,
+     "err_max_px": 106.16199206559422,
+     "loss_pct": 22.666666666666668,
+     "reacq_s": 0.8666666666666671,
+     "sat_pct": 17.45689655172414,
+     "fps": 59.00398209791127,
+     "loss_after_acq_pct": 5.3061224489795915,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": false,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 2
+    },
+    {
+     "motion": "random",
+     "seed": 215,
+     "start_px": [
+      1361.697,
+      321.515
+     ],
+     "start_deg": [
+      2.2606,
+      -4.2405
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 53.864631558939216,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 216,
+     "start_px": [
+      1459.526,
+      962.77
+     ],
+     "start_deg": [
+      2.872,
+      -0.2327
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": true,
+     "acq_s": 0.4667,
+     "err_mean_px": 6.805322061328698,
+     "err_p95_px": 28.516465063327384,
+     "err_max_px": 49.622520373665836,
+     "loss_pct": 6.333333333333336,
+     "reacq_s": 0.8000000000000007,
+     "sat_pct": 7.117437722419929,
+     "fps": 60.04397861314539,
+     "loss_after_acq_pct": 4.09556313993174,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": true,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 3
+    },
+    {
+     "motion": "random",
+     "seed": 217,
+     "start_px": [
+      1611.107,
+      1783.546
+     ],
+     "start_deg": [
+      3.8194,
+      4.8972
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 54.217626677451165,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 218,
+     "start_px": [
+      1111.061,
+      792.183
+     ],
+     "start_deg": [
+      0.6941,
+      -1.2989
+     ],
+     "start_in_tracking_field": true,
+     "start_in_first_search_view": true,
+     "acq_s": 0.0667,
+     "err_mean_px": 10.128945241753705,
+     "err_p95_px": 37.71650351188349,
+     "err_max_px": 107.15002577070004,
+     "loss_pct": 15.16666666666666,
+     "reacq_s": 2.966666666666667,
+     "sat_pct": 13.359528487229863,
+     "fps": 61.33884167407871,
+     "loss_after_acq_pct": 14.882943143812708,
+     "reacq": "measured",
+     "meets": {
+      "acquisition": true,
+      "error": false,
+      "loss": false,
+      "reacquisition": false,
+      "fps": true
+     },
+     "four_met": 1
+    },
+    {
+     "motion": "random",
+     "seed": 219,
+     "start_px": [
+      281.215,
+      1914.34
+     ],
+     "start_deg": [
+      -4.4924,
+      5.7146
+     ],
+     "start_in_tracking_field": false,
+     "start_in_first_search_view": false,
+     "acq_s": null,
+     "err_mean_px": null,
+     "err_p95_px": null,
+     "err_max_px": null,
+     "loss_pct": 100.0,
+     "reacq_s": null,
+     "sat_pct": 0.0,
+     "fps": 64.6129456218035,
+     "loss_after_acq_pct": null,
+     "reacq": "never acquired",
+     "meets": {
+      "acquisition": false,
+      "error": false,
+      "loss": false,
+      "reacquisition": true,
+      "fps": true
+     },
+     "four_met": 1
+    }
+   ]
+  }
+ },
+ "reproduction": {
+  "generator": "core/annexure_default.py --reproduce study --out FILE",
+  "study": {
+   "source": "baseline/wide_fov_acquisition.json, 12.5 deg cells",
+   "fraction_within_2s": 0.8917,
+   "median_s": 0.167,
+   "never_acquired": 0,
+   "runs": 120
+  },
+  "R2a": {
+   "runs": 120,
+   "acquired": 120,
+   "never_acquired": 0,
+   "fraction_within_2s": 0.925,
+   "median_s": 0.167,
+   "per_seed_s": [
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.333,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.367,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.3,
+    3.833,
+    0.167,
+    0.233,
+    0.167,
+    3.2,
+    0.167,
+    0.367,
+    0.167,
+    3.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.267,
+    0.167,
+    3.233,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.4,
+    0.167,
+    0.167,
+    0.167,
+    0.267,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    1.167,
+    0.3,
+    0.167,
+    0.167,
+    3.267,
+    5.367,
+    0.167,
+    0.167,
+    3.2,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.233,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.233,
+    4.233,
+    0.167,
+    0.167,
+    0.167,
+    0.233,
+    3.2,
+    0.167,
+    0.167,
+    0.167,
+    0.167,
+    0.3,
+    0.167,
+    0.167,
+    0.167,
+    0.3,
+    0.167,
+    0.167,
+    0.167,
+    0.167
+   ]
+  },
+  "R2b": {
+   "runs": 120,
+   "acquired": 120,
+   "never_acquired": 0,
+   "fraction_within_2s": 0.9167,
+   "median_s": 0.567,
+   "per_seed_s": [
+    0.5,
+    0.433,
+    0.733,
+    0.767,
+    0.567,
+    0.533,
+    0.8,
+    0.233,
+    0.767,
+    0.967,
+    0.367,
+    0.467,
+    0.333,
+    0.6,
+    0.167,
+    1.033,
+    0.567,
+    0.733,
+    0.5,
+    0.567,
+    0.7,
+    0.667,
+    0.567,
+    0.167,
+    0.6,
+    0.6,
+    0.267,
+    0.667,
+    0.433,
+    0.7,
+    4.367,
+    0.433,
+    0.833,
+    0.467,
+    3.733,
+    0.167,
+    0.933,
+    0.533,
+    3.6,
+    0.667,
+    0.567,
+    0.3,
+    0.167,
+    0.567,
+    0.233,
+    0.633,
+    0.5,
+    0.667,
+    0.5,
+    0.433,
+    0.633,
+    0.6,
+    0.467,
+    0.5,
+    0.467,
+    0.667,
+    0.233,
+    0.6,
+    0.2,
+    0.767,
+    0.667,
+    3.633,
+    0.633,
+    0.467,
+    0.3,
+    0.533,
+    0.767,
+    0.3,
+    0.767,
+    0.533,
+    0.633,
+    0.167,
+    0.767,
+    0.433,
+    0.333,
+    0.467,
+    0.367,
+    0.433,
+    0.7,
+    0.567,
+    0.567,
+    2.067,
+    0.7,
+    0.333,
+    0.333,
+    3.633,
+    5.0,
+    0.6,
+    0.267,
+    3.833,
+    0.5,
+    0.6,
+    0.533,
+    0.367,
+    0.5,
+    0.767,
+    0.667,
+    0.367,
+    0.367,
+    0.367,
+    0.667,
+    4.733,
+    0.167,
+    0.7,
+    0.567,
+    0.633,
+    3.567,
+    0.767,
+    0.4,
+    0.733,
+    0.667,
+    0.767,
+    0.467,
+    0.533,
+    0.333,
+    0.667,
+    0.6,
+    0.533,
+    0.567,
+    0.7
+   ]
+  },
+  "R2a_tolerance": {
+   "within 2 s in 81.2% to 97.2%": "PASS",
+   "median 0.133 to 0.200 s": "PASS",
+   "at most 3 of 120 never acquired": "PASS"
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ]
+ }
+}

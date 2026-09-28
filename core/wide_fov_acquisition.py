@@ -2,9 +2,11 @@
 
 The annexure lists Camera FOV as "User-defined" with a 4 x 3 degree default, so nothing
 stops the search stage using a wider field than the tracking stage. That is the standard
-answer to a search problem: a wide field sees the whole screen at once, so acquisition stops
-being a search and becomes a detection, and the system then narrows to the tracking field
-for the accuracy the 10 px error target needs.
+answer to a search problem: a wide field sees most of the screen at once, so acquisition
+mostly stops being a search and becomes a detection, and the system then narrows to the
+tracking field for the accuracy the 10 px error target needs. Not all of it: on the 4:3
+sensor a 12.5 deg field is 9.4 deg tall, so 23% of the start band lies outside the first
+view, and every one of this study's 13 misses of 120 starts there (TASK-A14, --reproduce).
 
 It is not free, and the cost is why TASK-A4 was held until the radiometry was written down
 rather than guessed.
@@ -48,9 +50,9 @@ import math
 
 import numpy as np
 
-from fsoc_spike import (W, H, DEG_PER_PX, DT, FPS_NOMINAL, Detector, Tracker, Controller)
-from acquisition_cdf import (SCREEN_PX, HALF_DEG, TIMEOUT_S, TARGET_S, SPAWN_MARGIN_DEG,
-                             SearchConfig, search_waypoints)
+from fsoc_spike import (W, H, DEG_PER_PX, DT, FPS_NOMINAL, Acquisition, Detector, Tracker,
+                        Controller)
+from acquisition_cdf import HALF_DEG, TIMEOUT_S, TARGET_S, SPAWN_MARGIN_DEG
 
 TRACK_FOV_X = W * DEG_PER_PX          # 4.0, the annexure default
 BEACON_ANG_DEG = 10.0 * DEG_PER_PX    # 0.0625, the default 10 px target at the default field
@@ -131,78 +133,38 @@ def run_two_stage(seed, search_fov_deg, sky_fraction, slew_cap=10.0):
     Returns the time at which the target is locked IN THE TRACKING CONFIGURATION, because
     that is what handover to fine pointing actually requires. A lock at the wide field that
     cannot be reproduced once narrowed is not an acquisition.
+
+    The search, the handover and the confirmation are fsoc_spike.Acquisition since TASK-A14, the
+    one component the application's loops share. This study runs it in the setting it was
+    measured in: its own module-default Detector, Tracker and Controller at both fields, and the
+    camera re-pointed in the one frame of the search lock, which the application instead slews at
+    the cap. `--reproduce` checks this against baseline/wide_fov_acquisition.json.
     """
     wide = FovScene(seed, search_fov_deg, sky_fraction)
-    det, trk, ctl = Detector(), Tracker(), Controller()
-    pan = tilt = 0.0
-    max_step = slew_cap * DT
-    cfg = SearchConfig("wide", slew_cap_deg_s=slew_cap)
-
-    # tile the screen with the WIDE field; often one tile covers everything
-    tile_x, tile_y = search_fov_deg * 0.85, (search_fov_deg * H / W) * 0.85
-    nx = max(1, math.ceil((2 * HALF_DEG) / tile_x))
-    ny = max(1, math.ceil((2 * HALF_DEG) / tile_y))
-    pts = [(ix * tile_x, iy * tile_y, max(abs(ix), abs(iy)))
-           for iy in range(-(ny // 2), ny // 2 + 1)
-           for ix in range(-(nx // 2), nx // 2 + 1)]
-    pts.sort(key=lambda p: (p[2], math.atan2(p[1], p[0])))
-    lim = HALF_DEG
-    waypoints = [(min(lim, max(-lim, x)), min(lim, max(-lim, y))) for x, y, _ in pts]
-
-    n = int(TIMEOUT_S * FPS_NOMINAL)
-    wp = 0
-    stage = "search"
     narrow = None
-
-    for i in range(n):
+    acq = Acquisition(search_fov_deg, W, H, slew_cap, (HALF_DEG, HALF_DEG),
+                      lambda field: (Detector(), Tracker(), Controller()), instant_handover=True)
+    pan = tilt = 0.0
+    for i in range(int(TIMEOUT_S * FPS_NOMINAL)):
         t = i * DT
-        if stage == "search":
+        if acq.wide:
             img = wide.frame(t, pan, tilt)
-            d = det.detect(img, predict=trk.pos if trk.locked else None)
-            trk.step((d[0], d[1]) if d else None, d[2] if d else 0.0)
-            if trk.locked:
-                # point at where the wide field says the beacon is, then narrow
-                pan += (trk.pos[0] - W / 2.0) * wide.deg_per_px
-                tilt += (trk.pos[1] - H / 2.0) * wide.deg_per_px
-                pan = max(-lim, min(lim, pan))
-                tilt = max(-lim, min(lim, tilt))
-                narrow = FovScene(seed, TRACK_FOV_X, sky_fraction)
-                det, trk, ctl = Detector(), Tracker(), Controller()
-                stage = "narrow"
-                continue
-            if trk.x is not None:
-                dpan, dtilt = ctl.update(trk.x[0] - W / 2.0, trk.x[1] - H / 2.0)
-            else:
-                tx, ty = waypoints[wp]
-                dx, dy = tx - pan, ty - tilt
-                dist = math.hypot(dx, dy)
-                if dist < 0.05:
-                    wp = (wp + 1) % len(waypoints)
-                    dpan = dtilt = 0.0
-                else:
-                    step = min(max_step, dist)
-                    dpan, dtilt = step * dx / dist, step * dy / dist
         else:
+            if narrow is None:        # the same spawn, drawn again from the same seed
+                narrow = FovScene(seed, TRACK_FOV_X, sky_fraction)
             img = narrow.frame(t, pan, tilt)
-            d = det.detect(img, predict=trk.pos if trk.locked else None)
-            trk.step((d[0], d[1]) if d else None, d[2] if d else 0.0)
-            if trk.locked:
-                return t, True           # locked in the tracking configuration
-            if trk.x is not None:
-                dpan, dtilt = ctl.update(trk.x[0] - W / 2.0, trk.x[1] - H / 2.0)
-            else:
-                dpan = dtilt = 0.0       # hold; the wide stage said it is here
-        pan = max(-lim, min(lim, pan + dpan))
-        tilt = max(-lim, min(lim, tilt + dtilt))
-        trk.ego_shift(dpan, dtilt)
-    return None, stage == "narrow"
+        pan, tilt = acq.step(img, pan, tilt)
+        if acq.done:
+            return t, True           # locked in the tracking configuration
+    return None, acq.stage != "search"
 
 
-def main(n_runs=60, write=True):
-    # At the 4 deg tracking field the pixel-solid-angle ratio is 1, so sky_fraction cannot
-    # change the background and only one control row is needed. The sweep only matters where
-    # the field is actually wider.
-    cases = [(4.0, 0.0)] + [(f, s) for f in (8.0, 12.5) for s in (0.0, 0.5, 1.0)]
+def main(n_runs=120, write=True, per_seed=None):
+    # The committed file's design: 120 seeds on 9 cells. At the 4 deg tracking field the
+    # pixel-solid-angle ratio is 1, so sky_fraction cannot change the background, and its three
+    # rows are a control that it does not. Until TASK-A14 this ran 60 seeds on 7 cells and did not
+    # regenerate baseline/wide_fov_acquisition.json; `per_seed`, a dict, collects every time.
+    cases = [(f, s) for f in (4.0, 8.0, 12.5) for s in (0.0, 0.5, 1.0)]
     print(__doc__.strip().split("\n\n")[0])
     print()
     print(f"  {'search FOV':>11}{'deg/px':>9}{'spot sig':>10}{'peak':>8}{'bg':>8}"
@@ -216,6 +178,8 @@ def main(n_runs=60, write=True):
             times, fails = [], 0
             for seed in range(n_runs):
                 t, _ = run_two_stage(seed, fov, sky)
+                if per_seed is not None:
+                    per_seed[(fov, sky, seed)] = t
                 if t is None:
                     fails += 1
                 else:
@@ -245,21 +209,69 @@ def main(n_runs=60, write=True):
             "Two-stage: search at the wide field, hand over to the 4 deg tracking field, and "
             "the reported time is the lock in the TRACKING configuration. sky_fraction is the "
             "unknown split of the 18-count pedestal between sky (scales with pixel solid "
-            "angle) and dark plus read (does not). It is swept rather than assumed."),
+            "angle) and dark plus read (does not). It is swept rather than assumed. 120 seeds per "
+            "cell. An earlier 60-seed run of the same code reported 91.7% at the 12.5 deg field; "
+            "that run used seeds 0..59, a strict subset of these, so it is superseded rather than "
+            "replicated and 89.2% is the figure to quote."),
             "tracking_fov_deg": TRACK_FOV_X, "target_s": TARGET_S,
             "slew_cap_deg_s": 10.0, "rows": rows}, f, indent=1)
     print("\nwrote wide_fov_acquisition.json")
     return rows
 
 
+def reproduce():
+    """R1 of tasks/TASK-A14.md: the committed file, regenerated through fsoc_spike.Acquisition.
+
+    Every field of every row must equal baseline/wide_fov_acquisition.json. Then, for the 12.5 deg
+    cells, every spawn that missed 2 s with where it started: the report's open question, "where
+    that last ninth goes", and prediction 2 of the pre-registration.
+    """
+    from pathlib import Path
+    committed = json.loads((Path(__file__).resolve().parent.parent / "baseline"
+                            / "wide_fov_acquisition.json").read_text())["rows"]
+    times = {}
+    rows = main(write=False, per_seed=times)
+    same = 0
+    for want, got in zip(committed, rows):
+        if want == got:
+            same += 1
+            continue
+        print(f"DIFFERS  {want['search_fov_deg']} deg, sky {want['sky_fraction']}: "
+              + ", ".join(f"{k} {want[k]!r} -> {got.get(k)!r}"
+                          for k in want if want[k] != got.get(k)))
+    print(f"\n{same} of {len(committed)} rows identical to baseline/wide_fov_acquisition.json"
+          + ("" if len(rows) == len(committed) else f" ({len(rows)} rows regenerated)"))
+    first_view = (12.5 * H / W) / 2.0          # the first search view's half-height, deg
+    for sky in (0.0, 0.5, 1.0):
+        miss = sorted((seed, t) for (f, s, seed), t in times.items()
+                      if f == 12.5 and s == sky and (t is None or t > TARGET_S))
+        above = [seed for seed, _ in miss if FovScene(seed, 12.5, sky).el0 > first_view]
+        print(f"12.5 deg, sky {sky}: {len(miss)} of 120 miss 2 s; {len(above)} of them start above "
+              f"{first_view:.2f} deg elevation, beyond the first search view on the side the "
+              f"waypoint ring reaches fourth")
+        print("   seed  time s   az deg   el deg")
+        for seed, t in miss:
+            sp = FovScene(seed, 12.5, sky)
+            shown = "never" if t is None else f"{t:.3f}"
+            print(f"   {seed:>4} {shown:>7} {sp.az0:>8.3f} {sp.el0:>8.3f}")
+    return 0 if same == len(committed) == len(rows) else 1
+
+
 if __name__ == "__main__":
     import argparse
+    import sys
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--quick", action="store_true",
                     help="smoke test on the smallest input; writes nothing")
+    ap.add_argument("--reproduce", action="store_true",
+                    help="regenerate the committed file's rows and compare them field by field; "
+                         "writes nothing")
+    args = ap.parse_args()
     # --quick: one spawn per field. Proves the script runs and writes nothing;
     # the numbers mean nothing.
-    if ap.parse_args().quick:
+    if args.quick:
         main(n_runs=1, write=False)
+    elif args.reproduce:
+        sys.exit(reproduce())
     else:
         main()

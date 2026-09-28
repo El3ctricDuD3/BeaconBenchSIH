@@ -91,6 +91,11 @@ FRAME_COLUMNS = {
 # computed. They are left out of the file entirely: a column of zeros would claim an error
 # of zero, and a column of blanks would look like a measurement that went missing.
 TRUTH_COLUMNS = ("truth_x_px", "truth_y_px", "error_px")
+# TASK-A14. A run that searches for its target logs each frame's stage, and only such a run: the
+# column, and its entry in performance_log.json, appear for it alone, so no other log changes.
+STAGE_COLUMN = ("stage", "the acquisition stage, TASK-A14: search and handover frames are drawn "
+                         "at the 12.5 deg search field and their pixels are that field's; confirm "
+                         "and tracking frames are at the tracking field")
 
 
 def _finite(v):
@@ -165,6 +170,11 @@ def trace(sc, source=None, n_frames=None):
     det = fs.make_detector(sc)
     trk = fs.Tracker(dt=dt, deg_per_px=sc.deg_per_px)
     ctl = fs.Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
+    # TASK-A14: run()'s search, the same core component, for a target whose start the system is
+    # not told. None for the twelve. Its frames are logged with their stage, in the pixels of
+    # the field they were drawn at.
+    acq = fs.make_acquisition(sc, dt, det) if src.steerable else None
+    lim_pan, lim_tilt = sc.pointing_limit_deg
 
     pan = tilt = 0.0
     if n_frames is None:
@@ -182,15 +192,32 @@ def trace(sc, source=None, n_frames=None):
 
     for i in range(n):
         t = i * dt
-        img = src.frame(t, pan, tilt)
+        if acq is not None and not acq.done:
+            img = acq.frame(src, t, pan, tilt)
+            t0 = time.perf_counter()
+            pan, tilt = acq.step(img, pan, tilt)
+            t_compute += time.perf_counter() - t0
+            d = acq.detection
+            if not acq.done:
+                gt = src.truth(t)
+                rows.append({"frame": i, "time_s": t, "locked": False,
+                             "snr": float(d[2]) if d else None,
+                             "centroid": (float(d[0]), float(d[1])) if d else None,
+                             "track": None,
+                             "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
+                             "error_px": None, "stage": acq.drawn})
+                continue
+            trk = acq.tracker             # locked at the tracking field on this frame
+        else:
+            img = src.frame(t, pan, tilt)
 
-        t0 = time.perf_counter()
-        pred = trk.pos if trk.locked else None
-        d = det.detect(img, predict=pred)
-        z = (d[0], d[1]) if d else None
-        snr = d[2] if d else 0.0
-        trk.step(z, snr)
-        t_compute += time.perf_counter() - t0
+            t0 = time.perf_counter()
+            pred = trk.pos if trk.locked else None
+            d = det.detect(img, predict=pred)
+            z = (d[0], d[1]) if d else None
+            snr = d[2] if d else 0.0
+            trk.step(z, snr)
+            t_compute += time.perf_counter() - t0
 
         if trk.locked and acq_time is None:
             acq_time = t
@@ -216,14 +243,16 @@ def trace(sc, source=None, n_frames=None):
                      "track": track,
                      "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
                      "error_px": err})
+        if acq is not None:
+            rows[-1]["stage"] = acq.stage
 
         if trk.locked and src.steerable:
             fh, fw = img.shape[:2]
             ex = trk.pos[0] - fw / 2.0
             ey = trk.pos[1] - fh / 2.0
             dpan, dtilt = ctl.update(ex, ey)
-            new_pan = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, pan + dpan))
-            new_tilt = max(-fs.GIMBAL_LIMIT_DEG, min(fs.GIMBAL_LIMIT_DEG, tilt + dtilt))
+            new_pan = max(-lim_pan, min(lim_pan, pan + dpan))
+            new_tilt = max(-lim_tilt, min(lim_tilt, tilt + dtilt))
             dpan, dtilt = new_pan - pan, new_tilt - tilt
             pan, tilt = new_pan, new_tilt
             trk.ego_shift(dpan, dtilt)
@@ -239,7 +268,7 @@ def trace(sc, source=None, n_frames=None):
         # on the video path that would be every run, so the NaN is set directly instead.
         mean = mx = p95 = rmse = float("nan")
     fps = n / t_compute if t_compute > 0 else float("inf")
-    return {
+    out = {
         "scenario": sc.name,
         "frames": n,
         "acq_s": acq_time,
@@ -254,6 +283,23 @@ def trace(sc, source=None, n_frames=None):
         "geometry": geometry(sc),
         "rows": rows,
     }
+    start = fs.initial_target_px(sc)
+    if start is not None:
+        # TASK-A14: where the target started, so a random start is on record in the log
+        out["scene"] = scene(sc, start)
+    return out
+
+
+def scene(sc, start):
+    """The annexure's screen and where the target started on it, in pixels and in angle."""
+    return {"screen_px": [sc.world_width_px, sc.world_height_px],
+            "camera_start": "centre of the screen",
+            "initial_target_location": ("random" if sc.initial_target_location == "random"
+                                        else "user-defined"),
+            "initial_target_px": [start[0], start[1]],
+            "initial_target_deg": [(start[0] - sc.world_width_px / 2.0) * sc.deg_per_px,
+                                   (start[1] - sc.world_height_px / 2.0) * sc.deg_per_px],
+            "search_fov_deg": fs.SEARCH_FOV_X_DEG}
 
 
 def _cell(v):
@@ -275,6 +321,8 @@ def write_frame_log(result, path):
     rows = result["rows"]
     has_truth = any(r["truth"] is not None for r in rows)
     cols = [c for c in FRAME_COLUMNS if has_truth or c not in TRUTH_COLUMNS]
+    if any("stage" in r for r in rows):
+        cols.append(STAGE_COLUMN[0])
 
     def values(r):
         c, k, g = r["centroid"], r["track"], r["truth"]
@@ -283,7 +331,7 @@ def write_frame_log(result, path):
                 "centroid_x_px": c and c[0], "centroid_y_px": c and c[1],
                 "track_x_px": k and k[0], "track_y_px": k and k[1],
                 "truth_x_px": g and g[0], "truth_y_px": g and g[1],
-                "error_px": r["error_px"]}
+                "error_px": r["error_px"], "stage": r.get("stage")}
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -372,7 +420,7 @@ def record(r):
     # Every float goes through _finite, so a run that never locked emits null rather than a
     # bare NaN token. The field is always present either way; an evaluator reading the log
     # sees the key and an explicit null, not a hole where a measurement should be.
-    return {
+    out = {
         "scenario": r["scenario"],
         # --- the seven fields ISRO names ---
         "simulation_duration_s": _finite(frames / fs.FPS_NOMINAL),
@@ -405,6 +453,9 @@ def record(r):
             for n, m, q, ok in targets
         ],
     }
+    if r.get("scene"):
+        out["scene"] = r["scene"]      # TASK-A14: the screen and where the target started
+    return out
 
 
 def build_log(results):
@@ -425,7 +476,8 @@ def build_log(results):
         "targets": fs.TARGETS,
         "target_in_angle": (
             {"tracking_error_10px_mrad": round(10 * _urad_per_px(g) / 1000, 3)} if g else None),
-        "per_frame_log_columns": FRAME_COLUMNS,
+        "per_frame_log_columns": ({**FRAME_COLUMNS, STAGE_COLUMN[0]: STAGE_COLUMN[1]}
+                                  if any(x.get("scene") for x in runs) else FRAME_COLUMNS),
         "scenarios_meeting_all_targets": f"{passing}/{len(runs)}",
         "runs": runs,
     }

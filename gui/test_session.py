@@ -126,6 +126,55 @@ class SessionTests(unittest.TestCase):
                 self.assertNotEqual(source.truth(4 * fs.DT), normal.truth(4 * fs.DT))
                 self.assertEqual(source.sc.induce_loss_at_s, 10)
 
+    def test_annexure_default_searches_and_the_three_loops_agree(self):
+        # TASK-A14: one core search component, called by run(), trace() and this Session. Seed 0
+        # starts 4.14 deg from the centre in elevation, outside the 4 x 3 deg field, so all three
+        # really search, and they must agree on every reported value to 6 decimals.
+        from reporting.performance_log import trace
+        sc = fs.annexure_default()
+        az, el = fs.SceneFrameSource(sc).start_deg
+        self.assertTrue(abs(az) > 2.0 or abs(el) > 1.5, "the start must be outside the 4 x 3 field")
+        want, logged = fs.run(sc), trace(sc)
+        session = Session(Settings(sc))
+        stages = []
+        while not session.done:
+            stages.append(session.step()["stage"])
+        got = session.result()
+        for key in want.keys() - {"fps"}:
+            for loop, value in (("trace", logged[key]), ("Session", got[key])):
+                with self.subTest(key=key, loop=loop):
+                    if want[key] is None:
+                        self.assertIsNone(value)
+                    else:
+                        self.assertAlmostEqual(want[key], value, places=6)
+        self.assertEqual([row.get("stage") for row in logged["rows"]], stages)
+        order = [s for i, s in enumerate(stages) if i == 0 or stages[i - 1] != s]
+        self.assertEqual(order[0], "search")
+        self.assertEqual(order[-2:], ["confirm", "tracking"])
+        self.assertEqual(logged["scene"]["initial_target_px"], list(fs.initial_target_px(sc)))
+
+    def test_the_search_never_moves_the_camera_faster_than_the_slew_cap(self):
+        # The study re-points the camera in one frame at handover; the application slews it at
+        # the cap. The check is shown able to fail: in the study's setting it catches the jump.
+        for study in (False, True):
+            with self.subTest(study=study), patch.object(fs.Acquisition, "STUDY", study):
+                session = Session(Settings(fs.annexure_default()))
+                fastest = 0.0
+                while session.index < 90:
+                    pan, tilt = session.pan, session.tilt
+                    session.step()
+                    fastest = max(fastest, math.hypot(session.pan - pan, session.tilt - tilt))
+                cap = fs.MAX_SLEW_DEG_S * fs.DT + 1e-12
+                (self.assertGreater if study else self.assertLessEqual)(fastest, cap)
+
+    def test_a_scenario_that_searches_keeps_the_default_tracking_field(self):
+        sc = fs.annexure_default()
+        values = default_values(sc)
+        self.assertEqual(Settings.parse(sc, values), Settings(sc))
+        values["fov_x"] = "8"
+        with self.assertRaisesRegex(ValueError, "Horizontal FOV"):
+            Settings.parse(sc, values)
+
     def test_write_failure_is_not_silently_ignored(self):
         session = complete(Settings(replace(scenarios()[0], duration_s=0.1)))
         with patch("gui.session.reporting.write_performance_log", side_effect=PermissionError("read only")):

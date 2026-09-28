@@ -181,6 +181,10 @@ def test_trace_matches_core_run():
     # 2026-09-23 found trace() 1.79 to 1.89 px on this target against run()'s 0.03 to 0.11.
     cases.append((_short(fs.Scenario("square 20 px", target_shape="square", spot_px=20.0)),
                   None))
+    # TASK-A14: a random start on the annexure's screen, which both loops search for through
+    # the same core component; its dropout at 1 s falls inside the search, so 3 s here
+    cases.append((dataclasses.replace(fs.annexure_default(), duration_s=3.0,
+                                      induce_loss_at_s=2.0), None))
     sc, frames, gts = _handoff()
     cases.append((sc, (frames, gts)))
     reacquired = 0

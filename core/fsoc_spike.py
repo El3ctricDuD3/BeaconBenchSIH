@@ -90,6 +90,28 @@ PLATFORM_TRAVEL_PX = 200.0
 SEARCH_ROI_PX = 70
 SEARCH_ROI_GROWTH_PX = 40
 
+#: TASK-A14, the annexure's "Screen Size (min.) 2000 x 2000 pixels": the virtual screen the camera
+#: looks at, in pixels of the tracking field, so 12.5 x 12.5 deg at 0.00625 deg/px. It is not the
+#: sensor, which is Scenario.width x height, 640 x 480.
+WORLD_PX = 2000
+#: Where a target starts, Scenario.initial_target_location, besides explicit (x, y) screen pixels.
+#: "random" is the annexure's default. "trajectory" is the start the motion's own path defines,
+#: within 1.6 deg of the screen's centre, which every published scenario uses.
+INITIAL_LOCATIONS = ("random", "trajectory")
+#: A random or explicit start stays this far inside the screen: the study's 0.15 deg margin at
+#: 0.00625 deg/px, so the default target's 6-sigma render, 19.8 px, stays on it.
+SPAWN_MARGIN_PX = 24
+#: The random start's stream is np.random.default_rng([seed, PLACEMENT_STREAM]), which the noise
+#: (seed), motion (seed + 1) and platform (seed + 2) streams never touch, so drawing it moves none.
+PLACEMENT_STREAM = 14
+#: The search field of the two-stage acquisition core/wide_fov_acquisition.py measured best
+#: (TASK-A4): at 12.5 deg over 640 px the whole default screen is one frame wide.
+SEARCH_FOV_X_DEG = 12.5
+#: The share of the 18-count pedestal that is sky, and so scales with pixel solid angle when the
+#: field widens. The study swept it, 0, 0.5 and 1.0, with the same result in every cell; the
+#: application takes the end that costs the most contrast, 175.8 counts of background at 12.5 deg.
+SEARCH_SKY_FRACTION = 1.0
+
 
 class Prediction(tuple):
     """A predicted (x, y) that also says how wide to search around it.
@@ -180,10 +202,63 @@ class Scenario:
     # computed by exactly the detector that computed it before. make_detector() reads it.
     detector: str = "classical"
 
+    # TASK-A14, the annexure's rows 1, 6 and 11. The screen the camera looks at, in pixels of the
+    # tracking field (not width x height, the sensor), and where the target starts on it: "random",
+    # the annexure's default, (x, y) screen pixels, or "trajectory", which every published scenario
+    # uses, so none of their numbers can move. The camera always starts at the screen's centre.
+    # Any start but "trajectory" is not given to the system: the run searches for it first.
+    world_width_px: int = WORLD_PX
+    world_height_px: int = WORLD_PX
+    initial_target_location: object = "trajectory"
+
     @property
     def deg_per_px(self):
         """Angular scale of one pixel for this scenario, not for the module default."""
         return self.fov_x_deg / self.width
+
+    @property
+    def searches(self):
+        """True when the run must find the target before it can track it (TASK-A14)."""
+        return self.initial_target_location != "trajectory"
+
+    @property
+    def pointing_limit_deg(self):
+        """How far the camera may pan and tilt from the screen's centre. The twelve keep the
+        2.5 deg gimbal limit; a scenario that searches can point anywhere on its screen, 6.25 deg
+        each way at the default 2000 px."""
+        if not self.searches:
+            return (GIMBAL_LIMIT_DEG, GIMBAL_LIMIT_DEG)
+        return (self.world_width_px / 2.0 * self.deg_per_px,
+                self.world_height_px / 2.0 * self.deg_per_px)
+
+
+def initial_target_px(sc):
+    """Where the target starts on the screen, in screen pixels, or None for "trajectory".
+
+    "random" is uniform on the screen less SPAWN_MARGIN_PX, drawn from its own stream, so the
+    same seed gives the same start and every other stream is untouched (tasks/TASK-A14.md).
+    """
+    loc = sc.initial_target_location
+    if loc == "trajectory":
+        return None
+    m = SPAWN_MARGIN_PX
+    if loc == "random":
+        rng = np.random.default_rng([sc.seed, PLACEMENT_STREAM])
+        return (float(rng.uniform(m, sc.world_width_px - m)),
+                float(rng.uniform(m, sc.world_height_px - m)))
+    if isinstance(loc, str):
+        raise ValueError(f"initial_target_location must be one of {', '.join(INITIAL_LOCATIONS)} "
+                         f"or (x, y) screen pixels, got {loc!r}")
+    x, y = (float(v) for v in loc)
+    if not (m <= x <= sc.world_width_px - m and m <= y <= sc.world_height_px - m):
+        raise ValueError(f"initial_target_location ({x:g}, {y:g}) must lie {m} px inside the "
+                         f"{sc.world_width_px} x {sc.world_height_px} px screen")
+    return (x, y)
+
+
+def _fold(v, lim):
+    """Reflect v back into [-lim, lim] at its edges, as the study's drift reflects."""
+    return lim - abs((v + lim) % (4 * lim) - 2 * lim) if abs(v) > lim else v
 
 
 # ----------------------------------------------------------------------------
@@ -338,6 +413,19 @@ class SceneFrameSource(FrameSource):
                             for q in ps])
             peak = float(np.hypot(*np.diff(pts, axis=0).T).max()) * (len(ps) - 1)
             self._plat_phase_per_frame = sc.platform_px / (PLATFORM_TRAVEL_PX * peak)
+        # TASK-A14. A target that starts where its motion's path does ("trajectory", all twelve)
+        # is untouched. Any other start is converted to angles once, here; the path is translated
+        # to pass through it at the first frame and folded back SPAWN_MARGIN_PX inside the screen.
+        self.start_px = initial_target_px(sc)
+        self._offset = None
+        if self.start_px is not None:
+            self.start_deg = ((self.start_px[0] - sc.world_width_px / 2.0) * sc.deg_per_px,
+                              (self.start_px[1] - sc.world_height_px / 2.0) * sc.deg_per_px)
+            self._band = ((sc.world_width_px / 2.0 - SPAWN_MARGIN_PX) * sc.deg_per_px,
+                          (sc.world_height_px / 2.0 - SPAWN_MARGIN_PX) * sc.deg_per_px)
+        # The field the next frame is drawn at: None is the scenario's own, and Acquisition sets
+        # the search field's deg/px while it searches.
+        self.view_deg_per_px = None
 
     def _scintillation(self, t):
         """Irradiance multiplier from atmospheric scintillation, mean 1.
@@ -368,14 +456,24 @@ class SceneFrameSource(FrameSource):
                      * float(self.rng.normal()))
         return math.exp(2.0 * self._chi - 2.0 * var_chi)
 
+    def _place(self, az, el):
+        """The motion's path through the start, folded back inside the screen (TASK-A14)."""
+        if self.start_px is None:
+            return az, el
+        if self._offset is None:      # the first frame drawn: the path's first point is the start
+            self._offset = (self.start_deg[0] - az, self.start_deg[1] - el)
+        return (_fold(az + self._offset[0], self._band[0]),
+                _fold(el + self._offset[1], self._band[1]))
+
     def _world_to_px(self, az, el, pan, tilt):
-        x = (az - pan) / self._deg_per_px + self._w / 2.0
-        y = (el - tilt) / self._deg_per_px + self._h / 2.0
+        dpp = self._deg_per_px if self.view_deg_per_px is None else self.view_deg_per_px
+        x = (az - pan) / dpp + self._w / 2.0
+        y = (el - tilt) / dpp + self._h / 2.0
         return x, y
 
     def frame(self, t, pan, tilt):
         sc = self.sc
-        az, el = beacon_truth(t, sc.motion, self._rs)
+        az, el = self._place(*beacon_truth(t, sc.motion, self._rs))
 
         # angle-of-arrival jitter (beam wander) plus platform motion, in pixels
         jit_x = self.rng.normal(0, sc.jitter_px / 3.0) if sc.jitter_px else 0.0
@@ -390,6 +488,10 @@ class SceneFrameSource(FrameSource):
                                          self._plat_coeffs)
             plat_x += PLATFORM_TRAVEL_PX * ux
             plat_y += PLATFORM_TRAVEL_PX * uy
+        # TASK-A14, the search field: the same angles cover fewer pixels there, by this ratio
+        ratio = 1.0 if self.view_deg_per_px is None else self.view_deg_per_px / self._deg_per_px
+        if ratio != 1.0:
+            jit_x, jit_y, plat_x, plat_y = (v / ratio for v in (jit_x, jit_y, plat_x, plat_y))
 
         cx, cy = self._world_to_px(az, el, pan, tilt)
         cx += jit_x + plat_x
@@ -418,9 +520,21 @@ class SceneFrameSource(FrameSource):
         square = sc.target_shape == "square"
         edge_sigma = max(0.5, blur)     # a blur of 0 would give a hard edge and alias
         half_px = sc.spot_px / 2.0
+        flux_sigma = sigma              # the Gaussian a flux-matched square carries the signal of
+        background, brighten = 18.0, None
+        if ratio != 1.0:
+            # TASK-A14, the search field, with the study's radiometry (wide_fov_acquisition.py,
+            # FovScene): the beacon keeps its angular size, so it covers fewer pixels; it keeps its
+            # integrated signal, so its peak rises, clipped at 237 counts as there; and the sky part
+            # of the 18-count pedestal scales with each pixel's solid angle, 9.77x at 12.5 deg.
+            sigma = max(0.7, sc.spot_px / ratio / 4.0) + blur / ratio
+            edge_sigma, half_px = max(0.5, blur / ratio), half_px / ratio
+            brighten = ratio * ratio if square else (flux_sigma / sigma) ** 2
+            background = min(254.0, 18.0 * (1.0 - SEARCH_SKY_FRACTION)
+                             + 18.0 * SEARCH_SKY_FRACTION * ratio * ratio)
         reach = (half_px + 6.0 * edge_sigma) if square else 6 * sigma
 
-        img = np.full((self._h, self._w), 18.0, dtype=np.float32)   # sky background
+        img = np.full((self._h, self._w), background, dtype=np.float32)   # sky background
         # the atmosphere keeps evolving whether or not the beacon is rendered this frame,
         # so advance the scintillation state before the occlusion test, not inside it
         scint = self._scintillation(t)
@@ -438,12 +552,14 @@ class SceneFrameSource(FrameSource):
                 if x1 <= x0 or y1 <= y0:
                     continue
                 peak = 210.0 * scint
+                if square and sc.target_flux_match:
+                    # Integrated signal equal to the Gaussian of the same size:
+                    #   gaussian  = peak * 2*pi*sigma^2
+                    #   square    = amplitude * side^2
+                    peak *= (2.0 * math.pi * flux_sigma * flux_sigma) / (sc.spot_px ** 2)
+                if brighten is not None:
+                    peak = min(237.0, peak * brighten)
                 if square:
-                    if sc.target_flux_match:
-                        # Integrated signal equal to the Gaussian of the same size:
-                        #   gaussian  = peak * 2*pi*sigma^2
-                        #   square    = amplitude * side^2
-                        peak *= (2.0 * math.pi * sigma * sigma) / (sc.spot_px ** 2)
                     fx = _blurred_edge_profile(x0, x1, tx_px, half_px, edge_sigma)
                     fy = _blurred_edge_profile(y0, y1, ty_px, half_px, edge_sigma)
                     img[y0:y1, x0:x1] += peak * np.outer(fy, fx)
@@ -916,6 +1032,150 @@ class Controller:
 
 
 # ----------------------------------------------------------------------------
+# Acquisition, TASK-A14: find a target whose start the system is not told.
+# ----------------------------------------------------------------------------
+def search_waypoints(fov_x_deg, width, height, limits):
+    """Where the search field looks, in order: the study's expanding square at 85% tiles, centre
+    first, then each ring by angle (core/acquisition_cdf.py measured that order at 72.2 deg of
+    slew over 25 tiles against 86.7 for a serpentine), clamped to the pointing limits. Nine
+    waypoints for a 12.5 deg field on the 2000 px screen."""
+    tile_x, tile_y = fov_x_deg * 0.85, (fov_x_deg * height / width) * 0.85
+    nx = max(1, math.ceil((2 * limits[0]) / tile_x))
+    ny = max(1, math.ceil((2 * limits[1]) / tile_y))
+    pts = [(ix * tile_x, iy * tile_y, max(abs(ix), abs(iy)))
+           for iy in range(-(ny // 2), ny // 2 + 1)
+           for ix in range(-(nx // 2), nx // 2 + 1)]
+    pts.sort(key=lambda p: (p[2], math.atan2(p[1], p[0])))
+    return [(min(limits[0], max(-limits[0], x)), min(limits[1], max(-limits[1], y)))
+            for x, y, _ in pts]
+
+
+class Acquisition:
+    """The two-stage acquisition TASK-A4 measured best, one component every frame loop shares.
+
+    Search at a wide field, where the default screen is one frame wide; on the lock there, point
+    at the target and hand over to the tracking field; confirm the lock there. run(), reporting's
+    trace() and gui/session.py give it every frame until `done`, the lock at the tracking field,
+    then run exactly as before on the tracker it hands them. core/wide_fov_acquisition.py's
+    run_two_stage(), the reference, calls it too.
+
+    `instant_handover=True`, with the stage objects that study built, is the study: the camera is
+    re-pointed in the one frame of the search lock, up to 7.8 deg where 10 deg/s allows 0.33, and
+    baseline/wide_fov_acquisition.json reproduces exactly. The application's setting slews that
+    re-pointing at the cap, the search tracker following the target, which needs each stage's
+    tracker and controller at its own pixel scale. Both were pre-registered in tasks/TASK-A14.md.
+    Stages: "search", "handover" (locked at the search field, slewing), "confirm" (at the tracking
+    field, before its lock), "tracking" (done). `drawn` is the stage the last frame was drawn and
+    processed in, which names its field: on the frame the handover completes, `stage` is already
+    "confirm" while that frame is still the search field's.
+    """
+
+    #: Measurement switches, as Detector's are. STUDY gives the loops the study's setting (arm R2a
+    #: of tasks/TASK-A14.md). ENABLED False is the application before TASK-A14 (arm T0).
+    STUDY = False
+    ENABLED = True
+
+    def __init__(self, search_fov_deg, width, height, slew_deg_s, limits, make_stage,
+                 instant_handover=False, dt=DT):
+        self.w, self.h = width, height
+        self.search_deg_per_px = search_fov_deg / width
+        self.limits = limits
+        self.max_step = slew_deg_s * dt
+        self.make_stage = make_stage
+        self.instant = instant_handover
+        self.stage = self.drawn = "search"
+        self.detector, self.tracker, self.controller = make_stage("search")
+        self.waypoints = search_waypoints(search_fov_deg, width, height, limits)
+        self.wp = 0
+        self.detection = None
+
+    @property
+    def done(self):
+        return self.stage == "tracking"
+
+    @property
+    def wide(self):
+        """True while frames are drawn at the search field."""
+        return self.stage in ("search", "handover")
+
+    def frame(self, source, t, pan, tilt):
+        """This frame, drawn at the stage's field by a source that can draw one."""
+        source.view_deg_per_px = self.search_deg_per_px if self.wide else None
+        return source.frame(t, pan, tilt)
+
+    def step(self, img, pan, tilt):
+        """One frame: detect, track, steer. Returns the camera's new (pan, tilt)."""
+        self.drawn = self.stage
+        trk, ctl = self.tracker, self.controller
+        d = self.detector.detect(img, predict=trk.pos if trk.locked else None)
+        trk.step((d[0], d[1]) if d else None, d[2] if d else 0.0)
+        self.detection = d
+        lx, ly = self.limits
+        if self.wide:
+            if trk.locked:
+                # point at where the search field says the target is
+                tp = max(-lx, min(lx, pan + (trk.pos[0] - self.w / 2.0) * self.search_deg_per_px))
+                tt = max(-ly, min(ly, tilt + (trk.pos[1] - self.h / 2.0) * self.search_deg_per_px))
+                dist = math.hypot(tp - pan, tt - tilt)
+                if self.instant or dist <= self.max_step:
+                    self.detector, self.tracker, self.controller = self.make_stage("track")
+                    self.stage = "confirm"
+                    return tp, tt
+                self.stage = "handover"
+                dpan, dtilt = self.max_step * (tp - pan) / dist, self.max_step * (tt - tilt) / dist
+            elif trk.x is not None:
+                self.stage = "search"
+                dpan, dtilt = ctl.update(trk.x[0] - self.w / 2.0, trk.x[1] - self.h / 2.0)
+            else:
+                self.stage = "search"
+                tx, ty = self.waypoints[self.wp]
+                dx, dy = tx - pan, ty - tilt
+                dist = math.hypot(dx, dy)
+                if dist < 0.05:
+                    self.wp = (self.wp + 1) % len(self.waypoints)
+                    dpan = dtilt = 0.0
+                else:
+                    step = min(self.max_step, dist)
+                    dpan, dtilt = step * dx / dist, step * dy / dist
+        else:
+            if trk.locked:
+                self.stage = "tracking"
+                return pan, tilt
+            if trk.x is not None:
+                dpan, dtilt = ctl.update(trk.x[0] - self.w / 2.0, trk.x[1] - self.h / 2.0)
+            else:
+                dpan = dtilt = 0.0       # hold: the search field said it is here
+        pan = max(-lx, min(lx, pan + dpan))
+        tilt = max(-ly, min(ly, tilt + dtilt))
+        trk.ego_shift(dpan, dtilt)
+        return pan, tilt
+
+
+def make_acquisition(sc, dt=DT, detector=None, slew_deg_s=None):
+    """The search a scenario gets, or None when its target starts where its path does, as all
+    twelve do. The only place that decision is made, as make_detector() is for the detector.
+
+    `detector` is the loop's own, shared by both stages (Detector keeps no state between frames);
+    `slew_deg_s` overrides the scenario's cap, as the window's Slew limit does.
+    """
+    if not sc.searches or not Acquisition.ENABLED:
+        return None
+    det = detector if detector is not None else make_detector(sc)
+    slew = sc.max_slew_deg_s if slew_deg_s is None else slew_deg_s
+    if Acquisition.STUDY:
+        return Acquisition(SEARCH_FOV_X_DEG, sc.width, sc.height, slew, sc.pointing_limit_deg,
+                           lambda field: (det, Tracker(), Controller()), instant_handover=True,
+                           dt=dt)
+
+    def stage(field):
+        dpp = SEARCH_FOV_X_DEG / sc.width if field == "search" else sc.deg_per_px
+        return (det, Tracker(dt=dt, deg_per_px=dpp),
+                Controller(max_slew=slew, deg_per_px=dpp, dt=dt))
+    return Acquisition(SEARCH_FOV_X_DEG, sc.width, sc.height, slew, sc.pointing_limit_deg,
+                       stage, dt=dt)
+
+
+# ----------------------------------------------------------------------------
 # Scenario runner. Emits exactly the annexure's performance-log fields.
 # ----------------------------------------------------------------------------
 def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
@@ -933,6 +1193,10 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
     det = detector if detector is not None else make_detector(sc)
     trk = Tracker(dt=dt, deg_per_px=sc.deg_per_px)
     ctl = Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
+    # TASK-A14: a target whose start the system is not told is searched for first. None for the
+    # twelve, whose loop below is unchanged.
+    acq = make_acquisition(sc, dt, det) if src.steerable else None
+    lim_pan, lim_tilt = sc.pointing_limit_deg
 
     pan = tilt = 0.0
     n = int(src_n) if src_n else int(sc.duration_s * FPS_NOMINAL)
@@ -946,15 +1210,24 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
 
     for i in range(n):
         t = i * dt
-        img = src.frame(t, pan, tilt)
+        if acq is not None and not acq.done:
+            img = acq.frame(src, t, pan, tilt)
+            t0 = time.perf_counter()
+            pan, tilt = acq.step(img, pan, tilt)
+            t_compute += time.perf_counter() - t0
+            if not acq.done:
+                continue                  # searching: nothing is locked and the camera has moved
+            trk = acq.tracker             # locked at the tracking field on this frame
+        else:
+            img = src.frame(t, pan, tilt)
 
-        t0 = time.perf_counter()
-        pred = trk.pos if trk.locked else None
-        d = det.detect(img, predict=pred)
-        z = (d[0], d[1]) if d else None
-        snr = d[2] if d else 0.0
-        trk.step(z, snr)
-        t_compute += time.perf_counter() - t0
+            t0 = time.perf_counter()
+            pred = trk.pos if trk.locked else None
+            d = det.detect(img, predict=pred)
+            z = (d[0], d[1]) if d else None
+            snr = d[2] if d else 0.0
+            trk.step(z, snr)
+            t_compute += time.perf_counter() - t0
 
         if trk.locked and acq_time is None:
             acq_time = t
@@ -979,8 +1252,8 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
             dpan, dtilt = ctl.update(ex, ey)
             # a real gimbal has travel limits; without them a bad lock walks the
             # camera off the sky and the run never recovers
-            new_pan = max(-GIMBAL_LIMIT_DEG, min(GIMBAL_LIMIT_DEG, pan + dpan))
-            new_tilt = max(-GIMBAL_LIMIT_DEG, min(GIMBAL_LIMIT_DEG, tilt + dtilt))
+            new_pan = max(-lim_pan, min(lim_pan, pan + dpan))
+            new_tilt = max(-lim_tilt, min(lim_tilt, tilt + dtilt))
             dpan, dtilt = new_pan - pan, new_tilt - tilt
             pan, tilt = new_pan, new_tilt
             # the filter lives in a camera-compensated frame, so remove the
@@ -1070,6 +1343,29 @@ def scenarios():
         Scenario("platform linear, 20 px/frame", motion="circular", platform_motion="linear",
                  platform_px=20.0, noise_sigma=8),
         ]
+
+
+#: TASK-A14's report seeds, pre-registered in tasks/TASK-A14.md: disjoint from every seed run
+#: before the method was frozen. Its tuning seeds were 0 to 9.
+ANNEXURE_DEFAULT_SEEDS = tuple(range(200, 220))
+
+
+def annexure_default_scenarios(seeds=ANNEXURE_DEFAULT_SEEDS, slew_deg_s=MAX_SLEW_DEG_S):
+    """The annexure's default scenario, TASK-A14: a random start on the 2000 x 2000 screen, the
+    camera at its centre, each of the four mandatory motions, every other value the default.
+
+    A separate list, never part of scenarios(): the twelve stay the published grid. Measured by
+    core/annexure_default.py into baseline/annexure_default.json.
+    """
+    return [Scenario(f"annexure default, {motion}, seed {seed}", motion=motion,
+                     initial_target_location="random", seed=seed, max_slew_deg_s=slew_deg_s)
+            for motion in MOTIONS for seed in seeds]
+
+
+def annexure_default():
+    """The window's entry after the twelve, `gui/main.py --scenario 12`: the annexure's default
+    scenario on circular motion, the Scenario default, at seed 0, a tuning seed."""
+    return Scenario("annexure default: random start", initial_target_location="random")
 
 
 def main():

@@ -606,6 +606,141 @@ unchanged), `baseline/ai_scorer_results.json`, `docs/sources/shape-motion-result
 `baseline/fullscreen_video.json`. The cloud VM's H.264 encode differs from the laptop's, so the
 video rows (VID-1's .mp4 rows, VID-2, VID-3) are confirmed on the laptop.
 
+### TASK-A14, in review as #61 (2026-09-28): the annexure's default scenario, inside the application
+
+**Applies only if #61 merges.** If it does not, nothing below goes into the submission and every
+number above stands. Source: `tasks/TASK-A14.md` (pre-registration, freeze, result) and
+`baseline/annexure_default.json`. **This grid is the annexure's default scenario**: Screen Size
+2000 x 2000, Initial Camera Position the centre of the screen, Initial Target Location random. It
+is a headline beside the twelve, not a replacement: the twelve, "9 of 12" and every number in
+them are unchanged (verify.py: no measured value moved).
+
+**What changed.** The application now searches. One core component, `fsoc_spike.Acquisition`,
+runs the study's two-stage search (12.5 deg search field, hand over to the 4 x 3 deg field) inside
+`run()`, the window (`--scenario 12`) and the performance log. It differs from the study in one
+pre-registered way that matters: **the study re-pointed the camera at handover in one frame, up to
+7.8 deg, where the 10 deg/s cap allows 0.33 deg a frame**; the application slews it at the cap.
+
+**The study, reproduced (seeds 0..119, 12.5 deg, 10 deg/s):**
+
+| arm | within 2 s | median | never acquired |
+|---|---:|---:|---:|
+| the study as committed | 89.2% (107 of 120) | 0.167 s | 0 |
+| the study through the new component | 9 of 9 rows of `baseline/wide_fov_acquisition.json` identical | | |
+| the application's scene, the study's one-frame handover | 92.5% (111) | 0.167 s | 0, inside the pre-registered tolerance |
+| the application as shipped, handover at the cap | 91.7% (110) | 0.567 s | 0 |
+
+**Where the study's "one spawn in nine" goes, now measured:** all 13 of its 13 misses start above
+4.69 deg elevation, beyond the first search view on the side its waypoint ring reaches fourth
+(3.067 to 4.100 s each). **Correction for three places that say "the whole screen is one frame" at
+12.5 deg:** on the 4:3 sensor a 12.5 deg field is 9.4 deg tall, so 23% of the start band lies
+outside the first view, and that is where every miss starts.
+
+**The annexure-default grid, 20 held-out seeds (200..219) on each of the four mandatory motions:**
+
+| | 5 deg/s, the annexure's default | 10 deg/s, its maximum | before TASK-A14, no search |
+|---|---:|---:|---:|
+| targets found | **80 of 80** | 80 of 80 | 17 of 80 |
+| within 2 s | **52 of 80** | 52 of 80 | 7 of 80 |
+| median acquisition | **1.167 s** | 0.617 s | 2.933 s, of the 17 |
+| slowest | 9.500 s | 5.600 s | 10.533 s |
+| mean error within 10 px | 78 of 80 | 79 of 80 | 16 of 80 |
+| re-acquisition within 1 s | 78 of 80, measured on all 80 | 78 of 80, all 80 | 15 of 16 measured |
+| target loss under 5%, all frames (the twelve's definition) | **0 of 80** | 0 of 80 | 3 of 80 |
+| all four machine-independent targets | **0 of 80** | 0 of 80 | 3 of 80 |
+
+- **Every start inside the first search view is found within 2 s: 48 of 48 in both arms.** 8 of
+  the 20 held-out starts lie beyond it (40%, against 23% for a uniform start) and 7 of those 8
+  miss in both arms, 6 of them on the side the search reaches fourth. A seed's start is the same on
+  all four motions, so for acquisition 52 of 80 runs is 13 of 20 independent starts; quote both.
+  The larger sample of the same search at 10 deg/s, 120 study seeds, finds 110 of 120 within 2 s.
+- **No run meets all four targets, and the reason is the definition, not the tracker:** target
+  loss counts every frame before the lock, the forced dropout already spends at least 24 of the 29
+  frames the 5% allows, and no search locked within the 5 left: the fastest took 9 frames at 5 deg/s
+  and 6 at 10 deg/s, and the least loss measured is 35 and 31 frames (5.83% and 5.17%). Loss counted from the first lock is under 5% on
+  50 (5 deg/s) and 66 (10 deg/s) of 80. The application before this task meets all four on 3 runs
+  only because it never searches: those 3 are one start inside the 4 x 3 field.
+- The error and re-acquisition misses are random motion only (seeds 200, 215, 218), its thin
+  clear-air margin, as in the twelve. Throughput: lowest 56.1 FPS with 10 runs in parallel on the
+  i7-1360P laptop; the quiet single-run figure is in #61.
+
+**Replacement text, by location. Exact; check each document's character budget.**
+
+1. **Deck, slide 4**, the last line, "Acquisition study: one spawn in nine misses 2 s." becomes
+   "Random start, in the app: all 80 found, 28 of 80 miss 2 s." (keep the two-run split: "Random
+   start, in the app: " | "all 80 found, 28 of 80 miss 2 s."). The line above it, "9 of 12 ...
+   beacon starting in view", stays true.
+
+2. **SUBMISSION-TEXT.md, the abstract (line 65)**, the sentence "That is a study script, not yet the
+   application, and one spawn in nine still misses, so the target is missed at every configuration
+   measured." becomes "The application now runs that search itself from a random start on the
+   annexure's default screen: it finds all 80 held-out targets, 52 of them within 2 s at the default
+   5 degrees per second, so the target is still missed at every configuration measured." (+112
+   characters.)
+
+3. **SUBMISSION-TEXT.md, innovation 1 (line 98)**: in "at 12.5 degrees, where the whole screen is
+   one frame, at 10 degrees per second" replace "where the whole screen is one frame" with "where
+   the screen's full width is one frame". Then replace the last two sentences, "It still misses at
+   every configuration measured: one spawn in nine takes longer than 2 s. This is a study script
+   today; putting the search into the application is planned." with "One spawn in nine still takes
+   longer than 2 s, every one starting beyond that first view, which is 9.4 degrees tall. The
+   application now runs the same search on the annexure's default scenario, a random start with the
+   camera at the screen's centre, and slews onto the target within the slew cap where the study
+   jumped in one frame: over 80 held-out runs on the four mandatory motions it finds every target,
+   52 within 2 s at 5 degrees per second, median 1.167 s. Every start inside the first view is found
+   within 2 s; 7 of the 8 starts beyond it miss, so it still misses at every configuration
+   measured."
+
+4. **SUBMISSION-TEXT.md, weaknesses (line 141)**, the bullet "Full-screen acquisition exists as a
+   study, not in the application, whose scenes start the beacon in view. Planned: the annexure's
+   default scenario inside the application, a 2000 x 2000 screen with a random initial target,
+   searched then handed over." becomes "Full-screen acquisition misses 2 s for a target that starts
+   beyond the first search view: in the annexure's default scenario, now inside the application,
+   28 of 80 held-out runs miss and none of the 48 inside it do. Because target loss counts the
+   search, no run of it meets all four targets."
+
+5. **docs/technical-report.md, the acquisition table (lines 448-452)**: two new rows under the 12.5
+   deg row:
+   "| **In the application, annexure default: random start, 12.5 deg search, handover at the 5 deg/s cap** | **65.0%** | **1.167 s** | 8.313 s | 8.968 s | 0 | 80, four motions |"
+   "| The same at 10 deg/s | 65.0% | 0.617 s | 4.450 s | 4.702 s | 0 | 80, four motions |"
+
+6. **docs/technical-report.md, "The third row is the one that changes the answer" (lines 473-479)**:
+   replace "at 12.5 deg the whole screen is one frame" with "at 12.5 deg the screen's full width is
+   one frame, and 9.4 of its 12.5 deg of height". After "roughly one in nine misses 2 s." insert
+   "Every one of those 13 misses starts above 4.69 deg elevation, beyond the first view on the side
+   the waypoint ring reaches fourth." Then add a paragraph after it:
+   "**The application now searches (TASK-A14).** The same search runs inside `run()`, the window and
+   the performance log, one component in `core/fsoc_spike.py`, with one pre-registered difference:
+   the study re-pointed the camera at handover in one frame, up to 7.8 deg where 10 deg/s allows
+   0.33 deg a frame, and the application slews it at the cap. On the study's 120 seeds, the
+   application's scene with the study's handover acquires 92.5% within 2 s, median 0.167 s, inside
+   the pre-registered tolerance of the study's 89.2%; with the capped handover, 91.7%, median
+   0.567 s. On the annexure's default scenario, 20 held-out random starts on each mandatory motion,
+   it finds 80 of 80 targets, 52 within 2 s at 5 deg/s (median 1.167 s) and 52 at 10 deg/s (median
+   0.617 s): every start inside the first view within 2 s, 48 of 48, and 7 of the 8 starts beyond it
+   missing. **No run meets all four targets**: target loss counts every frame before the lock, the
+   forced dropout spends at least 24 of the 29 frames 5% allows, and no search locked within the 5
+   left (the fastest took 9 frames at 5 deg/s, 6 at 10 deg/s; the least loss measured is 35 and 31
+   frames). The application before this task found 17 of the same 80."
+
+7. **docs/technical-report.md, the claims table (line 593)**: the "Acquires within 2 s from an
+   arbitrary position" row becomes "| Acquires within 2 s from an arbitrary position | in the
+   application, annexure default: 52 of 80 at 5 and at 10 deg/s, all 80 found; studies 29.8% to 49.4%
+   at one field, 89.2% searching at 12.5 deg | **not met for every start**: 28 of 80 miss, all beyond
+   the first search view |".
+
+8. **docs/technical-report.md, section 8, "The last ninth of the acquisition gap" (lines 606-611)**
+   becomes "### Starts beyond the first search view" with "The misses are now named: the study's 13
+   of 120 and the application's 28 of 80 are starts beyond the first 12.5 x 9.4 deg search view,
+   most on the side the waypoint ring reaches fourth. A search order that visits the nearer band
+   first, or a search field as tall as the screen, would each be a new pre-registered trial on
+   these seeds."
+
+9. **Appendix A, new rows** under the acquisition block:
+   "| ANX-1 | Annexure default in the application: random start on 2000 x 2000, camera at centre, four motions x 20 held-out seeds (200..219); 80 of 80 found; within 2 s 52 of 80 at 5 deg/s (median 1.167 s, p90 8.313 s) and 52 of 80 at 10 deg/s (median 0.617 s, p90 4.450 s); 48 of 48 starts inside the first view within 2 s; before TASK-A14, 17 found, 7 within 2 s | `baseline/annexure_default.json` | `core/annexure_default.py` |"
+   "| ANX-2 | All four targets on 0 of 80 in both arms; loss from the first lock under 5% on 50 and 66 of 80; error within 10 px on 78 and 79; re-acquisition within 1 s on 78 and 78 of 80 | `baseline/annexure_default.json` | `core/annexure_default.py` |"
+   "| WFA-4 | The study through the application's component, 9 of 9 rows identical; its 13 misses all start above 4.69 deg elevation; the application beside it on seeds 0..119: 92.5% within 2 s, median 0.167 s, with the study's one-frame handover, and 91.7%, median 0.567 s, at the slew cap | `baseline/annexure_default.json` (`reproduction`), `tasks/TASK-A14.md` | `core/wide_fov_acquisition.py --reproduce`, `core/annexure_default.py --reproduce study` |"
+
 ## You own
 
 `reporting/`, `docs/`.

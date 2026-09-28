@@ -137,6 +137,32 @@ class GuiTests(unittest.TestCase):
         self.app.update_metrics(self.app.latest_snapshot)
         self.assertEqual(self.app.metrics["reacq"].get(), "Searching")
 
+    def test_annexure_default_is_entry_12_and_the_window_names_each_stage(self):
+        # TASK-A14: after the twelve, the annexure's default scenario, whose target starts at a
+        # random point on the 2000 x 2000 screen. The window shows the search field's view while
+        # it searches and says which stage it is in, then the tracking field's.
+        from gui.main import STAGE_CAPTIONS, main
+        self.assertEqual(len(self.app.catalog), 13)
+        sc = self.app.catalog[12]
+        self.assertTrue(sc.searches)
+        with self.assertRaises(SystemExit):          # --scenario runs 0..12, and no further
+            main(["--scenario", "13"])
+        self.app.catalog[12] = replace(sc, duration_s=2.0)
+        self.app.scenario_name.set(sc.name)
+        self.app.load_scenario()
+        self.assertIn("random point", self.app.truth_notice.cget("text"))
+        self.app.start()
+        captions = []
+        while self.app.phase == "running":
+            self.advance(1)
+            self.app._render_latest()
+            captions.append(self.app.caption.cget("text"))
+        self.assertEqual(self.app.phase, "complete")
+        for stage in ("search", "confirm", "tracking"):
+            self.assertIn(STAGE_CAPTIONS[stage], captions)
+        log = json.loads(Path(self.directory.name, "performance_log.json").read_text())
+        self.assertEqual(log["runs"][0]["scene"]["initial_target_px"], list(fs.initial_target_px(sc)))
+
     def test_failed_save_can_be_retried_and_reset_restores_start(self):
         self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.1)
         self.app.start()

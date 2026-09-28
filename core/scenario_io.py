@@ -30,9 +30,10 @@ import json
 import sys
 from pathlib import Path
 
-from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, DETECTORS, FPS_NOMINAL, OPTIONAL_MOTIONS,
-                         PLATFORM_MOTIONS, PLATFORM_TRAVEL_PX, SHAPES, TARGETS, Scenario,
-                         _platform_unit_path, run, scenarios)
+from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, DETECTORS, FPS_NOMINAL, INITIAL_LOCATIONS,
+                         OPTIONAL_MOTIONS, PLATFORM_MOTIONS, PLATFORM_TRAVEL_PX, SHAPES,
+                         SPAWN_MARGIN_PX, TARGETS, WORLD_PX, Scenario, _platform_unit_path,
+                         initial_target_px, run, scenarios)
 
 # Version 2, TASK-A11: `disturbances.platform_motion_px_per_frame` became what its name
 # says, a peak rate along a `platform_motion` path. In version 1 the same key was the
@@ -113,9 +114,25 @@ FIELDS = [
     ("run", "detector", "detector", "choice", DETECTORS,
      'Ours. The annexure says "AI methods (if used)": "learned" runs the learned spot '
      'scorer (core/ai_scorer.py) in the loop, "classical" the median/MAD detector.'),
+
+    # TASK-A14. The screen the camera looks at, NOT the sensor: camera.screen_width_px and
+    # camera.screen_height_px above are the focal plane array, 640 x 480, and keep their names.
+    ("scene", "world_width_px", "world_width_px", "int", (WORLD_PX, 20000),
+     'Screen Size (min.): "2000 x 2000 pixels". The virtual screen the camera looks at, in pixels '
+     "of the tracking field (12.5 deg across at the default); not camera.screen_width_px, the "
+     "sensor."),
+    ("scene", "world_height_px", "world_height_px", "int", (WORLD_PX, 20000),
+     'Screen Size (min.): "2000 x 2000 pixels". Its height; not camera.screen_height_px, the '
+     "sensor."),
+    ("scene", "initial_target_location", "initial_target_location", "location",
+     INITIAL_LOCATIONS,
+     'Initial Target Location: "User-defined, Default: Random". "random", or [x, y] in screen '
+     'pixels, and the run searches for it first; or "trajectory", where the motion\'s own path '
+     "starts, within 1.6 deg of the centre, as in every file before TASK-A14. Initial Camera "
+     'Position: "Centre of the Screen", always.'),
 ]
 
-SECTIONS = ("target", "disturbances", "camera", "run")
+SECTIONS = ("target", "disturbances", "camera", "run", "scene")
 
 # Fields a hand-written file may leave out, with the value used when it does.
 #
@@ -128,6 +145,13 @@ OPTIONAL_WITH_DEFAULT = {
     ("disturbances", "platform_wobble_amplitude_px"): 0.0,
     # TASK-A15. Optional, so every file written before it loads unchanged, as version 2.
     ("run", "detector"): "classical",
+    # TASK-A14. The annexure's own rows, and optional all the same: every file written before
+    # them must load and run unchanged, and leaving them out means what those files meant, a
+    # 2000 x 2000 screen with the target where its motion's path starts. The annexure's default
+    # location is "random"; a file asks for it by name.
+    ("scene", "world_width_px"): WORLD_PX,
+    ("scene", "world_height_px"): WORLD_PX,
+    ("scene", "initial_target_location"): "trajectory",
 }
 
 
@@ -173,6 +197,17 @@ def _check_one(section, key, attr, kind, limit, note, value):
             _fail(f"{where} must be one of {', '.join(sorted(limit))}, got {value!r}"
                   f"\n    annexure: {note}")
         return value
+
+    if kind == "location":
+        # a name, or [x, y]: whether the point is on the screen is checked once both screen
+        # dimensions are known, in from_dict()
+        if isinstance(value, str) and value in limit:
+            return value
+        if (isinstance(value, list) and len(value) == 2
+                and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)):
+            return (float(value[0]), float(value[1]))
+        _fail(f"{where} must be {' or '.join(repr(v) for v in limit)}, or [x, y] in screen "
+              f"pixels, got {value!r}\n    annexure: {note}")
 
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         _fail(f"{where} must be a number, got {value!r}\n    annexure: {note}")
@@ -253,6 +288,14 @@ def from_dict(d, source="<dict>"):
         kwargs[attr] = _check_one(section, key, attr, kind, limit, note, body[key])
     if missing:
         _fail(f"{source}: missing required field(s): {', '.join(missing)}")
+
+    loc = kwargs["initial_target_location"]
+    if isinstance(loc, tuple):
+        for v, size, axis in zip(loc, (kwargs["world_width_px"], kwargs["world_height_px"]), "xy"):
+            if not SPAWN_MARGIN_PX <= v <= size - SPAWN_MARGIN_PX:
+                _fail(f"{source}: scene.initial_target_location {axis} must be "
+                      f"{SPAWN_MARGIN_PX} to {size - SPAWN_MARGIN_PX} on a {size} px screen, "
+                      f"got {v:g}: a target starts at least {SPAWN_MARGIN_PX} px inside the screen")
 
     # Square pixels. deg/px is derived from the horizontal FOV and the width, so a
     # height that does not match would silently make the vertical scale wrong.
@@ -424,6 +467,16 @@ def main(argv=None):
     print(f"loaded {sc.name} from {args.run}")
     print(f"  motion {sc.motion}{optional}, target {sc.target_shape} "
           f"{sc.spot_px:g} px, sensor {sc.width}x{sc.height} over {sc.fov_x_deg:g} deg")
+    start = initial_target_px(sc)
+    if start is not None:
+        # TASK-A14: where the target starts, in screen pixels and in angle, printed before the
+        # run so a random start is on record whatever the run does
+        how = "random" if sc.initial_target_location == "random" else "given"
+        az = (start[0] - sc.world_width_px / 2.0) * sc.deg_per_px
+        el = (start[1] - sc.world_height_px / 2.0) * sc.deg_per_px
+        print(f"  screen {sc.world_width_px}x{sc.world_height_px} px, camera at its centre; "
+              f"target starts at ({start[0]:.1f}, {start[1]:.1f}) px, {how}, "
+              f"({az:+.3f}, {el:+.3f}) deg; the run searches for it first")
     for w in geometry_warnings(sc):
         print(f"  WARNING: {w}")
     r = run(sc)
