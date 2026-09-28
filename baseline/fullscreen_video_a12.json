@@ -1,0 +1,2985 @@
+{
+ "note": "TASK-A12 follow-up: the 2000 x 2000 video speed of the shipped code (TASK-A12's detector), timed by TASK-A10's script. The protocol, written on Fri 25 Sept before any run (a9-measurements/a12_speed.py on the laptop), says: the report set is run once; the published speed is the median of the 5 no-dropout end-to-end FPS, whatever it is; a run whose CPU load before it exceeds 20% is void and rerun once. report_set is that run, Fri 25 12:15 to 12:35 IST: median 26.80 FPS, 20.53 with a 0.9 s dropout; the slowest video ran at 18.34 FPS without the dropout, below the 20 FPS target, and 2 of 5 ran below it with the dropout. Two runs were void by the CPU rule and rerun once (void_runs). Under TASK-A10's stricter rule (void if a run's 3 passes spread by more than 25% of their median), seed 14's no-dropout row and seed 12's dropout row (pass_spread_pct) would each have voided their seed's whole invocation, which times both rows, so under that rule run 1's median is not determined. The same hour the code before TASK-A12 (e317910) ran the seed 7 video at 29.856 and 30.539 FPS, against 39.94 for TASK-A10's code on 24 Sept, while TASK-A12's code ran it at 39.901 and 38.142 FPS, so the laptop, not the code, accounts for most of the drop from 39.00. After seeing this run, lane A declared it unpublishable at 12:47, in the log's words because the same code on the same file varied by up to 25% back to back and decode took 10 to 16.6 ms a frame against 8.1 to 9.0 ms in TASK-A10's run (run 1's files show up to 44.1% back to back and 9.18 to 16.57 ms). That criterion was not in the protocol, and second_run partly fails it too (decode 10.9 to 12.7 ms), so this run stays the published one. second_run repeated the protocol on Mon 28, 01:15 to 01:28 IST: median 30.58 FPS, 28.40 with the dropout, slowest 28.779. It was started after this run was seen, so it is disclosed, not published. An in-process paired timing (a12_speed.txt line 126; raw samples not kept) put TASK-A12's detector at a median 1.44 ms more per locked frame, with identical outputs. Throughput depends on the machine and is not compared by verify.py. Every tracking field in both runs equals baseline/fullscreen_video.json row for row (asserted when this file was assembled).",
+ "machine": "13th Gen Intel(R) Core(TM) i7-1360P / Windows-11-10.0.26200-SP0",
+ "decoder": "PyAV 18.1.0, libavcodec 62.28.102",
+ "crf": 23,
+ "duration_s": 10.0,
+ "after": "main 2f51696, TASK-A12's detector (merged Fri 25 10:37)",
+ "before": "e317910, main just before TASK-A12, timed by the same script",
+ "report_set": {
+  "what": "seeds 11 to 15 at 2000 x 2000, with and without a 0.9 s dropout, run once by the protocol on Fri 25 12:15 to 12:35 IST; the videos are TASK-A10's, byte-identical",
+  "median_end_to_end_fps": {
+   "no_dropout": 26.8,
+   "dropout": 20.53
+  },
+  "min_end_to_end_fps": {
+   "no_dropout": 18.34,
+   "dropout": 18.337
+  },
+  "bar": 20.0,
+  "runs": [
+   {
+    "seed": 11,
+    "cpu_load_before_pct": 14.4,
+    "pass_spread_pct": [
+     4.8,
+     4.5
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 37.193,
+      "detect_track_fps": 56.529,
+      "decode_ms_per_frame": 9.183,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.729,
+      "track_rmse_px": 2.815,
+      "track_max_px": 39.343,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.37,
+       24.88,
+       39.34,
+       0.18,
+       0.06,
+       0.04,
+       0.05,
+       0.16,
+       0.31,
+       0.42
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 36.078,
+        "detect_track_fps": 54.119,
+        "decode_ms_per_frame": 9.226
+       },
+       {
+        "end_to_end_fps": 37.193,
+        "detect_track_fps": 56.529,
+        "decode_ms_per_frame": 9.183
+       },
+       {
+        "end_to_end_fps": 37.862,
+        "detect_track_fps": 57.356,
+        "decode_ms_per_frame": 8.963
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 32.337,
+      "detect_track_fps": 46.475,
+      "decode_ms_per_frame": 9.393,
+      "acq_s": 0.067,
+      "loss_pct": 9.333,
+      "track_mean_px": 8.834,
+      "track_rmse_px": 60.395,
+      "track_max_px": 690.097,
+      "track_within_10px_pct": 93.41,
+      "raw_centroid_within_10px_pct": 98.53,
+      "first_10_locked_err_px": [
+       10.37,
+       24.88,
+       39.34,
+       0.18,
+       0.06,
+       0.04,
+       0.05,
+       0.16,
+       0.31,
+       0.42
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 690.1,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 33.421,
+        "detect_track_fps": 47.867,
+        "decode_ms_per_frame": 9.016
+       },
+       {
+        "end_to_end_fps": 31.954,
+        "detect_track_fps": 46.222,
+        "decode_ms_per_frame": 9.645
+       },
+       {
+        "end_to_end_fps": 32.337,
+        "detect_track_fps": 46.475,
+        "decode_ms_per_frame": 9.393
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 12,
+    "cpu_load_before_pct": 14.4,
+    "pass_spread_pct": [
+     7.4,
+     38.1
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 26.804,
+      "detect_track_fps": 42.272,
+      "decode_ms_per_frame": 13.476,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.741,
+      "track_rmse_px": 2.791,
+      "track_max_px": 39.027,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.11,
+       24.59,
+       39.03,
+       0.26,
+       0.04,
+       0.11,
+       0.26,
+       0.39,
+       0.49,
+       0.5
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 26.617,
+        "detect_track_fps": 41.536,
+        "decode_ms_per_frame": 13.476
+       },
+       {
+        "end_to_end_fps": 26.804,
+        "detect_track_fps": 42.272,
+        "decode_ms_per_frame": 13.632
+       },
+       {
+        "end_to_end_fps": 28.601,
+        "detect_track_fps": 45.687,
+        "decode_ms_per_frame": 13.058
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 25.433,
+      "detect_track_fps": 37.862,
+      "decode_ms_per_frame": 12.89,
+      "acq_s": 0.067,
+      "loss_pct": 8.0,
+      "track_mean_px": 1.589,
+      "track_rmse_px": 7.984,
+      "track_max_px": 101.937,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.11,
+       24.59,
+       39.03,
+       0.26,
+       0.04,
+       0.11,
+       0.26,
+       0.39,
+       0.49,
+       0.5
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 101.94,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 25.433,
+        "detect_track_fps": 37.862,
+        "decode_ms_per_frame": 12.89
+       },
+       {
+        "end_to_end_fps": 34.497,
+        "detect_track_fps": 49.274,
+        "decode_ms_per_frame": 8.679
+       },
+       {
+        "end_to_end_fps": 24.809,
+        "detect_track_fps": 36.958,
+        "decode_ms_per_frame": 13.232
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 13,
+    "cpu_load_before_pct": 15.6,
+    "pass_spread_pct": [
+     1.9,
+     12.7
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 27.155,
+      "detect_track_fps": 42.965,
+      "decode_ms_per_frame": 13.904,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.736,
+      "track_rmse_px": 2.801,
+      "track_max_px": 39.182,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.23,
+       24.73,
+       39.18,
+       0.22,
+       0.09,
+       0.17,
+       0.42,
+       0.58,
+       0.68,
+       0.82
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 27.356,
+        "detect_track_fps": 42.965,
+        "decode_ms_per_frame": 13.263
+       },
+       {
+        "end_to_end_fps": 26.833,
+        "detect_track_fps": 42.896,
+        "decode_ms_per_frame": 13.937
+       },
+       {
+        "end_to_end_fps": 27.155,
+        "detect_track_fps": 43.659,
+        "decode_ms_per_frame": 13.904
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 18.337,
+      "detect_track_fps": 25.172,
+      "decode_ms_per_frame": 14.713,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.405,
+      "track_rmse_px": 70.879,
+      "track_max_px": 772.381,
+      "track_within_10px_pct": 92.67,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.23,
+       24.73,
+       39.18,
+       0.22,
+       0.09,
+       0.17,
+       0.42,
+       0.58,
+       0.68,
+       0.82
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 9,
+      "max_err_2s_after_return_px": 772.38,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 20.447,
+        "detect_track_fps": 28.686,
+        "decode_ms_per_frame": 14.025
+       },
+       {
+        "end_to_end_fps": 18.337,
+        "detect_track_fps": 25.172,
+        "decode_ms_per_frame": 14.78
+       },
+       {
+        "end_to_end_fps": 18.11,
+        "detect_track_fps": 24.703,
+        "decode_ms_per_frame": 14.713
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 14,
+    "cpu_load_before_pct": 18.2,
+    "pass_spread_pct": [
+     28.9,
+     6.4
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 22.559,
+      "detect_track_fps": 32.156,
+      "decode_ms_per_frame": 13.212,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.746,
+      "track_rmse_px": 2.818,
+      "track_max_px": 39.345,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.39,
+       24.89,
+       39.35,
+       0.14,
+       0.23,
+       0.3,
+       0.34,
+       0.46,
+       0.52,
+       0.52
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 25.851,
+        "detect_track_fps": 37.295,
+        "decode_ms_per_frame": 11.853
+       },
+       {
+        "end_to_end_fps": 22.559,
+        "detect_track_fps": 32.156,
+        "decode_ms_per_frame": 13.212
+       },
+       {
+        "end_to_end_fps": 19.327,
+        "detect_track_fps": 27.827,
+        "decode_ms_per_frame": 15.781
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 19.401,
+      "detect_track_fps": 26.768,
+      "decode_ms_per_frame": 14.162,
+      "acq_s": 0.067,
+      "loss_pct": 7.667,
+      "track_mean_px": 40.37,
+      "track_rmse_px": 213.926,
+      "track_max_px": 1532.591,
+      "track_within_10px_pct": 92.67,
+      "raw_centroid_within_10px_pct": 98.17,
+      "first_10_locked_err_px": [
+       10.39,
+       24.89,
+       39.35,
+       0.14,
+       0.23,
+       0.3,
+       0.34,
+       0.46,
+       0.52,
+       0.52
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 11,
+      "absent_frames_with_detection": 8,
+      "max_err_2s_after_return_px": 862.33,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 18.501,
+        "detect_track_fps": 25.81,
+        "decode_ms_per_frame": 15.284
+       },
+       {
+        "end_to_end_fps": 19.747,
+        "detect_track_fps": 27.068,
+        "decode_ms_per_frame": 13.675
+       },
+       {
+        "end_to_end_fps": 19.401,
+        "detect_track_fps": 26.768,
+        "decode_ms_per_frame": 14.162
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 15,
+    "cpu_load_before_pct": 11.0,
+    "pass_spread_pct": [
+     15.9,
+     8.5
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 18.34,
+      "detect_track_fps": 25.985,
+      "decode_ms_per_frame": 16.57,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.741,
+      "track_rmse_px": 2.826,
+      "track_max_px": 39.45,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.46,
+       24.98,
+       39.45,
+       0.25,
+       0.1,
+       0.08,
+       0.07,
+       0.11,
+       0.18,
+       0.31
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 18.34,
+        "detect_track_fps": 25.985,
+        "decode_ms_per_frame": 16.021
+       },
+       {
+        "end_to_end_fps": 15.814,
+        "detect_track_fps": 22.804,
+        "decode_ms_per_frame": 19.358
+       },
+       {
+        "end_to_end_fps": 18.735,
+        "detect_track_fps": 27.185,
+        "decode_ms_per_frame": 16.57
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 20.532,
+      "detect_track_fps": 28.497,
+      "decode_ms_per_frame": 13.446,
+      "acq_s": 0.067,
+      "loss_pct": 8.667,
+      "track_mean_px": 1.714,
+      "track_rmse_px": 9.625,
+      "track_max_px": 131.724,
+      "track_within_10px_pct": 96.34,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.46,
+       24.98,
+       39.45,
+       0.25,
+       0.1,
+       0.08,
+       0.07,
+       0.11,
+       0.18,
+       0.31
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 9,
+      "max_err_2s_after_return_px": 131.72,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 21.939,
+        "detect_track_fps": 31.138,
+        "decode_ms_per_frame": 13.446
+       },
+       {
+        "end_to_end_fps": 20.19,
+        "detect_track_fps": 27.72,
+        "decode_ms_per_frame": 13.436
+       },
+       {
+        "end_to_end_fps": 20.532,
+        "detect_track_fps": 28.497,
+        "decode_ms_per_frame": 13.595
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "void_runs": [
+   {
+    "file": "a12_speed_report_seed12",
+    "cpu_load_before_pct": 24.9,
+    "rule": "CPU load before the run over 20%; rerun once",
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 35.694,
+      "detect_track_fps": 53.575,
+      "decode_ms_per_frame": 9.336,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.741,
+      "track_rmse_px": 2.791,
+      "track_max_px": 39.027,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.11,
+       24.59,
+       39.03,
+       0.26,
+       0.04,
+       0.11,
+       0.26,
+       0.39,
+       0.49,
+       0.5
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 33.025,
+        "detect_track_fps": 49.64,
+        "decode_ms_per_frame": 10.12
+       },
+       {
+        "end_to_end_fps": 35.924,
+        "detect_track_fps": 54.004,
+        "decode_ms_per_frame": 9.305
+       },
+       {
+        "end_to_end_fps": 35.694,
+        "detect_track_fps": 53.575,
+        "decode_ms_per_frame": 9.336
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 24.077,
+      "detect_track_fps": 35.946,
+      "decode_ms_per_frame": 13.696,
+      "acq_s": 0.067,
+      "loss_pct": 8.0,
+      "track_mean_px": 1.589,
+      "track_rmse_px": 7.984,
+      "track_max_px": 101.937,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.11,
+       24.59,
+       39.03,
+       0.26,
+       0.04,
+       0.11,
+       0.26,
+       0.39,
+       0.49,
+       0.5
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 101.94,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 24.657,
+        "detect_track_fps": 37.09,
+        "decode_ms_per_frame": 13.577
+       },
+       {
+        "end_to_end_fps": 23.47,
+        "detect_track_fps": 35.357,
+        "decode_ms_per_frame": 14.306
+       },
+       {
+        "end_to_end_fps": 24.077,
+        "detect_track_fps": 35.946,
+        "decode_ms_per_frame": 13.696
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "before_after": {
+  "what": "the tuning video (seed 7), the same hour: after then before at each size, back to back, then at 2000 x 2000 before then after, so an order effect shows",
+  "runs": [
+   {
+    "size": "640x480",
+    "code": "after",
+    "order": "after then before",
+    "cpu_load_before_pct": 9.6,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 53.505,
+      "detect_track_fps": 79.309,
+      "decode_ms_per_frame": 6.065,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.343,
+      "track_rmse_px": 0.864,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 99.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 50.286,
+        "detect_track_fps": 77.597,
+        "decode_ms_per_frame": 6.982
+       },
+       {
+        "end_to_end_fps": 53.505,
+        "detect_track_fps": 79.309,
+        "decode_ms_per_frame": 6.065
+       },
+       {
+        "end_to_end_fps": 56.962,
+        "detect_track_fps": 84.941,
+        "decode_ms_per_frame": 5.767
+       }
+      ]
+     },
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 79.774,
+      "detect_track_fps": 114.975,
+      "decode_ms_per_frame": 3.828,
+      "acq_s": 0.067,
+      "loss_pct": 8.667,
+      "track_mean_px": 0.521,
+      "track_rmse_px": 1.167,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 98.53,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 2,
+      "max_err_2s_after_return_px": 5.61,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 80.671,
+        "detect_track_fps": 116.404,
+        "decode_ms_per_frame": 3.795
+       },
+       {
+        "end_to_end_fps": 77.478,
+        "detect_track_fps": 111.488,
+        "decode_ms_per_frame": 3.927
+       },
+       {
+        "end_to_end_fps": 79.774,
+        "detect_track_fps": 114.975,
+        "decode_ms_per_frame": 3.828
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "640x480",
+    "code": "before",
+    "order": "after then before",
+    "cpu_load_before_pct": 18.0,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 75.355,
+      "detect_track_fps": 110.691,
+      "decode_ms_per_frame": 4.225,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.343,
+      "track_rmse_px": 0.864,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 99.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 68.871,
+        "detect_track_fps": 105.826,
+        "decode_ms_per_frame": 5.059
+       },
+       {
+        "end_to_end_fps": 83.038,
+        "detect_track_fps": 120.025,
+        "decode_ms_per_frame": 3.701
+       },
+       {
+        "end_to_end_fps": 75.355,
+        "detect_track_fps": 110.691,
+        "decode_ms_per_frame": 4.225
+       }
+      ]
+     },
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 64.451,
+      "detect_track_fps": 95.491,
+      "decode_ms_per_frame": 5.031,
+      "acq_s": 0.067,
+      "loss_pct": 8.667,
+      "track_mean_px": 0.521,
+      "track_rmse_px": 1.167,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 98.53,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 2,
+      "max_err_2s_after_return_px": 5.61,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 64.858,
+        "detect_track_fps": 95.856,
+        "decode_ms_per_frame": 4.973
+       },
+       {
+        "end_to_end_fps": 64.451,
+        "detect_track_fps": 95.491,
+        "decode_ms_per_frame": 5.031
+       },
+       {
+        "end_to_end_fps": 57.738,
+        "detect_track_fps": 88.166,
+        "decode_ms_per_frame": 5.964
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "1920x1080",
+    "code": "after",
+    "order": "after then before",
+    "cpu_load_before_pct": 8.1,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 44.796,
+      "detect_track_fps": 82.897,
+      "decode_ms_per_frame": 10.304,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.718,
+      "track_rmse_px": 2.708,
+      "track_max_px": 37.8,
+      "track_within_10px_pct": 98.67,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 45.094,
+        "detect_track_fps": 81.785,
+        "decode_ms_per_frame": 9.933
+       },
+       {
+        "end_to_end_fps": 44.796,
+        "detect_track_fps": 83.312,
+        "decode_ms_per_frame": 10.304
+       },
+       {
+        "end_to_end_fps": 43.903,
+        "detect_track_fps": 82.897,
+        "decode_ms_per_frame": 10.697
+       }
+      ]
+     },
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 40.563,
+      "detect_track_fps": 71.329,
+      "decode_ms_per_frame": 10.617,
+      "acq_s": 0.067,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.866,
+      "track_rmse_px": 12.018,
+      "track_max_px": 177.478,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 177.48,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 42.177,
+        "detect_track_fps": 73.093,
+        "decode_ms_per_frame": 10.013
+       },
+       {
+        "end_to_end_fps": 40.563,
+        "detect_track_fps": 71.329,
+        "decode_ms_per_frame": 10.617
+       },
+       {
+        "end_to_end_fps": 38.227,
+        "detect_track_fps": 67.841,
+        "decode_ms_per_frame": 11.402
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "1920x1080",
+    "code": "before",
+    "order": "after then before",
+    "cpu_load_before_pct": 9.6,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 47.414,
+      "detect_track_fps": 91.911,
+      "decode_ms_per_frame": 10.034,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.718,
+      "track_rmse_px": 2.708,
+      "track_max_px": 37.8,
+      "track_within_10px_pct": 98.67,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 47.414,
+        "detect_track_fps": 89.359,
+        "decode_ms_per_frame": 9.884
+       },
+       {
+        "end_to_end_fps": 47.165,
+        "detect_track_fps": 91.911,
+        "decode_ms_per_frame": 10.305
+       },
+       {
+        "end_to_end_fps": 48.668,
+        "detect_track_fps": 95.261,
+        "decode_ms_per_frame": 10.034
+       }
+      ]
+     },
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 43.02,
+      "detect_track_fps": 77.711,
+      "decode_ms_per_frame": 10.391,
+      "acq_s": 0.067,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.866,
+      "track_rmse_px": 12.018,
+      "track_max_px": 177.478,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 177.48,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 42.81,
+        "detect_track_fps": 77.212,
+        "decode_ms_per_frame": 10.391
+       },
+       {
+        "end_to_end_fps": 43.02,
+        "detect_track_fps": 78.574,
+        "decode_ms_per_frame": 10.502
+       },
+       {
+        "end_to_end_fps": 43.071,
+        "detect_track_fps": 77.711,
+        "decode_ms_per_frame": 10.333
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "after",
+    "order": "after then before",
+    "cpu_load_before_pct": 10.0,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 39.901,
+      "detect_track_fps": 59.376,
+      "decode_ms_per_frame": 8.178,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 39.901,
+        "detect_track_fps": 58.836,
+        "decode_ms_per_frame": 8.054
+       },
+       {
+        "end_to_end_fps": 39.561,
+        "detect_track_fps": 59.376,
+        "decode_ms_per_frame": 8.423
+       },
+       {
+        "end_to_end_fps": 40.442,
+        "detect_track_fps": 60.473,
+        "decode_ms_per_frame": 8.178
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 24.959,
+      "detect_track_fps": 36.717,
+      "decode_ms_per_frame": 12.814,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 24.924,
+        "detect_track_fps": 36.629,
+        "decode_ms_per_frame": 12.805
+       },
+       {
+        "end_to_end_fps": 24.959,
+        "detect_track_fps": 36.717,
+        "decode_ms_per_frame": 12.814
+       },
+       {
+        "end_to_end_fps": 25.428,
+        "detect_track_fps": 37.896,
+        "decode_ms_per_frame": 12.923
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "before",
+    "order": "after then before",
+    "cpu_load_before_pct": 11.6,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 29.856,
+      "detect_track_fps": 48.577,
+      "decode_ms_per_frame": 13.419,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 29.856,
+        "detect_track_fps": 48.531,
+        "decode_ms_per_frame": 12.871
+       },
+       {
+        "end_to_end_fps": 29.276,
+        "detect_track_fps": 48.577,
+        "decode_ms_per_frame": 13.553
+       },
+       {
+        "end_to_end_fps": 30.034,
+        "detect_track_fps": 50.356,
+        "decode_ms_per_frame": 13.419
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 26.082,
+      "detect_track_fps": 39.459,
+      "decode_ms_per_frame": 12.981,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 26.032,
+        "detect_track_fps": 39.353,
+        "decode_ms_per_frame": 12.986
+       },
+       {
+        "end_to_end_fps": 26.082,
+        "detect_track_fps": 39.459,
+        "decode_ms_per_frame": 12.981
+       },
+       {
+        "end_to_end_fps": 27.06,
+        "detect_track_fps": 41.304,
+        "decode_ms_per_frame": 12.727
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "before",
+    "order": "before then after",
+    "cpu_load_before_pct": 13.4,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 30.539,
+      "detect_track_fps": 49.911,
+      "decode_ms_per_frame": 12.195,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 30.539,
+        "detect_track_fps": 48.704,
+        "decode_ms_per_frame": 12.195
+       },
+       {
+        "end_to_end_fps": 30.212,
+        "detect_track_fps": 49.911,
+        "decode_ms_per_frame": 13.046
+       },
+       {
+        "end_to_end_fps": 33.93,
+        "detect_track_fps": 55.688,
+        "decode_ms_per_frame": 11.499
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 37.58,
+      "detect_track_fps": 55.018,
+      "decode_ms_per_frame": 8.421,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 40.079,
+        "detect_track_fps": 58.091,
+        "decode_ms_per_frame": 7.725
+       },
+       {
+        "end_to_end_fps": 35.277,
+        "detect_track_fps": 53.505,
+        "decode_ms_per_frame": 9.644
+       },
+       {
+        "end_to_end_fps": 37.58,
+        "detect_track_fps": 55.018,
+        "decode_ms_per_frame": 8.421
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "after",
+    "order": "before then after",
+    "cpu_load_before_pct": 7.8,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 38.142,
+      "detect_track_fps": 57.836,
+      "decode_ms_per_frame": 8.912,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 41.069,
+        "detect_track_fps": 60.924,
+        "decode_ms_per_frame": 7.923
+       },
+       {
+        "end_to_end_fps": 38.142,
+        "detect_track_fps": 57.836,
+        "decode_ms_per_frame": 8.912
+       },
+       {
+        "end_to_end_fps": 34.505,
+        "detect_track_fps": 53.704,
+        "decode_ms_per_frame": 10.346
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 32.72,
+      "detect_track_fps": 47.094,
+      "decode_ms_per_frame": 9.314,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 34.876,
+        "detect_track_fps": 49.706,
+        "decode_ms_per_frame": 8.541
+       },
+       {
+        "end_to_end_fps": 32.149,
+        "detect_track_fps": 46.55,
+        "decode_ms_per_frame": 9.608
+       },
+       {
+        "end_to_end_fps": 32.72,
+        "detect_track_fps": 47.094,
+        "decode_ms_per_frame": 9.314
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "void_runs": [
+   {
+    "file": "a12_speed_pair_new_1920x1080",
+    "cpu_load_before_pct": 26.1,
+    "rule": "CPU load before the run over 20%; rerun once",
+    "rows": [
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 40.361,
+      "detect_track_fps": 66.918,
+      "decode_ms_per_frame": 10.371,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.718,
+      "track_rmse_px": 2.708,
+      "track_max_px": 37.8,
+      "track_within_10px_pct": 98.67,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 40.361,
+        "detect_track_fps": 66.918,
+        "decode_ms_per_frame": 9.816
+       },
+       {
+        "end_to_end_fps": 36.686,
+        "detect_track_fps": 64.108,
+        "decode_ms_per_frame": 11.641
+       },
+       {
+        "end_to_end_fps": 44.207,
+        "detect_track_fps": 81.747,
+        "decode_ms_per_frame": 10.371
+       }
+      ]
+     },
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 41.396,
+      "detect_track_fps": 72.656,
+      "decode_ms_per_frame": 10.377,
+      "acq_s": 0.067,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.866,
+      "track_rmse_px": 12.018,
+      "track_max_px": 177.478,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 177.48,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 39.494,
+        "detect_track_fps": 69.145,
+        "decode_ms_per_frame": 10.841
+       },
+       {
+        "end_to_end_fps": 41.974,
+        "detect_track_fps": 72.662,
+        "decode_ms_per_frame": 10.046
+       },
+       {
+        "end_to_end_fps": 41.396,
+        "detect_track_fps": 72.656,
+        "decode_ms_per_frame": 10.377
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "second_run": {
+  "what": "the same protocol repeated on Mon 28, 01:15 to 01:28 IST, started after report_set had been seen; disclosed, not published",
+  "median_end_to_end_fps": {
+   "no_dropout": 30.58,
+   "dropout": 28.4
+  },
+  "min_end_to_end_fps": {
+   "no_dropout": 28.779,
+   "dropout": 26.853
+  },
+  "runs": [
+   {
+    "seed": 11,
+    "cpu_load_before_pct": 11.8,
+    "pass_spread_pct": [
+     13.7,
+     0.7
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 28.924,
+      "detect_track_fps": 45.699,
+      "decode_ms_per_frame": 12.608,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.729,
+      "track_rmse_px": 2.815,
+      "track_max_px": 39.343,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.37,
+       24.88,
+       39.34,
+       0.18,
+       0.06,
+       0.04,
+       0.05,
+       0.16,
+       0.31,
+       0.42
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 25.374,
+        "detect_track_fps": 35.899,
+        "decode_ms_per_frame": 11.539
+       },
+       {
+        "end_to_end_fps": 29.335,
+        "detect_track_fps": 46.588,
+        "decode_ms_per_frame": 12.608
+       },
+       {
+        "end_to_end_fps": 28.924,
+        "detect_track_fps": 45.699,
+        "decode_ms_per_frame": 12.673
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 26.853,
+      "detect_track_fps": 40.224,
+      "decode_ms_per_frame": 12.211,
+      "acq_s": 0.067,
+      "loss_pct": 9.333,
+      "track_mean_px": 8.834,
+      "track_rmse_px": 60.395,
+      "track_max_px": 690.097,
+      "track_within_10px_pct": 93.41,
+      "raw_centroid_within_10px_pct": 98.53,
+      "first_10_locked_err_px": [
+       10.37,
+       24.88,
+       39.34,
+       0.18,
+       0.06,
+       0.04,
+       0.05,
+       0.16,
+       0.31,
+       0.42
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 690.1,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 26.849,
+        "detect_track_fps": 39.882,
+        "decode_ms_per_frame": 12.155
+       },
+       {
+        "end_to_end_fps": 26.853,
+        "detect_track_fps": 40.224,
+        "decode_ms_per_frame": 12.362
+       },
+       {
+        "end_to_end_fps": 27.03,
+        "detect_track_fps": 40.375,
+        "decode_ms_per_frame": 12.211
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 12,
+    "cpu_load_before_pct": 12.1,
+    "pass_spread_pct": [
+     9.6,
+     12.2
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 28.779,
+      "detect_track_fps": 45.38,
+      "decode_ms_per_frame": 12.694,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.741,
+      "track_rmse_px": 2.791,
+      "track_max_px": 39.027,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.11,
+       24.59,
+       39.03,
+       0.26,
+       0.04,
+       0.11,
+       0.26,
+       0.39,
+       0.49,
+       0.5
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 26.345,
+        "detect_track_fps": 39.193,
+        "decode_ms_per_frame": 12.426
+       },
+       {
+        "end_to_end_fps": 28.779,
+        "detect_track_fps": 45.38,
+        "decode_ms_per_frame": 12.694
+       },
+       {
+        "end_to_end_fps": 29.104,
+        "detect_track_fps": 46.231,
+        "decode_ms_per_frame": 12.713
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 29.211,
+      "detect_track_fps": 42.84,
+      "decode_ms_per_frame": 10.875,
+      "acq_s": 0.067,
+      "loss_pct": 8.0,
+      "track_mean_px": 1.589,
+      "track_rmse_px": 7.984,
+      "track_max_px": 101.937,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.11,
+       24.59,
+       39.03,
+       0.26,
+       0.04,
+       0.11,
+       0.26,
+       0.39,
+       0.49,
+       0.5
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 101.94,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 25.986,
+        "detect_track_fps": 37.838,
+        "decode_ms_per_frame": 12.038
+       },
+       {
+        "end_to_end_fps": 29.211,
+        "detect_track_fps": 42.84,
+        "decode_ms_per_frame": 10.875
+       },
+       {
+        "end_to_end_fps": 29.555,
+        "detect_track_fps": 43.118,
+        "decode_ms_per_frame": 10.627
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 13,
+    "cpu_load_before_pct": 11.3,
+    "pass_spread_pct": [
+     7.2,
+     8.5
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 31.288,
+      "detect_track_fps": 48.154,
+      "decode_ms_per_frame": 11.178,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.736,
+      "track_rmse_px": 2.801,
+      "track_max_px": 39.182,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.23,
+       24.73,
+       39.18,
+       0.22,
+       0.09,
+       0.17,
+       0.42,
+       0.58,
+       0.68,
+       0.82
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 29.108,
+        "detect_track_fps": 42.055,
+        "decode_ms_per_frame": 10.559
+       },
+       {
+        "end_to_end_fps": 31.288,
+        "detect_track_fps": 48.154,
+        "decode_ms_per_frame": 11.178
+       },
+       {
+        "end_to_end_fps": 31.375,
+        "detect_track_fps": 48.544,
+        "decode_ms_per_frame": 11.256
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 28.256,
+      "detect_track_fps": 40.998,
+      "decode_ms_per_frame": 10.965,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.405,
+      "track_rmse_px": 70.879,
+      "track_max_px": 772.381,
+      "track_within_10px_pct": 92.67,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.23,
+       24.73,
+       39.18,
+       0.22,
+       0.09,
+       0.17,
+       0.42,
+       0.58,
+       0.68,
+       0.82
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 9,
+      "max_err_2s_after_return_px": 772.38,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 25.855,
+        "detect_track_fps": 35.049,
+        "decode_ms_per_frame": 10.131
+       },
+       {
+        "end_to_end_fps": 28.27,
+        "detect_track_fps": 40.998,
+        "decode_ms_per_frame": 10.965
+       },
+       {
+        "end_to_end_fps": 28.256,
+        "detect_track_fps": 41.103,
+        "decode_ms_per_frame": 11.046
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 14,
+    "cpu_load_before_pct": 10.9,
+    "pass_spread_pct": [
+     10.9,
+     3.1
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 30.577,
+      "detect_track_fps": 46.383,
+      "decode_ms_per_frame": 11.129,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.746,
+      "track_rmse_px": 2.818,
+      "track_max_px": 39.345,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.39,
+       24.89,
+       39.35,
+       0.14,
+       0.23,
+       0.3,
+       0.34,
+       0.46,
+       0.52,
+       0.52
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 27.48,
+        "detect_track_fps": 38.114,
+        "decode_ms_per_frame": 10.136
+       },
+       {
+        "end_to_end_fps": 30.577,
+        "detect_track_fps": 46.383,
+        "decode_ms_per_frame": 11.129
+       },
+       {
+        "end_to_end_fps": 30.822,
+        "detect_track_fps": 47.6,
+        "decode_ms_per_frame": 11.419
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 28.706,
+      "detect_track_fps": 42.586,
+      "decode_ms_per_frame": 11.278,
+      "acq_s": 0.067,
+      "loss_pct": 7.667,
+      "track_mean_px": 40.37,
+      "track_rmse_px": 213.926,
+      "track_max_px": 1532.591,
+      "track_within_10px_pct": 92.67,
+      "raw_centroid_within_10px_pct": 98.17,
+      "first_10_locked_err_px": [
+       10.39,
+       24.89,
+       39.35,
+       0.14,
+       0.23,
+       0.3,
+       0.34,
+       0.46,
+       0.52,
+       0.52
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 11,
+      "absent_frames_with_detection": 8,
+      "max_err_2s_after_return_px": 862.33,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 28.138,
+        "detect_track_fps": 40.415,
+        "decode_ms_per_frame": 10.779
+       },
+       {
+        "end_to_end_fps": 28.706,
+        "detect_track_fps": 42.586,
+        "decode_ms_per_frame": 11.339
+       },
+       {
+        "end_to_end_fps": 29.034,
+        "detect_track_fps": 43.199,
+        "decode_ms_per_frame": 11.278
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "seed": 15,
+    "cpu_load_before_pct": 11.2,
+    "pass_spread_pct": [
+     7.2,
+     7.3
+    ],
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 30.586,
+      "detect_track_fps": 47.27,
+      "decode_ms_per_frame": 11.276,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.741,
+      "track_rmse_px": 2.826,
+      "track_max_px": 39.45,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.46,
+       24.98,
+       39.45,
+       0.25,
+       0.1,
+       0.08,
+       0.07,
+       0.11,
+       0.18,
+       0.31
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 28.71,
+        "detect_track_fps": 41.675,
+        "decode_ms_per_frame": 10.82
+       },
+       {
+        "end_to_end_fps": 30.911,
+        "detect_track_fps": 47.485,
+        "decode_ms_per_frame": 11.276
+       },
+       {
+        "end_to_end_fps": 30.586,
+        "detect_track_fps": 47.27,
+        "decode_ms_per_frame": 11.523
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 28.402,
+      "detect_track_fps": 41.576,
+      "decode_ms_per_frame": 11.112,
+      "acq_s": 0.067,
+      "loss_pct": 8.667,
+      "track_mean_px": 1.714,
+      "track_rmse_px": 9.625,
+      "track_max_px": 131.724,
+      "track_within_10px_pct": 96.34,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.46,
+       24.98,
+       39.45,
+       0.25,
+       0.1,
+       0.08,
+       0.07,
+       0.11,
+       0.18,
+       0.31
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 9,
+      "max_err_2s_after_return_px": 131.72,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 26.513,
+        "detect_track_fps": 37.027,
+        "decode_ms_per_frame": 10.695
+       },
+       {
+        "end_to_end_fps": 28.402,
+        "detect_track_fps": 41.576,
+        "decode_ms_per_frame": 11.142
+       },
+       {
+        "end_to_end_fps": 28.585,
+        "detect_track_fps": 41.919,
+        "decode_ms_per_frame": 11.112
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "before_after": [
+   {
+    "size": "640x480",
+    "code": "after",
+    "order": "after then before",
+    "cpu_load_before_pct": 12.8,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 72.362,
+      "detect_track_fps": 107.117,
+      "decode_ms_per_frame": 4.418,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.343,
+      "track_rmse_px": 0.864,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 99.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 72.362,
+        "detect_track_fps": 107.117,
+        "decode_ms_per_frame": 4.472
+       },
+       {
+        "end_to_end_fps": 74.33,
+        "detect_track_fps": 108.151,
+        "decode_ms_per_frame": 4.195
+       },
+       {
+        "end_to_end_fps": 71.597,
+        "detect_track_fps": 104.86,
+        "decode_ms_per_frame": 4.418
+       }
+      ]
+     },
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 75.561,
+      "detect_track_fps": 108.456,
+      "decode_ms_per_frame": 4.003,
+      "acq_s": 0.067,
+      "loss_pct": 8.667,
+      "track_mean_px": 0.521,
+      "track_rmse_px": 1.167,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 98.53,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 2,
+      "max_err_2s_after_return_px": 5.61,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 75.561,
+        "detect_track_fps": 108.456,
+        "decode_ms_per_frame": 4.003
+       },
+       {
+        "end_to_end_fps": 74.79,
+        "detect_track_fps": 107.312,
+        "decode_ms_per_frame": 4.041
+       },
+       {
+        "end_to_end_fps": 75.676,
+        "detect_track_fps": 108.622,
+        "decode_ms_per_frame": 3.997
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "640x480",
+    "code": "before",
+    "order": "after then before",
+    "cpu_load_before_pct": 10.3,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 72.654,
+      "detect_track_fps": 108.564,
+      "decode_ms_per_frame": 4.403,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.343,
+      "track_rmse_px": 0.864,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 99.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 71.396,
+        "detect_track_fps": 108.564,
+        "decode_ms_per_frame": 4.784
+       },
+       {
+        "end_to_end_fps": 75.634,
+        "detect_track_fps": 109.639,
+        "decode_ms_per_frame": 4.089
+       },
+       {
+        "end_to_end_fps": 72.654,
+        "detect_track_fps": 106.978,
+        "decode_ms_per_frame": 4.403
+       }
+      ]
+     },
+     {
+      "width": 640,
+      "height": 480,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 73.333,
+      "detect_track_fps": 106.384,
+      "decode_ms_per_frame": 4.237,
+      "acq_s": 0.067,
+      "loss_pct": 8.667,
+      "track_mean_px": 0.521,
+      "track_rmse_px": 1.167,
+      "track_max_px": 6.117,
+      "track_within_10px_pct": 98.53,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       3.21,
+       4.92,
+       5.9,
+       6.12,
+       5.63,
+       4.75,
+       3.62,
+       2.57,
+       1.56,
+       0.62
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 2,
+      "max_err_2s_after_return_px": 5.61,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 72.958,
+        "detect_track_fps": 106.258,
+        "decode_ms_per_frame": 4.284
+       },
+       {
+        "end_to_end_fps": 73.455,
+        "detect_track_fps": 106.384,
+        "decode_ms_per_frame": 4.202
+       },
+       {
+        "end_to_end_fps": 73.333,
+        "detect_track_fps": 106.516,
+        "decode_ms_per_frame": 4.237
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "1920x1080",
+    "code": "after",
+    "order": "after then before",
+    "cpu_load_before_pct": 14.4,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 47.909,
+      "detect_track_fps": 84.869,
+      "decode_ms_per_frame": 9.074,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.718,
+      "track_rmse_px": 2.708,
+      "track_max_px": 37.8,
+      "track_within_10px_pct": 98.67,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 42.964,
+        "detect_track_fps": 70.988,
+        "decode_ms_per_frame": 9.172
+       },
+       {
+        "end_to_end_fps": 47.909,
+        "detect_track_fps": 84.869,
+        "decode_ms_per_frame": 9.074
+       },
+       {
+        "end_to_end_fps": 49.252,
+        "detect_track_fps": 86.981,
+        "decode_ms_per_frame": 8.791
+       }
+      ]
+     },
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 41.564,
+      "detect_track_fps": 69.057,
+      "decode_ms_per_frame": 9.505,
+      "acq_s": 0.067,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.866,
+      "track_rmse_px": 12.018,
+      "track_max_px": 177.478,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 177.48,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 46.221,
+        "detect_track_fps": 77.404,
+        "decode_ms_per_frame": 8.701
+       },
+       {
+        "end_to_end_fps": 40.592,
+        "detect_track_fps": 66.158,
+        "decode_ms_per_frame": 9.505
+       },
+       {
+        "end_to_end_fps": 41.564,
+        "detect_track_fps": 69.057,
+        "decode_ms_per_frame": 9.562
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "1920x1080",
+    "code": "before",
+    "order": "after then before",
+    "cpu_load_before_pct": 16.2,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 46.125,
+      "detect_track_fps": 79.936,
+      "decode_ms_per_frame": 8.926,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.718,
+      "track_rmse_px": 2.708,
+      "track_max_px": 37.8,
+      "track_within_10px_pct": 98.67,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 46.125,
+        "detect_track_fps": 78.502,
+        "decode_ms_per_frame": 8.926
+       },
+       {
+        "end_to_end_fps": 51.917,
+        "detect_track_fps": 95.059,
+        "decode_ms_per_frame": 8.726
+       },
+       {
+        "end_to_end_fps": 45.049,
+        "detect_track_fps": 79.936,
+        "decode_ms_per_frame": 9.672
+       }
+      ]
+     },
+     {
+      "width": 1920,
+      "height": 1080,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 48.213,
+      "detect_track_fps": 83.133,
+      "decode_ms_per_frame": 8.7,
+      "acq_s": 0.067,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.866,
+      "track_rmse_px": 12.018,
+      "track_max_px": 177.478,
+      "track_within_10px_pct": 97.07,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       9.99,
+       23.91,
+       37.8,
+       0.2,
+       0.16,
+       0.17,
+       0.3,
+       0.45,
+       0.6,
+       0.69
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 5,
+      "max_err_2s_after_return_px": 177.48,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 48.213,
+        "detect_track_fps": 83.133,
+        "decode_ms_per_frame": 8.697
+       },
+       {
+        "end_to_end_fps": 48.084,
+        "detect_track_fps": 82.769,
+        "decode_ms_per_frame": 8.7
+       },
+       {
+        "end_to_end_fps": 48.402,
+        "detect_track_fps": 83.857,
+        "decode_ms_per_frame": 8.72
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "after",
+    "order": "after then before",
+    "cpu_load_before_pct": 12.1,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 27.205,
+      "detect_track_fps": 41.581,
+      "decode_ms_per_frame": 12.691,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 25.335,
+        "detect_track_fps": 34.469,
+        "decode_ms_per_frame": 10.443
+       },
+       {
+        "end_to_end_fps": 27.205,
+        "detect_track_fps": 41.581,
+        "decode_ms_per_frame": 12.691
+       },
+       {
+        "end_to_end_fps": 27.811,
+        "detect_track_fps": 43.206,
+        "decode_ms_per_frame": 12.794
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 26.887,
+      "detect_track_fps": 39.147,
+      "decode_ms_per_frame": 11.589,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 27.514,
+        "detect_track_fps": 39.865,
+        "decode_ms_per_frame": 11.245
+       },
+       {
+        "end_to_end_fps": 26.699,
+        "detect_track_fps": 38.687,
+        "decode_ms_per_frame": 11.589
+       },
+       {
+        "end_to_end_fps": 26.887,
+        "detect_track_fps": 39.147,
+        "decode_ms_per_frame": 11.632
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "before",
+    "order": "after then before",
+    "cpu_load_before_pct": 10.7,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 31.33,
+      "detect_track_fps": 50.271,
+      "decode_ms_per_frame": 12.131,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 32.192,
+        "detect_track_fps": 50.271,
+        "decode_ms_per_frame": 11.156
+       },
+       {
+        "end_to_end_fps": 30.275,
+        "detect_track_fps": 49.03,
+        "decode_ms_per_frame": 12.618
+       },
+       {
+        "end_to_end_fps": 31.33,
+        "detect_track_fps": 50.582,
+        "decode_ms_per_frame": 12.131
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 28.778,
+      "detect_track_fps": 43.383,
+      "decode_ms_per_frame": 11.682,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 29.0,
+        "detect_track_fps": 43.468,
+        "decode_ms_per_frame": 11.461
+       },
+       {
+        "end_to_end_fps": 28.778,
+        "detect_track_fps": 43.383,
+        "decode_ms_per_frame": 11.682
+       },
+       {
+        "end_to_end_fps": 27.07,
+        "detect_track_fps": 40.13,
+        "decode_ms_per_frame": 12.006
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "before",
+    "order": "before then after",
+    "cpu_load_before_pct": 14.2,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 31.456,
+      "detect_track_fps": 49.771,
+      "decode_ms_per_frame": 11.886,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 31.456,
+        "detect_track_fps": 49.771,
+        "decode_ms_per_frame": 11.682
+       },
+       {
+        "end_to_end_fps": 29.852,
+        "detect_track_fps": 48.929,
+        "decode_ms_per_frame": 13.042
+       },
+       {
+        "end_to_end_fps": 31.768,
+        "detect_track_fps": 51.085,
+        "decode_ms_per_frame": 11.886
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 28.668,
+      "detect_track_fps": 43.164,
+      "decode_ms_per_frame": 11.698,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 28.597,
+        "detect_track_fps": 42.994,
+        "decode_ms_per_frame": 11.693
+       },
+       {
+        "end_to_end_fps": 28.668,
+        "detect_track_fps": 43.164,
+        "decode_ms_per_frame": 11.698
+       },
+       {
+        "end_to_end_fps": 28.675,
+        "detect_track_fps": 43.279,
+        "decode_ms_per_frame": 11.752
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "size": "2000x2000",
+    "code": "after",
+    "order": "before then after",
+    "cpu_load_before_pct": 10.5,
+    "detector": {
+     "roi_smoothing": true,
+     "stats_step": 4
+    },
+    "rows": [
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": false,
+      "frames": 300,
+      "end_to_end_fps": 31.439,
+      "detect_track_fps": 48.249,
+      "decode_ms_per_frame": 11.116,
+      "acq_s": 0.067,
+      "loss_pct": 0.667,
+      "track_mean_px": 0.749,
+      "track_rmse_px": 2.821,
+      "track_max_px": 39.384,
+      "track_within_10px_pct": 98.33,
+      "raw_centroid_within_10px_pct": 100.0,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "timing_passes": [
+       {
+        "end_to_end_fps": 30.324,
+        "detect_track_fps": 45.775,
+        "decode_ms_per_frame": 11.116
+       },
+       {
+        "end_to_end_fps": 31.439,
+        "detect_track_fps": 48.249,
+        "decode_ms_per_frame": 11.067
+       },
+       {
+        "end_to_end_fps": 31.482,
+        "detect_track_fps": 48.632,
+        "decode_ms_per_frame": 11.186
+       }
+      ]
+     },
+     {
+      "width": 2000,
+      "height": 2000,
+      "dropout": true,
+      "frames": 300,
+      "end_to_end_fps": 27.792,
+      "detect_track_fps": 40.779,
+      "decode_ms_per_frame": 11.444,
+      "acq_s": 0.067,
+      "loss_pct": 9.667,
+      "track_mean_px": 10.745,
+      "track_rmse_px": 73.134,
+      "track_max_px": 785.588,
+      "track_within_10px_pct": 93.04,
+      "raw_centroid_within_10px_pct": 97.8,
+      "first_10_locked_err_px": [
+       10.41,
+       24.92,
+       39.38,
+       0.1,
+       0.04,
+       0.13,
+       0.2,
+       0.32,
+       0.44,
+       0.57
+      ],
+      "absent_frames": 27,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 6,
+      "max_err_2s_after_return_px": 785.59,
+      "timing_passes": [
+       {
+        "end_to_end_fps": 28.573,
+        "detect_track_fps": 41.977,
+        "decode_ms_per_frame": 11.161
+       },
+       {
+        "end_to_end_fps": 26.088,
+        "detect_track_fps": 37.327,
+        "decode_ms_per_frame": 11.526
+       },
+       {
+        "end_to_end_fps": 27.792,
+        "detect_track_fps": 40.779,
+        "decode_ms_per_frame": 11.444
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
