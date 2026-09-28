@@ -1,0 +1,84 @@
+# TASK-B7: the final executable, tested where a judge would run it
+
+Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
+
+> **What changed while you were away (read first).** Lane A did three lane B jobs, each merged on
+> CI and CodeRabbit: the window's Detector control and background training for the learned
+> scorer (#48); the TASK-B5 finish (#16); and, open or just merged as you read this, **#57: two
+> live readouts, Target loss and Re-acquisition time**, so all five of ISRO's targets show while
+> a run is live, plus the window growing to its content at higher display scaling. A12 (#52)
+> changed the detector; its numbers are in the deck. **The submission is Wed 30 Sept 12:00;
+> content freezes Tue 29 20:00.** Run `git checkout main && git pull` before starting.
+
+## Handshake with lane A
+
+- **This file is your brief.** Lane A dates any change to it on the thread below.
+- **Report and ask on GitHub issue #58** (`Handshake: lane B (Shivam), TASK-B7`): one comment per
+  part as it finishes, `Part N: done` or `Part N: blocked`, with the commands you ran, their
+  output and the numbers. A question starts with `QUESTION:`. Read #58 before each part: lane A
+  posts what a part depends on there (for part 3, the release link).
+- **Code goes in a PR against `main`**, as `CLAUDE.md` describes, with `python verify.py --lane b`
+  printing `RESULT: PASS`. You do not merge; lane A merges on CI and CodeRabbit.
+
+## Part 1: review the live readouts (#57). Mon 28, by 13:00, about 30 min
+
+1. Read #57's diff (`gh pr diff 57`, or `git log -p -- gui/main.py` if it has merged).
+2. Run `python -m unittest gui.test_gui gui.test_session`. Lane A's run: 20 tests OK.
+3. Run `python gui/main.py --scenario 0` and watch the statistics panel through the forced
+   dropout near 10 s. At completion it should read **Target loss 4.33 %** and **Re-acquisition
+   time 0.800 s** (the committed baseline for "baseline clear circular"); during the dropout the
+   re-acquisition readout says `Searching`.
+4. Note your Windows display scale (Settings, System, Display, Scale) and whether any panel text
+   is cut off.
+
+Post on #58: the test output, the two final readouts, your scale, and anything wrong in the diff.
+
+## Part 2: version information in the executable. Mon 28, by 14:00, about 45 min
+
+A read-only check on the current build found `(Get-Item BeaconBench.exe).VersionInfo` completely
+empty and the file unsigned. Signing needs a certificate we cannot get by Wednesday, so this part
+adds only the version resource, which makes the file's Properties look finished.
+
+1. Add a PyInstaller version resource, `packaging/version_info.txt` (PyInstaller's `VSVersionInfo`
+   format), with: CompanyName `Team Mastaadmi6 (SIH 2026)`; FileDescription `BeaconBench: virtual
+   camera tracking for FSOC coarse alignment`; ProductName `BeaconBench`; FileVersion and
+   ProductVersion `1.0.0`; OriginalFilename `BeaconBench.exe`; LegalCopyright `(c) 2026 Team
+   Mastaadmi6`.
+2. Pass it with `--version-file` in `packaging/build.ps1`; build.
+3. Check: `(Get-Item packaging\dist\BeaconBench.exe).VersionInfo | Format-List` shows every
+   field above; `BeaconBench.exe --scenario 0 --exit-on-complete --outdir <temp>` completes; run
+   `packaging/smoke.ps1` (if its pip step fails under PowerShell 5.1, as recorded in
+   `packaging/README.md`, run its checks directly and say so).
+4. PR against `main` with that output in the description; post the link on #58.
+
+If this is not in a PR by Mon 14:00, lane A builds Monday's recording executable without it and
+merges yours for the final build if it lands by Tue 12:00.
+
+## Part 3: the final executable on your laptop. Tue 29, 17:00, about 30 min
+
+Lane A publishes a private GitHub pre-release, `rc-2026-09-29`, with `BeaconBench.exe`, its SHA-256
+and `simulated-beacon-640x480.mp4`, and posts the link on #58 when it is up.
+
+1. Download to an ordinary folder, not one your antivirus excludes. Check the hash:
+   `Get-FileHash -Algorithm SHA256 BeaconBench.exe` must match the release.
+2. **Double-click it first** and write down exactly what Windows shows (SmartScreen, Defender)
+   and how many clicks it takes to run. This is what a judge's laptop will do.
+3. From a terminal, for scenarios 0, 5 and 11:
+   `BeaconBench.exe --scenario N --exit-on-complete --outdir runN`; then
+   `BeaconBench.exe --video simulated-beacon-640x480.mp4 --exit-on-complete --outdir vid`.
+   For each: completed or not, wall time, and from `performance_summary.txt` the acquisition
+   time, mean error, target loss, re-acquisition time and FPS; for the video, the row count of
+   `video_centroids.csv`.
+4. One run with the window visible: a screenshot of the statistics panel at completion
+   (Win+Shift+S), and whether anything is cut off at your display scale.
+
+Post everything on #58. If the executable is blocked outright, say so first: lane A then
+prepares the source fallback (`python gui/main.py`) for the finale.
+
+## The standing rule
+
+No em-dashes. Numbers, not adjectives. Lane B edits `gui/` and `packaging/` only.
+
+## You own
+
+`gui/`, `packaging/`.

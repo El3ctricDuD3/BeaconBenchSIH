@@ -33,6 +33,7 @@ ISRO band: Functional Verification, 20% of the total. The GUI is named in it exp
 | [TASK-B4](tasks/TASK-B4.md) | one-file standalone executable via PyInstaller | B3 | **DONE** #12, 30.75 MB, starts in 5.33 s |
 | [TASK-B5](tasks/TASK-B5.md) | display cadence, `.mp4` in the GUI, bundled decoder, numeric CSV export. Loaded row measured by lane A on a different machine (i7-1360P) and **not a two-party call**: Google Meet in Chrome, camera on, one participant, 29.96 display / 74.58 processing FPS against a 30.02 / 77.93 no-call control | nothing | **DONE** #16 |
 | [TASK-B6](tasks/TASK-B6.md) | real prototype screenshots and a demo recording for the deck, then the GUI uses core's `make_detector`, exposes scenario files, square targets and the optional motions, and the executable is re-measured on a 2000 x 2000 video. **While Shivam is away (until Sun 27 Sept): part 1 (screenshots, recording notes) moves to lane C, TASK-C10 chain step 4b, because the deck freezes Sat 26; parts 2 to 4 wait for him** | B5; parts 2 to 4 need A8 to A14 | part 1: lane C; rest QUEUED for Shivam |
+| [TASK-B7](tasks/TASK-B7.md) | the final executable where a judge would run it: review the live readouts (#57), version information in the exe, the release run on a second laptop (SmartScreen, scenarios 0, 5, 11 and an .mp4); handshake on #58 | B6 | QUEUED |
 
 ### Lane C, owner: El3ctricDuD3. Directories: `reporting/`, `docs/`
 
@@ -56,6 +57,7 @@ at the ceiling and anything added needs something cut.
 | [TASK-C8](tasks/TASK-C8.md) | **per-frame centroiding log + BP-2 centroid export + RMSE.** "Log of Centroiding error" is a named criterion in bands worth **60%** and we emit summaries only | nothing | **DONE** #15, truth and error columns absent on a supplied video, not zero |
 | [TASK-C9](tasks/TASK-C9.md) | report and manual after the round-2 gaps close | A6, A7, B5 | **DONE** #18 and #23. Part 2 caught two wrong claims in lane A's own brief by re-running them |
 | [TASK-C10](tasks/TASK-C10.md) | the claims the audit disproved in the report and manual, then **the submission deck and portal text**: at most 150 words a slide, three innovations with a number each, an honest answer on encryption. **Freeze Sat 26 Sept** | part 1 partly on A8, A9 | **IN PROGRESS**: part 1 and part 3 through A10 merged (#40, #42, #43), screenshots #41, freeze table and `check_freeze.py` #44; **freeze Sat 26** |
+| [TASK-C11](tasks/TASK-C11.md) | the re-measured video speed and the AI's held-out accuracy into the deck, text and report; A14 into them if it merges; a cold read before the freeze; handshake on #59 | C10 | QUEUED |
 
 ### Lane A, owner: Nilay. Directories: `core/`, `baseline/`
 
