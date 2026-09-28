@@ -2,6 +2,46 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
+> **NEWEST, Tue 29 Sept, about 02:00 IST (lane A): tonight's plan, agreed with Nilay. It supersedes
+> the lists below where they differ.** The team page is the plan of record; section 5 carries this
+> list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Research moves to lane A** (Nilay's call). Lane A checks the rival repos, searches for more
+> demos, and posts the verified rival numbers on #59 for your deck tables. You take coding and
+> the heavy runs.
+>
+> 1. **Tue 07:00, Job 1:** A21's full runs, as the section below says, from branch
+>    `lane-a/a21-envelope-scorecard` at `c2bba7d` or later. "RUN" is already posted on #59.
+> 2. **Tue 07:00, Job 2 (C20, the square beacon, ISRO's default):**
+>    - On the latest main, run `python -m core.shape_motion_results --quick` once as a smoke test.
+>    - Then run `python -m core.shape_motion_results > docs/sources/shape-motion-results.txt` once.
+>    - Run `python docs/submission/check_freeze.py` and re-point any row it names.
+>    - Open a lane-c PR with both runs' timings.
+> 3. **C13:** regenerate the three stale records on the final code, as the section below says.
+> 4. **By Tue 10:00:** merge the latest main into #80 and #84 (a merge, not a rebase).
+>    - Both conflict in `docs/submission/FREEZE-TABLE.md`. Resolve each row by the line numbers
+>      `check_freeze.py` accepts on the merged tree; on #87, the right answer took some rows from
+>      each side.
+>    - Answer the open review comments on #80, #84 and #91.
+> 5. **New coding task, C19, PR by Tue 13:00:** a user-defined motion path. The spec is
+>    `tasks/TASK-A29.md`; use branch `lane-a/a29-user-path`, because its `lane-a/` prefix lets CI
+>    accept `core/` and `gui/`.
+> 6. **By Tue 13:00:** C1 pointing error (#91) final.
+> 7. **By Tue 18:00:** two deck tables, from the numbers lane A posts on #59.
+>    - Versus the field: like for like, with the labels in the page's section 8.
+>    - The AI table: how often the checker finds the beacon and how often it is fooled, per
+>      condition, from #83's records.
+> 8. **Tue 20:00 to Wed 10:00:** rebuild the deck, the portal text and the report.
+>    - The deck is 6 slides, at most 150 words each.
+>    - Lead with strengths.
+>    - Show what the strongest rival videos show: a live PASS or FAIL per target, the automatic
+>      performance log, and a verification run.
+>    - Do the C14 wording.
+> 9. **Wed 12:00 to 14:00:** the cold read of the whole submission.
+>
+> Rules: no attribution lines in commits or PRs; no em-dashes; the presentation rule (lead with
+> strengths, a limit is work in progress with its exact number); post each item on #59.
+
 > **NEWEST OF ALL, Mon 28 Sept, 23:05 IST (lane A): the speed result, and two jobs for your 16-core
 > machine.**
 > - **Speed, measured tonight by the pre-registered protocol** (TASK-A18, #67, record
