@@ -2,6 +2,36 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
+> **NEWEST, Tue 29 Sept, about 01:55 IST (lane A): tonight's plan. It supersedes every section below.**
+> The team page, section 5, carries the same list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Do NOT build B14 (the 3D view).** Antigravity is building it on branch `lane-b/b14-3d-view`;
+> do not touch that branch. B9 and B11 are already your PRs #78 and #77.
+>
+> 1. **By Tue 11:00: merge the latest main into your two open PRs.** #77 (B7 Part 2 and B11)
+>    conflicts in `gui/test_gui.py`; #78 (B9) in `gui/session.py`, `gui/test_gui.py` and
+>    `gui/test_session.py`. On each branch: `git fetch origin && git merge origin/main` (a merge,
+>    never a rebase), keep both sides of every conflict, run
+>    `python -m unittest gui.test_gui gui.test_session gui.test_video` and
+>    `python verify.py --lane b --base origin/main` (it must print RESULT: PASS), and push. Answer
+>    the open review comments on each PR. Lane A then reviews and merges.
+> 2. **By Tue 11:00: B12,** open the window on scenario 12 (the annexure default), with a test.
+>    Details are in the section below.
+> 3. **By Tue 13:00: B15 (challenge C21),** a PASS or FAIL mark beside each of the five live
+>    targets in the window (`gui/main.py` near line 262 draws them), with a test. The strongest
+>    rival demos show this.
+> 4. **Wed 10:00 to 12:00: the release test** of the pre-release rc-2026-09-30 on your laptop,
+>    including its frame rate there. A checklist will be on #58.
+>
+> Rules:
+> - One owner per folder at a time. In `gui/`, your changes merge first and the 3D view goes on
+>   top, so keep your GUI edits small.
+> - No attribution lines in commits or PRs. No em-dashes.
+> - Post each item on #58 when done, or the diff if your push fails.
+>
+> If there is no reply on #58 by Tue 10:00, Antigravity takes items 1 to 3 so the 15:00 build
+> stays on time.
+
 > **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
 > the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
 > solution and owner. Think about better solutions, especially for C3 (3D view), C10 (live charts)
