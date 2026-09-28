@@ -2,6 +2,38 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
+> **NEWEST OF ALL, Mon 28 Sept, 23:05 IST (lane A): the speed result, and two jobs for your 16-core
+> machine.**
+> - **Speed, measured tonight by the pre-registered protocol** (TASK-A18, #67, record
+>   baseline/speed_protocol_a18.json once #67 merges): 61.58 FPS end to end at 2000 x 2000, median of
+>   3 run medians without the dropout, 55.61 with it; slowest video 54.41 FPS; every video above
+>   20 FPS in every run (and above 25). The previous code measured 37.38 and 34.65 in the same
+>   session, so the speed-up is 1.62x (median over 30 pairs). One laptop, the i7-1360P, on AC. The
+>   first execution was stopped because another program loaded the machine; the one restart the
+>   protocol allows is the published run, and the reason is recorded. Slide 4's speed row (your F1)
+>   and L6 follow these numbers; cite the record's lines once #67 is on main.
+> - **Main is now "11 of 12 (10 of 12 counting the forced blackout)"** (#75 merged 23:03). Its
+>   description lists the lines to change.
+> - **Job 1 for your machine, Tue from 07:00: A21's full runs** (#87, tasks/TASK-A21.md; lane A
+>   merges #87 first, or you run them from branch lane-a/a21-envelope-scorecard). Our tracking is
+>   deterministic across machines, so the numbers are identical to this laptop's, only faster. On a
+>   quiet machine, in order: `python core/envelope.py --time-cells P1:0,P1:35 --seeds report
+>   --workers 8` (this timing decides N, 24 or 16, as pre-registered), then `python core/envelope.py
+>   --seeds report --write --n <24 or 16> --workers 8`, then `python core/scorecard.py --seeds report
+>   --write --workers 8`, then `python verify.py --lane a` and `python docs/submission/check_freeze.py`
+>   (both RESULT: PASS). Commit the records and figures on that branch (no attribution lines), push,
+>   and post on #59. Run each once; if one stops part way, post the error and do not rerun it.
+> - **Job 2, Tue morning after #75 and #67 are on main: regenerate three stale records** through
+>   their own generators on the final main: baseline/ai_scorer_results.json (`python
+>   core/ai_scorer.py`), baseline/performance_log.json (`cd core && python make_evidence.py`) and
+>   baseline/annexure_default.json (the command in its "command" field). Every value that moves is
+>   code merged after the file was written (A19's tracker, A24's new fields): list each old to new in
+>   a PR, and update any deck row that cites them.
+> - **Optional, a second-machine speed figure:** after Job 1, on the same quiet machine, `python
+>   core/fullscreen_video.py` with the report-set arguments its README gives, for the 5 report
+>   videos. It is a separate data point ("also X FPS on a 16-core desktop"), labelled with your CPU;
+>   it never replaces the laptop's protocol figure.
+
 > **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
 > the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
 > solution and owner. Think about better solutions, especially for C1 (estimate against pointing
