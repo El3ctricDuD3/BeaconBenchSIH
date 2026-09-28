@@ -1,0 +1,1901 @@
+{
+ "what": "TASK-A18 timing protocol (tasks/TASK-A18.md), run as pre-registered",
+ "command": "python.exe core/speed_protocol.py",
+ "main": "d8579dc20f5d4289375dc5f4a49d0ffc860b7eb3",
+ "branch": "a216507baed06ff96f2727c482e2940f8e1c3b6c",
+ "checkout_head": "b3e42a3228e4db5f59f6eebe9450789286a743fd",
+ "core_diff_branch_to_head": "core/speed_protocol.py | 25 +++++++++++++++----------\n 1 file changed, 15 insertions(+), 10 deletions(-)",
+ "uncommitted_in_checkout": "",
+ "machine": "13th Gen Intel(R) Core(TM) i7-1360P / Windows-11-10.0.26200-SP0",
+ "logical_cpus": 16,
+ "python": "3.13.5",
+ "rules": {
+  "MAIN_REF": "d8579dc20f5d4289375dc5f4a49d0ffc860b7eb3",
+  "BRANCH_REF": "a216507baed06ff96f2727c482e2940f8e1c3b6c",
+  "SEEDS": [
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "W": 2000,
+  "H": 2000,
+  "DURATION_S": 10.0,
+  "CRF": 23,
+  "RUNS": 3,
+  "PASSES": 3,
+  "IDLE_WINDOW_S": 60,
+  "IDLE_LOAD_PCT": 10.0,
+  "IDLE_WAIT_S": 900,
+  "PAIR_WINDOW_S": 5,
+  "PAIR_WAIT_S": 300,
+  "OTHER_LOAD_PCT": 10.0,
+  "PY_BUSY_S": 0.5,
+  "SPREAD": 0.25,
+  "PAIR_RERUNS": 2,
+  "RUN_PAIR_RERUNS": 6,
+  "RUN_REPLACEMENTS": 2,
+  "RESTARTS": 1,
+  "TARGET_FPS": 20.0,
+  "MARGIN_FPS": 25.0,
+  "TRUTH_SHA256": "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+ },
+ "effective": {
+  "seeds": [
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "runs": 3,
+  "passes": 3,
+  "idle_window_s": 60,
+  "idle_wait_s": 900,
+  "rules_enforced": true
+ },
+ "started": "2026-09-28 22:17:46",
+ "ledger": "C:\\Users\\toshn\\sih-2026\\a9-measurements\\a18-protocol-executions.jsonl",
+ "execution": 1,
+ "restart": null,
+ "restart_reason": null,
+ "timed_invocations": 11,
+ "inputs": {
+  "fullscreen-2000x2000-seed11-10s-crf23.mp4": [
+   "e3ffe83738ac6fb3551a9375d84df584fa285b73ac4ac3377e005403e286bb55",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed11-10s-crf23-dropout.mp4": [
+   "0b03f5858ea1a8ef451cedda474843a139ed6d4b953f669934c873c56f256cb7",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed12-10s-crf23.mp4": [
+   "6a1d83f0c50354cc83e57d0aea31191e63e1615dcce4809953af31e0294dd6eb",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed12-10s-crf23-dropout.mp4": [
+   "2fac4f14c0f31bc4113efd2a484c2a4269244f8f782dc76e83aa93dc35b63d06",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed13-10s-crf23.mp4": [
+   "34427cf9d068a74a51bfb307fd813963548d3b0637b47882935505c4b6229179",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed13-10s-crf23-dropout.mp4": [
+   "51d9585869be759daada1dc07711f8010951ec1d748229192d046e3bc75e074f",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed14-10s-crf23.mp4": [
+   "f0f19e545cbb3cd3e505e9fd0c74f28a1a5ae650c47073505732076954791c3f",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed14-10s-crf23-dropout.mp4": [
+   "3ec8af392985b861f637880586838a7d289039565c79cc85c40956603e2ed1e8",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed15-10s-crf23.mp4": [
+   "97ddbdb9998ba9b96047bd31a2160e8629906630d79f9afecdb51868eac185ab",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ],
+  "fullscreen-2000x2000-seed15-10s-crf23-dropout.mp4": [
+   "2498466d25020331e356c341be0bb7dbf6fa097d6edce1ede318e48b093442d8",
+   "701c71a1f236851665c7308ea4f64ca469b83622f02e76c4de98d68e831f6d08"
+  ]
+ },
+ "attempts": [
+  {
+   "run": 1,
+   "start": "2026-09-28 22:19:16",
+   "pairs": [
+    {
+     "seed": 11,
+     "dropout": false,
+     "order": [
+      "branch",
+      "main"
+     ],
+     "attempt": 0,
+     "r2": {
+      "ok": true,
+      "window_s": 5,
+      "mean_load_pct": 8.77,
+      "max_load_pct": 11.15,
+      "samples_pct": [
+       9.1,
+       7.6,
+       7.9,
+       8.0,
+       11.2
+      ],
+      "other_python_working": {},
+      "other_python_pids": [
+       3692,
+       9924,
+       12832,
+       12912,
+       12948,
+       15172,
+       16364,
+       17668,
+       18012,
+       19400,
+       20748,
+       22892,
+       23268,
+       24344,
+       25568,
+       26800,
+       27948,
+       28056,
+       31388
+      ]
+     },
+     "counted": false,
+     "branch": {
+      "tag": "run1-seed11-branch-0",
+      "wall_s": 18.69,
+      "child_cpu_s": 87.94,
+      "other_load_pct": 31.5,
+      "pass_spread_pct": 32.95,
+      "before": {
+       "time": "2026-09-28 22:19:21",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:19:40",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 57.056,
+       "detect_track_fps": 218.175,
+       "decode_ms_per_frame": 12.928,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 60.827,
+         "detect_track_fps": 219.075,
+         "decode_ms_per_frame": 11.861
+        },
+        {
+         "end_to_end_fps": 57.056,
+         "detect_track_fps": 218.175,
+         "decode_ms_per_frame": 12.928
+        },
+        {
+         "end_to_end_fps": 42.025,
+         "detect_track_fps": 164.203,
+         "decode_ms_per_frame": 17.686
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 31.5% of all CPUs",
+       "V5 the 3 passes spread by 33.0% of their median"
+      ]
+     },
+     "main": {
+      "tag": "run1-seed11-main-0",
+      "wall_s": 35.23,
+      "child_cpu_s": 106.33,
+      "other_load_pct": 24.92,
+      "pass_spread_pct": 9.72,
+      "before": {
+       "time": "2026-09-28 22:19:40",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:20:15",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 26.138,
+       "detect_track_fps": 38.453,
+       "decode_ms_per_frame": 12.182,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 26.138,
+         "detect_track_fps": 38.453,
+         "decode_ms_per_frame": 12.234
+        },
+        {
+         "end_to_end_fps": 25.843,
+         "detect_track_fps": 37.276,
+         "decode_ms_per_frame": 11.85
+        },
+        {
+         "end_to_end_fps": 28.384,
+         "detect_track_fps": 43.416,
+         "decode_ms_per_frame": 12.182
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 24.92% of all CPUs"
+      ]
+     }
+    },
+    {
+     "seed": 11,
+     "dropout": false,
+     "order": [
+      "branch",
+      "main"
+     ],
+     "attempt": 1,
+     "r2": {
+      "ok": true,
+      "window_s": 5,
+      "mean_load_pct": 8.66,
+      "max_load_pct": 21.12,
+      "samples_pct": [
+       9.4,
+       21.1,
+       4.4,
+       4.3,
+       4.1
+      ],
+      "other_python_working": {},
+      "other_python_pids": [
+       3692,
+       9924,
+       12832,
+       12912,
+       12948,
+       15172,
+       16364,
+       17668,
+       18012,
+       19400,
+       20748,
+       22892,
+       23268,
+       24344,
+       25568,
+       26800,
+       27948,
+       28056,
+       31388
+      ]
+     },
+     "counted": false,
+     "branch": {
+      "tag": "run1-seed11-branch-1",
+      "wall_s": 18.81,
+      "child_cpu_s": 95.56,
+      "other_load_pct": 12.48,
+      "pass_spread_pct": 19.52,
+      "before": {
+       "time": "2026-09-28 22:20:36",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1600,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:20:54",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 49.97,
+       "detect_track_fps": 183.131,
+       "decode_ms_per_frame": 14.533,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 57.414,
+         "detect_track_fps": 212.725,
+         "decode_ms_per_frame": 12.702
+        },
+        {
+         "end_to_end_fps": 47.661,
+         "detect_track_fps": 169.808,
+         "decode_ms_per_frame": 15.074
+        },
+        {
+         "end_to_end_fps": 49.97,
+         "detect_track_fps": 183.131,
+         "decode_ms_per_frame": 14.533
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 12.48% of all CPUs"
+      ]
+     },
+     "main": {
+      "tag": "run1-seed11-main-1",
+      "wall_s": 29.75,
+      "child_cpu_s": 95.83,
+      "other_load_pct": 8.67,
+      "pass_spread_pct": 5.39,
+      "before": {
+       "time": "2026-09-28 22:20:54",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:21:24",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1466,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 31.628,
+       "detect_track_fps": 49.75,
+       "decode_ms_per_frame": 11.501,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 32.481,
+         "detect_track_fps": 49.929,
+         "decode_ms_per_frame": 10.743
+        },
+        {
+         "end_to_end_fps": 30.775,
+         "detect_track_fps": 48.252,
+         "decode_ms_per_frame": 11.752
+        },
+        {
+         "end_to_end_fps": 31.628,
+         "detect_track_fps": 49.75,
+         "decode_ms_per_frame": 11.501
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": []
+     }
+    },
+    {
+     "seed": 11,
+     "dropout": false,
+     "order": [
+      "branch",
+      "main"
+     ],
+     "attempt": 2,
+     "r2": {
+      "ok": true,
+      "window_s": 5,
+      "mean_load_pct": 7.28,
+      "max_load_pct": 9.71,
+      "samples_pct": [
+       7.1,
+       7.8,
+       9.7,
+       5.8,
+       6.0
+      ],
+      "other_python_working": {},
+      "other_python_pids": [
+       3692,
+       9924,
+       12832,
+       12912,
+       12948,
+       15172,
+       16364,
+       17668,
+       18012,
+       19400,
+       20748,
+       22892,
+       23268,
+       24344,
+       25568,
+       26800,
+       27948,
+       28056,
+       31388
+      ]
+     },
+     "counted": false,
+     "branch": {
+      "tag": "run1-seed11-branch-2",
+      "wall_s": 18.44,
+      "child_cpu_s": 96.77,
+      "other_load_pct": 12.9,
+      "pass_spread_pct": 14.97,
+      "before": {
+       "time": "2026-09-28 22:21:29",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1466,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:21:48",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 51.77,
+       "detect_track_fps": 188.892,
+       "decode_ms_per_frame": 13.963,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 56.997,
+         "detect_track_fps": 213.555,
+         "decode_ms_per_frame": 12.847
+        },
+        {
+         "end_to_end_fps": 51.77,
+         "detect_track_fps": 187.415,
+         "decode_ms_per_frame": 13.963
+        },
+        {
+         "end_to_end_fps": 49.245,
+         "detect_track_fps": 188.892,
+         "decode_ms_per_frame": 14.995
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 12.9% of all CPUs"
+      ]
+     },
+     "main": {
+      "tag": "run1-seed11-main-2",
+      "wall_s": 32.36,
+      "child_cpu_s": 103.48,
+      "other_load_pct": 23.19,
+      "pass_spread_pct": 8.53,
+      "before": {
+       "time": "2026-09-28 22:21:48",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:22:20",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 28.897,
+       "detect_track_fps": 44.565,
+       "decode_ms_per_frame": 12.15,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 28.897,
+         "detect_track_fps": 44.565,
+         "decode_ms_per_frame": 12.15
+        },
+        {
+         "end_to_end_fps": 28.058,
+         "detect_track_fps": 43.573,
+         "decode_ms_per_frame": 12.672
+        },
+        {
+         "end_to_end_fps": 30.524,
+         "detect_track_fps": 46.026,
+         "decode_ms_per_frame": 11.018
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 23.19% of all CPUs"
+      ]
+     }
+    }
+   ],
+   "pair_reruns": 3,
+   "void": "seed 11 dropout=False still void after 2 reruns",
+   "r1_state": {
+    "time": "2026-09-28 22:19:16",
+    "ac": "online",
+    "battery_saver": false,
+    "battery_pct": 100,
+    "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+    "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+    "cpu_recorded_only": {
+     "max_mhz": 2200,
+     "current_mhz": [
+      1500,
+      2200
+     ],
+     "limit_mhz": [
+      1584,
+      2200
+     ]
+    }
+   },
+   "r1_quiet": {
+    "ok": true,
+    "window_s": 60,
+    "mean_load_pct": 9.97,
+    "max_load_pct": 24.55,
+    "samples_pct": [
+     10.3,
+     8.1,
+     9.2,
+     8.9,
+     9.3,
+     13.6,
+     9.8,
+     8.9,
+     9.6,
+     7.7,
+     11.3,
+     7.2,
+     9.3,
+     8.4,
+     9.5,
+     10.6,
+     21.6,
+     10.3,
+     8.9,
+     7.9,
+     8.7,
+     9.0,
+     11.1,
+     24.6,
+     10.7,
+     9.6,
+     9.9,
+     9.1,
+     10.0,
+     12.6,
+     9.6,
+     8.1,
+     7.1,
+     7.4,
+     10.6,
+     6.7,
+     15.1,
+     9.4,
+     10.4,
+     11.4,
+     11.3,
+     13.8,
+     12.0,
+     4.2,
+     3.3,
+     4.5,
+     8.5,
+     9.7,
+     18.0,
+     15.0,
+     13.9,
+     6.6,
+     6.3,
+     8.4,
+     6.6,
+     6.5,
+     7.5,
+     7.9,
+     13.0,
+     10.5
+    ],
+    "other_python_working": {},
+    "other_python_pids": [
+     3692,
+     9924,
+     12832,
+     12912,
+     12948,
+     15172,
+     16364,
+     17668,
+     18012,
+     19400,
+     20748,
+     22892,
+     23268,
+     24344,
+     25568,
+     26800,
+     27948,
+     28056,
+     31388
+    ]
+   },
+   "r1_problems": [],
+   "python_processes_at_start": [
+    {
+     "ProcessId": 12912,
+     "ParentProcessId": 7496,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 15172,
+     "ParentProcessId": 12912,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 12832,
+     "ParentProcessId": 24752,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 12948,
+     "ParentProcessId": 12832,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 17668,
+     "ParentProcessId": 25160,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 25568,
+     "ParentProcessId": 17668,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 3692,
+     "ParentProcessId": 24708,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 24344,
+     "ParentProcessId": 3692,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 16364,
+     "ParentProcessId": 19952,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 9924,
+     "ParentProcessId": 16364,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 20748,
+     "ParentProcessId": 14576,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 26800,
+     "ParentProcessId": 20748,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 22892,
+     "ParentProcessId": 22132,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/run_all.py --config configs/finetune_p15.local.yaml --models yolo_cls --skip-build-splits"
+    },
+    {
+     "ProcessId": 28056,
+     "ParentProcessId": 22892,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/run_all.py --config configs/finetune_p15.local.yaml --models yolo_cls --skip-build-splits"
+    },
+    {
+     "ProcessId": 19400,
+     "ParentProcessId": 28056,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/train.py --config configs/finetune_p15.local.yaml --model yolo_cls"
+    },
+    {
+     "ProcessId": 23268,
+     "ParentProcessId": 19400,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/train.py --config configs/finetune_p15.local.yaml --model yolo_cls"
+    },
+    {
+     "ProcessId": 18012,
+     "ParentProcessId": 16152,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 27948,
+     "ParentProcessId": 18012,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 31388,
+     "ParentProcessId": 23268,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=23268, pipe_handle=1924)\" \"--multiprocessing-fork\""
+    },
+    {
+     "ProcessId": 20780,
+     "ParentProcessId": 25408,
+     "CommandLine": "C:\\Users\\toshn\\AppData\\Local\\Programs\\Python\\Python313\\python.exe core/speed_protocol.py"
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "start": "2026-09-28 22:24:34",
+   "pairs": [
+    {
+     "seed": 11,
+     "dropout": false,
+     "order": [
+      "main",
+      "branch"
+     ],
+     "attempt": 0,
+     "r2": {
+      "ok": true,
+      "window_s": 5,
+      "mean_load_pct": 9.3,
+      "max_load_pct": 11.37,
+      "samples_pct": [
+       10.9,
+       11.4,
+       7.3,
+       8.3,
+       8.7
+      ],
+      "other_python_working": {},
+      "other_python_pids": [
+       3692,
+       9924,
+       12832,
+       12912,
+       12948,
+       15172,
+       16364,
+       17668,
+       18012,
+       19400,
+       20748,
+       22892,
+       23268,
+       24344,
+       25568,
+       26800,
+       27948,
+       28056,
+       31388
+      ]
+     },
+     "counted": false,
+     "main": {
+      "tag": "run2-seed11-main-0",
+      "wall_s": 31.42,
+      "child_cpu_s": 93.45,
+      "other_load_pct": 10.98,
+      "pass_spread_pct": 31.89,
+      "before": {
+       "time": "2026-09-28 22:24:39",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1466,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:25:10",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 29.131,
+       "detect_track_fps": 45.674,
+       "decode_ms_per_frame": 11.156,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 26.263,
+         "detect_track_fps": 37.171,
+         "decode_ms_per_frame": 11.156
+        },
+        {
+         "end_to_end_fps": 29.131,
+         "detect_track_fps": 45.674,
+         "decode_ms_per_frame": 12.417
+        },
+        {
+         "end_to_end_fps": 35.553,
+         "detect_track_fps": 53.219,
+         "decode_ms_per_frame": 9.322
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 10.98% of all CPUs",
+       "V5 the 3 passes spread by 31.9% of their median"
+      ]
+     },
+     "branch": {
+      "tag": "run2-seed11-branch-0",
+      "wall_s": 17.56,
+      "child_cpu_s": 95.94,
+      "other_load_pct": 16.27,
+      "pass_spread_pct": 1.19,
+      "before": {
+       "time": "2026-09-28 22:25:10",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:25:28",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 55.415,
+       "detect_track_fps": 222.852,
+       "decode_ms_per_frame": 13.61,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 55.545,
+         "detect_track_fps": 221.423,
+         "decode_ms_per_frame": 13.472
+        },
+        {
+         "end_to_end_fps": 54.884,
+         "detect_track_fps": 222.852,
+         "decode_ms_per_frame": 13.717
+        },
+        {
+         "end_to_end_fps": 55.415,
+         "detect_track_fps": 226.218,
+         "decode_ms_per_frame": 13.61
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 16.27% of all CPUs"
+      ]
+     }
+    },
+    {
+     "seed": 11,
+     "dropout": false,
+     "order": [
+      "main",
+      "branch"
+     ],
+     "attempt": 1,
+     "r2": {
+      "ok": true,
+      "window_s": 5,
+      "mean_load_pct": 9.9,
+      "max_load_pct": 16.09,
+      "samples_pct": [
+       9.1,
+       16.1,
+       6.9,
+       8.7,
+       8.7
+      ],
+      "other_python_working": {},
+      "other_python_pids": [
+       3692,
+       9924,
+       12832,
+       12912,
+       12948,
+       15172,
+       16364,
+       17668,
+       18012,
+       19400,
+       20748,
+       22892,
+       23268,
+       24344,
+       25568,
+       26800,
+       27948,
+       28056,
+       31388
+      ]
+     },
+     "counted": false,
+     "main": {
+      "tag": "run2-seed11-main-1",
+      "wall_s": 25.88,
+      "child_cpu_s": 87.61,
+      "other_load_pct": 9.72,
+      "pass_spread_pct": 7.82,
+      "before": {
+       "time": "2026-09-28 22:26:03",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1466,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:26:29",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 36.842,
+       "detect_track_fps": 54.936,
+       "decode_ms_per_frame": 8.761,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 34.723,
+         "detect_track_fps": 47.624,
+         "decode_ms_per_frame": 7.789
+        },
+        {
+         "end_to_end_fps": 37.604,
+         "detect_track_fps": 56.123,
+         "decode_ms_per_frame": 8.761
+        },
+        {
+         "end_to_end_fps": 36.842,
+         "detect_track_fps": 54.936,
+         "decode_ms_per_frame": 8.926
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": []
+     },
+     "branch": {
+      "tag": "run2-seed11-branch-1",
+      "wall_s": 17.61,
+      "child_cpu_s": 95.3,
+      "other_load_pct": 14.54,
+      "pass_spread_pct": 9.03,
+      "before": {
+       "time": "2026-09-28 22:26:29",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:26:47",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1500,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 56.036,
+       "detect_track_fps": 222.447,
+       "decode_ms_per_frame": 13.335,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 56.036,
+         "detect_track_fps": 222.447,
+         "decode_ms_per_frame": 13.335
+        },
+        {
+         "end_to_end_fps": 57.498,
+         "detect_track_fps": 233.583,
+         "decode_ms_per_frame": 13.096
+        },
+        {
+         "end_to_end_fps": 52.437,
+         "detect_track_fps": 208.81,
+         "decode_ms_per_frame": 14.266
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 14.54% of all CPUs"
+      ]
+     }
+    },
+    {
+     "seed": 11,
+     "dropout": false,
+     "order": [
+      "main",
+      "branch"
+     ],
+     "attempt": 2,
+     "r2": {
+      "ok": true,
+      "window_s": 5,
+      "mean_load_pct": 9.33,
+      "max_load_pct": 13.11,
+      "samples_pct": [
+       7.4,
+       7.4,
+       11.3,
+       7.4,
+       13.1
+      ],
+      "other_python_working": {},
+      "other_python_pids": [
+       3692,
+       9924,
+       12832,
+       12912,
+       12948,
+       15172,
+       16364,
+       17668,
+       18012,
+       19400,
+       20748,
+       22892,
+       23268,
+       24344,
+       25568,
+       26800,
+       27948,
+       28056,
+       31388
+      ]
+     },
+     "counted": false,
+     "main": {
+      "tag": "run2-seed11-main-2",
+      "wall_s": 27.44,
+      "child_cpu_s": 95.0,
+      "other_load_pct": 13.28,
+      "pass_spread_pct": 0.9,
+      "before": {
+       "time": "2026-09-28 22:26:52",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1466,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "after": {
+       "time": "2026-09-28 22:27:19",
+       "ac": "online",
+       "battery_saver": false,
+       "battery_pct": 100,
+       "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+       "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+       "cpu_recorded_only": {
+        "max_mhz": 2200,
+        "current_mhz": [
+         1466,
+         2200
+        ],
+        "limit_mhz": [
+         1584,
+         2200
+        ]
+       }
+      },
+      "versions": {
+       "numpy": "2.5.2",
+       "av": "PyAV 18.1.0, libavcodec 62.28.102"
+      },
+      "row": {
+       "width": 2000,
+       "height": 2000,
+       "dropout": false,
+       "frames": 300,
+       "end_to_end_fps": 34.246,
+       "detect_track_fps": 51.482,
+       "decode_ms_per_frame": 9.772,
+       "acq_s": 0.067,
+       "loss_pct": 0.667,
+       "track_mean_px": 0.729,
+       "track_rmse_px": 2.815,
+       "track_max_px": 39.343,
+       "track_within_10px_pct": 98.33,
+       "raw_centroid_within_10px_pct": 100.0,
+       "first_10_locked_err_px": [
+        10.37,
+        24.88,
+        39.34,
+        0.18,
+        0.06,
+        0.04,
+        0.05,
+        0.16,
+        0.31,
+        0.42
+       ],
+       "timing_passes": [
+        {
+         "end_to_end_fps": 34.471,
+         "detect_track_fps": 51.356,
+         "decode_ms_per_frame": 9.523
+        },
+        {
+         "end_to_end_fps": 34.162,
+         "detect_track_fps": 51.482,
+         "decode_ms_per_frame": 9.833
+        },
+        {
+         "end_to_end_fps": 34.246,
+         "detect_track_fps": 51.511,
+         "decode_ms_per_frame": 9.772
+        }
+       ]
+      },
+      "tracking_diff": {},
+      "voids": [
+       "V3 other load 13.28% of all CPUs"
+      ]
+     }
+    }
+   ],
+   "pair_reruns": 2,
+   "void": null,
+   "r1_state": {
+    "time": "2026-09-28 22:24:34",
+    "ac": "online",
+    "battery_saver": false,
+    "battery_pct": 100,
+    "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+    "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238",
+    "cpu_recorded_only": {
+     "max_mhz": 2200,
+     "current_mhz": [
+      1500,
+      2200
+     ],
+     "limit_mhz": [
+      1584,
+      2200
+     ]
+    }
+   },
+   "r1_quiet": {
+    "ok": true,
+    "window_s": 60,
+    "mean_load_pct": 9.81,
+    "max_load_pct": 20.17,
+    "samples_pct": [
+     15.1,
+     11.9,
+     10.0,
+     7.9,
+     5.7,
+     9.7,
+     10.8,
+     6.7,
+     10.9,
+     6.2,
+     7.2,
+     5.4,
+     4.5,
+     8.0,
+     5.1,
+     20.2,
+     14.0,
+     9.4,
+     18.8,
+     20.1,
+     15.2,
+     16.1,
+     13.8,
+     10.4,
+     11.8,
+     9.4,
+     12.3,
+     16.0,
+     15.0,
+     10.2,
+     5.4,
+     6.2,
+     5.3,
+     5.2,
+     5.9,
+     3.7,
+     12.5,
+     7.0,
+     9.5,
+     3.4,
+     4.4,
+     3.7,
+     9.4,
+     8.1,
+     17.8,
+     16.1,
+     5.9,
+     6.0,
+     12.4,
+     4.4,
+     5.3,
+     9.8,
+     9.2,
+     6.7,
+     13.3,
+     7.5,
+     8.7,
+     13.9,
+     14.2,
+     10.2
+    ],
+    "other_python_working": {},
+    "other_python_pids": [
+     3692,
+     9924,
+     12832,
+     12912,
+     12948,
+     15172,
+     16364,
+     17668,
+     18012,
+     19400,
+     20748,
+     22892,
+     23268,
+     24344,
+     25568,
+     26800,
+     27948,
+     28056,
+     31388
+    ]
+   },
+   "r1_problems": [],
+   "python_processes_at_start": [
+    {
+     "ProcessId": 12912,
+     "ParentProcessId": 7496,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 15172,
+     "ParentProcessId": 12912,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 12832,
+     "ParentProcessId": 24752,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 12948,
+     "ParentProcessId": 12832,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 17668,
+     "ParentProcessId": 25160,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 25568,
+     "ParentProcessId": 17668,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 3692,
+     "ParentProcessId": 24708,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 24344,
+     "ParentProcessId": 3692,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 16364,
+     "ParentProcessId": 19952,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 9924,
+     "ParentProcessId": 16364,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 20748,
+     "ParentProcessId": 14576,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 26800,
+     "ParentProcessId": 20748,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 22892,
+     "ParentProcessId": 22132,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/run_all.py --config configs/finetune_p15.local.yaml --models yolo_cls --skip-build-splits"
+    },
+    {
+     "ProcessId": 28056,
+     "ParentProcessId": 22892,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/run_all.py --config configs/finetune_p15.local.yaml --models yolo_cls --skip-build-splits"
+    },
+    {
+     "ProcessId": 19400,
+     "ParentProcessId": 28056,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/train.py --config configs/finetune_p15.local.yaml --model yolo_cls"
+    },
+    {
+     "ProcessId": 23268,
+     "ParentProcessId": 19400,
+     "CommandLine": "C:\\Users\\toshn\\Projects\\heart-murmur-index\\.venv\\Scripts\\python.exe scripts/train.py --config configs/finetune_p15.local.yaml --model yolo_cls"
+    },
+    {
+     "ProcessId": 18012,
+     "ParentProcessId": 16152,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 27948,
+     "ParentProcessId": 18012,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\python.exe\" \"C:\\Users\\toshn\\AppData\\Local\\uv\\cache\\archive-v0\\mcCIz7hnJSJfTlRs\\Scripts\\alpaca-mcp-server.exe\" --env-file C:\\Users\\toshn\\alpaca-hackathon\\.env"
+    },
+    {
+     "ProcessId": 31388,
+     "ParentProcessId": 23268,
+     "CommandLine": "\"C:\\Users\\toshn\\AppData\\Local\\Programs\\Python\\Python313\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=23268, pipe_handle=1924)\" \"--multiprocessing-fork\""
+    },
+    {
+     "ProcessId": 20780,
+     "ParentProcessId": 25408,
+     "CommandLine": "C:\\Users\\toshn\\AppData\\Local\\Programs\\Python\\Python313\\python.exe core/speed_protocol.py"
+    }
+   ]
+  }
+ ],
+ "status": "running (if the execution is over, it was killed: every number here is void)",
+ "reference_state": {
+  "ac": "online",
+  "battery_saver": false,
+  "plan": "unnamed ab6534a3-bc02-4c44-94d1-a8535b2eb070",
+  "mode": "best performance ded574b5-45a0-4f42-8737-46345c09c238"
+ }
+}

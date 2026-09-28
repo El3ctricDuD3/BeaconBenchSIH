@@ -636,7 +636,7 @@ def _box3(f, y0, y1, x0, x1):
     fh, fw = f.shape
     sub = f[np.ix_(np.arange(y0 - 1, y1 + 1) % fh, np.arange(x0 - 1, x1 + 1) % fw)]
     h, w = y1 - y0, x1 - x0
-    acc = np.zeros((h, w), dtype=f.dtype)
+    acc = np.zeros((h, w), dtype=np.float32 if f.dtype == np.uint8 else f.dtype)
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
             acc += sub[1 - dy:1 - dy + h, 1 - dx:1 - dx + w]
@@ -707,7 +707,7 @@ class Detector:
         self.flat_top = flat_top
 
     def detect(self, img, predict=None, roi=SEARCH_ROI_PX):
-        f = img.astype(np.float32)
+        f = img if img.dtype == np.uint8 else img.astype(np.float32)   # uint8 stays: TASK-A18
         # Bound every window by the frame we were actually handed, not by the module's
         # 640x480 sensor constants. They are identical for the simulated path, so no
         # published number moves, but a supplied BP-2 video need not be 640x480 and the
@@ -722,7 +722,7 @@ class Detector:
         big = fh * fw > 4 * W * H
         n = 3        # the box's side: smoothing divides the noise standard deviation by it
         own = None   # under impulse noise, the smoothed map the threshold is set on
-        if self.IMPULSE_MEDIAN and np.count_nonzero(img >= 255) > self.IMPULSE_TRIGGER * fh * fw:
+        if self.IMPULSE_MEDIAN and _count_ge255(img) > self.IMPULSE_TRIGGER * fh * fw:
             # Twice: at 10% impulse noise 5% of pixels are salt, and 5 or more of 9 neighbours
             # are salt about 12 times a frame. One pass leaves those at 255, a smoothed 78.67
             # counts that won the search while the beacon was hidden; the second removes them.
@@ -735,7 +735,7 @@ class Detector:
             n = 1
         base = own if own is not None else f
         s = base[::self.STATS_STEP, ::self.STATS_STEP] if (big and self.STATS_STEP > 1) else base
-        med = float(np.median(s))
+        med, mad = _median_mad(s)   # a uint8 sample: from one 256-bin histogram (TASK-A18)
         if self.CLIP_AWARE and np.count_nonzero(s <= 0) > self.CLIP_TRIGGER * s.size:
             # A frame clipped at 0 has lost its lower half, and the MAD with it: at 48.7% of
             # pixels clipped it read the noise as 1.48 against a true 10, so a threshold of 3.97
@@ -743,10 +743,9 @@ class Detector:
             # while fewer than half are clipped, and gives 10.38, a threshold of 21.76. Floored at
             # the MAD branch's own minimum, 1.4826e-6: a noiseless frame, black but for the beacon,
             # has a flat upper half, sigma 0, and divided by zero in the SNR below.
-            sigma = max((float(np.percentile(s, 75)) - med) / 0.6745, 1.4826e-6)
+            sigma = max((float(np.percentile(s.astype(np.float32), 75)) - med) / 0.6745, 1.4826e-6)
         else:
-            mad = float(np.median(np.abs(s - med))) + 1e-6
-            sigma = 1.4826 * mad
+            sigma = 1.4826 * (mad + 1e-6)
         thr = med + self.k * (sigma / n)
 
         if predict is not None:
@@ -759,10 +758,10 @@ class Detector:
             if own is not None:
                 sm = own
             elif self.ROI_SMOOTHING:
-                # Smooth only what the search and the centroid window below can reach. Same
-                # neighbours and order as the full-frame version, so bit-identical there.
+                # Smooth only what the search and the centroid window below can reach, the same
+                # neighbours in the same order, into a map laid out as f is (review of #67, D1).
                 m = 7 * self.win + 3
-                sm = np.zeros_like(f)
+                sm = np.zeros(f.shape, np.float32) if f.flags.c_contiguous else np.zeros_like(f, dtype=np.float32)
                 y0_, y1_ = max(0, ry0 - m), min(fh, ry1 + m)
                 x0_, x1_ = max(0, rx0 - m), min(fw, rx1 + m)
                 sm[y0_:y1_, x0_:x1_] = _box3(f, y0_, y1_, x0_, x1_)
@@ -772,7 +771,8 @@ class Detector:
             jy, jx = np.unravel_index(int(np.argmax(sub)), sub.shape)
             iy, ix = jy + ry0, jx + rx0
         else:
-            sm = own if own is not None else _box3(f, 0, fh, 0, fw)
+            box = _box3_u8 if f.dtype == np.uint8 else _box3   # TASK-A18: same map
+            sm = own if own is not None else box(f, 0, fh, 0, fw)
             iy, ix = np.unravel_index(int(np.argmax(sm)), sm.shape)
 
         if sm[iy, ix] < thr:
@@ -1515,6 +1515,66 @@ def annexure_default():
     """The window's entry after the twelve, `gui/main.py --scenario 12`: the annexure's default
     scenario on circular motion, the Scenario default, at seed 0, a tuning seed."""
     return Scenario("annexure default: random start", initial_target_location="random")
+
+
+# ----------------------------------------------------------------------------
+# TASK-A18: the 2000 x 2000 video path, faster and bit-identical. Detector.detect() keeps a
+# uint8 frame (every decoded video) as uint8 and calls the helpers below instead of converting the
+# whole frame to float32 first; a float frame (every simulated scenario) takes the code it always
+# took. They sit here and not beside Detector because docs/submission/FREEZE-TABLE.md cites line
+# numbers above (627, 1291) and check_freeze.py fails when a cited line moves.
+# ----------------------------------------------------------------------------
+def _count_ge255(img):
+    """np.count_nonzero(img >= 255), with the count skipped when a uint8 frame holds no 255."""
+    if img.dtype == np.uint8 and int(img.max()) < 255:
+        return 0
+    return int(np.count_nonzero(img >= 255))
+
+
+def _hist_median(h, d):
+    """np.median of the values d[i], each counted h[i] times: the same order statistics."""
+    order = np.argsort(d, kind="stable")
+    c = np.cumsum(h[order])
+    n = int(c[-1])
+    lo = d[order[np.searchsorted(c, (n - 1) // 2, side="right")]]
+    hi = d[order[np.searchsorted(c, n // 2, side="right")]]
+    return float((lo + hi) / 2.0)
+
+
+def _median_mad(s):
+    """float(np.median(s)) and float(np.median(np.abs(s - med))), as detect() took them on float32.
+
+    A uint8 sample gets both from one 256-bin histogram, exactly: the middle values are multiples
+    of 0.5 below 256, which float32 holds exactly, as it does their mean, so the float32 route and
+    this one produce the same two numbers, and a median is an order statistic a histogram gives
+    without a sort.
+    """
+    if s.dtype != np.uint8:
+        med = float(np.median(s))
+        return med, float(np.median(np.abs(s - med)))
+    h = np.bincount(s.ravel(), minlength=256)
+    v = np.arange(256, dtype=np.float64)
+    med = _hist_median(h, v)
+    return med, _hist_median(h, np.abs(v - med))
+
+
+def _box3_u8(u, y0, y1, x0, x1):
+    """_box3 over a whole uint8 frame, the same float32 map by integer sums.
+
+    Each partial sum of the nine neighbours is an integer of at most 9 x 255, exact in float32 in
+    any order, so summing them in uint16, rows then columns, and dividing the float32 total by 9.0
+    as _box3 does gives the same bits. Edges wrap as np.roll does, as in _box3.
+    """
+    fh, fw = u.shape
+    assert (y0, y1, x0, x1) == (0, fh, 0, fw), "whole frame only"
+    p = np.empty((fh + 2, fw + 2), np.uint8)       # the frame wrapped by one pixel, as np.pad's
+    p[1:-1, 1:-1], p[0, 1:-1], p[-1, 1:-1] = u, u[-1], u[0]           # "wrap" would, without
+    p[:, 0], p[:, -1] = p[:, -2], p[:, 1]                              # its extra copies
+    r = np.add(p[:, :-2], p[:, 1:-1], dtype=np.uint16)
+    r += p[:, 2:]
+    acc = r[:-2] + r[1:-1]
+    acc += r[2:]
+    return np.divide(acc, 9.0, dtype=np.float32)   # float32 / 9.0, as _box3 divides
 
 
 def main():

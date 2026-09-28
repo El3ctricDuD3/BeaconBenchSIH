@@ -174,16 +174,19 @@ def iter_gray_frames(path):
 
         Y = 0.299 R + 0.587 G + 0.114 B
 
-    For the ordinary case of an H.264 file in yuv420p this is not a conversion at all,
-    it is the luma plane the encoder already stored, so nothing is invented and nothing
-    is resampled. Chroma is discarded, which is correct here: a beacon is a bright
-    spot, and its colour carries no pointing information.
+    For the ordinary case of an H.264 file in yuv420p nothing is invented and nothing
+    is resampled, but the result is not the stored luma plane byte for byte: ffmpeg's
+    `gray` is full range, so the plane's limited-range luma is stretched. Measured on
+    2026-09-28 with PyAV 18.1.0 and libavcodec 62.28.102 (TASK-A18): 16 comes back as 0,
+    179 as 190 and 235 as 255, and 80 of 80 frames differ from the plane. Chroma is
+    discarded, which is correct here: a beacon is a bright spot, and its colour carries
+    no pointing information.
 
     One consequence worth knowing when reading the numbers: H.264 normally stores
-    limited-range luma, 16 to 235, so a saturated white beacon comes back at about 235
-    rather than 255. The detector thresholds on a median-plus-MAD estimate and
-    centroids over a background-subtracted patch, both of which are invariant to that
-    affine squeeze, so it moves the SNR figure and not the centroid.
+    limited-range luma, 16 to 235, and the stretch to 0 to 255 is an affine map. The
+    detector thresholds on a median-plus-MAD estimate and centroids over a
+    background-subtracted patch, both of which are invariant to an affine map, so it
+    moves the SNR figure and not the centroid.
     """
     av = _decoder()
     container = av.open(str(path))

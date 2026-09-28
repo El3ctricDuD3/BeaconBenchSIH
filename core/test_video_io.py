@@ -127,6 +127,59 @@ def test_detector_region_smoothing_is_exact():
         assert on == off, (flat_top, on, off)
 
 
+def test_detector_uint8_frame_is_exact():
+    """TASK-A18: a decoded (uint8) frame must be detected exactly as its float32 copy is.
+
+    A uint8 frame skips the whole-frame float32 copy, takes its median and MAD from a 256-bin
+    histogram and, unlocked, its box from integer sums. That is an optimisation, not a change of
+    method, only if the answer is the float32 route's bit for bit: here on noise, a beacon, a
+    frame clipped at 0 and one with salt, locked and unlocked, above and below the 4 x 640 x 480
+    size where the statistics are decimated.
+    """
+    rng = np.random.default_rng(18)
+    for h, w in ((480, 640), (1000, 1300), (37, 53)):
+        yy, xx = np.mgrid[0:h, 0:w]
+        for kind in ("noise", "beacon", "clipped", "salt"):
+            f = rng.normal(40.0, 9.0, (h, w))
+            if kind != "noise":
+                f += 150.0 * np.exp(-((xx - 0.6 * w - 0.3) ** 2 + (yy - 0.4 * h - 0.7) ** 2) / 12.5)
+            if kind == "clipped":
+                f -= 45.0                                # most pixels at 0: the CLIP_AWARE branch
+            if kind == "salt":
+                f[rng.random((h, w)) < 0.02] = 255.0     # 2% at 255: the IMPULSE_MEDIAN branch
+            u8 = np.clip(np.rint(f), 0, 255).astype(np.uint8)
+            for predict in (None, (0.6 * w, 0.4 * h)):
+                a = fs.Detector().detect(u8, predict=predict)
+                b = fs.Detector().detect(u8.astype(np.float32), predict=predict)
+                assert a == b, (h, w, kind, predict, a, b)
+
+
+def test_detector_non_c_order_frame_is_exact():
+    """Review of #67, D1: a locked frame not in C order (np.asfortranarray, a transpose, np.rot90)
+    must be detected exactly as d8579dc, before TASK-A18, detected it.
+
+    The region map takes the frame's memory layout, as it did before, so the centroid's sums add
+    in the same order. At 01e2380 the map was always C order and these frames moved in the last
+    bits (F order: cx 0x1.7d2d39faddec9p+3 before, 0x1.7d2d3814aec47p+3 there). The expected
+    values are d8579dc's Detector on these frames, as float.hex. Decoded video is C order, so no
+    published number moved either way.
+    """
+    i = np.arange(21 * 21, dtype=np.uint64).reshape(21, 21)
+    u8 = (31 + (i + 7) * 2654435761 % 4294967296 % 19).astype(np.uint8)   # integer only: no RNG
+    u8[7:12, 10:15] += np.array([[10, 30, 45, 30, 10], [30, 90, 130, 90, 30], [45, 130, 190, 130, 45],
+                                 [30, 90, 130, 90, 30], [10, 30, 45, 30, 10]], np.uint8)
+    snr = "0x1.8539e045ce3f1p+5"
+    want = {"F order": ("0x1.7d2d39faddec9p+3", "0x1.20c9cf314824ap+3", snr),
+            "transposed": ("0x1.20c9cdc0eff52p+3", "0x1.7d2d3814aec47p+3", snr),
+            "rot90": ("0x1.20c9cdc0eff52p+3", "0x1.02d2c4bb0229dp+3", snr),
+            "F order float32": ("0x1.7d2d39faddec9p+3", "0x1.20c9cf314824ap+3", snr)}
+    for name, frame in (("F order", np.asfortranarray(u8)), ("transposed", u8.T),
+                        ("rot90", np.rot90(u8)), ("F order float32", np.asfortranarray(u8.astype(np.float32)))):
+        iy, ix = np.unravel_index(int(np.argmax(frame)), frame.shape)
+        got = fs.Detector(k=0.0).detect(frame, predict=(float(ix), float(iy)))
+        assert tuple(float(v).hex() for v in got) == want[name], (name, got)
+
+
 def test_detector_finds_a_beacon_on_a_noiseless_black_frame():
     """TASK-A12's low-light correction takes the noise from the upper half of a frame mostly at 0.
     On a frame that is 0 everywhere but the beacon, that half is flat too, and the SNR divided by
