@@ -91,11 +91,20 @@ class BeaconApp:
         self._build()
         self.load_scenario()
         # 1120 x 960 holds the panel at 100% display scaling; at 125-150% the same widgets need
-        # more pixels, so grow the window to its content rather than clip the statistics.
+        # more pixels, so grow the window to its content rather than clip the statistics, but
+        # never past the screen (TASK-B8): past it, the body scrolls. The taskbar (48 px) and the
+        # title bar (31 px) take 79 px at 100%. 60 points is 80 px at 96 dpi and Tk converts it at
+        # its own scaling, so the allowance is in this window's pixels whether or not Windows
+        # scales the process for it.
         self.root.update_idletasks()
-        width, height = max(1120, self.root.winfo_reqwidth()), max(960, self.root.winfo_reqheight())
+        self._fit_body()
+        self.root.update_idletasks()
+        available = self.root.winfo_screenheight() - self.root.winfo_pixels("60p")
+        height = min(max(960, self.root.winfo_reqheight()), available)
+        width = max(1120, self.root.winfo_reqwidth() + self.scrollbar.winfo_reqwidth())
+        left, top = max(0, (self.root.winfo_screenwidth() - width) // 2), max(0, (available - height) // 2)
         self.root.minsize(width, height)
-        self.root.geometry(f"{width}x{height}")
+        self.root.geometry(f"{width}x{height}+{left}+{top}")
         if video is not None and not self.open_video(video):
             self.error_message = self.message.get()
             autostart = False
@@ -113,8 +122,6 @@ class BeaconApp:
         root = self.root
         root.title("BeaconBench — FSOC tracking lab")
         root.configure(bg=BG)
-        root.minsize(1120, 960)
-        root.geometry("1120x960")
         style = ttk.Style(root)
         style.theme_use("clam")
         style.configure("TFrame", background=BG)
@@ -132,6 +139,8 @@ class BeaconApp:
         style.map("TCombobox", fieldbackground=[("readonly", "#263746")],
                   foreground=[("readonly", TEXT)])
         style.configure("Horizontal.TProgressbar", troughcolor=PANEL, background=ACCENT)
+        style.configure("Vertical.TScrollbar", background=PANEL, troughcolor=BG, bordercolor=BG,
+                        arrowcolor=MUTED, lightcolor=PANEL, darkcolor=PANEL)
 
         header = ttk.Frame(root, padding=(24, 8, 24, 4))
         header.pack(fill="x")
@@ -147,8 +156,16 @@ class BeaconApp:
         self.export_button = ttk.Button(sources, text="Save centroid CSV…", command=self.save_centroids,
                                        state="disabled")
         self.export_button.pack(side="right")
-        body = ttk.Frame(root, padding=(24, 0, 24, 0))
-        body.pack(fill="both", expand=True)
+        # TASK-B8: the body sits in a canvas, so it scrolls when the screen is shorter than it
+        self.viewport = tk.Canvas(root, bg=BG, highlightthickness=0)
+        self.viewport.pack(fill="both", expand=True)
+        self.scrollbar = ttk.Scrollbar(root, orient="vertical", command=self.viewport.yview)
+        self.viewport.configure(yscrollcommand=self.scrollbar.set)
+        body = self.body = ttk.Frame(self.viewport, padding=(24, 0, 24, 0))
+        self.body_item = self.viewport.create_window(0, 0, window=body, anchor="nw")
+        body.bind("<Configure>", self._fit_body)
+        self.viewport.bind("<Configure>", self._fit_body)
+        root.bind("<MouseWheel>", self._wheel)
         body.columnconfigure(1, weight=1)
         left = ttk.Frame(body)
         left.grid(row=0, column=0, sticky="n")
@@ -249,13 +266,34 @@ class BeaconApp:
         ttk.Label(right, text="Display FPS includes rendering. Processing rate measures detection + tracking only.",
                   style="Muted.TLabel", wraplength=370, font=("Segoe UI", 9)).grid(row=7, sticky="w", pady=(8, 0))
         footer = ttk.Frame(root, padding=(24, 10, 24, 16))
-        footer.pack(fill="x")
+        footer.pack(fill="x", side="bottom", before=self.viewport)   # the body gives way, not this
         ttk.Label(footer, textvariable=self.status, wraplength=1050).pack(anchor="w")
 
     def _ready(self):
         self.ready_timer = None
         self.window_ready_seconds = time.perf_counter() - self.started
         self._write_diagnostics()
+
+    def _fit_body(self, event=None):
+        """TASK-B8: the scroll region follows the body, and the scrollbar shows only while the
+        body is taller than the room the window leaves it."""
+        width, height = self.body.winfo_reqwidth(), self.body.winfo_reqheight()
+        self.viewport.configure(width=width, height=height, scrollregion=(0, 0, width, height))
+        if self.viewport.winfo_height() <= 1:
+            return                                  # not laid out yet
+        self.viewport.itemconfigure(self.body_item, width=self.viewport.winfo_width())
+        if height > self.viewport.winfo_height():
+            if not self.scrollbar.winfo_manager():
+                self.scrollbar.pack(side="right", fill="y", before=self.viewport)
+        elif self.scrollbar.winfo_manager():
+            self.scrollbar.pack_forget()
+            self.viewport.yview_moveto(0)
+
+    def _wheel(self, event):
+        """The wheel scrolls the body while the scrollbar shows. Over a combobox the wheel
+        already steps its value, so there it does not scroll the body as well."""
+        if self.scrollbar.winfo_manager() and not isinstance(event.widget, ttk.Combobox):
+            self.viewport.yview_scroll(-1 if event.delta > 0 else 1, "units")
 
     def load_scenario(self, event=None):
         if self.phase != "ready":

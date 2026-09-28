@@ -102,13 +102,6 @@ class GuiTests(unittest.TestCase):
         self.app._display()
         self.assertEqual(self.app.session.index, 3)
 
-    def test_window_fits_the_controls_and_validation_message(self):
-        self.app.variables["noise_sigma"].set("bad")
-        self.app.start()
-        self.root.update_idletasks()
-        self.assertLessEqual(self.root.winfo_reqheight(), self.root.winfo_height())
-        self.assertLessEqual(self.root.winfo_reqwidth(), self.root.winfo_width())
-
     def test_completion_exports_and_reset_allows_another_scenario(self):
         self.app.catalog = [replace(sc, duration_s=0.2) for sc in self.app.catalog]
         for index in (0, 5):
@@ -250,6 +243,58 @@ class GuiTests(unittest.TestCase):
             self.assertIsNone(self.app.session)
             self.assertEqual(str(self.app.start_button["state"]), "disabled")
             self.assertIsNone(self.app.training)    # choosing learned again retries
+
+
+class WindowFitTests(unittest.TestCase):
+    """TASK-B8: the window fits the screen at 100%, 125% and 150% display scaling, whether or
+    not the process is DPI-aware, and what the screen cannot hold scrolls into view.
+
+    tk scaling is pixels per point: 1.333 at 96 dpi (100%, and what a process that is not
+    DPI-aware sees at any scaling), 1.667 at 125% and 2.0 at 150%. On a 1920 x 1080 panel a
+    DPI-aware process sees a 1080 px screen; one that is not sees 864 at 125% and 720 at 150%.
+    This laptop is 1.333 on 864; Shivam's, whose python is DPI-aware, is 1.667 on 1080."""
+
+    def test_window_fits_the_screen_at_100_125_and_150_percent(self):
+        for scaling in (1.333, 1.667, 2.0):
+            for screen in (1080, 864, 720):
+                with self.subTest(scaling=scaling, screen=screen):
+                    self.check_fit(scaling, screen)
+
+    def check_fit(self, scaling, screen):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root, app = tk.Tk(), None
+        default = root.tk.call("tk", "scaling")
+        try:
+            root.withdraw()
+            root.tk.call("tk", "scaling", scaling)       # before anything is built
+            with patch.object(root, "winfo_screenheight", return_value=screen), \
+                    patch.object(root, "winfo_screenwidth", return_value=screen * 16 // 9):
+                app = BeaconApp(root, autostart=False, outdir=directory.name)
+                app.variables["noise_sigma"].set("bad")  # the validation message adds a line
+                app.start()
+                root.deiconify()
+                root.update()
+            # the taskbar (48 px) and the title bar (31 px) at 100%, in this window's own pixels
+            self.assertLessEqual(root.winfo_height(), screen - round(79 * scaling * 72 / 96))
+            self.assertGreaterEqual(root.winfo_width(), 1120)
+            for part in root.pack_slaves():              # header, sources and footer in full
+                self.assertLessEqual(part.winfo_y() + part.winfo_height(), root.winfo_height())
+                if part not in (app.viewport, app.scrollbar):
+                    self.assertGreaterEqual(part.winfo_height(), part.winfo_reqheight())
+            body, view = app.body, app.viewport
+            self.assertGreaterEqual(float(str(view.cget("scrollregion")).split()[3]), body.winfo_reqheight())
+            self.assertEqual(bool(app.scrollbar.winfo_ismapped()), body.winfo_reqheight() > view.winfo_height())
+            self.assertGreaterEqual(body.winfo_width(), body.winfo_reqwidth())   # nothing cut at the side
+            view.yview_moveto(1.0)                       # scrolled down, the body's last row shows
+            root.update()
+            self.assertLessEqual(body.winfo_rooty() + body.winfo_height(),
+                                 view.winfo_rooty() + view.winfo_height())
+        finally:
+            # Tk keeps the scaling on the display after this root is gone: put it back, or the
+            # next root sizes its default fonts from this scaling and builds smaller than it should
+            root.tk.call("tk", "scaling", default)
+            app.close() if app else root.destroy()
 
 
 if __name__ == "__main__":
