@@ -865,20 +865,17 @@ class Tracker:
     REINIT_AFTER = 3
     REINIT_TOL_PX = 12.0
     COAST_FRAMES = 5     # frames without a measurement before the lock is dropped
-    # TASK-A12, candidate J, pre-registered on main (d797afd). NOT SHIPPED: off, and kept so the
-    # negative result reproduces (core/hard_conditions.py --set Tracker.JITTER_Q=True). Camera
-    # jitter moves the beacon by up to 20 px a frame, which the model cannot predict, so the gate
-    # rejected detections that were right to 0.06 px. When the median innovation over the last
-    # JITTER_WINDOW locked frames is above JITTER_TRIGGER_PX and at most JITTER_MAX_PX (twice the
-    # annexure's 20 px/frame; above it the window holds impulses or noise, p5 43.0 px), its
-    # variance is added to the process noise of position, so the filter follows the detections.
-    # It lifted jitter 20 px/frame from 0 to 38 of 40 tuning cells, but random motion in clear air
-    # crosses the same trigger with no jitter at all (median above 10 px on 55 to 70% of windows),
-    # and on random-motion report seed 14 it took loss from 4.50% to 23.67%, a guard it must keep.
-    JITTER_Q = False
-    JITTER_TRIGGER_PX = 10.0
-    JITTER_MAX_PX = 40.0
-    JITTER_WINDOW = 15
+    # TASK-A19 (tasks/TASK-A19.md): TASK-A12's J with a new trigger. Jitter moves the beacon up to
+    # 20 px a frame, which no model predicts, so the gate rejected detections right to 0.06 px; J adds
+    # the innovations' variance to the process noise of position, so the filter follows them, but
+    # its trigger, median innovation over 10 px, fired on random motion in clear air (d8579dc, --set
+    # Tracker.JITTER_Q=True). A displacement that returns gives the detections' second difference D
+    # a lag-1 autocovariance of -4 sigma^2, and a drift, random or not, does not: -mean(D[t] D[t-1])
+    # / 4 over JITTER_WINDOW consecutive detections fires it within the bounds, and holds over gaps.
+    JITTER_WHITE = True
+    JITTER_MIN_PX = 3.0      # sigma of the white displacement, px: the gate passes 99% below it
+    JITTER_MAX_PX = 20.0     # the annexure's maximum jitter, px/frame
+    JITTER_WINDOW = 20       # consecutive detections: 17 lag-1 products per axis
 
     def __init__(self, dt=DT, q=900.0, gate_chi2=13.8,   # chi2, 2 dof, ~99.9%
                  deg_per_px=DEG_PER_PX):
@@ -905,7 +902,7 @@ class Tracker:
         self.miss = 0
         self.hits = 0
         self._rejected = []     # consecutive gated-out detections, in the current camera frame
-        self._innovations = []  # |innovation| of the last JITTER_WINDOW locked detections
+        self._dets, self._innov, self._jit_on = [], [], False   # TASK-A19; see JITTER_WHITE
 
     def ego_shift(self, dpan_deg, dtilt_deg):
         """The camera moved, so every image-plane position shifts by the negative
@@ -915,7 +912,7 @@ class Tracker:
             return
         self.x[0] -= dpan_deg / self.deg_per_px
         self.x[1] -= dtilt_deg / self.deg_per_px
-        for z in self._rejected:
+        for z in self._rejected + self._dets:
             z -= (dpan_deg / self.deg_per_px, dtilt_deg / self.deg_per_px)
 
     def start(self, z):
@@ -941,7 +938,7 @@ class Tracker:
         if z is None:
             self.miss += 1
             self.hits = 0
-            self._rejected = []
+            self._rejected, self._dets = [], []
             if self.miss > self.COAST_FRAMES:   # coast a few frames before declaring loss
                 self.locked = False
                 if self.miss > 20:       # give up and allow a full-frame re-search
@@ -951,13 +948,16 @@ class Tracker:
         r = max(1.0, 400.0 / max(snr, 1.0))     # measurement noise from SNR
         R = np.diag([r, r])
         y = np.array([z[0], z[1]], float) - self.H @ self.x
-        if self.JITTER_Q and self.locked:
-            self._innovations = (self._innovations + [float(np.hypot(*y))])[-self.JITTER_WINDOW:]
-            med = float(np.median(self._innovations))
-            if (len(self._innovations) == self.JITTER_WINDOW
-                    and self.JITTER_TRIGGER_PX < med <= self.JITTER_MAX_PX):
-                s2 = (med / 1.1774) ** 2      # a 2-D Gaussian's median radius is 1.1774 sigma
-                self.P[0, 0] += s2
+        if self.JITTER_WHITE:
+            self._dets = (self._dets + [np.array(z, float)])[-self.JITTER_WINDOW:]
+            if len(self._dets) == self.JITTER_WINDOW:
+                d = np.diff(self._dets, 2, axis=0)
+                s2 = -float(np.mean(d[1:] * d[:-1])) / 4.0
+                self._jit_on = self.JITTER_MIN_PX ** 2 <= s2 <= self.JITTER_MAX_PX ** 2
+            if self.locked:            # J's amount (A12): the variance of the last 15 innovations
+                self._innov = (self._innov + [float(np.hypot(*y))])[-15:]
+                s2 = (float(np.median(self._innov)) / 1.1774) ** 2 if self._jit_on else 0.0
+                self.P[0, 0] += s2     # a 2-D Gaussian's median radius is 1.1774 sigma
                 self.P[1, 1] += s2
         S = self.H @ self.P @ self.H.T + R
         try:

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-25",
+  "generated": "2026-09-28",
   "note": "Exact per-scenario values. det_met counts ISRO's four machine-independent targets (acquisition, error, loss, re-acquisition). Throughput is excluded on purpose: it moves with machine load and is checked against a floor.",
   "scenarios": {
     "baseline clear circular": {
@@ -70,14 +70,14 @@
     },
     "jitter 20px/frame (max)": {
       "acq": 0.07,
-      "err": 14.06,
-      "p95": 38.31,
-      "max": 92.31,
-      "loss": 6.67,
-      "reacq": 0.03,
+      "err": 0.92,
+      "p95": 1.55,
+      "max": 33.02,
+      "loss": 4.33,
+      "reacq": 0.8,
       "fps": null,
-      "sat": 1.8,
-      "det_met": 2.0
+      "sat": 1.4,
+      "det_met": 4.0
     },
     "platform wobble, 20 px amplitude": {
       "acq": 0.07,
@@ -114,14 +114,14 @@
     },
     "WORST CASE all-max": {
       "acq": 0.07,
-      "err": 53.25,
-      "p95": 168.6,
-      "max": 287.15,
-      "loss": 27.83,
+      "err": 3.88,
+      "p95": 8.97,
+      "max": 138.97,
+      "loss": 5.83,
       "reacq": 0.03,
       "fps": null,
-      "sat": 66.1,
-      "det_met": 2.0
+      "sat": 36.5,
+      "det_met": 3.0
     },
     "platform linear, 20 px/frame": {
       "acq": 0.07,

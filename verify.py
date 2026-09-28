@@ -109,7 +109,7 @@ EXACT_FIELDS = ["acq", "err", "p95", "max", "loss", "reacq", "sat", "det_met"]
 DETERMINISTIC_TARGETS = 4
 
 # The published headline: scenarios in the grid meeting all four deterministic targets.
-HEADLINE = 9
+HEADLINE = 10
 
 
 def det_met(s):
@@ -198,7 +198,8 @@ def check_claims(scen, out, fps_floor, enforce_fps):
     grid = [n for n in scen if "prerendered" not in n]
     passed = sum(1 for n in grid if scen[n]["det_met"] == DETERMINISTIC_TARGETS)
     # 7 of 11 until TASK-A11, which added the annexure's linear platform motion as a twelfth
-    # scenario and a tracker change that let it and salt and pepper 10% meet all four.
+    # scenario and a tracker change that let it and salt and pepper 10% meet all four; 9 of 12
+    # until TASK-A19, whose white-jitter trigger let "jitter 20px/frame (max)" meet all four.
     check(f"headline is {HEADLINE} of {len(grid)}", passed == HEADLINE,
           f"got {passed} of {len(grid)}")
 
