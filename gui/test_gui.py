@@ -296,6 +296,60 @@ class WindowFitTests(unittest.TestCase):
             root.tk.call("tk", "scaling", default)
             app.close() if app else root.destroy()
 
+    def open_window(self, scaling, screen):
+        """The app mapped at this tk scaling on a screen this tall, built as check_fit builds it."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root, app = tk.Tk(), None
+        self.addCleanup(lambda: app.close() if app else root.destroy())
+        self.addCleanup(root.tk.call, "tk", "scaling", root.tk.call("tk", "scaling"))   # runs first
+        root.withdraw()
+        root.tk.call("tk", "scaling", scaling)
+        with patch.object(root, "winfo_screenheight", return_value=screen), \
+                patch.object(root, "winfo_screenwidth", return_value=screen * 16 // 9):
+            app = BeaconApp(root, autostart=False, outdir=directory.name)
+        root.deiconify()
+        root.update()
+        return root, app
+
+    def test_the_wheel_over_a_closed_picker_scrolls_the_body_and_keeps_its_value(self):
+        # TASK-B8b, #66's review: the wheel stepped a picker instead of scrolling, so a picker
+        # scrolled under a resting pointer changed the scenario, or chose learned and trained
+        root, app = self.open_window(1.333, 720)          # 150% on 1080p, not DPI-aware
+        self.assertTrue(app.scrollbar.winfo_ismapped())
+        with patch.object(app, "_train", lambda: None):   # no 20 s of training if it does choose
+            for name, picker in (("scenario", app.picker), ("detector", app.detector_picker)):
+                with self.subTest(picker=name):
+                    app.viewport.yview_moveto(0)
+                    root.update()
+                    value = picker.get()
+                    picker.event_generate("<MouseWheel>", delta=-120)
+                    root.update()
+                    self.assertEqual(picker.get(), value)
+                    self.assertGreater(app.viewport.yview()[0], 0)
+        self.assertIsNone(app.training)
+
+    def test_the_window_can_be_made_shorter_than_it_opens(self):
+        # TASK-B8b, #66's CodeRabbit thread: the minimum size was the launch size (asked 490 px,
+        # got 640). Now it is the header, sources and footer in full over a body that shows 150
+        # points (200 px at 100%) and scrolls the rest; the width is unchanged.
+        for scaling in (1.333, 1.667, 2.0):
+            with self.subTest(scaling=scaling):
+                root, app = self.open_window(scaling, 864)
+                width, height = root.winfo_width(), root.winfo_height()
+                low_width, low = root.minsize()
+                self.assertEqual(low_width, width)
+                self.assertLess(low, height)
+                root.geometry(f"{width}x{low}")
+                root.update()
+                self.assertEqual(root.winfo_height(), low)
+                for part in root.pack_slaves():
+                    self.assertLessEqual(part.winfo_y() + part.winfo_height(), low)
+                    if part not in (app.viewport, app.scrollbar):
+                        self.assertGreaterEqual(part.winfo_height(), part.winfo_reqheight())
+                self.assertGreaterEqual(app.viewport.winfo_height(), root.winfo_pixels("150p"))
+                self.assertTrue(app.scrollbar.winfo_ismapped())
+
 
 if __name__ == "__main__":
     unittest.main()

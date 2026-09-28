@@ -103,7 +103,10 @@ class BeaconApp:
         height = min(max(960, self.root.winfo_reqheight()), available)
         width = max(1120, self.root.winfo_reqwidth() + self.scrollbar.winfo_reqwidth())
         left, top = max(0, (self.root.winfo_screenwidth() - width) // 2), max(0, (available - height) // 2)
-        self.root.minsize(width, height)
+        # TASK-B8b: it can be made shorter by hand, down to the header, sources and footer over a
+        # body that still shows 150 points (200 px at 100%) and scrolls the rest
+        chrome = self.root.winfo_reqheight() - self.viewport.winfo_reqheight()
+        self.root.minsize(width, min(height, chrome + self.root.winfo_pixels("150p")))
         self.root.geometry(f"{width}x{height}+{left}+{top}")
         if video is not None and not self.open_video(video):
             self.error_message = self.message.get()
@@ -239,6 +242,8 @@ class BeaconApp:
                                             values=list(fs.DETECTORS), width=12)
         self.detector_picker.pack(fill="x", pady=(3, 0))
         self.detector_picker.bind("<<ComboboxSelected>>", self._prepare_detector)
+        for picker in (self.picker, self.detector_picker):
+            picker.bind("<MouseWheel>", self._wheel)    # TASK-B8b: runs before the combobox's own
         ttk.Label(cell, text="learned: AI spot scorer", style="Muted.TLabel",
                   font=("Segoe UI", 8)).pack(anchor="w")
         self.feedback = ttk.Label(right, textvariable=self.message, foreground=WARNING,
@@ -290,10 +295,13 @@ class BeaconApp:
             self.viewport.yview_moveto(0)
 
     def _wheel(self, event):
-        """The wheel scrolls the body while the scrollbar shows. Over a combobox the wheel
-        already steps its value, so there it does not scroll the body as well."""
-        if self.scrollbar.winfo_manager() and not isinstance(event.widget, ttk.Combobox):
+        """The wheel scrolls the body while the scrollbar shows, over a closed picker too
+        (TASK-B8b): bound on each picker as well, its "break" there stops the combobox's own
+        binding, which would step the value. An open list is a toplevel of its own, outside
+        both bindings, so Tk's list handling applies to it."""
+        if self.scrollbar.winfo_manager():
             self.viewport.yview_scroll(-1 if event.delta > 0 else 1, "units")
+        return "break"
 
     def load_scenario(self, event=None):
         if self.phase != "ready":
