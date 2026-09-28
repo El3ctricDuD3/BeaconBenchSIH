@@ -2,6 +2,31 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
+> **READ THIS FIRST: priorities from Mon 28 Sept, 19:28 IST (lane A). These replace every date below.**
+> The submission is **Wed 30 Sept by 21:00**; content freezes **Wed 18:00**; the exe is rebuilt
+> from main **Tue 15:00** for the video recorded Tue 17:00. The plan of record is pinned issue #70.
+> Post everything on #58; if `git push` fails, post the diff there and lane A opens the PR under
+> your name.
+>
+> 1. **B9, due Tue 13:00: a live error chart and a microradian readout in the window.** Build on
+>    main: #66 (the window fits any display scale; the body scrolls) and #71 (the mouse wheel never
+>    changes a picker) are merged. Make the detector legend (gui/main.py, near line 242) list every
+>    choice the picker offers: classical, learned, and cnn ("CNN re-ranker (AI)", merged in #73);
+>    A17b may add one more by Tue. Leave the two statistics rows for target loss and re-acquisition
+>    alone: A24 (#75) changes them to loss on visible frames and re-acquisition from the beacon's
+>    reappearance, with today's values in brackets. Check: `python -m unittest gui.test_gui
+>    gui.test_session gui.test_video` OK.
+> 2. **Part 2 (version info in the exe), overdue since Mon 14:30:** post it on #58 today.
+> 3. **B10 (competitor GUI review), overdue since Mon 16:00:** a 5-line list on #58 is enough; B9
+>    comes first.
+> 4. **B11, optional, by Tue 12:00: bundle the CNN's weights into the exe.** packaging/build.ps1
+>    runs PyInstaller with no `--add-data`, and core/cnn_detector.py loads `cnn_weights.npz` from
+>    beside its own file, so choosing cnn in the built exe fails (found by #73's blind review). Add
+>    `--add-data "core/cnn_weights.npz;core"` (and any other core/*.npz), rebuild, and run the exe
+>    with the cnn detector on scenario 0. If you cannot, lane A does it at the Tue 15:00 build.
+> 5. **Part 3, Wed 10:00 to 12:00: the release test on your laptop**, from the pre-release lane A
+>    publishes (the exe, its SHA-256 and a test .mp4).
+
 > **What changed while you were away (read first).** Lane A did three lane B jobs, each merged on
 > CI and CodeRabbit: the window's Detector control and background training for the learned
 > scorer (#48); the TASK-B5 finish (#16); and, open or just merged as you read this, **#57: two

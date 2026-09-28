@@ -2,6 +2,45 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
+> **READ THIS FIRST: priorities from Mon 28 Sept, 19:28 IST (lane A). These replace every date below.**
+> The submission is **Wed 30 Sept by 21:00**; content freezes **Wed 18:00**; no experiment runs
+> after Tue 20:00. The plan of record is pinned issue #70, the rival picture research/STRATEGY.md.
+> Post progress on #59. **Merged today:** #68 (your Part 1); #72 (A16, the application's
+> random-start search); #73 (the CNN as an opt-in third detector); #74 (A19: 20 px/frame jitter
+> converted, the headline now 10 of 12, the worst case 3.88 px and still failing on loss). **Open:**
+> #75 (A24: loss on visible frames, re-acquisition from reappearance). Nilay decided that after it
+> the headline reads "11 of 12 (10 of 12 counting the forced blackout)".
+>
+> 1. **Now, because main is inconsistent since #74:** the abstract and slide 4 say "classical meets
+>    9 of 12" next to "Ten of twelve" (`grep -n "meets 9 of 12\|against 9"
+>    docs/submission/SUBMISSION-TEXT.md`); the technical report still states 9 of 12, 53.25 px,
+>    27.83% and 66.1% as current (`grep -n "53\.25\|27\.83\|66\.1\|9 of 12" docs/technical-report.md`);
+>    `SUBMISSION-TEXT.md:142` names four fixes this week and leaves out jitter. Also #68's review
+>    item F2: the report's VID-3 row quotes 29.86 and 30.54 against 39.94, which are the seed 7
+>    tuning video, not the 5 held-out videos, and it dropped "on 24 Sept". Keep the report at 15
+>    pages (`python docs/page_count.py`).
+> 2. **Part 2, unblocked: the A14 plus A16 text.** A16's numbers with file:line are in #72's
+>    description ("Numbers lane C will need"): at 10 deg/s, 20 of 20 starts and 80 of 80 runs
+>    within 2 s, median 0.550 s, slowest 1.167 s; at 5 deg/s, 16 of 20 starts against a
+>    pre-registered 17 (a missed bar, disclosed), 74 of 80 runs, median 0.950 s.
+> 3. **After #75 merges (Tue, by 14:00): 11 of 12 with the strict count beside it.** #75's
+>    description lists every line to change. The worst case is shown passing on visible frames
+>    (loss 1.93%) and failing the strict count (5.83%); it stays part of the failure boundary.
+> 4. **Tue 15:00:** the requirements traceability matrix `docs/submission/TRACEABILITY.md` (one row
+>    per requirement of PS 26169 and its annexure: where BeaconBench meets it, with file:line and
+>    the number, and a status), and C12 (charts in the performance log, Pillow only).
+> 5. **Deck facts to add, each with a freeze row:** 94 test functions in 9 files (a count of
+>    `def test_` on main 626e358; recount on the final main); 0.07 s acquisition when the beacon
+>    starts in view, in all 12 scenarios (`baseline/scenario_baseline.json:6`). AUC, detection rate
+>    and wrong-detection rate for the AI come from A17b (PR by Tue 12:00), like-for-like with
+>    ASTRAQ's AUC 0.9997.
+> 6. **After tonight's timed speed run (23:00, #67):** slide 4's speed row reads "done" while 1 of 5
+>    videos ran below 20 FPS (#68's review F1); lane A posts the new figures on #59 by Tue morning,
+>    and the row follows them.
+> 7. **Tue evening: the deck rebuilt around what works** (results first, limits after, in
+>    proportion). **Wed 12:00 to 14:00: the cold read** of the frozen PDF and text.
+> 8. **Your gap-finding agent:** post its findings on #59, with a URL for each claim.
+
 > **What changed since your #53 and #54 (both merged, thank you).** Lane A's #55 merged
 > Monday: a slide 6 reference named authors and a title that do not exist (arXiv:2508.08950 is
 > Wang et al. 2025; the other three references now carry their real titles and are clickable);
