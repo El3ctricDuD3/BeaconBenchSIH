@@ -208,10 +208,9 @@ scenario's `run.detector` or the window's Detector control selects it; classical
 
 ### Training
 
-The scorer is trained on data from the same simulator, labelled by known ground truth, and
-training accuracy is **0.997**. That number should be read with suspicion rather than quoted
-as a result: accuracy on a self-generated set with known labels measures whether the model can
-fit the data, not whether it helps. The evidence that it helps is the A/B below.
+The scorer's accuracy is **0.997** on its training patches, simulated with known labels, and **0.9965** on
+8,000 it never saw: it did not memorise, but one generator made both sets, so neither says whether it
+helps or how it does on real camera frames. The A/B below is the evidence that it helps.
 
 ### The A/B against the classical baseline
 
@@ -406,9 +405,8 @@ own error: it emits a per-frame centroid track, and ISRO compares it with values
 Every error below comes from our own round trip — a rendered scenario written to `.mp4`, read
 back through `VideoFrameSource`, then scored against the simulator's truth — never ISRO's files.
 
-The 0.36 px this report used to quote was the `prerendered handoff` row: frames held in memory
-and never encoded, so it proved the interface and not a file format. It is replaced by the same
-scenario, seed and 600 frames through H.264, decoded by PyAV:
+The 0.36 px this report used to quote was the `prerendered handoff` row, frames never encoded: it
+proved the interface, not a file format. Below, the same frames go through H.264 and PyAV:
 
 | Input | Mean | RMSE | Max | Loss |
 |---|---|---|---|---|
@@ -428,13 +426,14 @@ frame it was handed, so larger video never locked; fixed, simulated numbers unch
 Saturation on this path is **0.0%**, a finding, not a good result: it runs **open-loop**, as a
 recording ignores pan commands and closing a loop around one only saturates the gimbal.
 
-**A supplied video covers a complete screen, and at that size it was slow:** our own blind review
-timed 5.44 FPS on a 2000 x 2000 video. TASK-A10 estimates the background on a decimated frame
-and, once locked, smooths only near the prediction, tracking identical: on five held-out videos
-of that size the median is now **39.00 FPS end to end**, 35.92 with a 0.9 s dropout, slowest
-35.30, on one quiet laptop. A10's tracker half is open: the filter starts at rest, so the first
-locked frames err by up to 39.45 px, and after the dropout the worst error is 101.94 to
-862.33 px, with lock on 5 to 11 of 27 beaconless frames.
+**A supplied video covers a complete screen, and at that size it was slow:** our own blind review timed
+5.44 FPS on a 2000 x 2000 video. TASK-A10 estimates the background on a decimated frame and,
+once locked, smooths only near the prediction, tracking identical: on five held-out videos the median
+was **39.00 FPS end to end** on 24 Sept. The code as submitted, run once, gives **26.80 FPS**, 20.53 with a
+0.9 s dropout, slowest 18.34, below the target; the laptop, not the code, accounts for most of the
+drop (see VID-3). A second run, made after we saw this one, gave 30.58: disclosed, not published.
+A10's tracker half is open: the filter starts at rest, so the first locked frames err by up to 39.45 px, and
+after the dropout the worst error is 101.94 to 862.33 px, with lock on 5 to 11 of 27 beaconless frames.
 
 ### The two results that miss ISRO's targets
 
@@ -675,7 +674,7 @@ not checked: in prose they would raise more false alarms than findings.
 | PERF-3 | In-memory frame source, never encoded: 0.36 px mean error, all four deterministic targets met, controller saturation 0.0% because the path is open-loop | `baseline/scenario_baseline.json` | as above |
 | VID-1 | Round trip on the same scenario, seed and 600 frames, PyAV 18.1.0: arrays 0.362 px mean, 0.882 px RMSE, 6.479 px max, 4.33% loss; H.264 crf 18 0.363, 0.883, 6.509, 4.33%; compression at crf 18 costs 0.001 px | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5 |
 | VID-2 | Since TASK-A11, identical after A9: crf 23 0.335 px mean, 1.363 RMSE, 23.866 max, 4.33% loss; crf 28 7.036 px, 35.996, 227.315, 0.50%. As first published: crf 23 0.595, 3.505, 54.075, 4.50%; crf 28 20.138, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5, re-measured under TASK-A9 |
-| VID-3 | 2000 x 2000 video, end to end: 5.44 FPS in the audit; after TASK-A10, one quiet laptop (i7-1360P), 5 held-out videos: median 39.00 FPS, 35.92 with a 0.9 s dropout, slowest 35.30, tracking identical. Open: first locked frames up to 39.45 px; after the dropout, worst 101.94 to 862.33 px, lock on 5 to 11 of 27 frames without a beacon | 5.44: `docs/submission/JUDGE-REPORT.md`; the rest: `baseline/fullscreen_video.json` | the audit's re-execution; `core/fullscreen_video.py` |
+| VID-3 | 2000 x 2000 video, end to end: 5.44 FPS in our blind review. One laptop (i7-1360P), 5 held-out videos; median, median with a 0.9 s dropout, slowest: 24 Sept, TASK-A10, 39.00, 35.92, 35.30; 25 Sept, as submitted, run once, 26.80, 20.53, 18.34, below 20; before TASK-A12 that hour 29.86 and 30.54, against 39.94; 28 Sept, second run, after the first was seen: 30.58, not published; tracking identical. Open: first locked frames up to 39.45 px; after the dropout, worst 101.94 to 862.33 px, lock on 5 to 11 of 27 frames without a beacon | 5.44: `docs/submission/JUDGE-REPORT.md`; 24 Sept: `baseline/fullscreen_video.json`; 25 and 28 Sept: `baseline/fullscreen_video_a12.json` | the review's re-execution; `core/fullscreen_video.py` |
 | PERF-4 | Salt and pepper at the annexure maximum, 0.14 px since TASK-A12, 8.22 px before it, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
 | SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched, all targets met on 9 of 12, as the Gaussian; loss within a point on 11 of 12 since TASK-A12, ahead on 6 by at most 1.37 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-25 and 2026-09-22 |
 | SHP-2 | Flux-matched square against the published Gaussian since TASK-A12: salt and pepper 0.16 px against 0.14 px, random walk lowlight 11.36 px against 10.84 px, all at 4.33% loss; worst case 47.98 px at 17.33% against 53.25 px at 27.83%, holding the target 82.67% of the run against 72.17% | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
@@ -701,7 +700,7 @@ not checked: in prose they would raise more false alarms than findings.
 
 | ID | Claim | Source file | Generated by |
 |---|---|---|---|
-| AI-1 | Training accuracy 0.997 | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
+| AI-1 | 0.997 in training; 0.9965 on 8,000 held-out patches | `baseline/ai_scorer_results.json` | `core/ai_scorer.py` |
 | AI-2 | Classical 9 of 12 and learned 10 of 12 scenarios meet all five targets; nine of twelve unchanged by the scorer on error, loss and re-acquisition | `docs/sources/ai-scorer-results.txt` | `core/ai_scorer.py`, both arms on the TASK-A12 commit |
 | AI-3 | Salt and pepper 10%: classical 0.143 px at 4.3% loss since TASK-A12, learned 2.000 px at 2.7%. Random walk lowlight: classical 10.842 px at 4.3%, 13.138 before; learned 7.284 px at 4.5% with 0.833 s re-acquisition, inside all five targets | `docs/sources/ai-scorer-results.txt`, `baseline/ai_scorer_results.json` | as AI-2; the before values from the committed run |
 | AI-4 | Compound worst case: classical 53.252 px at 27.8% loss since TASK-A12, 449.333 before; learned 76.795 px at 93.7% | `docs/sources/ai-scorer-results.txt`, `baseline/ai_scorer_results.json` | as AI-3 |

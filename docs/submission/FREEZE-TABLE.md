@@ -53,7 +53,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | sensor_height_px | 480 px | description | `core/fsoc_spike.py:34` |  |
 | microradians_per_px | 109 microradians | description | `baseline/performance_log.json:13` | 109.08 |
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:24` | the 10 px target as an angle |
-| best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:365` | 0.09 px x 109.08 = 9.8, 'about 10' |
+| best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:364` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:80` | our reading of 'linear' |
 | detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:627` | `_box3`, against impulse noise |
 | lock_confirm_detections | three | description | `core/fsoc_spike.py:731` | consecutive accepted detections before lock |
@@ -62,8 +62,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:673` | 'twelve' in words too |
-| scenarios_meeting_four_targets | 9 of 12 | slide 4, abstract, description | `docs/technical-report.md:673` | 'Nine of twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
+| scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:672` | 'twelve' in words too |
+| scenarios_meeting_four_targets | 9 of 12 | slide 4, abstract, description | `docs/technical-report.md:672` | 'Nine of twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
 | best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:18` | straight line through haze |
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
 | salt_pepper_max_error_px | 0.14 px | slide 3, description | `baseline/scenario_baseline.json:62` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
@@ -98,7 +98,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | lowlight_held_out_before | 18 of 80 | description | `tasks/TASK-C10.md:588` | before TASK-A12, 8 + 10 of 40 |
 | salt_pepper_held_out | 40 of 40 | slide 4, abstract, description | `baseline/hard_conditions.json:16` | report seeds 10 to 19 on the four mandatory motions; '40/40' on slide 4 |
 | salt_pepper_held_out_before | 10 | description | `baseline/hard_conditions.json:8` | of 40, before TASK-A12 |
-| random_hypotheses_refuted | four | description | `docs/technical-report.md:683` | pre-registered, all refuted |
+| random_hypotheses_refuted | four | description | `docs/technical-report.md:682` | pre-registered, all refuted |
 
 ### Acquisition
 
@@ -125,7 +125,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | identity_detector_wrong_pct | 0.00% | slide 2, abstract, description | `baseline/multi_target_results.json:30` | 0.0 on all five identity rows |
 | identity_separation_min_deg | 0.15 deg | description | `baseline/multi_target_results.json:23` |  |
 | identity_separation_max_deg | 1.20 deg | description | `baseline/multi_target_results.json:127` |  |
-| identity_separations | five | description | `docs/technical-report.md:729` |  |
+| identity_separations | five | description | `docs/technical-report.md:728` |  |
 
 ### Supplied video
 
@@ -139,9 +139,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | video_crf28_rmse_px | 35.996 px | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
 | video_crf28_worst_frame_px | 227.315 px | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
 | video_crf28_loss_pct | 0.50% | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
-| video_2000_fps_audit | 5.44 FPS | slide 4, abstract, description | `docs/submission/JUDGE-REPORT.md:96` | the independent audit |
-| video_2000_fps_median | 39.00 FPS | slide 4, abstract, description | `baseline/fullscreen_video.json:12` | median of 5 held-out videos, one quiet laptop (i7-1360P) |
-| video_2000_fps_with_dropout | 35.92 FPS | description | `baseline/fullscreen_video.json:13` |  |
+| video_2000_fps_audit | 5.44 FPS | slide 4, abstract, description | `docs/submission/JUDGE-REPORT.md:96` | our own blind review |
+| video_2000_fps_median | 26.80 FPS | slide 4, abstract, description | `baseline/fullscreen_video_a12.json:12` | median of 5 held-out videos, one laptop (i7-1360P), the code as submitted, run once by protocol on 25 Sept |
+| video_2000_fps_with_dropout | 20.53 FPS | description | `baseline/fullscreen_video_a12.json:13` |  |
+| video_2000_fps_slowest | 18.34 FPS | abstract, description | `baseline/fullscreen_video_a12.json:16` | below the 20 FPS target |
+| video_2000_fps_second_run | 30.58 FPS | description | `baseline/fullscreen_video_a12.json:1605` | made after the first run was seen; disclosed, not published |
 | video_2000_held_out_videos | 5 | abstract, description | `tasks/TASK-C10.md:453` | seeds 11 to 15 |
 | video_2000_dropout_s | 0.9 s | description | `baseline/fullscreen_video.json:10` |  |
 | video_2000_first_lock_error_px | 39.45 px | description | `baseline/fullscreen_video.json:437` | the largest of the 5 runs without a dropout, 39.03 to 39.45 |
@@ -163,6 +165,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:142` |  |
 | scorer_patch_size_px | 21 x 21 | description | `core/ai_scorer.py:34` | the learned scorer's input patch, `P = 21` |
 | scorer_training_accuracy | 0.997 | description | `docs/sources/ai-scorer-results.txt:14` |  |
+| scorer_heldout_accuracy | 0.9965 | description | `baseline/ai_scorer_results.json:273` | 8,000 patches it never trained on, same simulator, own seed |
+| scorer_heldout_patches | 8,000 | description | `baseline/ai_scorer_results.json:274` |  |
 | ab_classical_scenarios | 9 | slide 4, abstract, description | `docs/sources/ai-scorer-results.txt:29` | the classical arm of the A/B; 'vs 9' on slide 4 |
 | ab_learned_scenarios | 10 | slide 4, abstract, description | `docs/sources/ai-scorer-results.txt:44` | '10 of 12'; an option in the loop since TASK-A15 (#46), classical the default |
 | ab_learned_lowlight_error_px | 7.28 px | description | `docs/sources/ai-scorer-results.txt:35` |  |
