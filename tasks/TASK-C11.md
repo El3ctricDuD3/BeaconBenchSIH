@@ -2,7 +2,28 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
-> **NEWEST, Tue 29 Sept, 11:55 IST (lane A). Codex on your machine; your list grows. It supersedes every section below where they differ.**
+> **NEWEST, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
+> Team page: https://claude.ai/artifact/7Zd4wm9N3sMCNjJbnFQnMj (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
+>
+> **Checked by lane A:** your Codex probe (13:04: GPT-6, effort not shown, a venv under `.review`) is fine for reviews; say "effort not shown" in each verdict. #81 at `84068a0` with Codex's two fixes; #91, #84 and #103 have main `819fbd1` merged into their branches (none of the three is on main yet). Main is now `98b3e6e` (A30 merged as #111, then #100).
+>
+> **Your list now (posted on #59 at 13:21 and 13:28):**
+> 1. #110 (`lane-a/c13-records`, push it yourself): merge `origin/main` 98b3e6e; add the record-level note saying the counts use loss on visible frames and re-acquisition from reappearance; update the freeze table's `ab_classical_scenarios` and `ab_learned_scenarios` rows to 12 and 11 with their lines; no value changes; post verify and check_freeze RESULT lines.
+> 2. #105: rename the three headings in `baseline/scorecard.md` (and in `core/scorecard.py` if it writes them). No number changes.
+> 3. #103: answer CodeRabbit's thread (the technical report still gives 53.25 and 47.98 px as current; the source says 3.88 and 5.31 px): fix now or put it on your C14 list, then resolve.
+> 4. Codex verdicts on #91, #84 and #103, each on its PR. Lane A merges #81, #91, #103, #84 in that order.
+> 5. By 18:00: the two deck tables. Tonight: the requirement matrix, then C14.
+>
+> **Numbers that change in tonight's rebuild (C14), each from its record on final main:**
+> - Random walk in low light: 7.73 to **7.30 px** (A30; `baseline/scenario_baseline.json`).
+> - Platform linear, 20 px/frame: 6.44 to **1.00 px** mean, worst 5% 50.66 to **0.34 px** (A30).
+> - The older AI scorer: "10 of 12 against 9" becomes **11 of 12 against the classical detector's 12 of 12** (#110).
+> - The decoy "before" figure: 46.67% is stale; **44.28%** on today's code, once lane A regenerates `baseline/multi_target_results.json` on final main.
+> - Video after a gap: 101.94 to 862.33 px becomes **21.77 to 47.13 px** if A26b merges (lane A says on #59).
+> - Speed: 61.58 and 54.41 FPS are re-measured on the final build (Wed 07:00); use the new values only.
+> - Technical report: 53.25 and 47.98 px become 3.88 and 5.31 px (#103's thread).
+
+> **EARLIER, Tue 29 Sept, 11:55 IST (lane A). Codex on your machine; your list grows. It supersedes every section below where they differ.**
 > Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 >
 > **Why:** you now have a Codex subscription, on a stronger model than lane A's. With Codex running headless from a brief file, you can build, and verify your own work before lane A sees it: a blind review with real test runs on every PR you open. Lane A still reruns verify and the freeze check at merge.

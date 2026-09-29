@@ -2,7 +2,19 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
-> **NEWEST, Tue 29 Sept, 10:52 IST (lane A). It supersedes every section below where they differ.**
+> **NEWEST, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
+> Team page: https://claude.ai/artifact/7Zd4wm9N3sMCNjJbnFQnMj (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
+>
+> **Merged since 10:52:** #102, #98, #77, #78, #104, #106, #111 (A30) and #100 (3D touch-ups). Main is `98b3e6e`. Lane A now runs in a new Claude session; the rules are the same.
+>
+> **Your list now:**
+> 1. On main `98b3e6e`: `python -m unittest gui.test_gui gui.test_session gui.test_video gui.test_mission_view_angle gui.test_mission_view_framing`, then `echo EXIT $?`. Post on #58: the test count, the EXIT line, and how many "main thread is not in main loop" lines it printed (must be 0). Lane A's run of the same tree (#100 merged with main): 61 tests OK, EXIT 0, 0 such lines.
+> 2. Lane A builds the exe at 15:00 and posts the release-test checklist on #58 after it.
+> 3. Wed 10:00 to 12:00: the release test of rc-2026-09-30, as in the section below, including the run in a finale judge's order.
+>
+> **Heads-up:** A26b (the tracker restarts at the beacon when it comes back after a gap) may merge before 15:00. It changes tracking on a video after a gap only; the window needs no change.
+
+> **EARLIER, Tue 29 Sept, 10:52 IST (lane A). It supersedes every section below where they differ.**
 > Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 >
 > **Checked by lane A at 10:52:**
