@@ -249,6 +249,102 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(str(self.app.start_button["state"]), "disabled")
             self.assertIsNone(self.app.training)    # choosing learned again retries
 
+    def test_mission_view_renders_frame_of_right_size_and_does_not_change_tracking(self):
+        import sys
+        # Run standard scenario with view off (removed renderer)
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.2)
+        renderer = self.app.mission_renderer
+        self.app.mission_renderer = None
+        self.app.start()
+
+        # run until done
+        while self.app.phase != "complete":
+            self.advance(1)
+
+        self.assertEqual(self.app.phase, "complete")
+
+        log_off = json.loads(Path(self.directory.name, "performance_log.json").read_text())
+        mean_error_off = log_off["runs"][0]["mean_tracking_error_px"]
+        frames_off = log_off["runs"][0]["frames"]
+
+        # Run with view on
+        self.app.reset()
+        self.app.mission_renderer = renderer
+        self.app.start()
+
+        while self.app.phase != "complete":
+            self.advance(1)
+            self.app.root.update()
+            if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
+                self.app._mission_thread.join(0.5)
+            self.app._render_latest(force_mission=True)
+
+        self.assertEqual(self.app.phase, "complete")
+
+        if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
+            self.app._mission_thread.join()
+
+        self.app.root.update()
+
+        # Check that mission image was created and sized correctly
+        self.assertIsNotNone(self.app.mission_image)
+        self.assertEqual(self.app.mission_image.width(), fs.W)
+        self.assertEqual(self.app.mission_image.height(), fs.H)
+
+        log_on = json.loads(Path(self.directory.name, "performance_log.json").read_text())
+        mean_error_on = log_on["runs"][0]["mean_tracking_error_px"]
+        frames_on = log_on["runs"][0]["frames"]
+
+        # Path and error must be identical
+        self.assertEqual(mean_error_on, mean_error_off)
+        self.assertEqual(frames_on, frames_off)
+
+    def test_mission_view_renderer_failure_safety(self):
+        import sys
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.2)
+
+        def failing_render(*args, **kwargs):
+            raise RuntimeError("Fake rendering failure")
+
+        self.app.mission_renderer.render = failing_render
+        self.app.start()
+        for _ in range(6):
+            self.advance(1)
+            if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
+                self.app._mission_thread.join(0.5)
+            self.app._render_latest(force_mission=True)
+            self.app.root.update()
+
+        while self.app.phase != "complete":
+            self.advance(1)
+            self.app.root.update()
+
+        if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
+            self.app._mission_thread.join()
+        self.app.root.update()
+
+        self.assertEqual(self.app.phase, "complete")
+        self.assertIsNone(getattr(self.app, "mission_renderer", None))
+
+    def test_mission_view_orbit_and_export_command(self):
+        import subprocess
+        import sys
+        outdir = Path(self.directory.name) / "frames"
+        subprocess.run([sys.executable, "-m", "gui.mission_view", "--export-frames", str(outdir), "--frames", "2"], check=True)
+        self.assertTrue((outdir / "frame_0000.png").exists())
+        self.assertTrue((outdir / "frame_0001.png").exists())
+
+    def test_mission_view_framing(self):
+        from gui.mission_view import MissionViewRenderer, project
+        import numpy as np
+        renderer = MissionViewRenderer(1280, 720)
+        eye, V, P = renderer.get_view_proj()
+        pts = [[-10, -10, 10], [10, -10, 10], [10, 10, 10], [-10, 10, 10], [0, 0, 0]]
+        proj = project(np.array(pts), V, P, 1280, 720)
+        xs = proj[:, 0]
+        width = np.max(xs) - np.min(xs)
+        self.assertGreaterEqual(width / 1280, 0.40)
+
 
 class WindowFitTests(unittest.TestCase):
     """TASK-B8: the window fits the screen at 100%, 125% and 150% display scaling, whether or

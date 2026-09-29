@@ -24,6 +24,7 @@ from core.video_io import VideoFrameSource, decoder_available
 from gui.session import FIELDS, Session, Settings, default_outdir, default_values, export_session
 from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
+from gui.mission_view import MissionViewRenderer
 
 BG = "#101820"
 PANEL = "#1a2530"
@@ -68,6 +69,8 @@ class BeaconApp:
         self.last_displayed_index = 0
         self.next_process_at = self.next_display_at = None
         self.image = None
+        self.mission_renderer = MissionViewRenderer(fs.W, fs.H)
+        self.mission_image = None
         self.frame_times = deque(maxlen=60)
         self.active_seconds = 0.0
         self.segment_start = None
@@ -182,9 +185,34 @@ class BeaconApp:
         self.caption.pack(side="left")
         self.lock_label = ttk.Label(caption, textvariable=self.metrics["lock"], foreground=ACCENT)
         self.lock_label.pack(side="right")
-        self.canvas = tk.Canvas(left, width=fs.W, height=fs.H, bg="#050b10", highlightthickness=0)
+        self.notebook = ttk.Notebook(left)
+        self.notebook.pack()
+        self.camera_tab = ttk.Frame(self.notebook)
+        self.mission_tab = ttk.Frame(self.notebook)
+        self.notebook.add(self.camera_tab, text="Camera View")
+        self.notebook.add(self.mission_tab, text="3D Mission View")
+        self.canvas = tk.Canvas(self.camera_tab, width=fs.W, height=fs.H, bg="#050b10", highlightthickness=0)
         self.canvas.pack()
+
+        self.mission_controls = ttk.Frame(self.mission_tab)
+        self.mission_controls.pack(fill="x", pady=2)
+        self.auto_orbit_var = tk.BooleanVar(value=False)
+        self.auto_orbit_cb = ttk.Checkbutton(self.mission_controls, text="Auto-orbit", variable=self.auto_orbit_var)
+        self.auto_orbit_cb.pack(side="left", padx=5)
+        self.reset_view_btn = ttk.Button(self.mission_controls, text="Reset View", command=self.reset_mission_view)
+        self.reset_view_btn.pack(side="left", padx=5)
+
+        self.mission_canvas = tk.Canvas(self.mission_tab, width=fs.W, height=fs.H, bg="#050b10", highlightthickness=0)
+        self.mission_canvas.pack()
+        self.mission_image_item = self.mission_canvas.create_image(0, 0, anchor="nw")
+
+        self.mission_canvas.bind("<ButtonPress-1>", self.on_mission_press)
+        self.mission_canvas.bind("<B1-Motion>", self.on_mission_drag)
+        self.mission_last_x = 0
+        self.mission_last_y = 0
         self.canvas.create_text(fs.W / 2, fs.H / 2, text="Ready to acquire", fill=MUTED,
+                                font=("Segoe UI", 18), tags="placeholder")
+        self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text="Ready", fill=MUTED,
                                 font=("Segoe UI", 18), tags="placeholder")
         self.image_item = self.canvas.create_image(0, 0, anchor="nw")
         self.canvas.create_line(308, 240, 332, 240, fill="#526576")
@@ -274,6 +302,28 @@ class BeaconApp:
         footer.pack(fill="x", side="bottom", before=self.viewport)   # the body gives way, not this
         ttk.Label(footer, textvariable=self.status, wraplength=1050).pack(anchor="w")
 
+    def on_mission_press(self, event):
+        self.mission_last_x = event.x
+        self.mission_last_y = event.y
+
+    def on_mission_drag(self, event):
+        dx = event.x - self.mission_last_x
+        dy = event.y - self.mission_last_y
+        self.mission_last_x = event.x
+        self.mission_last_y = event.y
+        if hasattr(self, "mission_renderer") and self.mission_renderer:
+            self.mission_renderer.az -= dx * 0.01
+            self.mission_renderer.el += dy * 0.01
+            if self.phase != "running" and self.latest_snapshot:
+                self._render_latest(force_mission=True)
+
+    def reset_mission_view(self):
+        if hasattr(self, "mission_renderer") and self.mission_renderer:
+            self.mission_renderer.az = math.radians(45)
+            self.mission_renderer.el = math.radians(20)
+            if self.phase != "running" and self.latest_snapshot:
+                self._render_latest(force_mission=True)
+
     def _ready(self):
         self.ready_timer = None
         self.window_ready_seconds = time.perf_counter() - self.started
@@ -307,6 +357,8 @@ class BeaconApp:
         if self.phase != "ready":
             return
         sc = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
+        if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
+            self.mission_renderer.reset(sc.name)
         for key, value in default_values(sc).items():
             self.variables[key].set(value)
         self.preset_details.configure(text=f"{sc.motion} · {sc.atmosphere} · {sc.spot_px:g} px spot"
@@ -524,16 +576,21 @@ class BeaconApp:
         self.next_display_at = max(self.next_display_at + fs.DT, time.perf_counter())
         self.display_timer = self.root.after(self._delay(self.next_display_at), self._display)
 
-    def _render_latest(self):
-        if self.latest_snapshot is None or self.last_displayed_index == self.session.index:
+    def _render_latest(self, force_mission=False):
+        if self.latest_snapshot is None or (self.last_displayed_index == self.session.index and not force_mission):
             return
-        self.draw(self.latest_snapshot)
-        self.last_displayed_index = self.session.index
-        self.displayed_frames += 1
-        self.frame_times.append(time.perf_counter())
-        self.update_metrics(self.latest_snapshot)
 
-    def draw(self, snapshot):
+        is_new_frame = self.last_displayed_index != self.session.index
+
+        self.draw(self.latest_snapshot, force_mission=force_mission)
+
+        if is_new_frame:
+            self.last_displayed_index = self.session.index
+            self.displayed_frames += 1
+            self.frame_times.append(time.perf_counter())
+            self.update_metrics(self.latest_snapshot)
+
+    def draw(self, snapshot, force_mission=False):
         started = time.perf_counter()
         pixels = Image.fromarray(snapshot["image"])
         # Track at native resolution; resize only the displayed copy and overlays.
@@ -572,6 +629,63 @@ class BeaconApp:
             self.canvas.itemconfigure(self.truth_item, state="hidden")
         if self.profile is not None:
             self.profile.record("tk_image_and_overlays", started)
+
+        def _disable_mission_view(self, error):
+            if getattr(self, "mission_renderer", None) is not None:
+                print(f"Disabling mission view due to error: {error}")
+                self.mission_renderer = None
+                if hasattr(self, "mission_canvas"):
+                    self.mission_canvas.delete("all")
+                    self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text="View disabled", fill=WARNING, font=("Segoe UI", 18), tags="placeholder")
+
+        if not hasattr(self.__class__, "_disable_mission_view"):
+            self.__class__._disable_mission_view = _disable_mission_view
+
+        # Check pending render results from thread (on main thread)
+        if getattr(self, "_mission_error_pending", None) is not None:
+            self._disable_mission_view(self._mission_error_pending)
+            self._mission_error_pending = None
+        elif getattr(self, "_mission_img_pending", None) is not None:
+            if getattr(self, "mission_renderer", None) is not None:
+                try:
+                    self.mission_canvas.delete("placeholder")
+                    self.mission_image = ImageTk.PhotoImage(self._mission_img_pending, master=self.root)
+                    self.mission_canvas.itemconfigure(self.mission_image_item, image=self.mission_image)
+                    if self.profile is not None and getattr(self, "_mission_started_t", None):
+                        self.profile.record("tk_mission_view", self._mission_started_t)
+                except Exception as e:
+                    self._disable_mission_view(e)
+            self._mission_img_pending = None
+
+        # Render 3D mission view (throttled to ~5 fps)
+        if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
+            now = time.perf_counter()
+            if not hasattr(self, "last_mission_draw"):
+                self.last_mission_draw = 0.0
+
+            render_running = hasattr(self, "_mission_thread") and self._mission_thread.is_alive()
+
+            if not render_running and (force_mission or now - self.last_mission_draw >= 0.2):
+                if self.auto_orbit_var.get() and not force_mission:
+                    self.mission_renderer.az += 0.02
+
+                pan = snapshot["pan"]
+                tilt = snapshot["tilt"]
+                truth = snapshot["truth"]
+                deg_per_px = self.session.settings.deg_per_px
+
+                self._mission_started_t = time.perf_counter()
+
+                def render_worker():
+                    try:
+                        mission_img = self.mission_renderer.render(pan, tilt, truth, deg_per_px)
+                        self._mission_img_pending = mission_img
+                    except Exception as e:
+                        self._mission_error_pending = e
+
+                self.last_mission_draw = now
+                self._mission_thread = threading.Thread(target=render_worker, daemon=True)
+                self._mission_thread.start()
 
     def update_metrics(self, snapshot):
         started = time.perf_counter()
@@ -659,10 +773,17 @@ class BeaconApp:
         self.export_button.configure(state="disabled")
         self.canvas.itemconfigure(self.image_item, image="")
         self.image = None
+        self.mission_canvas.itemconfigure(self.mission_image_item, image="")
+        self.mission_image = None
+        if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
+            self.mission_renderer.reset(self.scenario_name.get())
         for item in (self.detection_item, self.track_item, self.truth_item):
             self.canvas.itemconfigure(item, state="hidden")
         self.canvas.delete("placeholder")
         self.canvas.create_text(fs.W / 2, fs.H / 2, text="Ready to acquire", fill=MUTED,
+                                font=("Segoe UI", 18), tags="placeholder")
+        self.mission_canvas.delete("placeholder")
+        self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text="Ready", fill=MUTED,
                                 font=("Segoe UI", 18), tags="placeholder")
         for metric in self.metrics.values():
             metric.set("—")
@@ -762,12 +883,15 @@ def main(argv=None):
     parser.add_argument("--exit-on-complete", action="store_true", help="Close after one run (build smoke test)")
     parser.add_argument("--profile", action="store_true", help="Include per-stage timing in diagnostics")
     parser.add_argument("--video", type=Path, help="Open MP4 (also available through the file dialog)")
+    parser.add_argument("--no-mission-view", action="store_true", help="Disable 3D mission view for benchmarking")
     args = parser.parse_args(argv)
     root = tk.Tk()
     app = BeaconApp(root, scenario_index=args.scenario, outdir=args.outdir,
                     autostart=not args.no_autostart, diagnostics=args.diagnostics,
                     exit_on_complete=args.exit_on_complete, profile=args.profile, video=args.video,
                     detector=args.detector)
+    if args.no_mission_view:
+        app.mission_renderer = None
     root.mainloop()
     return 1 if app.error_message else 0
 
