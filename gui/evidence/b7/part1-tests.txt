@@ -1,0 +1,21 @@
+Part 1 review found one 125% display-height failure on main ea5408e.
+Lane A fixed that layout in PR #66 before this evidence update.
+The original failure and its 20-test run are recorded in issue #58.
+
+Current main caea801a plus TASK-B7 Part 2 and B11:
+Command: ./packaging/.venv/Scripts/python.exe -u -m unittest gui.test_gui gui.test_session
+Output:
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 73.477s
+
+OK
+
+Focused layout check at this laptop's 125% scale:
+Command: ./packaging/.venv/Scripts/python.exe -u -m unittest gui.test_gui.WindowFitTests
+Output:
+...
+----------------------------------------------------------------------
+Ran 3 tests in 7.657s
+
+OK

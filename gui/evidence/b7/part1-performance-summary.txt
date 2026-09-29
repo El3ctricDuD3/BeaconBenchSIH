@@ -1,0 +1,42 @@
+==============================================================================
+BeaconBench automatic performance log
+SIH 2026 problem statement 26169, ISRO / Department of Space
+generated 2026-09-28T06:06:36+00:00 from core/fsoc_spike.py
+==============================================================================
+
+Scenarios meeting all five ISRO targets: 1/1
+
+  scenario                           verdict  mean err px   acq s   loss %     FPS
+  --------------------------------------------------------------------------------
+  baseline clear circular               PASS         0.12    0.07     4.33   139.7
+
+------------------------------------------------------------------------------
+
+SCENARIO: baseline clear circular
+VERDICT:  PASS  (5/5 ISRO targets met)
+
+  ISRO target                   measured        required   verdict
+  ----------------------------------------------------------
+  acquisition time                0.07 s          <= 2 s   PASS
+  mean tracking error            0.12 px        <= 10 px   PASS
+  target loss                     4.33 %           < 5 %   PASS
+  re-acquisition time             0.80 s          <= 1 s   PASS
+  throughput                   139.7 FPS       >= 20 FPS   PASS
+
+  fields named in the problem statement
+    simulation duration      20.00 s (600 frames at 30 FPS nominal)
+    FPS                      139.70 (measured)
+    acquisition time         0.0667 s
+    average tracking error   0.12 px (0.013 mrad)
+    maximum tracking error   2.70 px
+    lock retention rate      95.67 %
+    processing time          4.295 s total, 7.16 ms/frame
+
+  supporting
+    p95 tracking error       0.52 px
+    RMSE tracking error      unavailable
+    per-frame log            not written for this run
+    re-acquisition time      0.80 s
+    controller saturation    1.39 %
+
+------------------------------------------------------------------------------

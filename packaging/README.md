@@ -12,7 +12,8 @@ Use Windows x64 and Python **3.12.14** with Tcl/Tk installed. From the repositor
 ```powershell
 python -m venv packaging/.venv
 packaging/.venv/Scripts/python.exe -m pip install -r packaging/requirements-build.txt
-packaging/.venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --onefile --windowed --name BeaconBench --paths . --distpath packaging/dist --workpath packaging/build --specpath packaging/build gui/main.py
+$modelData = @(Get-ChildItem core -Filter '*.npz' -File | Sort-Object Name | ForEach-Object { '--add-data'; "$($_.FullName);core" })
+packaging/.venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --onefile --windowed --name BeaconBench --version-file (Resolve-Path packaging/version_info.txt).Path @modelData --paths . --distpath packaging/dist --workpath packaging/build --specpath packaging/build gui/main.py
 ```
 
 Or run `./packaging/build.ps1 -Python python`, which executes the same steps, checks exit
@@ -25,6 +26,15 @@ PyInstaller builds for the platform on which it runs; this is a Windows x64 buil
 
 Generated `dist/`, `build/` and virtual environments are gitignored. Distribute the EXE
 as an artifact, not as source committed to Git. No `.spec` edit is required.
+
+`packaging/version_info.txt` supplies the Windows version resource: product and file
+version `1.0.0`, company `Team Mastaadmi6 (SIH 2026)`, and original filename
+`BeaconBench.exe`. Inspect it with
+`(Get-Item packaging/dist/BeaconBench.exe).VersionInfo | Format-List`.
+The version resource does not sign the executable.
+
+The build bundles every `core/*.npz` beside its loader, including the CNN and verifier
+weights, so `--detector cnn` and `--detector verifier` work in the one-file executable.
 
 ## Logs and diagnostics
 

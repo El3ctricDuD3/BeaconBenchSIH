@@ -1,0 +1,20 @@
+{
+  "phase": "complete",
+  "frames_displayed": 563,
+  "active_wall_seconds": 19.98487209994346,
+  "display_fps": 28.171308637076184,
+  "window_ready_seconds": 0.08085040003061295,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "frozen": false,
+  "log_paths": [
+    "gui\\out\\b7-part1\\performance_log.json",
+    "gui\\out\\b7-part1\\performance_summary.txt"
+  ],
+  "error": null,
+  "frames_processed": 600,
+  "processing_fps": 139.70230226727614,
+  "frames_not_displayed": 37,
+  "profile": null,
+  "source": "simulator",
+  "video_info": null
+}
