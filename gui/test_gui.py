@@ -177,7 +177,7 @@ class GuiTests(unittest.TestCase):
 
     def test_default_detector_is_cores_classical_and_unknown_names_fail(self):
         self.app.start()
-        self.assertIs(type(self.app.session.detector), fs.Detector)
+        self.assertIsInstance(self.app.session.detector, fs.Detector)   # TASK-A28: the mode is a Detector
         self.assertNotIn("detector=", self.app.session.scenario.name)
         sc = self.app.catalog[0]
         with self.assertRaisesRegex(ValueError, "Detector"):

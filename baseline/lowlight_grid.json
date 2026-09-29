@@ -1,0 +1,166 @@
+{
+ "overrides": [
+  [
+   "Detector.LOWLIGHT_MODE",
+   "True"
+  ]
+ ],
+ "grid": {
+  "baseline clear circular": {
+   "acq": 0.07,
+   "err": 0.12,
+   "p95": 0.52,
+   "max": 2.7,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "straight line, haze": {
+   "acq": 0.07,
+   "err": 0.09,
+   "p95": 0.26,
+   "max": 1.15,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "figure8, rain": {
+   "acq": 0.07,
+   "err": 0.44,
+   "p95": 2.01,
+   "max": 7.32,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 0.3,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "random walk, lowlight": {
+   "acq": 0.07,
+   "err": 7.73,
+   "p95": 29.98,
+   "max": 46.44,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 5.2,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "fog + poisson": {
+   "acq": 0.07,
+   "err": 0.36,
+   "p95": 1.39,
+   "max": 4.84,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "salt&pepper 10% (annexure max)": {
+   "acq": 0.07,
+   "err": 0.14,
+   "p95": 0.59,
+   "max": 2.84,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "jitter 20px/frame (max)": {
+   "acq": 0.07,
+   "err": 0.92,
+   "p95": 1.55,
+   "max": 33.02,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "platform wobble, 20 px amplitude": {
+   "acq": 0.07,
+   "err": 3.41,
+   "p95": 5.02,
+   "max": 27.84,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.7,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "small spot 5px": {
+   "acq": 0.07,
+   "err": 0.16,
+   "p95": 0.67,
+   "max": 3.1,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "large spot 20px": {
+   "acq": 0.07,
+   "err": 0.21,
+   "p95": 0.62,
+   "max": 2.92,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 1.4,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "WORST CASE all-max": {
+   "acq": 0.07,
+   "err": 3.88,
+   "p95": 8.97,
+   "max": 138.97,
+   "loss": 5.83,
+   "reacq": 0.03,
+   "sat": 36.5,
+   "loss_visible": 1.93,
+   "reacq_reappear": 0.333,
+   "det_met": 4.0
+  },
+  "platform linear, 20 px/frame": {
+   "acq": 0.07,
+   "err": 6.44,
+   "p95": 50.66,
+   "max": 80.63,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 35.2,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  },
+  "prerendered handoff": {
+   "acq": 0.07,
+   "err": 0.36,
+   "p95": 1.63,
+   "max": 6.48,
+   "loss": 4.33,
+   "reacq": 0.8,
+   "sat": 0.0,
+   "loss_visible": 0.35,
+   "reacq_reappear": 0.067,
+   "det_met": 4.0
+  }
+ }
+}

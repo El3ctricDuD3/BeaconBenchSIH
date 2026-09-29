@@ -821,13 +821,13 @@ def make_detector(sc):
     "verifier" give cnn_detector's and ai_verifier's detectors, weights from core/*.npz, flat_top
     as below. All are imported here and not at the top because each module imports this one.
     """
-    if sc.detector in ("learned", "cnn", "verifier"):
+    if sc.detector in ("learned", "cnn", "verifier") or (sc.detector == "classical" and Detector.LOWLIGHT_MODE):  # A28
         # imported as this module was, so each shares it rather than loading a second copy
         if __package__:
-            from . import ai_scorer, ai_verifier, cnn_detector
+            from . import ai_scorer, ai_verifier, cnn_detector, lowlight_mode
         else:
-            import ai_scorer, ai_verifier, cnn_detector  # noqa: E401
-        make = {"cnn": cnn_detector.cnn_detector, "verifier": ai_verifier.verifier_detector}
+            import ai_scorer, ai_verifier, cnn_detector, lowlight_mode  # noqa: E401
+        make = {"cnn": cnn_detector.cnn_detector, "verifier": ai_verifier.verifier_detector, "classical": lowlight_mode.lowlight_detector}
         return (ai_scorer.learned_detector() if sc.detector == "learned"
                 else make[sc.detector](flat_top=(sc.target_shape == "square")))
     if sc.detector != "classical":
@@ -1616,6 +1616,11 @@ def main():
     r2 = run(sc, source=ext)
     print(fmt(r2))
     print("tracker consumed externally supplied frames with no change to detect/track/log.")
+
+
+# TASK-A28 (tasks/TASK-A28-prereg.md): the low-light mode, ON since its four bars were met; LOWLIGHT_MODE False is today's classical detector,
+# bit for bit. LOWLIGHT_DARK False is candidate 1 (SNR only), LOWLIGHT_NET False the no-network control. Set here, after every line the freeze table cites.
+Detector.LOWLIGHT_MODE, Detector.LOWLIGHT_DARK, Detector.LOWLIGHT_NET = True, True, True
 
 
 if __name__ == "__main__":

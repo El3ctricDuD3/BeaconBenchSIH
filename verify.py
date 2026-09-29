@@ -115,9 +115,9 @@ DETERMINISTIC_TARGETS = 4
 
 # The published headline: scenarios in the grid meeting all four deterministic targets.
 # Counted on the pair the verdict scores since TASK-A24, loss on visible frames and re-acquisition
-# from reappearance (Nilay, 2026-09-28: "11 of 12, strict beside"): 11 of 12, 10 of 12 counting
-# the forced blackout.
-HEADLINE = 11
+# from reappearance (Nilay, 2026-09-28: "11 of 12, strict beside"): 12 of 12 since TASK-A28's low-light mode
+# (11 before it), 11 of 12 counting the forced blackout (10 before).
+HEADLINE = 12
 
 
 def det_met(s):

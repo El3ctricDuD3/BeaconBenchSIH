@@ -43,16 +43,16 @@
     },
     "random walk, lowlight": {
       "acq": 0.07,
-      "err": 10.84,
-      "p95": 39.42,
-      "max": 59.88,
+      "err": 7.73,
+      "p95": 29.98,
+      "max": 46.44,
       "loss": 4.33,
       "reacq": 0.8,
       "fps": null,
-      "sat": 6.6,
+      "sat": 5.2,
       "loss_visible": 0.35,
       "reacq_reappear": 0.067,
-      "det_met": 3.0
+      "det_met": 4.0
     },
     "fog + poisson": {
       "acq": 0.07,

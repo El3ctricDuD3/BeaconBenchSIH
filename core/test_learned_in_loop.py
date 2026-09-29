@@ -30,7 +30,7 @@ def test_default_is_classical():
     sc = fs.Scenario("default")
     assert sc.detector == "classical"
     det = fs.make_detector(sc)
-    assert type(det) is fs.Detector, type(det)
+    assert isinstance(det, fs.Detector), type(det)   # the classical default, with TASK-A28's low-light mode on
     # a misspelt name built in code must fail, not quietly run the classical detector
     try:
         fs.make_detector(dataclasses.replace(sc, detector="learnred"))

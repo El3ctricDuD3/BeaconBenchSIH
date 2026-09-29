@@ -47,7 +47,7 @@ def test_never_overriding_is_the_classical_run_bit_for_bit():
         sc = fs.Scenario("tuning seed 1", duration_s=4.0, induce_loss_at_s=2.0, seed=1, **kw)
         det = cnn.cnn_detector()
         det.MARGIN = float("inf")
-        a, b = fs.run(sc), fs.run(sc, detector=det)
+        a, b = fs.run(sc, detector=fs.Detector()), fs.run(sc, detector=det)   # a classical run, the low-light mode off
         assert all(a[k] == b[k] for k in SAME), kw
         assert det.overrides == []
 

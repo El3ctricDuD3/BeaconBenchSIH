@@ -58,7 +58,7 @@ def test_never_acting_is_the_classical_run_bit_for_bit():
         sc = fs.Scenario("tuning seed 1", duration_s=4.0, induce_loss_at_s=2.0, seed=1, **kw)
         det = av.verifier_detector()
         det.P_TRUST, det.P_VETO = float("inf"), 0.0
-        a, b = fs.run(sc), fs.run(sc, detector=det)
+        a, b = fs.run(sc, detector=fs.Detector()), fs.run(sc, detector=det)   # a classical run, the low-light mode off
         assert all(a[k] == b[k] for k in SAME), kw
         assert det.trusted == [] and det.vetoed == [] and det.calls > 0
 

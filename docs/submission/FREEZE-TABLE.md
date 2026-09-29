@@ -70,7 +70,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:75` |  |
 | salt_pepper_max_error_before_a12_px | 8.22 px | description | `tasks/TASK-C10.md:527` | before TASK-A12 |
 | salt_pepper_max_error_before_px | 11.68 px | description | `docs/sources/shape-motion-results-a7.txt:64` | before TASK-A11 and TASK-A9 |
-| lowlight_random_error_px | 10.84 px | abstract, description | `baseline/scenario_baseline.json:46` | a published failure |
+| lowlight_random_error_px | 10.84 px | abstract, description | `baseline/verifier_scenarios.json:94` | the classical detector, the low-light mode off; the shipped loop reads 7.73 px since TASK-A28 (`baseline/scenario_baseline.json:46`), and the text still says 10.84 |
 | jitter_max_error_px | 0.92 px | slide 4, description | `baseline/scenario_baseline.json:85` | meets all four targets since TASK-A19 |
 | jitter_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:88` | since TASK-A19 |
 | jitter_max_error_before_px | 11.04 px | abstract, description | `docs/sources/shape-motion-results-a11.txt:70` | before TASK-A9 |
