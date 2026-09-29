@@ -30,6 +30,7 @@ from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
 from gui.mission_view import MISSION_VIEW, NORMAL_VIEW, MissionViewRenderer
 from gui.live_panel import LivePanel
+from gui.scenario_builder import BUTTONS, caption_text
 
 BG = "#101820"
 PANEL = "#1a2530"
@@ -197,6 +198,11 @@ class BeaconApp:
         self.open_button.pack(side="left")
         self.sim_button = ttk.Button(sources, text="Use simulator", command=self.use_simulator)
         self.sim_button.pack(side="left", padx=8)
+        # TASK-A39: "Build a scenario..." and "New random start", gui/scenario_builder.py's
+        self.scenario_buttons = [ttk.Button(sources, text=text, command=lambda action=action: action(self))
+                                 for text, action in BUTTONS]
+        for button in self.scenario_buttons:
+            button.pack(side="left", padx=(0, 8))
         self.export_button = ttk.Button(sources, text="Save centroid CSV…", command=self.save_centroids,
                                        state="disabled")
         self.export_button.pack(side="right")
@@ -492,12 +498,12 @@ class BeaconApp:
                 self.metrics[key].set("Unavailable" if key != "pointing" else "Disabled (video)")
             self.metrics["mean"].set("N/A")
         else:
-            self.caption.configure(text="CAMERA VIEW / 640 × 480 px")
+            chosen = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
+            self.caption.configure(text=caption_text("CAMERA VIEW / 640 × 480 px", chosen))
             detector = {"learned": "Learned spot scorer (AI)", "cnn": "CNN re-ranker (AI)",
                         "verifier": "AI verifier (MLP)"}.get(self.detector_name.get(), "Classical detector")
             self.source_details.configure(text=f"30 FPS nominal · {detector} · Forced dropout near 10 s")
-            chosen = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
-            self.truth_notice.configure(text=(
+            self.truth_notice.configure(text=caption_text((
                 "Your path: the target starts at its first waypoint on the 2000 x 2000 screen and "
                 "the camera at its centre. It searches at 12.5 deg, then hands over to the 4 x 3 "
                 "deg field and follows the path; acquisition is the lock after handover."
@@ -507,7 +513,7 @@ class BeaconApp:
                 "the 4 x 3 deg field; acquisition is the lock after handover."
                 if chosen.searches else
                 "The target starts in view, so acquisition here is detection, not the search: "
-                "the last entry, annexure default, searches."))
+                "the last entry, annexure default, searches."), chosen))
             if not self.decoder_ready:
                 self.message.set("MP4 decoder unavailable. Install the optional PyAV dependency or use the bundled app.")
         self._place_extra()
@@ -852,7 +858,7 @@ class BeaconApp:
         self.metrics["max"].set(f"{max(session.errors):.2f} px" if session.errors else "—")
         self.metrics["lock"].set(snapshot["lock"].upper())
         if snapshot.get("stage") is not None:
-            self.caption.configure(text=STAGE_CAPTIONS[snapshot["stage"]])
+            self.caption.configure(text=caption_text(STAGE_CAPTIONS[snapshot["stage"]], session.scenario))
         # TASK-A24: the verdict's measures, loss on visible frames and re-acquisition from
         # reappearance, then in brackets the strict ones from the same counters and formula as
         # the exported log's loss_pct and reacq_s. n/a: this source cannot say when the beacon

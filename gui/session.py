@@ -35,6 +35,9 @@ FIELDS = {
 # file and the log call the same thing; the step is how finely the window sets it. The fifth,
 # atmosphere, is a choice among fs.ATMOSPHERE.
 LIVE_NOTE = "custom: changed during the run"
+# TASK-A39: a scenario built in the window's builder, or given a fresh seed, is never a preset's number
+CUSTOM_PREFIX = "Custom: "
+CUSTOM_NOTE = "custom: built in the scenario builder"
 LIVE_KEYS = ("noise_sigma", "salt_pepper", "jitter_px", "platform_px", "atmosphere",
              "contrast_gain", "brightness_offset")
 _TABLE = {attr: (key, rng) for _, key, attr, _, rng, _ in scenario_io.FIELDS}
@@ -54,7 +57,7 @@ class Settings:
 
     @property
     def deg_per_px(self):
-        return self.fov_x / fs.W
+        return self.fov_x / self.scenario.width      # TASK-A39: the scenario's sensor; 640 for every preset
 
     @classmethod
     def parse(cls, scenario, values):
@@ -74,16 +77,16 @@ class Settings:
                 raise ValueError(f"{label}: use {low:g} to {high:g} {unit}.")
             parsed[key] = value
         camera = {key: parsed.pop(key) for key in ("speed", "fov_x", "slew")}
-        if scenario.searches and camera["fov_x"] != fs.FOV_X_DEG:
+        if scenario.searches and camera["fov_x"] != scenario.fov_x_deg:
             # TASK-A14: its search draws the screen at the 12.5 deg search field, and this window's
             # FOV control rescales geometry only, so the two are not combined
             raise ValueError(f"Horizontal FOV: {scenario.name} searches at 12.5 deg and tracks "
-                             f"at the default {fs.FOV_X_DEG:g} deg; leave it at {fs.FOV_X_DEG:g}.")
+                             f"at its own {scenario.fov_x_deg:g} deg; leave it at {scenario.fov_x_deg:g}.")
         changes = [f"{key}={value:g}" for key, value in parsed.items()
                    if value != getattr(scenario, key)]
         changes += [f"{key}={value:g}" for key, value in camera.items()
-                    if value != {"speed": 1.0, "fov_x": fs.FOV_X_DEG,
-                                 "slew": fs.MAX_SLEW_DEG_S}[key]]
+                    if value != {"speed": 1.0, "fov_x": scenario.fov_x_deg,
+                                 "slew": scenario.max_slew_deg_s}[key]]
         if detector != "classical":
             changes.append(f"detector={detector}")
         name = scenario.name + (" [custom: " + ", ".join(changes) + "]" if changes else "")
@@ -91,8 +94,8 @@ class Settings:
 
 
 def default_values(scenario):
-    return {key: str({"speed": 1.0, "fov_x": fs.FOV_X_DEG,
-                      "slew": fs.MAX_SLEW_DEG_S}[key] if key in ("speed", "fov_x", "slew")
+    return {key: str({"speed": 1.0, "fov_x": scenario.fov_x_deg,
+                      "slew": scenario.max_slew_deg_s}[key] if key in ("speed", "fov_x", "slew")
                      else getattr(scenario, key)) for key in FIELDS}
 
 
@@ -163,10 +166,10 @@ class ConfiguredSource(fs.SceneFrameSource):
             else:
                 az, el = fs.beacon_truth(target_t, self.sc.motion, self._speed_state)
             az, el = self._place(az, el)    # TASK-A14: through the start, if it was not given
-        if settings.fov_x == fs.FOV_X_DEG:
+        if settings.fov_x == self.sc.fov_x_deg:
             return super()._world_to_px(az, el, pan, tilt)
-        return ((az - pan) / settings.deg_per_px + fs.W / 2.0,
-                (el - tilt) / settings.deg_per_px + fs.H / 2.0)
+        return ((az - pan) / settings.deg_per_px + self.sc.width / 2.0,
+                (el - tilt) / settings.deg_per_px + self.sc.height / 2.0)
 
 
 class Session:
@@ -190,7 +193,7 @@ class Session:
         # core's one tracker decision (TASK-A30), so the simulator runs what run() runs, the reversal
         # restart included; a video keeps fs.Tracker, as core/fullscreen_video.py does for the video records
         self.tracker = fs.Tracker(dt=self.dt) if self.is_video else fs.make_tracker(self.scenario, self.dt)
-        self.controller = fs.Controller(max_slew=settings.slew)
+        self.controller = fs.Controller(max_slew=settings.slew, deg_per_px=self.scenario.deg_per_px)   # TASK-A39: the scenario's scale; DEG_PER_PX for every preset
         # TASK-A14: core's search, the one run() and trace() call, for a target whose start the
         # system is not told; None for the twelve. The window's Slew limit is its cap too.
         self.searcher = (fs.make_acquisition(self.scenario, self.dt, self.detector, settings.slew)
@@ -359,9 +362,9 @@ class Session:
         if locked and self.source.steerable:
             # Convert through the existing controller's pixel scale. This preserves
             # the angular slew cap and the tracker coordinate system for custom FOV.
-            scale = self.settings.deg_per_px / fs.DEG_PER_PX
-            dx, dy = self.controller.update((position[0] - fs.W / 2.0) * scale,
-                                             (position[1] - fs.H / 2.0) * scale)
+            scale = self.settings.deg_per_px / self.scenario.deg_per_px
+            dx, dy = self.controller.update((position[0] - self.scenario.width / 2.0) * scale,
+                                             (position[1] - self.scenario.height / 2.0) * scale)
             pan = max(-self.limits[0], min(self.limits[0], self.pan + dx))
             tilt = max(-self.limits[1], min(self.limits[1], self.tilt + dy))
             self.tracker.ego_shift((pan - self.pan) / scale, (tilt - self.tilt) / scale)
@@ -432,11 +435,14 @@ def export_session(session, outdir=None):
         return (reporting.write_frame_log({"rows": session.rows}, destination / "video_centroids.csv"),)
     jp, sp = reporting.write_performance_log([session.result()], outdir or default_outdir())
     settings = session.settings
-    if settings.fov_x != fs.FOV_X_DEG or settings.slew != fs.MAX_SLEW_DEG_S:
+    scenario = session.scenario
+    if (settings.fov_x != fs.FOV_X_DEG or settings.slew != fs.MAX_SLEW_DEG_S
+            or (scenario.width, scenario.height) != (fs.W, fs.H)):
         log = json.loads(jp.read_text(encoding="utf-8"))
         urad = math.radians(settings.deg_per_px) * 1e6
         log["geometry"].update(
-            fov_deg=[settings.fov_x, settings.fov_x * fs.H / fs.W],
+            sensor_px=[scenario.width, scenario.height],
+            fov_deg=[settings.fov_x, settings.fov_x * scenario.height / scenario.width],
             deg_per_px=settings.deg_per_px, urad_per_px=round(urad, 2),
             slew_cap_deg_s=settings.slew)
         log["target_in_angle"]["tracking_error_10px_mrad"] = round(10 * urad / 1000, 3)
@@ -445,6 +451,13 @@ def export_session(session, outdir=None):
             run["mean_tracking_error_mrad"] = mean * urad / 1000 if mean is not None else None
         jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         sp.write_text(reporting.summarise(log), encoding="utf-8")
+    if scenario.name.startswith(CUSTOM_PREFIX):
+        # TASK-A39: built in the scenario builder, or given a fresh seed: marked custom, with the seed
+        # that replays it (the builder's Seed field), in the name and here
+        log = json.loads(jp.read_text(encoding="utf-8"))
+        log["runs"][0]["custom_run"] = CUSTOM_NOTE
+        log["runs"][0]["seed"] = scenario.seed
+        jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     if session.live_changes:
         # TASK-B16: every change, in both artefacts, under the run's own entry
         log = json.loads(jp.read_text(encoding="utf-8"))

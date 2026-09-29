@@ -31,6 +31,17 @@ screen before any frames are processed. No internet, GPU or extra UI package is 
 - Reset discards the incomplete run, clears the image and statistics, and starts the next
   run with a fresh camera, filter and the preset's original seed. Parameter edits are kept.
   Choose a preset again to restore its default parameters.
+- Build a scenario... (TASK-A39) opens a dialog generated from `FIELDS` in `core/scenario_io.py`, so it
+  offers every parameter a scenario file can carry, in five groups (Target, Disturbances, Camera,
+  Run, Scene), each with its unit, its range and the annexure's note. It starts from the selected
+  preset, and Reset to preset restores it. Run reads the values back through the file loader, so a
+  value outside ISRO's range is rejected with the loader's own message, and otherwise starts the
+  scenario as "Custom: <preset>", marked custom in its log entry (`custom_run`, with its `seed`).
+  A preset run unchanged is the preset itself, and its log is the one selecting it gives. Save
+  writes a scenario file, Open reads one. The window's own limits still apply to what it runs
+  (its field of view is 2 to 8 deg, turbulence to 3.806). New random start runs the selected
+  scenario under a fresh seed as a custom run: the seed is in its name and its log, and entering
+  it in the dialog's Seed field replays the run. The default scenario keeps seed 0.
 - When complete, both lane C performance-log files are saved. Reset enables another run.
   Closing or resetting an incomplete run does not emit a misleading complete-run report.
 
