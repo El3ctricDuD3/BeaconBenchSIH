@@ -26,14 +26,16 @@ between the two lives in `FIELDS` below and is the only place it exists.
 """
 
 import argparse
+import csv
 import json
+import math
 import sys
 from pathlib import Path
 
 from .fsoc_spike import (ALL_MOTIONS, ATMOSPHERE, DETECTORS, FPS_NOMINAL, INITIAL_LOCATIONS,
-                         OPTIONAL_MOTIONS, PLATFORM_MOTIONS, PLATFORM_TRAVEL_PX, SHAPES,
-                         SPAWN_MARGIN_PX, TARGETS, WORLD_PX, Scenario, _platform_unit_path,
-                         initial_target_px, run, scenarios)
+                         MAX_PATH_WAYPOINTS, OPTIONAL_MOTIONS, PLATFORM_MOTIONS, PLATFORM_TRAVEL_PX, SHAPES,
+                         SPAWN_MARGIN_PX, TARGETS, USER_MOTIONS, WORLD_PX, Scenario,
+                         _platform_unit_path, initial_target_px, run, scenarios)
 
 # Version 2, TASK-A11: `disturbances.platform_motion_px_per_frame` became what its name
 # says, a peak rate along a `platform_motion` path. In version 1 the same key was the
@@ -60,6 +62,10 @@ FIELDS = [
     ("target", "motion", "motion", "choice", ALL_MOTIONS,
      'Motion: "Selectable, at least four: Straight Line, Circular, Figure of 8, Random. '
      'Optional: Spiral, Sinusoidal, User-defined"'),
+    ("target", "path_waypoints", "path_waypoints", "waypoints", None,
+     'Motion "Optional: ... User-defined": with motion "path", [t_s, x_px, y_px] waypoints on the '
+     "screen, straight lines between them, the last position held after the last. A file may give "
+     "target.path_file instead, a CSV with the columns t_s,x_px,y_px. Ours, not the annexure's."),
     ("target", "shape", "target_shape", "choice", SHAPES,
      'Target Shape: "User-defined. Remarks: Default Square"'),
     ("target", "match_gaussian_flux", "target_flux_match", "bool", None,
@@ -155,6 +161,8 @@ OPTIONAL_WITH_DEFAULT = {
     ("scene", "world_width_px"): WORLD_PX,
     ("scene", "world_height_px"): WORLD_PX,
     ("scene", "initial_target_location"): "trajectory",
+    # TASK-A29. Only a "path" scenario has waypoints; every file written before it loads unchanged.
+    ("target", "path_waypoints"): None,
 }
 
 
@@ -186,9 +194,82 @@ def _fail(msg):
     raise ScenarioFileError(msg)
 
 
+def _check_waypoints(rows, where):
+    """`rows` as a tuple of (t_s, x_px, y_px) float triples, or a ScenarioFileError naming `where`.
+
+    At least two waypoints, finite numbers, the first at t_s = 0 and the times strictly rising, so
+    a position is defined at every time and there is no time before the first waypoint. An x or y
+    off the screen is not an error here: the run clamps it.
+    """
+    if not isinstance(rows, (list, tuple)) or len(rows) < 2:
+        _fail(f"{where} needs at least 2 waypoints [t_s, x_px, y_px], got {str(rows)[:80]}")
+    if len(rows) > MAX_PATH_WAYPOINTS:
+        _fail(f"{where} has {len(rows)} waypoints and at most {MAX_PATH_WAYPOINTS} are read: "
+              f"positions between waypoints are interpolated, so keep the corners of the path")
+    out = []
+    for i, row in enumerate(rows, 1):
+        ok = (isinstance(row, (list, tuple)) and len(row) == 3
+              and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                      and math.isfinite(v) for v in row))
+        if not ok:
+            _fail(f"{where} waypoint {i} must be three finite numbers [t_s, x_px, y_px], "
+                  f"got {str(row)[:80]}")
+        if not out and row[0] != 0:
+            _fail(f"{where} waypoint 1: the first waypoint must be at t_s = 0, got {row[0]:g}")
+        if out and row[0] <= out[-1][0]:
+            _fail(f"{where} waypoint {i}: t_s must rise, got {row[0]:g} after {out[-1][0]:g}")
+        out.append(tuple(float(v) for v in row))
+    return tuple(out)
+
+
+def read_path_csv(path):
+    """The waypoints in a CSV with the header t_s,x_px,y_px, as `_check_waypoints` returns them.
+
+    Blank lines are skipped. An unreadable file, a wrong header, a cell that is not a number or
+    more than MAX_PATH_WAYPOINTS waypoints (the file is not read past them) is a ScenarioFileError
+    naming the file and the line.
+    """
+    path = Path(path)
+    table = []
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            for n, row in enumerate(csv.reader(f), 1):
+                if any(c.strip() for c in row):
+                    table.append((n, row))
+                    if len(table) > MAX_PATH_WAYPOINTS + 1:              # the header is not a waypoint
+                        _fail(f"{path} line {n}: more than {MAX_PATH_WAYPOINTS} waypoints, and at most "
+                              f"{MAX_PATH_WAYPOINTS} are read: positions between waypoints are "
+                              f"interpolated, so keep the corners of the path")
+    except (OSError, UnicodeDecodeError, csv.Error) as exc:
+        _fail(f"cannot read the path file {path}: {exc}")
+    if not table or [c.strip().lower() for c in table[0][1]] != ["t_s", "x_px", "y_px"]:
+        _fail(f"{path}: the first line must be the header t_s,x_px,y_px")
+    rows = []
+    for n, row in table[1:]:
+        try:
+            rows.append([float(c) for c in row])
+        except ValueError:
+            _fail(f"{path} line {n}: t_s, x_px and y_px must be numbers, got {','.join(row)[:80]}")
+    return _check_waypoints(rows, str(path))
+
+
+def path_scenario(csv_path):
+    """A scenario that runs the path in `csv_path`, the annexure's other defaults, for the window.
+
+    It lasts 20 s, the length of the twelve, or until the path's last waypoint if that is later.
+    """
+    csv_path = Path(csv_path)
+    waypoints = read_path_csv(csv_path)
+    return Scenario(f"user path: {csv_path.name}", motion="path", path_waypoints=waypoints,
+                    duration_s=min(600.0, max(20.0, waypoints[-1][0])))
+
+
 def _check_one(section, key, attr, kind, limit, note, value):
     """Validate one value and return it converted, or raise naming the field."""
     where = f"{section}.{key}"
+
+    if kind == "waypoints":
+        return _check_waypoints(value, where)
 
     if kind == "bool":
         if not isinstance(value, bool):
@@ -238,12 +319,17 @@ def to_dict(sc: Scenario):
         out[section] = {}
     for section, key, attr, kind, limit, note in FIELDS:
         value = getattr(sc, attr)
+        if kind == "waypoints" and value is None:
+            continue    # only a "path" scenario has any, so the eleven's files stay as they were
         out[section][key] = value
     return out
 
 
-def from_dict(d, source="<dict>"):
-    """A Scenario from the file format, or `ScenarioFileError` naming the field."""
+def from_dict(d, source="<dict>", base=None):
+    """A Scenario from the file format, or `ScenarioFileError` naming the field.
+
+    `base` is the folder a relative target.path_file is read from, the file's own.
+    """
     if not isinstance(d, dict):
         _fail(f"{source}: the file must contain a JSON object, got {type(d).__name__}")
 
@@ -279,10 +365,24 @@ def from_dict(d, source="<dict>"):
         if not isinstance(body, dict):
             _fail(f"{source}: {section} must be an object, got {type(body).__name__}")
         allowed = {k for s, k, *_ in FIELDS if s == section}
+        if section == "target":
+            allowed.add("path_file")        # read below into path_waypoints
         extra = sorted(set(body) - allowed)
         if extra:
             _fail(f"{source}: unknown field(s) in {section}: {', '.join(extra)}. "
                   f"Allowed there: {', '.join(sorted(allowed))}")
+
+    target = d.get("target", {})
+    if "path_file" in target:
+        if "path_waypoints" in target:
+            _fail(f"{source}: give target.path_file or target.path_waypoints, not both")
+        if not isinstance(target["path_file"], str):
+            _fail(f"{source}: target.path_file must be a file name, got {target['path_file']!r}")
+        csv_file = Path(target["path_file"])
+        if base is not None and not csv_file.is_absolute():
+            csv_file = Path(base) / csv_file
+        d = {**d, "target": {**{k: v for k, v in target.items() if k != "path_file"},
+                             "path_waypoints": read_path_csv(csv_file)}}
 
     missing = []
     for section, key, attr, kind, limit, note in FIELDS:
@@ -304,6 +404,20 @@ def from_dict(d, source="<dict>"):
                 _fail(f"{source}: scene.initial_target_location {axis} must be "
                       f"{SPAWN_MARGIN_PX} to {size - SPAWN_MARGIN_PX} on a {size} px screen, "
                       f"got {v:g}: a target starts at least {SPAWN_MARGIN_PX} px inside the screen")
+
+    # TASK-A29: waypoints go with motion "path" and with nothing else, and a path starts the
+    # target itself, so it takes no other start.
+    if kwargs["motion"] == "path" and kwargs["path_waypoints"] is None:
+        _fail(f'{source}: target.motion "path" needs target.path_file or target.path_waypoints')
+    if kwargs["motion"] != "path" and kwargs["path_waypoints"] is not None:
+        _fail(f'{source}: target.path_file and target.path_waypoints go with target.motion "path", '
+              f"not {kwargs['motion']!r}")
+    if kwargs["motion"] == "path" and kwargs["user_defined_csv"]:
+        _fail(f'{source}: target.user_defined_csv goes with target.motion "user-defined", not "path": '
+              f"a path follows its own waypoints and would ignore the per-frame offsets")
+    if kwargs["motion"] == "path" and loc != "trajectory":
+        _fail(f'{source}: scene.initial_target_location must be "trajectory" (or left out) with '
+              f'target.motion "path": the path starts the target at its first waypoint')
 
     if kwargs["motion"] == "user-defined" and not kwargs["user_defined_csv"]:
         _fail(f"{source}: target.motion is user-defined, so target.user_defined_csv must name the "
@@ -422,12 +536,12 @@ def load(path):
         d = json.loads(text)
     except json.JSONDecodeError as exc:
         _fail(f"{path} is not valid JSON: line {exc.lineno}, column {exc.colno}: {exc.msg}")
-    sc = from_dict(d, source=str(path))
+    sc = from_dict(d, source=str(path), base=path.parent)
     # A relative CSV path names a file next to the scenario file, wherever the command runs from.
     # A path that is not there stays as written, so a working-directory-relative path still works.
-    csv = sc.user_defined_csv
-    if csv and not Path(csv).is_absolute() and (path.parent / csv).is_file():
-        sc.user_defined_csv = str(path.parent / csv)
+    offsets_csv = sc.user_defined_csv
+    if offsets_csv and not Path(offsets_csv).is_absolute() and (path.parent / offsets_csv).is_file():
+        sc.user_defined_csv = str(path.parent / offsets_csv)
     return sc
 
 
@@ -481,7 +595,8 @@ def main(argv=None):
 
     sc = load(args.run)
     optional = (" (an optional motion, not one of the mandatory four)"
-                if sc.motion in OPTIONAL_MOTIONS else "")
+                if sc.motion in OPTIONAL_MOTIONS else
+                " (the annexure's user-defined motion)" if sc.motion in USER_MOTIONS else "")
     print(f"loaded {sc.name} from {args.run}")
     print(f"  motion {sc.motion}{optional}, target {sc.target_shape} "
           f"{sc.spot_px:g} px, sensor {sc.width}x{sc.height} over {sc.fov_x_deg:g} deg")
@@ -489,7 +604,8 @@ def main(argv=None):
     if start is not None:
         # TASK-A14: where the target starts, in screen pixels and in angle, printed before the
         # run so a random start is on record whatever the run does
-        how = "random" if sc.initial_target_location == "random" else "given"
+        how = ("random" if sc.initial_target_location == "random" else
+               "the path's first waypoint" if sc.motion == "path" else "given")
         az = (start[0] - sc.world_width_px / 2.0) * sc.deg_per_px
         el = (start[1] - sc.world_height_px / 2.0) * sc.deg_per_px
         print(f"  screen {sc.world_width_px}x{sc.world_height_px} px, camera at its centre; "

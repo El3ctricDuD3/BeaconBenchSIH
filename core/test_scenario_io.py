@@ -9,6 +9,7 @@ is faithful, and dataclass equality across all eleven proves that instantly, bec
 simulation is a deterministic function of the Scenario.
 """
 
+import csv
 import json
 import sys
 import tempfile
@@ -18,10 +19,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import numpy as np  # noqa: E402
+
 import core.fsoc_spike as fs  # noqa: E402
 from core.scenario_io import (  # noqa: E402
     FIELDS, ScenarioFileError, dump, export_all, from_dict, geometry_warnings, load,
-    to_dict,
+    path_scenario, read_path_csv, to_dict,
 )
 
 BASELINE = json.loads((ROOT / "baseline" / "scenario_baseline.json").read_text())["scenarios"]
@@ -117,7 +120,7 @@ def test_our_own_knobs_may_be_left_out_but_the_annexure_s_may_not():
 
     for (section, key), default in OPTIONAL_WITH_DEFAULT.items():
         d = to_dict(fs.scenarios()[0])
-        del d[section][key]
+        d[section].pop(key, None)       # path_waypoints is already left out of the export when it is None
         sc = from_dict(d, source="test.json")
         attr = next(a for s_, k, a, *_ in FIELDS if (s_, k) == (section, key))
         assert getattr(sc, attr) == default, (section, key, getattr(sc, attr))
@@ -520,6 +523,125 @@ def test_the_reporting_copy_of_the_eleven_has_not_drifted():
             f"the eleven have drifted between core/ and reporting/:\n"
             f"  core:      {a}\n  reporting: {b}\n"
             f"Fix by making reporting/performance_log.py call core.fsoc_spike.scenarios().")
+
+
+def _path_scenario(waypoints, **kw):
+    return fs.Scenario("path test", motion="path", path_waypoints=tuple(waypoints), **kw)
+
+
+def test_a_path_is_interpolated_between_waypoints_held_and_clamped_to_the_screen():
+    """TASK-A29: at a waypoint, halfway between two, after the last, and off the screen."""
+    sc = _path_scenario([(0.0, 100.0, 200.0), (2.0, 500.0, 600.0), (4.0, 2500.0, -50.0)])
+    at = lambda t: tuple(round(v, 6) for v in fs.path_px(sc, t))      # noqa: E731
+    assert at(0.0) == (100.0, 200.0) and at(2.0) == (500.0, 600.0)
+    assert at(1.0) == (300.0, 400.0), at(1.0)                       # halfway along the first leg
+    assert at(3.0) == (1500.0, 275.0), at(3.0)                      # halfway along the second leg
+    assert at(4.0) == at(99.0) == (2000.0, 0.0), "the last position is held, clamped to the screen"
+    assert fs.initial_target_px(sc) == (100.0, 200.0) and sc.searches
+
+
+def test_the_path_is_where_the_camera_sees_the_beacon():
+    """Point the camera at the waypoint and the beacon's ground truth is the frame's centre."""
+    sc = _path_scenario([(0.0, 400.0, 400.0), (2.0, 1100.0, 500.0)], duration_s=3.0)
+    source = fs.SceneFrameSource(sc)
+    pan, tilt = (1100.0 - 1000.0) * sc.deg_per_px, (500.0 - 1000.0) * sc.deg_per_px
+    source.frame(2.0, pan, tilt)
+    x, y = source.truth(2.0)
+    assert abs(x - sc.width / 2.0) < 1e-6 and abs(y - sc.height / 2.0) < 1e-6, (x, y)
+
+
+def test_a_path_scenario_round_trips_and_leaves_the_eleven_alone():
+    sc = _path_scenario([(0.0, 400.0, 400.0), (2.0, 1100.0, 500.0)], duration_s=3.0)
+    assert from_dict(to_dict(sc)) == sc
+    for other in fs.scenarios():
+        assert "path_waypoints" not in to_dict(other)["target"], other.name
+
+
+def test_a_bad_path_gives_a_clear_error():
+    base = to_dict(_path_scenario([(0.0, 400.0, 400.0), (2.0, 1100.0, 500.0)]))
+    with_target = lambda **kw: {**base, "target": {**base["target"], **kw}}   # noqa: E731
+    _expect(with_target(path_waypoints=[[0, 1, 2]]), "needs at least 2 waypoints", "one waypoint")
+    _expect(with_target(path_waypoints=[[0, 1, 2], [0, 3, 4]]), "t_s must rise", "time standing still")
+    _expect(with_target(path_waypoints=[[0, 1, 2], [-1, 3, 4]]), "t_s must rise, got -1 after 0",
+            "time going backwards")
+    _expect(with_target(path_waypoints=[[1, 1, 2], [2, 3, 4]]), "the first waypoint must be at t_s = 0",
+            "a first waypoint after t_s = 0")
+    _expect(with_target(path_waypoints=[[-1, 1, 2], [2, 3, 4]]), "the first waypoint must be at t_s = 0",
+            "a first waypoint before t_s = 0")
+    _expect(with_target(path_waypoints=[[0, 1, 2], [1, "x", 4]]), "waypoint 2 must be three finite",
+            "a word for a position")
+    _expect(with_target(path_waypoints=[[0, 1, 2], [1, float("inf"), 4]]), "three finite numbers",
+            "an infinite position")
+    _expect(with_target(path_waypoints=[[i * 0.05, 1, 2] for i in range(fs.MAX_PATH_WAYPOINTS + 1)]),
+            f"at most {fs.MAX_PATH_WAYPOINTS} are read", "inline waypoints over the limit")
+    _expect(with_target(path_file="a.csv"), "not both", "a file and inline waypoints")
+    _expect(with_target(user_defined_csv="offsets.csv"), 'goes with target.motion "user-defined", not "path"',
+            "a path with per-frame offsets (CodeRabbit, PR 98)")
+    _expect({**base, "target": {k: v for k, v in base["target"].items() if k != "path_waypoints"}},
+            'target.motion "path" needs', "motion path with no waypoints")
+    _expect({**base, "target": {**base["target"], "motion": "circular"}}, 'go with target.motion "path", not \'circular\'',
+            "waypoints with another motion")
+    _expect({**base, "scene": {**base["scene"], "initial_target_location": "random"}},
+            "must be \"trajectory\"", "a path with a random start")
+    with tempfile.TemporaryDirectory() as d:
+        for text, fragment, label in (
+                ("x,y\n0,1\n", "must be the header t_s,x_px,y_px", "a wrong header"),
+                ("t_s,x_px,y_px\n0,1,2\n1,abc,4\n", "line 3: t_s, x_px and y_px must be numbers",
+                 "a word in a cell"),
+                ("t_s,x_px,y_px\n0,1,2\n", "needs at least 2 waypoints", "a header and one row"),
+                ("t_s,x_px,y_px\n1,1,2\n2,3,4\n", "the first waypoint must be at t_s = 0",
+                 "a first row after t_s = 0"),
+                ("t_s,x_px,y_px\n0,1,2\n2,3,4\n1,5,6\n", "waypoint 3: t_s must rise",
+                 "times out of order"),
+                ("", "must be the header t_s,x_px,y_px", "an empty file"),
+                ("t_s,x_px,y_px\n0,1," + "x" * (csv.field_size_limit() + 1) + "\n",
+                 "cannot read the path file", "a cell larger than the csv reader allows"),
+                ("t_s,x_px,y_px\n" + "".join(f"{i * 0.05:g},1,2\n" for i in range(fs.MAX_PATH_WAYPOINTS + 1)),
+                 f"more than {fs.MAX_PATH_WAYPOINTS} waypoints", "one waypoint over the limit")):
+            p = Path(d) / "p.csv"
+            p.write_text(text, encoding="utf-8")
+            try:
+                read_path_csv(p)
+            except ScenarioFileError as exc:
+                assert fragment in str(exc), f"{label}: wanted {fragment!r} in:\n{exc}"
+                print(f"        rejected {label}: {str(exc).splitlines()[0]}")
+            else:
+                raise AssertionError(f"{label}: accepted a file it should have refused")
+        try:
+            read_path_csv(Path(d) / "missing.csv")
+        except ScenarioFileError as exc:
+            assert "cannot read the path file" in str(exc), exc
+        else:
+            raise AssertionError("a missing path file was accepted")
+
+
+def test_a_path_at_the_limit_loads_and_a_dense_path_is_prepared_once():
+    """The limit is inclusive; a frame loop does not unpack the whole path on every frame (CodeRabbit, PR 98)."""
+    n = fs.MAX_PATH_WAYPOINTS
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "dense.csv"
+        p.write_text("t_s,x_px,y_px\n" + "".join(f"{i * 0.05:g},{100 + i % 1500},{200 + i % 1300}\n"
+                                                 for i in range(n)), encoding="utf-8")
+        sc = path_scenario(p)
+    assert len(sc.path_waypoints) == n and sc.duration_s == min(600.0, sc.path_waypoints[-1][0])
+    assert fs._path_columns(sc.path_waypoints) is fs._path_columns(sc.path_waypoints), "columns rebuilt per call"
+    ts, xs, ys = zip(*sc.path_waypoints)
+    for t in (0.0, 0.025, 123.456, sc.path_waypoints[-1][0], 1e6):
+        want = (min(max(float(np.interp(t, ts, xs)), 0.0), float(sc.world_width_px)),
+                min(max(float(np.interp(t, ts, ys)), 0.0), float(sc.world_height_px)))
+        assert fs.path_px(sc, t) == want, (t, fs.path_px(sc, t), want)
+    print(f"        {n} waypoints load; path_px matches np.interp on the unpacked path at 5 times")
+
+
+def test_the_committed_path_example_runs_and_reports_its_five_targets():
+    """The example is run as it stands and its result reported, whatever it is: nothing is tuned."""
+    sc = load(ROOT / "scenarios" / "user-path" / "user-path-example.json")
+    assert sc.motion == "path" and len(sc.path_waypoints) >= 6 and sc.searches
+    assert sc.path_waypoints == path_scenario(ROOT / "scenarios" / "user-path-example.csv").path_waypoints
+    r = fs.run(sc)
+    passed, total = fs.verdict(r)
+    assert total == 5 and r["frames"] == int(sc.duration_s * fs.FPS_NOMINAL), (total, r["frames"])
+    print("        " + fs.fmt(r))
 
 
 def main():

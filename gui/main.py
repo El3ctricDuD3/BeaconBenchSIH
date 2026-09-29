@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core import ai_scorer, fsoc_spike as fs
+from core.scenario_io import ScenarioFileError, path_scenario
 from core.video_io import VideoFrameSource, decoder_available
 from gui.session import FIELDS, Session, Settings, default_outdir, default_values, export_session
 from gui.error_chart import ErrorStrip
@@ -316,6 +317,14 @@ class BeaconApp:
                                    for name in fs.DETECTORS), style="Muted.TLabel",
             wraplength=370, font=("Segoe UI", 8))
         self.detector_legend.pack(anchor="w")
+        # TASK-A29: the annexure's user-defined motion, waypoints from a CSV, beside the Detector
+        cell = ttk.Frame(fields, padding=(0, 0, 0, 1))
+        cell.grid(row=(len(FIELDS) + 1) // 2, column=1, sticky="ew")
+        ttk.Label(cell, text="Target path", font=("Segoe UI", 9)).pack(anchor="w")
+        self.path_button = ttk.Button(cell, text="Load path...", command=self.load_path)
+        self.path_button.pack(fill="x", pady=(3, 0))
+        ttk.Label(cell, text="CSV: t_s, x_px, y_px", style="Muted.TLabel",
+                  font=("Segoe UI", 8)).pack(anchor="w")
         self.feedback = ttk.Label(right, textvariable=self.message, foreground=WARNING,
                                   wraplength=370, font=("Segoe UI", 9))
         self.feedback.grid(row=4, sticky="ew", pady=(2, 4))
@@ -435,6 +444,10 @@ class BeaconApp:
             self.source_details.configure(text=f"30 FPS nominal · {detector} · Forced dropout near 10 s")
             chosen = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
             self.truth_notice.configure(text=(
+                "Your path: the target starts at its first waypoint on the 2000 x 2000 screen and "
+                "the camera at its centre. It searches at 12.5 deg, then hands over to the 4 x 3 "
+                "deg field and follows the path; acquisition is the lock after handover."
+                if chosen.motion == "path" else
                 "The annexure's default: the target starts at a random point on the 2000 x 2000 "
                 "screen and the camera at its centre. It searches at 12.5 deg, then hands over to "
                 "the 4 x 3 deg field; acquisition is the lock after handover."
@@ -472,6 +485,27 @@ class BeaconApp:
             return
         self.video_path = self.video_info = None
         self.reset()
+
+    def load_path(self, path=None):
+        """TASK-A29: a CSV of t_s, x_px, y_px waypoints becomes the last entry of the scenario list,
+        selected. A second path replaces the first. Start runs it like any other scenario."""
+        if self.phase != "ready" or self.video_path is not None:
+            return False
+        if path is None:
+            path = filedialog.askopenfilename(parent=self.root, title="Load target path",
+                                              filetypes=[("Path CSV", "*.csv")])
+        if not path:
+            return False
+        try:
+            sc = path_scenario(path)
+        except ScenarioFileError as error:
+            self.message.set(f"Could not load path: {error}")
+            return False
+        self.catalog = [c for c in self.catalog if c.motion != "path"] + [sc]
+        self.picker.configure(values=[c.name for c in self.catalog])
+        self.scenario_name.set(sc.name)
+        self.load_scenario()
+        return True
 
     def save_centroids(self):
         if self.session is None or not self.session.is_video or not self.session.done:
@@ -540,6 +574,7 @@ class BeaconApp:
         self.detector_picker.configure(state="readonly" if editable else "disabled")
         editable = editable and self.video_path is None
         self.picker.configure(state="readonly" if editable else "disabled")
+        self.path_button.configure(state="normal" if editable else "disabled")
         for entry in self.entries:
             entry.configure(state="normal" if editable else "disabled")
 

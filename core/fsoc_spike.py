@@ -50,7 +50,12 @@ MOTIONS = ("straight", "circular", "figure8", "random")
 #: their own tuple so the distinction between what is required and what is upside survives
 #: in the code, and so a scenario file can say which it is using.
 OPTIONAL_MOTIONS = ("spiral", "sinusoidal", "user-defined")
-ALL_MOTIONS = MOTIONS + OPTIONAL_MOTIONS
+#: The third optional motion, "User-defined" (TASK-A29): the target follows waypoints given as
+#: Scenario.path_waypoints, (t_s, x_px, y_px) on the screen. Apart from OPTIONAL_MOTIONS because
+#: it needs the waypoints and starts where its first one is, so the run searches for it.
+#: Not "user-defined" above, which adds a CSV of per-frame degree offsets (TASK-A27) to a base motion.
+USER_MOTIONS = ("path",)
+ALL_MOTIONS = MOTIONS + OPTIONAL_MOTIONS + USER_MOTIONS
 
 #: Target shapes. "Target Shape: User-defined. Remarks: Default Square."
 #: The Gaussian stays the shape our own published results use, because a beacon at this
@@ -214,6 +219,8 @@ class Scenario:
     world_width_px: int = WORLD_PX
     world_height_px: int = WORLD_PX
     initial_target_location: object = "trajectory"
+    # TASK-A29, motion "path" only: the (t_s, x_px, y_px) waypoints on the screen, t_s rising.
+    path_waypoints: object = None
 
     @property
     def deg_per_px(self):
@@ -222,8 +229,9 @@ class Scenario:
 
     @property
     def searches(self):
-        """True when the run must find the target before it can track it (TASK-A14)."""
-        return self.initial_target_location != "trajectory"
+        """True when the run must find the target before it can track it (TASK-A14). A path
+        starts on the screen wherever its first waypoint is, so it always searches."""
+        return self.initial_target_location != "trajectory" or self.motion == "path"
 
     @property
     def pointing_limit_deg(self):
@@ -236,12 +244,46 @@ class Scenario:
                 self.world_height_px / 2.0 * self.deg_per_px)
 
 
+#: MAX_PATH_WAYPOINTS is the most waypoints a scenario file may give; core/scenario_io.py refuses more.
+MAX_PATH_WAYPOINTS = 10_000
+
+#: The last path's columns, (waypoints, array of shape (3, n)), so a frame loop turns the tuple into
+#: arrays once and not on every frame. One slot is enough: a run follows one path.
+_path_cache = (None, None)
+
+
+def _path_columns(waypoints):
+    global _path_cache
+    cached, columns = _path_cache
+    if cached is not waypoints:
+        columns = np.array(waypoints, dtype=float).T
+        _path_cache = (waypoints, columns)
+    return columns
+
+
+def path_px(sc, t):
+    """Where a "path" scenario's beacon is at time t, in screen pixels (TASK-A29).
+
+    Straight lines between the waypoints, clamped to the screen. After the last waypoint the
+    target holds its last position. The loader requires the first waypoint at t_s = 0, so no
+    time falls before it.
+    """
+    if not sc.path_waypoints:
+        raise ValueError('motion "path" needs path_waypoints, (t_s, x_px, y_px) on the screen')
+    ts, xs, ys = _path_columns(sc.path_waypoints)
+    return (min(max(float(np.interp(t, ts, xs)), 0.0), float(sc.world_width_px)),
+            min(max(float(np.interp(t, ts, ys)), 0.0), float(sc.world_height_px)))
+
+
 def initial_target_px(sc):
     """Where the target starts on the screen, in screen pixels, or None for "trajectory".
 
     "random" is uniform on the screen less SPAWN_MARGIN_PX, drawn from its own stream, so the
     same seed gives the same start and every other stream is untouched (tasks/TASK-A14.md).
+    A "path" starts at its first waypoint.
     """
+    if sc.motion == "path":
+        return path_px(sc, 0.0)
     loc = sc.initial_target_location
     if loc == "trajectory":
         return None
@@ -302,6 +344,9 @@ def beacon_truth(t, motion, rng_state):
         el = max(-1.1, min(1.1, el + rng_state["vel"]))
         rng_state["az"], rng_state["el"] = az, el
         return (az, el)
+    if motion == "path":
+        raise ValueError('motion "path" is drawn from the scenario\'s waypoints by path_px(), '
+                         "not from a time alone")
     raise ValueError(f"motion must be one of {', '.join(ALL_MOTIONS)}, got {motion!r}")
 
 
@@ -482,16 +527,22 @@ class SceneFrameSource(FrameSource):
 
     def frame(self, t, pan, tilt):
         sc = self.sc
-        base_az, base_el = beacon_truth(t, sc.motion, self._rs)
-        if self._user_csv_data is not None:
-            frame_idx = int(round(t * FPS_NOMINAL))
-            if frame_idx < len(self._user_csv_data):
-                base_az += float(self._user_csv_data[frame_idx, 0])   # float: an np.float64 makes
-                base_el += float(self._user_csv_data[frame_idx, 1])   # NumPy 2 round pixels differently
-            elif len(self._user_csv_data) > 0:
-                base_az += float(self._user_csv_data[-1, 0])
-                base_el += float(self._user_csv_data[-1, 1])
-        az, el = self._place(base_az, base_el)
+        if sc.motion == "path":
+            # TASK-A29: screen pixels to angles about the screen's centre, as the start is
+            x, y = path_px(sc, t)
+            az, el = ((x - sc.world_width_px / 2.0) * sc.deg_per_px,
+                      (y - sc.world_height_px / 2.0) * sc.deg_per_px)
+        else:
+            base_az, base_el = beacon_truth(t, sc.motion, self._rs)
+            if self._user_csv_data is not None:
+                frame_idx = int(round(t * FPS_NOMINAL))
+                if frame_idx < len(self._user_csv_data):
+                    base_az += float(self._user_csv_data[frame_idx, 0])   # float: an np.float64 makes
+                    base_el += float(self._user_csv_data[frame_idx, 1])   # NumPy 2 round pixels differently
+                elif len(self._user_csv_data) > 0:
+                    base_az += float(self._user_csv_data[-1, 0])
+                    base_el += float(self._user_csv_data[-1, 1])
+            az, el = self._place(base_az, base_el)
 
         # angle-of-arrival jitter (beam wander) plus platform motion, in pixels
         jit_x = self.rng.normal(0, sc.jitter_px / 3.0) if sc.jitter_px else 0.0

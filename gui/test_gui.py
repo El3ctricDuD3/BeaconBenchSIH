@@ -247,6 +247,34 @@ class GuiTests(unittest.TestCase):
         log = json.loads(Path(self.directory.name, "performance_log.json").read_text())
         self.assertEqual(log["runs"][0]["scene"]["initial_target_px"], list(fs.initial_target_px(sc)))
 
+    def test_load_path_adds_a_selected_entry_that_runs_and_a_bad_file_says_why(self):
+        # TASK-A29: ISRO's user-defined motion. One control loads a CSV of t_s, x_px, y_px; the path
+        # becomes the last entry, selected, and a second path replaces it. A bad file changes nothing.
+        good = Path(self.directory.name, "route.csv")
+        good.write_text("t_s,x_px,y_px\n0,400,400\n1,700,500\n2,1000,900\n", encoding="utf-8")
+        bad = Path(self.directory.name, "bad.csv")
+        bad.write_text("x,y\n1,2\n", encoding="utf-8")
+        entries = len(self.app.catalog)
+        self.assertFalse(self.app.load_path(bad))
+        self.assertIn("Could not load path", self.app.message.get())
+        self.assertEqual(len(self.app.catalog), entries)
+        self.assertTrue(self.app.load_path(good))
+        self.assertTrue(self.app.load_path(good))         # again: replaced, not added twice
+        self.assertEqual(len(self.app.catalog), entries + 1)
+        sc = self.app.catalog[-1]
+        self.assertEqual((sc.motion, sc.name), ("path", "user path: route.csv"))
+        self.assertEqual(self.app.scenario_name.get(), sc.name)
+        self.assertIn(sc.name, self.app.picker.cget("values"))
+        self.assertIn("Your path", self.app.truth_notice.cget("text"))
+        self.app.catalog[-1] = replace(sc, duration_s=2.0)
+        self.app.start()
+        self.assertEqual(str(self.app.path_button.cget("state")), "disabled")
+        while self.app.phase == "running":
+            self.advance(1)
+        self.assertEqual(self.app.phase, "complete")
+        log = json.loads(Path(self.directory.name, "performance_log.json").read_text())
+        self.assertEqual(log["runs"][0]["scene"]["initial_target_px"], [400.0, 400.0])
+
     def test_failed_save_can_be_retried_and_reset_restores_start(self):
         self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.1)
         self.app.start()
