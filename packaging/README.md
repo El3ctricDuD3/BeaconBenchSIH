@@ -55,6 +55,8 @@ packaging/dist/BeaconBench.exe --scenario 5 --outdir packaging/out/salt --diagno
 
 ## Standalone validation
 
+Run the release gate with `python packaging/release_smoke.py BeaconBench.exe OUTDIR --video 2000x2000.mp4` (omit `--video` if no 2000 x 2000 MP4 is available); it writes `OUTDIR/release_smoke.md`.
+
 ```powershell
 ./packaging/smoke.ps1 -Python python
 ```
