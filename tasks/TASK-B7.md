@@ -2,7 +2,22 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
-> **NEWEST, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
+> **NEWEST, Tue 29 Sept, 10:52 IST (lane A). It supersedes every section below where they differ.**
+> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Checked by lane A at 10:52:**
+> - #77 at 36520be: packaging/build.ps1 now bundles every core/*.npz (lines 6 and 7); CI green; mergeable. One CodeRabbit thread on gui/test_gui.py:35 is open; lane A answered it (#102 fixes it in the product).
+> - #78 at 038b6cd: CI green, 0 open threads, mergeable.
+> - #104 (B12 and B15) at 4e69ca4, built on #78: CI green, 0 open threads, mergeable.
+>
+> **Merge order in gui/ (lane A merges; whichever comes later takes main in by `git merge origin/main`):** #102 (the Tk thread fix) first, then #98 (Krishna's user-defined path), #77, #78, #104, #106 (live disturbance controls, approved by Nilay at 10:05) and #100 (3D view touch-ups). Lane A does the merge-ins unless it asks you.
+>
+> **Your list now:**
+> 1. Nothing new to build before the 14:00 cut-off. Stay reachable on #58 for review points on #77, #78 and #104.
+> 2. After #102 merges, run `python -m unittest gui.test_gui gui.test_session gui.test_video` on main, then `echo EXIT $?`: it must print EXIT 0 with no "main thread is not in main loop" line. Post the count.
+> 3. Wed 10:00 to 12:00: the release test of rc-2026-09-30 (checklist on #58 after the 15:00 build). Include one run in the order a finale judge would ask for: scenario 12 (random start), the 2000 x 2000 video, a loss and re-lock, saving the centroid CSV and the performance log, and restarting after closing the window. Time each step.
+
+> **EARLIER, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
 > Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 >
 > **Nothing from lane B has reached GitHub since Mon 20:46.** Your last commits are 5e5c68c on #78 and 089a569 on #77. If you are working locally, push now, even unfinished, so lane A can see it.

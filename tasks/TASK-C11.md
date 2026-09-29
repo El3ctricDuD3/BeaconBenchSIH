@@ -2,7 +2,100 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
-> **NEWEST, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
+> **NEWEST, Tue 29 Sept, 11:55 IST (lane A). Codex on your machine; your list grows. It supersedes every section below where they differ.**
+> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Why:** you now have a Codex subscription, on a stronger model than lane A's. With Codex running headless from a brief file, you can build, and verify your own work before lane A sees it: a blind review with real test runs on every PR you open. Lane A still reruns verify and the freeze check at merge.
+>
+> **Step 1. Set up the Codex bridge (about 20 min). Post the probe output on #59 when done.**
+> 1. Install the Codex CLI and sign in with your subscription: `npm install -g @openai/codex` (Node 18 or newer), then `codex login` (ChatGPT sign-in). The Codex desktop app also works: it bundles the CLI under `%LOCALAPPDATA%\OpenAI\Codex\bin\<hash>\codex.exe`.
+> 2. Put these lines at the top of `%USERPROFILE%\.codex\config.toml` (create the file if needed):
+>    ```toml
+>    model = "gpt-6-sol"
+>    model_reasoning_effort = "high"
+>
+>    [windows]
+>    sandbox = "elevated"
+>    ```
+>    `gpt-6-sol` at high effort is the default Nilay asked for; for builds and reviews pass `--effort xhigh` (below) if your plan accepts it. The `[windows]` line is what lets Codex run Python inside its sandbox on lane A's machine; without it Python failed with "Access is denied" there.
+> 3. Save this runner OUTSIDE the repository, for example as `C:\Users\<you>\bb-tools\run_codex.py`. It sends a brief file to `codex exec` from the folder you run it in and saves the answer:
+>    ```python
+>    """Run a brief through Codex headless, from the job's folder; save the answer.
+>    Usage: python run_codex.py BRIEF.md OUT.txt [--model M] [--effort high|xhigh] [--read-only] [--timeout S]"""
+>    import argparse, glob, os, shutil, subprocess, sys, time
+>    ap = argparse.ArgumentParser()
+>    ap.add_argument("brief"); ap.add_argument("out")
+>    ap.add_argument("--model", default=None); ap.add_argument("--effort", default=None)
+>    ap.add_argument("--read-only", action="store_true"); ap.add_argument("--timeout", type=int, default=3600)
+>    a = ap.parse_args()
+>    hits = glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\OpenAI\Codex\bin\*\codex.exe"))
+>    exe = shutil.which("codex") or (max(hits, key=os.path.getmtime) if hits else None)
+>    if not exe:
+>        sys.exit("codex is not installed: npm install -g @openai/codex, then codex login")
+>    cmd = [exe, "exec", "--sandbox", "read-only" if a.read_only else "workspace-write", "--skip-git-repo-check"]
+>    if a.model: cmd += ["-m", a.model]
+>    if a.effort: cmd += ["-c", f'model_reasoning_effort="{a.effort}"']
+>    text = open(a.brief, encoding="utf-8").read()
+>    t0 = time.strftime("%H:%M")
+>    try:  # the brief goes in on stdin ("-"), never on the command line: an npm codex.cmd runs through cmd.exe
+>        r = subprocess.run(cmd + ["-"], input=text, capture_output=True, text=True, timeout=a.timeout,
+>                           encoding="utf-8", errors="replace")
+>        body, code = (r.stdout.strip() or r.stderr.strip()), r.returncode
+>        head = "\n".join(l for l in r.stderr.splitlines() if l.startswith(("model:", "reasoning effort:", "sandbox:")))
+>    except subprocess.TimeoutExpired:
+>        body, code, head = f"TIMEOUT after {a.timeout} s", 124, ""
+>    out = f"started {t0}, ended {time.strftime('%H:%M')}, exit {code}\n{head}\n\n{body}\n"
+>    open(a.out, "w", encoding="utf-8").write(out)
+>    print(out[-3000:])
+>    sys.exit(code)
+>    ```
+> 4. **Probe (1 minute).** In an empty folder, save `probe.md` with these four lines, then run `python C:\Users\<you>\bb-tools\run_codex.py probe.md probe-out.txt --effort xhigh`:
+>    ```
+>    Do exactly these steps, each as its own shell command, and report the literal output of each:
+>    1. python -c "import numpy, PIL, sys; print('PY OK', sys.version.split()[0], numpy.__version__)"
+>    2. git --version
+>    3. Write a file named probe_out.txt containing the single line WRITE OK, then show it.
+>    ```
+>    Post on #59 the three header lines (`model:`, `reasoning effort:`, `sandbox:`) and the three outputs. You want `model: gpt-6-sol`, your effort, `sandbox: workspace-write`, `PY OK 3.x ...` and `WRITE OK`. If `xhigh` is refused, run it with `--effort high`. If Python says "Access is denied", post that and lane A helps.
+>
+> **Step 2. How to use it (the rules lane A works by; they keep the work clean).**
+> - **One worktree per job, and run the runner from inside it.** Reviews: `git worktree add --detach ..\_rNNN origin/<branch>`. Builds: `git worktree add -b lane-c/<name> ..\_<name> origin/main`. Codex edits and runs commands only in the folder you start it in.
+> - **Codex never commits, pushes or merges.** On lane A's machine its sandbox cannot write a worktree's .git; you review its diff, run the checks, then commit and push yourself, without Co-Authored-By or AI-tool lines.
+> - **Every brief starts with the folder and the intended change,** then numbered steps, the commands that must print PASS, the rules as text (no em-dashes; never change a measured number; stay in lane C's directories unless the task says otherwise), and exactly what to reply. Short, exact briefs work far better than open goals.
+> - **A blind review for every PR you open, before you ping lane A.** Detached worktree at the PR head; the brief names the intended change (from the task, not the PR body), tells Codex to read the diff before the description, to run `python verify.py --lane c --base origin/main`, `python docs/submission/check_freeze.py` and the PR's tests, to plant one defect to prove a test fails, and to end with VERDICT: MERGE or FIX FIRST and severities (BLOCKS MERGE, FIX BEFORE FREEZE, LATER). Lane A's template is in the next bullet. Post the verdict and the review file's findings on the PR. A GUI check that fails only because Tcl is missing in Codex's sandbox is the sandbox, not your code: run that one yourself.
+> - Lane A's review template, word for word, is in its #59 comment posted with this brief; adapt its first line (the intended change) per PR.
+>
+> **Step 3. Your list now, in order (lane A's merges continue in parallel):**
+> 1. **#81, the chart fix** (lane A's comment on #59 about #81): the target chart's bars must use the same scored values as the labels beside them (reuse `_targets`), with a test that the five plotted values equal the five labels, and the manual line on the red lock-loss bands corrected. Have Codex write it, run the tests, then run a blind Codex review on the new head; push and post both.
+> 2. **Pre-review your open PRs with Codex:** #91 (already reviewed by lane A's Codex: all 7 new error values match to 1e-12; it follows #81), #84 and #103. Post each verdict on its PR.
+> 3. **TRACEABILITY on final main (after the 14:00 merges):** a Codex build brief to re-point every file:line citation in docs/submission/TRACEABILITY.md (about 35 of 61 have moved), add the "user-defined reduction in contrast and brightness" row, and update each status to today's results. `check_freeze.py` and `docs/check_provenance.py` must PASS.
+> 4. **Deck tables (a) and (b):** update for today's merges once lane A confirms them: #104 (live PASS or FAIL marks, random-start default), #106 (live disturbance controls, if merged), #98 (user-defined path, merged 11:52), C22's truth-file comparison (#108), and A30 (#111, if merged: platform linear 6.44 to 1.00 px; pointing 49.33 to 37.86 px). Lane A checks the rival cells by 16:00.
+> 5. **Tonight's rebuild (deck, portal text, report), with Codex as your checker:** after each draft, a Codex brief that recomputes every number against its freeze-table row (`check_freeze.py`), counts words per slide (at most 150), runs `docs/page_count.py` (at most 15 pages), and lists anything stale (10.84 px, 64 of 80, 10 of 12, 26.80 FPS, "fails").
+> 6. Wed 12:00 to 14:00: your cold read, yourself, without Codex: a judge's first look.
+>
+> **What stays with lane A:** merges, the A26b and A30 decisions, the 15:00 exe, the recording checks, the final audit. Never send Codex anything from outside the repository and the public PS documents.
+
+
+> **EARLIER, Tue 29 Sept, 10:52 IST (lane A). It supersedes every section below where they differ.**
+> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Merged since 09:15:** #94 (3D view), #90 (lock-integrity flag), #93 (mission pass), #82 (video centroid 0.154 px RMSE), and your #80 and #85 (10:39). Main is 57d4175.
+>
+> **Checked by lane A at 10:52:**
+> - #101 moved to #105 (a lane-a/ branch: the records live in baseline/, lane A's directory, so the lane-c/ branch failed CI's lane check). Its numbers match baseline/scorecard.md: all 12 pooled 1125 of 1200 [92, 95]%, the 9 inside the envelope 885 of 900, worst case 53 of 100, random walk low light 88 of 100.
+> - #103 (C20): docs/sources/shape-motion-results.txt:92 says all five targets on 12 of 12 with the Gaussian and 11 of 12 with the flux-matched square; the miss is the compound worst case (square 5.31 px, loss 13.33%; Gaussian 3.88 px, 5.83%).
+> - Your freeze-table finding is right: on main, core/fsoc_spike.py:850 is a comment and `CONFIRM = 3` is at 865. Whichever of #84 and #98 merges second keeps the line that holds `CONFIRM = 3`.
+>
+> **Answer on #98: keep both user-defined forms.** The mission pass needs #93's per-frame offsets. In the deck and TRACEABILITY row 2.8, the annexure's user-defined motion is #98's `path` (waypoints in screen pixels); mention the per-frame CSV track only in the report.
+>
+> **Your list now, in order:**
+> 1. C13 (running): its PR with the old-to-new list.
+> 2. Keep #81, #84, #91, #98 and #103 current with main; lane A reviews and merges them after #102 (gui/ order: #102, #98, then the lane B PRs).
+> 3. From Tue 20:00, the rebuild of the deck, portal text and report, leading with strengths (standing rule). Items from the gap audit (my 10:13 comment on #59): the ISRO past-winner pattern for slide 1; 159 of 161 held-out cells everywhere it is missing; both beacon shapes (C20's numbers above; the Gaussian stays the published case); the mission pass without a link margin; the contrast-and-brightness row in TRACEABILITY; re-point TRACEABILITY's citations on final main.
+> 4. Two tools land today; mention each only once merged: live disturbance controls in the window (#106) and a one-command comparison against ISRO's truth file (C22): on our 10 report videos it reproduces #82's centroid numbers exactly (n, mean, RMSE, max).
+> 5. Wed 12:00 to 14:00: the cold read.
+
+> **EARLIER, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
 > Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 >
 > **Where we stand (main 6047d87):**
