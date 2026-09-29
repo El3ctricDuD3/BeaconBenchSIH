@@ -1,0 +1,26 @@
+{
+ "baseline clear circular": {
+  "classical": 11.608100001467392,
+  "learned": 21.77329999904032,
+  "cnn": 13.471300000674091,
+  "verifier": 13.707449998037191
+ },
+ "random walk, lowlight": {
+  "classical": 7.8231999978015665,
+  "learned": 15.685049998864997,
+  "cnn": 9.07454999833135,
+  "verifier": 9.106249999604188
+ },
+ "salt&pepper 10% (annexure max)": {
+  "classical": 11.971449999691686,
+  "learned": 17.599250000785105,
+  "cnn": 15.210900000965921,
+  "verifier": 15.589200000249548
+ },
+ "WORST CASE all-max": {
+  "classical": 14.848549999442184,
+  "learned": 21.996600004058564,
+  "cnn": 18.491250000806758,
+  "verifier": 18.367100001341896
+ }
+}

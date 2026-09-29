@@ -1,0 +1,304 @@
+{
+ "frame_seeds": [
+  7411,
+  7412,
+  7413
+ ],
+ "frames": 10800,
+ "candidates": 64800,
+ "beacon_candidates": 10324,
+ "frames_beacon_among_candidates": 10324,
+ "frames_beacon_visible": 10324.0,
+ "detectors": {
+  "classical": {
+   "auc": 0.9841825243916619,
+   "detection_pct": 100.0,
+   "wrong_pct": 0.018518518518518517,
+   "correct_frames": 10324,
+   "wrong_frames": 2,
+   "threshold": 6.0,
+   "protocol_detection_pct": 100.0,
+   "protocol_wrong_pct": 0.018518518518518517,
+   "protocol_correct_frames": 10324,
+   "protocol_wrong_frames": 2
+  },
+  "learned": {
+   "auc": 0.9995240875990903,
+   "detection_pct": 94.25610228593568,
+   "wrong_pct": 0.26851851851851855,
+   "correct_frames": 9731,
+   "wrong_frames": 29,
+   "threshold": 0.5,
+   "protocol_detection_pct": 98.87640449438203,
+   "protocol_wrong_pct": 0.10185185185185185,
+   "protocol_correct_frames": 10208,
+   "protocol_wrong_frames": 11
+  },
+  "cnn": {
+   "auc": 0.9992925430886193,
+   "detection_pct": 100.0,
+   "wrong_pct": 0.018518518518518517,
+   "correct_frames": 10324,
+   "wrong_frames": 2,
+   "threshold": 0.5,
+   "protocol_detection_pct": 99.82564897326617,
+   "protocol_wrong_pct": 0.37962962962962965,
+   "protocol_correct_frames": 10306,
+   "protocol_wrong_frames": 41
+  },
+  "verifier": {
+   "auc": 1.0,
+   "detection_pct": 100.0,
+   "wrong_pct": 0.018518518518518517,
+   "correct_frames": 10324,
+   "wrong_frames": 2,
+   "threshold": 0.5,
+   "protocol_detection_pct": 99.99031383184813,
+   "protocol_wrong_pct": 0.0,
+   "protocol_correct_frames": 10323,
+   "protocol_wrong_frames": 0
+  }
+ },
+ "by_scenario": {
+  "baseline clear circular": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "straight line, haze": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "figure8, rain": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "random walk, lowlight": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "fog + poisson": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "salt&pepper 10% (annexure max)": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    860,
+    29
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "jitter 20px/frame (max)": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "platform wobble, 20 px amplitude": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "small spot 5px": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "large spot 20px": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  },
+  "WORST CASE all-max": {
+   "classical": [
+    853,
+    2
+   ],
+   "learned": [
+    261,
+    0
+   ],
+   "cnn": [
+    853,
+    2
+   ],
+   "verifier": [
+    853,
+    2
+   ],
+   "frames": 900,
+   "beacon": 853
+  },
+  "platform linear, 20 px/frame": {
+   "classical": [
+    861,
+    0
+   ],
+   "learned": [
+    861,
+    0
+   ],
+   "cnn": [
+    861,
+    0
+   ],
+   "verifier": [
+    861,
+    0
+   ],
+   "frames": 900,
+   "beacon": 861
+  }
+ }
+}

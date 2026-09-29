@@ -1,0 +1,362 @@
+{
+ "baseline clear circular": {
+  "classical": {
+   "err_mean_px": 0.116,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.116,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.116,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.116,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "straight line, haze": {
+  "classical": {
+   "err_mean_px": 0.09,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.09,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.09,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.08,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "figure8, rain": {
+  "classical": {
+   "err_mean_px": 0.436,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.436,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.436,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.275,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "random walk, lowlight": {
+  "classical": {
+   "err_mean_px": 10.842,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": false
+  },
+  "learned": {
+   "err_mean_px": 7.284,
+   "loss_pct": 4.5,
+   "acq_s": 0.067,
+   "reacq_s": 0.833,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 10.842,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": false
+  },
+  "verifier": {
+   "err_mean_px": 7.562,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "fog + poisson": {
+  "classical": {
+   "err_mean_px": 0.365,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.365,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.365,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.255,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "salt&pepper 10% (annexure max)": {
+  "classical": {
+   "err_mean_px": 0.143,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 2.0,
+   "loss_pct": 2.667,
+   "acq_s": 0.067,
+   "reacq_s": 0.233,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.143,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.143,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "jitter 20px/frame (max)": {
+  "classical": {
+   "err_mean_px": 0.92,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.92,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.92,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.916,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "platform wobble, 20 px amplitude": {
+  "classical": {
+   "err_mean_px": 3.415,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 3.415,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 3.415,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 3.4,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "small spot 5px": {
+  "classical": {
+   "err_mean_px": 0.158,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.158,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.158,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.151,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "large spot 20px": {
+  "classical": {
+   "err_mean_px": 0.208,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 0.208,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 0.208,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 0.208,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ },
+ "WORST CASE all-max": {
+  "classical": {
+   "err_mean_px": 3.884,
+   "loss_pct": 5.833,
+   "acq_s": 0.067,
+   "reacq_s": 0.033,
+   "holds": false
+  },
+  "learned": {
+   "err_mean_px": 76.795,
+   "loss_pct": 93.667,
+   "acq_s": 1.0,
+   "reacq_s": 0.667,
+   "holds": false
+  },
+  "cnn": {
+   "err_mean_px": 3.884,
+   "loss_pct": 5.833,
+   "acq_s": 0.067,
+   "reacq_s": 0.033,
+   "holds": false
+  },
+  "verifier": {
+   "err_mean_px": 10.06,
+   "loss_pct": 11.0,
+   "acq_s": 0.067,
+   "reacq_s": 0.033,
+   "holds": false
+  }
+ },
+ "platform linear, 20 px/frame": {
+  "classical": {
+   "err_mean_px": 6.436,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "learned": {
+   "err_mean_px": 6.436,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "cnn": {
+   "err_mean_px": 6.436,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  },
+  "verifier": {
+   "err_mean_px": 6.435,
+   "loss_pct": 4.333,
+   "acq_s": 0.067,
+   "reacq_s": 0.8,
+   "holds": true
+  }
+ }
+}
