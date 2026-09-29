@@ -5,6 +5,7 @@ import math
 import os
 import sys
 import time
+from collections import deque
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -12,6 +13,8 @@ import numpy as np
 
 from core import fsoc_spike as fs
 from reporting import performance_log as reporting
+
+CHART_WINDOW_S = 10.0
 
 
 # Label, unit, inclusive minimum, inclusive maximum. See gui/README.md for sources.
@@ -152,6 +155,8 @@ class Session:
         if self.total_frames < 1:
             raise ValueError("A run must contain at least one frame.")
         self.errors = []
+        self.chart_samples = deque()  # every source frame within the displayed window
+        self.chart_previous_state = None
         self.rows = []
         self.acquisition = self.reacquisition = self.loss_started = None
         self.was_locked = False
@@ -171,7 +176,7 @@ class Session:
         t = self.index * self.dt
         acq = self.searcher
         if acq is not None and not acq.done:
-            return self._search(t)
+            return self._record(self._search(t))
         started = time.perf_counter()
         img = self.source.frame(t, self.pan, self.tilt)
         if self.profile is not None:
@@ -184,7 +189,15 @@ class Session:
         self.compute_seconds += time.perf_counter() - started
         if self.profile is not None:
             self.profile.record("detection_tracking", started)
-        return self._account(t, img, detection)
+        return self._record(self._account(t, img, detection))
+
+    def _record(self, snapshot):
+        sample = (snapshot["time"], snapshot["error"], snapshot["lock"])
+        self.chart_samples.append(sample)
+        cutoff = sample[0] - CHART_WINDOW_S
+        while self.chart_samples and self.chart_samples[0][0] < cutoff - 1e-9:
+            self.chart_previous_state = self.chart_samples.popleft()[2]
+        return snapshot
 
     def _search(self, t):
         """One frame of core's search (TASK-A14): drawn at the stage's field, the camera moved by

@@ -3,6 +3,7 @@
 from dataclasses import replace
 import gc
 import json
+import math
 from pathlib import Path
 import sys
 import tempfile
@@ -99,6 +100,64 @@ class GuiTests(unittest.TestCase):
         self.app.reset()
         self.assertEqual(self.app.last_displayed_index, 0)
         self.assertIsNone(self.app.latest_snapshot)
+
+    def test_error_chart_reads_every_processed_frame_only_when_painted(self):
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.5)
+        self.app.start()
+        self.advance(12)  # suppress the 30 FPS paint callback
+        self.assertEqual(len(self.app.session.chart_samples), 12)
+        self.assertEqual(list(self.app.error_chart.samples), [])
+        self.app._render_latest()
+        self.assertEqual(list(self.app.error_chart.samples), list(self.app.session.chart_samples))
+        self.advance(3)
+        self.assertEqual(self.app.phase, "complete")
+        self.assertEqual(list(self.app.error_chart.samples), list(self.app.session.chart_samples))
+        self.assertEqual(len(self.app.error_chart.samples), 15)
+        self.app.reset()
+        self.assertEqual(list(self.app.error_chart.samples), [])
+
+    def test_error_chart_keeps_reacquisition_marker_after_history_eviction(self):
+        self.app.start()
+        self.advance(1)
+        for i in range(1, 400):
+            self.app.session._record({"time": i / 30, "error": 1.0,
+                                      "lock": "lost" if i == 98 else "locked"})
+        with patch.object(self.app.error_chart, "create_rectangle",
+                          wraps=self.app.error_chart.create_rectangle) as rectangle:
+            self.app.error_chart.refresh(self.app.session)
+        self.assertEqual(list(self.app.error_chart.samples), list(self.app.session.chart_samples))
+        self.assertLessEqual(len(self.app.error_chart.samples), 302)
+        self.assertIn(self.app.error_chart.STATE_COLORS["re-acquired"],
+                      [call.kwargs.get("fill") for call in rectangle.call_args_list])
+
+    def test_error_chart_final_reacquisition_marker_has_width_and_stays_on_top(self):
+        chart = self.app.error_chart
+        chart.samples.extend(((9.9, 1.0, "lost"), (10.0, 1.0, "locked")))
+        with patch.object(chart, "create_rectangle", wraps=chart.create_rectangle) as rectangle:
+            chart.render()
+        marker = [call for call in rectangle.call_args_list
+                  if call.kwargs.get("fill") == chart.STATE_COLORS["re-acquired"]]
+        self.assertEqual(len(marker), 1)
+        self.assertGreaterEqual(marker[0].args[2] - marker[0].args[0], 4)
+        self.assertEqual(rectangle.call_args_list[-1], marker[0])
+
+    def test_current_error_angle_uses_the_selected_field_of_view(self):
+        self.app.variables["fov_x"].set("8")
+        self.app.start()
+        self.advance(6)
+        error = self.app.latest_snapshot["error"]
+        self.assertIsNotNone(error)
+        self.app._render_latest()
+        expected = error * math.radians(self.app.session.settings.deg_per_px) * 1e6
+        self.assertIn(f"{expected:.1f} µrad", self.app.metrics["current"].get())
+        self.assertAlmostEqual(math.radians(self.app.session.settings.deg_per_px) * 1e6,
+                               218.1661564992912, places=6)
+
+    def test_detector_legend_names_every_picker_choice(self):
+        labels = self.app.detector_legend.cget("text")
+        for choice in self.app.detector_picker.cget("values"):
+            self.assertIn(f"{choice}:", labels)
+        self.assertIn("cnn: CNN re-ranker (AI)", labels)
 
     def test_pause_flushes_latest_and_cancels_both_callbacks(self):
         self.app.start()

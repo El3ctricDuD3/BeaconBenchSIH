@@ -27,6 +27,16 @@ def complete(settings, source=None):
 
 
 class SessionTests(unittest.TestCase):
+    def test_chart_history_stays_bounded_and_remembers_evicted_state(self):
+        session = Session(Settings(replace(scenarios()[0], duration_s=0.1)))
+        for i in range(400):
+            session._record({"time": i / 30, "error": float(i),
+                             "lock": "lost" if i == 98 else "locked"})
+        self.assertLessEqual(len(session.chart_samples), 302)
+        self.assertEqual(session.chart_samples[0][0], 99 / 30)
+        self.assertEqual(session.chart_previous_state, "lost")
+        self.assertEqual(session.chart_samples[-1][0], 399 / 30)
+
     def test_default_adapter_is_exactly_core_for_each_scenario(self):
         for scenario in scenarios():
             with self.subTest(scenario=scenario.name):

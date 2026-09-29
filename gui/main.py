@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 from core import ai_scorer, fsoc_spike as fs
 from core.video_io import VideoFrameSource, decoder_available
 from gui.session import FIELDS, Session, Settings, default_outdir, default_values, export_session
+from gui.error_chart import ErrorStrip
 from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
 from gui.mission_view import MissionViewRenderer
@@ -253,6 +254,12 @@ class BeaconApp:
         for text, color in (("□ Detection", WARNING), ("○ Filter estimate", ACCENT),
                             ("+ Simulated truth", "#80bfff")):
             ttk.Label(legend, text=text, foreground=color).pack(side="left", padx=(0, 20))
+        ttk.Label(left, text="TRACKING ERROR  /  LAST 10 S", style="Muted.TLabel",
+                  font=("Segoe UI", 8)).pack(anchor="w", pady=(1, 4))
+        self.error_chart = ErrorStrip(left, bg=PANEL, muted=MUTED, accent=ACCENT)
+        self.error_chart.pack(fill="x", pady=(0, 8))
+        ttk.Label(left, text="State: amber searching  /  green locked  /  red lost  /  blue re-acquired",
+                  style="Muted.TLabel", font=("Segoe UI", 8)).pack(anchor="w", pady=(0, 8))
         self.progress = ttk.Progressbar(left, maximum=100)
         self.progress.pack(fill="x", pady=(0, 10))
         tiles = ttk.Frame(left)
@@ -300,8 +307,13 @@ class BeaconApp:
         self.detector_picker.bind("<<ComboboxSelected>>", self._prepare_detector)
         for picker in (self.picker, self.detector_picker):
             picker.bind("<MouseWheel>", self._wheel)    # TASK-B8b: runs before the combobox's own
-        ttk.Label(cell, text="learned: AI spot scorer", style="Muted.TLabel",
-                  font=("Segoe UI", 8)).pack(anchor="w")
+        names = {"classical": "classical detector", "learned": "AI spot scorer",
+                 "cnn": "CNN re-ranker (AI)"}
+        self.detector_legend = ttk.Label(
+            cell, text="  /  ".join(f"{name}: {names.get(name, name)}"
+                                   for name in fs.DETECTORS), style="Muted.TLabel",
+            wraplength=370, font=("Segoe UI", 8))
+        self.detector_legend.pack(anchor="w")
         self.feedback = ttk.Label(right, textvariable=self.message, foreground=WARNING,
                                   wraplength=370, font=("Segoe UI", 9))
         self.feedback.grid(row=4, sticky="ew", pady=(2, 4))
@@ -602,7 +614,6 @@ class BeaconApp:
     def _render_latest(self, force_mission=False):
         if self.latest_snapshot is None or (self.last_displayed_index == self.session.index and not force_mission):
             return
-
         is_new_frame = self.last_displayed_index != self.session.index
 
         self.draw(self.latest_snapshot, force_mission=force_mission)
@@ -612,6 +623,7 @@ class BeaconApp:
             self.displayed_frames += 1
             self.frame_times.append(time.perf_counter())
             self.update_metrics(self.latest_snapshot)
+            self.error_chart.refresh(self.session)
 
     def draw(self, snapshot, force_mission=False):
         started = time.perf_counter()
@@ -712,7 +724,9 @@ class BeaconApp:
         self.metrics["fps"].set(f"{fps:.1f} FPS")
         self.metrics["time"].set(f"{snapshot['time']:.2f} s")   # the frame shown, not the next
         self.metrics["acq"].set("Not acquired" if session.acquisition is None else f"{session.acquisition:.3f} s")
-        self.metrics["current"].set("—" if snapshot["error"] is None else f"{snapshot['error']:.2f} px")
+        self.metrics["current"].set("—" if snapshot["error"] is None else
+                                    f"{snapshot['error']:.2f} px / "
+                                    f"{math.radians(session.settings.deg_per_px) * 1e6 * snapshot['error']:.1f} µrad")
         self.metrics["mean"].set(f"{sum(session.errors) / len(session.errors):.2f} px" if session.errors else "—")
         self.metrics["max"].set(f"{max(session.errors):.2f} px" if session.errors else "—")
         self.metrics["lock"].set(snapshot["lock"].upper())
@@ -783,6 +797,7 @@ class BeaconApp:
         if self.profile is not None:
             self.profile = FrameProfile()
         self.frame_times.clear()
+        self.error_chart.reset()
         self.pending_start = False     # Reset withdraws a Start that was waiting for training
         self._controls(True)
         self.start_button.configure(state="normal", text="Start", command=self.start)
