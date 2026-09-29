@@ -1,4 +1,4 @@
-# reporting/ — lane C
+# reporting/ : lane C
 
 Owned by lane C, see `briefs/BRIEF-lane-C-report-and-logs.md`.
 
@@ -26,6 +26,28 @@ Both artefacts are written together at the end of the run, into `reporting/out/`
 
 A full run takes about three minutes; each scenario is 600 frames and the simulation is the
 slow part, not the log.
+
+## Comparing with a truth file (Benchmark Performance-2)
+
+Compare an existing frame CSV with ISRO's truth file:
+
+```bash
+python reporting/compare_truth.py --frames reporting/out/frames_video.csv --truth truth.csv
+```
+
+Run the shipped video tracker first, then compare its CSV:
+
+```bash
+python reporting/compare_truth.py --video recording.mp4 --truth truth.csv --outdir reporting/out
+```
+
+Both commands write `compare_truth.json` and `compare_truth.txt`. They contain the input hashes,
+frame counts, centroid and track error statistics, missing detections, and timing when a performance
+log is supplied. Mark an absent beacon with `null` in JSON, empty x and y cells or a false `visible`
+or `present` CSV value, or repeat `--absent-window START_S END_S`; both reports count absent frames,
+detections on absent frames, and tracks reported on absent frames.
+Use `--fps RATE` to set the video's frame rate; otherwise the tool reads it from the video container
+or frames CSV, then assumes 30 fps and records the selected source in both reports.
 
 ## Entry point for lane B
 
