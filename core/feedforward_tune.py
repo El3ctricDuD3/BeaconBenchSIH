@@ -38,7 +38,7 @@ REPORT_SEEDS = tuple(range(10, 20))
 GAINS = (0.5, 0.75, 1.0)
 CONFIGS = tuple(f"{k}@{g}" for k in ("c1", "c2") for g in GAINS)
 C3 = {"c3a": (10.0, 12.0), "c3b": (12.0, 8.0), "c3c": (15.0, 6.0)}   # REVERSAL_MIN_PX, REVERSAL_TOL_PX, in the order they are tried
-COMBOS = ("c3a+c2@1.0",)   # information only: candidate 3 with candidate 2, on tuning seeds; not in the rule, not held out
+COMBOS = ("c3a+c2@1.0", "c3a+cf")   # information only, tuning seeds, not in any rule: candidate 3 with candidate 2; and (TASK-A30b) c3a with Tracker.REVERSAL_CONFIRM
 ALL = CONFIGS + tuple(C3) + COMBOS
 LOOP_GAINS = {"kp0.25": 0.25, "kp0.55 (shipped)": 0.55, "kp0.9": 0.9}      # the diagnostic's
 REVERSALS = [10 + 20 * k for k in range(30)]    # frames at which the 20 px/frame linear platform turns back
@@ -95,6 +95,7 @@ def set_config(cfg, kp=None):
             fs.Controller.FEEDFORWARD_GAIN = float(parts[k])
     c3 = [k for k in parts if k in C3]
     fs.Tracker.REVERSAL_RESTART = bool(c3)
+    fs.Tracker.REVERSAL_CONFIRM = "cf" in parts     # TASK-A30b: the guard, always set so that no config inherits it
     if c3:
         fs.Tracker.REVERSAL_MIN_PX, fs.Tracker.REVERSAL_TOL_PX = C3[c3[0]]
     if kp is not None:                       # the diagnostic: another proportional gain, feed-forward absent
@@ -106,6 +107,8 @@ def set_config(cfg, kp=None):
 
 
 def measure(sc, cfg, kp=None):
+    if sc.searches:      # CodeRabbit on #111: a searching run hands over to a stage tracker this frame log does not follow
+        raise ValueError(f"{sc.name}: a searching cell is not measured here (its hand-over tracker is not the one logged)")
     TRK.clear()
     set_config(cfg, kp)
     made_c, made_t, real_c, real_t = [], [], fs.make_controller, fs.make_tracker
@@ -140,8 +143,9 @@ def measure(sc, cfg, kp=None):
            "loss_visible_pct": r["loss_visible_pct"], "reacq_from_reappearance_s": r["reacq_from_reappearance_s"],
            "holds": bool(hc.holds(r)), "holds_visible": bool(hc.holds_visible(r)),
            "met_strict": met(r, False), "met_scored": met(r, True), "locked_frames": int(len(est)),
-           "ff_applied": int(getattr(made_c[0], "applied", 0)), "ff_updates": int(getattr(made_c[0], "frames", 0)),
-           "rv_restarts": int(getattr(made_t[0], "restarts", 0))}
+           "ff_applied": int(sum(getattr(c, "applied", 0) for c in made_c)),
+           "ff_updates": int(sum(getattr(c, "frames", 0) for c in made_c)),
+           "rv_restarts": int(sum(getattr(t, "restarts", 0) for t in made_t))}
     if "platform linear" in sc.name:      # the tracker's latency at each turn of the platform: frames 0 to 6 after it
         rec["sig_est"] = [float(est[np.isin(idx, [f + o for f in REVERSALS])].mean()) for o in range(7)]
         rec["sig_pt"] = [float(pt[np.isin(idx, [f + o for f in REVERSALS])].mean()) for o in range(7)]

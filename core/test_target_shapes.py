@@ -143,8 +143,11 @@ def test_the_two_optional_motions_stay_inside_the_same_bounds():
 def test_the_optional_motions_are_kept_separate_from_the_mandatory_four():
     """The annexure distinguishes them, so the code should not quietly merge them."""
     assert fs.MOTIONS == ("straight", "circular", "figure8", "random")
-    assert set(fs.ALL_MOTIONS) == set(fs.MOTIONS) | set(fs.OPTIONAL_MOTIONS)
+    # TASK-A29 (#98) added USER_MOTIONS ("path"), deliberately apart from OPTIONAL_MOTIONS: the three groups are disjoint
+    # and together are ALL_MOTIONS
+    assert set(fs.ALL_MOTIONS) == set(fs.MOTIONS) | set(fs.OPTIONAL_MOTIONS) | set(fs.USER_MOTIONS)
     assert not set(fs.MOTIONS) & set(fs.OPTIONAL_MOTIONS)
+    assert not (set(fs.MOTIONS) | set(fs.OPTIONAL_MOTIONS)) & set(fs.USER_MOTIONS)
 
 
 def test_an_unknown_motion_still_names_every_one_that_exists():

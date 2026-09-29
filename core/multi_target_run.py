@@ -123,7 +123,7 @@ class IdentityDetector(fs.Detector):
         return cx, cy, snr
 
 
-def run_with_identity(sc, detector=None):
+def run_with_identity(sc, detector=None, tracker="stock"):
     """Run one scenario and report both tracking error and identity.
 
     A frame counts as a SWAP when the tracker holds a lock and its position is closer to a
@@ -133,7 +133,9 @@ def run_with_identity(sc, detector=None):
     """
     src = fs.SceneFrameSource(sc)
     det = detector if detector is not None else fs.make_detector(sc)
-    trk, ctl = fs.Tracker(), fs.Controller()
+    # TASK-A30b: "stock" is the study as committed; "factory" builds the tracker the application builds
+    trk = fs.make_tracker(sc, fs.DT) if tracker == "factory" else fs.Tracker()
+    ctl = fs.Controller()
     pan = tilt = 0.0
     n = int(sc.duration_s * fs.FPS_NOMINAL)
 
@@ -181,7 +183,7 @@ def run_with_identity(sc, detector=None):
         trk.ego_shift(dpan, dtilt)
 
     a = np.array(errs) if errs else np.array([float("nan")])
-    return {
+    row = {
         "locked_frames": locked_frames,
         "swap_frames": swap_frames,
         "swap_rate_pct": round(100.0 * swap_frames / locked_frames, 2) if locked_frames else None,
@@ -191,14 +193,17 @@ def run_with_identity(sc, detector=None):
         "err_mean_px": round(float(np.nanmean(a)), 3),
         "err_p95_px": round(float(np.nanpercentile(a, 95)), 3),
     }
+    if tracker == "factory":
+        row["reversal_restarts"] = int(getattr(trk, "restarts", 0))
+    return row
 
 
-def main(separations=SEPARATIONS_DEG, duration_s=DURATION_S, write=True):
+def main(separations=SEPARATIONS_DEG, duration_s=DURATION_S, write=True, tracker="stock", out="multi_target_results.json"):
     print(__doc__.strip().split("\n\n")[0])
     print()
 
     ctrl = run_with_identity(fs.Scenario("single target, control", motion="circular",
-                                         duration_s=duration_s))
+                                         duration_s=duration_s), tracker=tracker)
     print(f"  control, one target: err {ctrl['err_mean_px']:.3f} px, "
           f"{ctrl['locked_frames']} locked frames, swap rate n/a")
     print()
@@ -220,7 +225,7 @@ def main(separations=SEPARATIONS_DEG, duration_s=DURATION_S, write=True):
                           ("identity", lambda: IdentityDetector(hint_px=hint))):
             sc = fs.Scenario(f"two targets, {sep} deg apart", motion="circular",
                              n_targets=2, distractor_sep_deg=sep, duration_s=duration_s)
-            r = run_with_identity(sc, mk())
+            r = run_with_identity(sc, mk(), tracker)
             r["separation_deg"] = sep
             r["separation_px"] = round(sep / sep_px, 1)
             r["detector"] = label
@@ -234,12 +239,14 @@ def main(separations=SEPARATIONS_DEG, duration_s=DURATION_S, write=True):
     for label in ("stock", "identity"):
         g = [r for r in rows if r["detector"] == label]
         wa = sum(1 for r in g if r["locked_wrong_target_at_acquisition"])
+        rr = sum(r.get("reversal_restarts", 0) for r in g)
         wt = sum(1 for r in g if r["mid_track_transfers"] > 0)
         sw = sum(r["swap_frames"] for r in g)
         lk = sum(r["locked_frames"] for r in g)
         print(f"  {label:<9} wrong target at acquisition {wa} of {len(g)}, "
               f"transferred mid-track {wt} of {len(g)}, "
-              f"{100.0*sw/lk:.2f}% of all locked frames on the wrong target")
+              f"{100.0*sw/lk:.2f}% of all locked frames on the wrong target"
+              + (f", reversal restarts {rr}" if tracker == "factory" else ""))
     print()
     print("  These are different faults. Locking the wrong target at acquisition is not a")
     print("  confusion problem and separation does not predict it: the system has no rule")
@@ -248,25 +255,46 @@ def main(separations=SEPARATIONS_DEG, duration_s=DURATION_S, write=True):
 
     if not write:
         return rows
-    with open("multi_target_results.json", "w") as f:
+    with open(out, "w") as f:
         json.dump({"note": (
             "Swap = a locked frame whose tracker position is closer to a distractor's truth "
             "than to the designated target's. Distractors are identical in brightness and "
             "size to the designated target; a dimmer one would make the test meaningless. "
             "n_targets defaults to 1, so the annexure's eleven scenarios are unaffected."),
             "control_single_target": ctrl, "rows": rows}, f, indent=1)
-    print("\nwrote multi_target_results.json")
+    print(f"\nwrote {out}")
     return rows
 
 
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--tracker", choices=("stock", "factory"), default="stock",
+                    help="stock: fs.Tracker() as committed; factory: fs.make_tracker(sc, dt), the application's (TASK-A30b)")
+    ap.add_argument("--set", action="append", default=[], metavar="Class.ATTR=VALUE",
+                    help="switches, as core/hard_conditions.py takes them, e.g. Tracker.REVERSAL_CONFIRM=True")
+    ap.add_argument("--out", help="record to write (default multi_target_results.json, or ..._factory.json with --tracker factory)")
     ap.add_argument("--quick", action="store_true",
                     help="smoke test on the smallest input; writes nothing")
     # --quick: one separation, 2 s. Proves the script runs and writes nothing;
     # the numbers mean nothing.
-    if ap.parse_args().quick:
-        main(separations=SEPARATIONS_DEG[:1], duration_s=2.0, write=False)
+    args = ap.parse_args()
+    for spec in args.set:
+        target, sep, value = spec.partition("=")
+        cls, _, attr = target.partition(".")
+        owner = getattr(fs, cls, None)
+        if not sep or owner is None or not hasattr(owner, attr):
+            ap.error(f"--set {spec}: expected Class.ATTR=VALUE naming an attribute of core/fsoc_spike.py")
+        current = getattr(owner, attr)
+        if isinstance(current, bool):
+            # bool("False") is True, and a misspelled switch must not quietly read as False: true/false or 1/0 only
+            if value.strip().lower() not in ("true", "false", "1", "0"):
+                ap.error(f"--set {spec}: a switch takes true or false (or 1 or 0)")   # exit status 2
+            setattr(owner, attr, value.strip().lower() in ("true", "1"))
+        else:
+            setattr(owner, attr, type(current)(value))
+    out = args.out or ("multi_target_results_factory.json" if args.tracker == "factory" else "multi_target_results.json")
+    if args.quick:
+        main(separations=SEPARATIONS_DEG[:1], duration_s=2.0, write=False, tracker=args.tracker)
     else:
-        main()
+        main(tracker=args.tracker, out=out)

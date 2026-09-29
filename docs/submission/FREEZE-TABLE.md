@@ -30,11 +30,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1427` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1427` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1427` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1427` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1427` | at least 20 |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1429` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1429` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1429` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1429` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1429` | at least 20 |
 | marking_functional_verification_pct | 20% | description | `README.md:126` | the four-band marking scheme |
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:127` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:128` |  |

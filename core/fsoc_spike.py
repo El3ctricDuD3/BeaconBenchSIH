@@ -1278,8 +1278,10 @@ def make_acquisition(sc, dt=DT, detector=None, slew_deg_s=None):
 
     def stage(field):
         dpp = SEARCH_FOV_X_DEG / sc.width if field == "search" else sc.deg_per_px
-        return (det, Tracker(dt=dt, deg_per_px=dpp),
-                Controller(max_slew=slew, deg_per_px=dpp, dt=dt))
+        # TASK-A30b: the tracking stage is the tracker the run keeps after the hand-over; with the switch on it is the one the
+        # application builds (make_tracker reads sc.deg_per_px, this field's pixel scale), so A30's restart applies to it
+        trk = make_tracker(sc, dt) if field != "search" and Tracker.HANDOVER_USES_FACTORY else Tracker(dt=dt, deg_per_px=dpp)
+        return (det, trk, Controller(max_slew=slew, deg_per_px=dpp, dt=dt))
     # TASK-A16: the application's order and its earlier handover; the study keeps its own
     half_x, half_y = sc.fov_x_deg / 2.0, sc.fov_x_deg * sc.height / sc.width / 2.0
     return Acquisition(SEARCH_FOV_X_DEG, sc.width, sc.height, slew, sc.pointing_limit_deg,
@@ -1763,6 +1765,15 @@ def make_controller(sc, dt):
 # REVERSAL_MIN_PX is the speed (px/frame) below which the restart stays disarmed, REVERSAL_TOL_PX how far the detection may lie from the mirror image
 # of the coasted track, REVERSAL_SNR the weakest detection it acts on. Set here, after every line the freeze table cites.
 Tracker.REVERSAL_RESTART, Tracker.REVERSAL_MIN_PX, Tracker.REVERSAL_TOL_PX, Tracker.REVERSAL_SNR = True, 10.0, 12.0, 15.0
+
+# TASK-A30b (tasks/TASK-A30b-prereg.md): the reversal restart waits for a second detection on the mirrored track before it acts, so one decoy at the mirror
+# point cannot trigger it. False is A30's tracker, bit for bit; it acts only while REVERSAL_RESTART is True. Set here, after every line the freeze table cites.
+Tracker.REVERSAL_CONFIRM = False
+
+# TASK-A30b, CodeRabbit on #111: when a scenario searches, the acquisition hand-over builds a base Tracker, so REVERSAL_RESTART does not apply
+# after a random-start acquisition. True routes the tracking stage through make_tracker. OFF: turning it on moves every searching cell (the
+# 1,200-run scorecard), which cannot be rerun today. False is today's hand-over, bit for bit.
+Tracker.HANDOVER_USES_FACTORY = False
 
 
 def make_tracker(sc, dt):

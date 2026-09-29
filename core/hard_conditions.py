@@ -84,9 +84,14 @@ def apply(overrides):
         if not hasattr(owner, attr):
             raise SystemExit(f"--set {target}: fs.{cls} has no attribute {attr}")
         current = getattr(owner, attr)
-        # bool("False") is True, so a switch is read from its spelling
-        setattr(owner, attr, value.lower() in ("1", "true", "on") if isinstance(current, bool)
-                else type(current)(value))
+        if isinstance(current, bool):
+            # bool("False") is True, and a misspelled switch must not quietly read as False: true/false or 1/0 only
+            if value.strip().lower() not in ("true", "false", "1", "0"):
+                print(f"--set {target}={value}: a switch takes true or false (or 1 or 0)", file=sys.stderr)
+                raise SystemExit(2)
+            setattr(owner, attr, value.strip().lower() in ("true", "1"))
+        else:
+            setattr(owner, attr, type(current)(value))
 
 
 def job(args):
