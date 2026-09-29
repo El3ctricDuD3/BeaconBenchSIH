@@ -13,6 +13,7 @@ import csv
 import json
 import sys
 import tempfile
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -643,6 +644,65 @@ def test_the_committed_path_example_runs_and_reports_its_five_targets():
     assert total == 5 and r["frames"] == int(sc.duration_s * fs.FPS_NOMINAL), (total, r["frames"])
     print("        " + fs.fmt(r))
 
+
+class AtmosphereScenarioFileTests(unittest.TestCase):
+    def test_optional_contrast_and_brightness_keys_load_and_validate(self):
+        data = to_dict(fs.scenarios()[0])
+        self.assertNotIn("contrast_gain", data["disturbances"])
+        self.assertNotIn("brightness_offset", data["disturbances"])
+        old = from_dict(data)
+        self.assertIsNone(old.contrast_gain)
+        self.assertIsNone(old.brightness_offset)
+        data["disturbances"].update(contrast_gain=0.55, brightness_offset=-12)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            loaded = load(path)
+        self.assertEqual((loaded.contrast_gain, loaded.brightness_offset), (0.55, -12.0))
+        for key, value, message in (("contrast_gain", 1.01, "disturbances.contrast_gain must be 0.1 to 1.0"),
+                                    ("brightness_offset", -51, "disturbances.brightness_offset must be -50.0 to 50.0")):
+            invalid = to_dict(fs.scenarios()[0])
+            invalid["disturbances"][key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ScenarioFileError, message):
+                from_dict(invalid)
+
+
+
+class InitialTargetLocationDefaultTests(unittest.TestCase):
+    def test_file_without_initial_location_defaults_to_random(self):
+        data = to_dict(fs.scenarios()[0])
+        del data["scene"]["initial_target_location"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "no-start.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            loaded = load(path)
+        self.assertEqual(loaded.initial_target_location, "random")
+
+    def test_path_file_without_initial_location_starts_at_trajectory(self):
+        data = to_dict(fs.scenarios()[0])
+        data["target"]["motion"] = "path"
+        data["target"]["path_waypoints"] = [[0, 1000, 1000], [1, 1100, 1000]]
+        del data["scene"]["initial_target_location"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "path-no-start.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            loaded = load(path)
+        self.assertEqual(loaded.initial_target_location, "trajectory")
+
+    def test_every_shipped_file_keeps_its_previous_start_location(self):
+        root = ROOT / "scenarios"
+        files = sorted(root.rglob("*.json"))
+        self.assertEqual(len(files), 14)
+        expected = {
+            "annexure-default/annexure-default-random-start.json": "random",
+            "user-path/user-path-example.json": "trajectory",
+            **{p.name: "trajectory" for p in root.glob("*.json")},
+        }
+        self.assertEqual(set(expected), {p.relative_to(root).as_posix() for p in files})
+        for path in files:
+            with self.subTest(path=path.relative_to(root).as_posix()):
+                self.assertEqual(load(path).initial_target_location,
+                                 expected[path.relative_to(root).as_posix()])
 
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

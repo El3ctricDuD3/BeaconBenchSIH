@@ -147,11 +147,24 @@ ATMOSPHERE = {
 }
 
 
+def atmosphere_settings(sc):
+    gain, offset, _ = ATMOSPHERE[sc.atmosphere]
+    return {
+        "preset": sc.atmosphere,
+        "contrast_gain": sc.contrast_gain if sc.contrast_gain is not None else gain,
+        "contrast_gain_source": "user-defined" if sc.contrast_gain is not None else "preset",
+        "brightness_offset": sc.brightness_offset if sc.brightness_offset is not None else offset,
+        "brightness_offset_source": "user-defined" if sc.brightness_offset is not None else "preset",
+    }
+
+
 @dataclass
 class Scenario:
     name: str
     motion: str = "circular"        # straight | circular | figure8 | random
     atmosphere: str = "clear"
+    contrast_gain: float | None = field(default=None, kw_only=True)       # A31: keyword only, so
+    brightness_offset: float | None = field(default=None, kw_only=True)   # positional calls do not shift
     noise_sigma: float = 6.0        # annexure max 20
     salt_pepper: float = 0.0        # fraction of image, annexure ~0.10
     poisson: bool = False
@@ -587,7 +600,9 @@ class SceneFrameSource(FrameSource):
             dxp, dyp = self._world_to_px(az + dx, el + dy, pan, tilt)
             self._all_truth_px.append((dxp + jit_x + plat_x, dyp + jit_y + plat_y))
 
-        gain, offset, blur = ATMOSPHERE[sc.atmosphere]
+        preset_gain, preset_offset, blur = ATMOSPHERE[sc.atmosphere]
+        gain = sc.contrast_gain if sc.contrast_gain is not None else preset_gain
+        offset = sc.brightness_offset if sc.brightness_offset is not None else preset_offset
         sigma = max(0.7, sc.spot_px / 4.0) + blur
 
         # How far from the centre a target still contributes, and therefore how big a
@@ -1412,6 +1427,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
     fps = n / t_compute if t_compute > 0 else float("inf")
     return {
         "scenario": sc.name,
+        "atmosphere": atmosphere_settings(sc),
         "frames": n,
         "acq_s": acq_time,
         "reacq_s": reacq_time,

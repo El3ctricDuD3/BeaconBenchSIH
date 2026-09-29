@@ -27,6 +27,48 @@ def complete(settings, source=None):
 
 
 class SessionTests(unittest.TestCase):
+    def test_live_atmosphere_overrides_change_the_next_frame_and_are_logged(self):
+        sc = replace(scenarios()[0], duration_s=0.1, noise_sigma=0.0, induce_loss_at_s=-1)
+        baseline = Session(Settings(sc))
+        changed = Session(Settings(sc))
+        base_frame = baseline.step()["image"]
+        changed.set_live("contrast_gain", 0.50)
+        changed.set_live("brightness_offset", 10.0)
+        actual = changed.step()["image"]
+        expected = np.clip(base_frame.astype(np.float32) * 0.50 + 10.0, 0, 255).astype(np.uint8)
+        np.testing.assert_array_equal(actual, expected)
+        self.assertEqual([row["time_s"] for row in changed.live_changes], [0.0, 0.0])
+        self.assertEqual([row["control"] for row in changed.live_changes],
+                         ["contrast_gain", "brightness_offset"])
+        while not changed.done:
+            changed.step()
+        with tempfile.TemporaryDirectory() as directory:
+            jp, sp = export_session(changed, directory)
+            logged = json.loads(jp.read_text())["runs"][0]
+            self.assertEqual(logged["atmosphere"]["contrast_gain"], 0.50)
+            self.assertEqual(logged["atmosphere"]["contrast_gain_source"], "user-defined")
+            self.assertIn("brightness offset        10 (user-defined)", sp.read_text())
+            self.assertEqual(logged["live_changes"], changed.live_changes)
+
+    def test_changing_live_atmosphere_resets_both_overrides_to_its_preset(self):
+        sc = replace(scenarios()[0], duration_s=0.1, noise_sigma=0.0, induce_loss_at_s=-1)
+        session = Session(Settings(sc))
+        session.set_live("contrast_gain", 0.50)
+        session.set_live("brightness_offset", 10.0)
+        session.set_live("atmosphere", "haze")
+        self.assertIsNone(session.source.sc.contrast_gain)
+        self.assertIsNone(session.source.sc.brightness_offset)
+        self.assertEqual(session.live["contrast_gain"], fs.ATMOSPHERE["haze"][0])
+        self.assertEqual(session.live["brightness_offset"], fs.ATMOSPHERE["haze"][1])
+        while not session.done:
+            session.step()
+        with tempfile.TemporaryDirectory() as directory:
+            jp, _ = export_session(session, directory)
+            atmosphere = json.loads(jp.read_text())["runs"][0]["atmosphere"]
+        self.assertEqual(atmosphere["preset"], "haze")
+        self.assertEqual(atmosphere["contrast_gain_source"], "preset")
+        self.assertEqual(atmosphere["brightness_offset_source"], "preset")
+
     def test_chart_history_stays_bounded_and_remembers_evicted_state(self):
         session = Session(Settings(replace(scenarios()[0], duration_s=0.1)))
         for i in range(400):

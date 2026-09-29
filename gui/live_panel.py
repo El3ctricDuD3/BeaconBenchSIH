@@ -16,7 +16,8 @@ PANEL, TROUGH, ACCENT, WARNING = "#1a2530", "#263746", "#58dfc3", "#ffc370"
 
 LABELS = {"noise_sigma": "Gaussian noise (0-20)", "salt_pepper": "Salt and pepper (0-0.10)",
           "jitter_px": "Camera jitter (0-20 px/frame)", "platform_px": "Platform motion (0-20 px/frame)",
-          "atmosphere": "Atmosphere"}
+          "atmosphere": "Atmosphere", "contrast_gain": "Contrast gain (0.10-1.00)",
+          "brightness_offset": "Brightness offset (-50 to 50)"}
 SHOWN = {name: name.replace("lowlight", "low light") for name in fs.ATMOSPHERE}   # core's name -> the list's
 CORE = {shown: name for name, shown in SHOWN.items()}
 
@@ -54,7 +55,8 @@ class LivePanel:
             else:
                 self.vars[attr] = tk.DoubleVar(parent)
                 self.readouts[attr] = tk.StringVar(parent)
-                control = ttk.Scale(self.frame, from_=0, to=round(LIVE_RANGE[attr][1] / LIVE_STEP[attr]),
+                low, high = LIVE_RANGE[attr]
+                control = ttk.Scale(self.frame, from_=0, to=round((high - low) / LIVE_STEP[attr]),
                                     orient="horizontal", variable=self.vars[attr], state="disabled",
                                     style="Live.Horizontal.TScale",
                                     command=lambda _value, attr=attr: self._moved(attr))
@@ -75,7 +77,11 @@ class LivePanel:
 
     def load(self, scenario):
         """Each control at the loaded scenario's own value, and no mark."""
-        self._set({attr: getattr(scenario, attr) for attr in LIVE_KEYS})
+        values = {attr: getattr(scenario, attr) for attr in LIVE_KEYS}
+        preset_gain, preset_offset, _ = fs.ATMOSPHERE[scenario.atmosphere]
+        values["contrast_gain"] = scenario.contrast_gain if scenario.contrast_gain is not None else preset_gain
+        values["brightness_offset"] = scenario.brightness_offset if scenario.brightness_offset is not None else preset_offset
+        self._set(values)
 
     def begin(self, session):
         """A new run: each control at the value the run starts with, edited entries included."""
@@ -101,6 +107,16 @@ class LivePanel:
             if attr != "atmosphere":
                 self.readouts[attr].set(f"{value:g}")
             if session.set_live(attr, value):
+                if attr == "atmosphere":
+                    preset = fs.ATMOSPHERE[value]
+                    for override, effective in zip(("contrast_gain", "brightness_offset"), preset[:2]):
+                        if self.vars[override].get() != self._seen[override]:
+                            continue   # moved after the atmosphere was chosen (while paused): keep that edit
+                        low, _ = LIVE_RANGE[override]
+                        position = (effective - low) / LIVE_STEP[override]
+                        self.vars[override].set(position)
+                        self.readouts[override].set(f"{effective:g}")
+                        self._seen[override] = self.vars[override].get()
                 self.mark.set(LIVE_NOTE)
                 self.on_mark(LIVE_NOTE)
 
@@ -109,7 +125,8 @@ class LivePanel:
             if attr == "atmosphere":
                 self.vars[attr].set(SHOWN[value])
             else:
-                self.vars[attr].set(value / LIVE_STEP[attr])
+                low, _ = LIVE_RANGE[attr]
+                self.vars[attr].set((value - low) / LIVE_STEP[attr])
                 self.readouts[attr].set(f"{value:g}")
             self._seen[attr] = self.vars[attr].get()
         self.mark.set("")
@@ -117,7 +134,7 @@ class LivePanel:
 
     def _value(self, attr, position):
         low, high = LIVE_RANGE[attr]
-        return min(max(round(round(position) * LIVE_STEP[attr], 3), low), high)
+        return min(max(round(low + round(position) * LIVE_STEP[attr], 3), low), high)
 
     def _moved(self, attr):
         self.readouts[attr].set(f"{self._value(attr, self.vars[attr].get()):g}")

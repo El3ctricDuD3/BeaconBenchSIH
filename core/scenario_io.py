@@ -82,6 +82,10 @@ FIELDS = [
 
     ("disturbances", "atmospheric_condition", "atmosphere", "choice", tuple(ATMOSPHERE),
      'Atmospheric conditions: "Clear, Haze, Fog, Rain, Low light"'),
+    ("disturbances", "contrast_gain", "contrast_gain", "float", (0.10, 1.00),
+     "User-defined contrast gain; 1.00 means no contrast reduction."),
+    ("disturbances", "brightness_offset", "brightness_offset", "float", (-50.0, 50.0),
+     "User-defined brightness offset in grey levels on a 0 to 255 scale."),
     ("disturbances", "noise_std_dev", "noise_sigma", "float", (0.0, 20.0),
      'Noise: "Standard deviation up to 20"'),
     ("disturbances", "salt_pepper_fraction", "salt_pepper", "float", (0.0, 0.10),
@@ -152,15 +156,15 @@ OPTIONAL_WITH_DEFAULT = {
     ("target", "user_defined_csv"): "",
     ("target", "match_gaussian_flux"): False,
     ("disturbances", "platform_wobble_amplitude_px"): 0.0,
+    ("disturbances", "contrast_gain"): None,
+    ("disturbances", "brightness_offset"): None,
     # TASK-A15. Optional, so every file written before it loads unchanged, as version 2.
     ("run", "detector"): "classical",
-    # TASK-A14. The annexure's own rows, and optional all the same: every file written before
-    # them must load and run unchanged, and leaving them out means what those files meant, a
-    # 2000 x 2000 screen with the target where its motion's path starts. The annexure's default
-    # location is "random"; a file asks for it by name.
+    # TASK-A32. The annexure's default location is random. A path motion starts at its first
+    # waypoint, so the omitted-key case keeps trajectory for that motion below.
     ("scene", "world_width_px"): WORLD_PX,
     ("scene", "world_height_px"): WORLD_PX,
-    ("scene", "initial_target_location"): "trajectory",
+    ("scene", "initial_target_location"): "random",
     # TASK-A29. Only a "path" scenario has waypoints; every file written before it loads unchanged.
     ("target", "path_waypoints"): None,
 }
@@ -320,7 +324,9 @@ def to_dict(sc: Scenario):
     for section, key, attr, kind, limit, note in FIELDS:
         value = getattr(sc, attr)
         if kind == "waypoints" and value is None:
-            continue    # only a "path" scenario has any, so the eleven's files stay as they were
+            continue    # only a path scenario has any waypoints
+        if attr in ("contrast_gain", "brightness_offset") and value is None:
+            continue
         out[section][key] = value
     return out
 
@@ -328,6 +334,7 @@ def to_dict(sc: Scenario):
 def from_dict(d, source="<dict>", base=None):
     """A Scenario from the file format, or `ScenarioFileError` naming the field.
 
+    An omitted start is random, except with motion "path", where it starts at its first waypoint.
     `base` is the folder a relative target.path_file is read from, the file's own.
     """
     if not isinstance(d, dict):
@@ -389,7 +396,11 @@ def from_dict(d, source="<dict>", base=None):
         body = d.get(section, {})
         if key not in body:
             if (section, key) in OPTIONAL_WITH_DEFAULT:
-                kwargs[attr] = OPTIONAL_WITH_DEFAULT[(section, key)]
+                default = OPTIONAL_WITH_DEFAULT[(section, key)]
+                if ((section, key) == ("scene", "initial_target_location")
+                        and kwargs.get("motion") == "path"):
+                    default = "trajectory"
+                kwargs[attr] = default
             else:
                 missing.append(f"{section}.{key}")
             continue

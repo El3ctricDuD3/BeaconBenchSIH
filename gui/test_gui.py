@@ -590,6 +590,35 @@ class LiveDisturbanceTests(unittest.TestCase):
         self.assertEqual(self.app.session.source.sc.atmosphere, "fog")
         self.assertEqual(len(self.app.session.live_changes), 4)
 
+    def test_contrast_and_brightness_controls_change_the_next_frame_and_dropdown_resets_them(self):
+        self.use(0.5, noise_sigma=0.0)
+        self.app.start()
+        self.advance(1)
+        before = self.app.latest_snapshot["image"].copy()
+        self.move("contrast_gain", 40)       # 0.50
+        self.move("brightness_offset", 60)   # +10 grey levels
+        self.advance(1)
+        source = self.app.session.source
+        self.assertEqual((source.sc.contrast_gain, source.sc.brightness_offset), (0.5, 10.0))
+        self.assertFalse(np.array_equal(before, self.app.latest_snapshot["image"]))
+        self.assertEqual([c["control"] for c in self.app.session.live_changes],
+                         ["contrast_gain", "brightness_offset"])
+        self.move("atmosphere", "haze")
+        self.advance(1)
+        self.assertIsNone(source.sc.contrast_gain)
+        self.assertIsNone(source.sc.brightness_offset)
+        self.assertAlmostEqual(self.app.live._value("contrast_gain", self.app.live.vars["contrast_gain"].get()),
+                               fs.ATMOSPHERE["haze"][0])
+        self.assertAlmostEqual(self.app.live._value("brightness_offset", self.app.live.vars["brightness_offset"].get()),
+                               fs.ATMOSPHERE["haze"][1])
+        self.advance(12)
+        logged = self.log()
+        self.assertEqual([c["control"] for c in logged["live_changes"]],
+                         ["contrast_gain", "brightness_offset", "atmospheric_condition"])
+        self.assertEqual(logged["atmosphere"]["preset"], "haze")
+        self.assertEqual(logged["atmosphere"]["contrast_gain_source"], "preset")
+        self.assertIn("brightness offset", Path(self.directory.name, "performance_summary.txt").read_text())
+
     def test_a_change_is_in_the_log_and_the_summary_and_the_run_is_marked(self):
         self.use(1.0)
         self.app.start()
@@ -675,7 +704,7 @@ class LiveDisturbanceTests(unittest.TestCase):
             self.assertEqual((low, high), table[attr])
             widget = self.app.live.controls[attr]
             self.assertEqual((float(widget.cget("from")), float(widget.cget("to"))),
-                             (0.0, round(high / LIVE_STEP[attr])))
+                             (0.0, round((high - low) / LIVE_STEP[attr])))
         self.assertEqual(list(self.root.tk.splitlist(self.app.live.controls["atmosphere"].cget("values"))),
                          ["clear", "haze", "fog", "rain", "low light"])
         sc = next(sc for sc in self.app.catalog if sc.salt_pepper > 0)

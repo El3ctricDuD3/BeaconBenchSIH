@@ -35,11 +35,13 @@ FIELDS = {
 # file and the log call the same thing; the step is how finely the window sets it. The fifth,
 # atmosphere, is a choice among fs.ATMOSPHERE.
 LIVE_NOTE = "custom: changed during the run"
-LIVE_KEYS = ("noise_sigma", "salt_pepper", "jitter_px", "platform_px", "atmosphere")
+LIVE_KEYS = ("noise_sigma", "salt_pepper", "jitter_px", "platform_px", "atmosphere",
+             "contrast_gain", "brightness_offset")
 _TABLE = {attr: (key, rng) for _, key, attr, _, rng, _ in scenario_io.FIELDS}
 LIVE_NAME = {attr: _TABLE[attr][0] for attr in LIVE_KEYS}
 LIVE_RANGE = {attr: _TABLE[attr][1] for attr in LIVE_KEYS if attr != "atmosphere"}
-LIVE_STEP = {"noise_sigma": 0.1, "salt_pepper": 0.001, "jitter_px": 0.1, "platform_px": 0.1}
+LIVE_STEP = {"noise_sigma": 0.1, "salt_pepper": 0.001, "jitter_px": 0.1, "platform_px": 0.1,
+             "contrast_gain": 0.01, "brightness_offset": 1.0}
 _PROBE_PX = 20.0    # the rate core's own platform setup is asked for, to read its phase per px/frame
 
 
@@ -123,7 +125,10 @@ class ConfiguredSource(fs.SceneFrameSource):
         frame is core's own."""
         if attr == "platform_px":
             self._retime_platform(value, t)
-        self.sc = replace(self.sc, **{attr: value})
+        changes = {attr: value}
+        if attr == "atmosphere":
+            changes.update(contrast_gain=None, brightness_offset=None)
+        self.sc = replace(self.sc, **changes)
 
     def _retime_platform(self, px, t):
         if self._plat is None:
@@ -210,7 +215,10 @@ class Session:
         # TASK-B16: what the window has changed while the run was live, from the scenario's own
         # values; only the simulator's disturbances can be changed, a video's cannot
         self.live_capable = isinstance(self.source, ConfiguredSource)
+        preset_gain, preset_offset, _ = fs.ATMOSPHERE[self.scenario.atmosphere]
         self.live = {attr: getattr(self.scenario, attr) for attr in LIVE_KEYS}
+        self.live["contrast_gain"] = self.scenario.contrast_gain if self.scenario.contrast_gain is not None else preset_gain
+        self.live["brightness_offset"] = self.scenario.brightness_offset if self.scenario.brightness_offset is not None else preset_offset
         self.live_changes = []
 
     @property
@@ -265,6 +273,8 @@ class Session:
         t = self.index * self.dt
         self.source.set_live(attr, value, t)
         self.live[attr] = value
+        if attr == "atmosphere":
+            self.live["contrast_gain"], self.live["brightness_offset"], _ = fs.ATMOSPHERE[value]
         self.live_changes.append({"time_s": t, "control": LIVE_NAME[attr], "old": old, "new": value})
         return self.live_changes[-1]
 
@@ -355,7 +365,8 @@ class Session:
             raise ValueError("Only completed runs can be exported.")
         errors = np.asarray(self.errors)
         out = {
-            "scenario": self.scenario.name, "frames": self.index,
+            "scenario": self.scenario.name, "atmosphere": fs.atmosphere_settings(getattr(self.source, "sc", self.scenario)),
+            "frames": self.index,
             "acq_s": self.acquisition, "reacq_s": self.reacquisition,
             "err_mean_px": float(np.mean(errors)) if errors.size else float("nan"),
             "err_max_px": float(np.max(errors)) if errors.size else float("nan"),

@@ -31,5 +31,8 @@
     "duration_s": 20.0,
     "induce_loss_at_s": 10.0,
     "seed": 0
+  },
+  "scene": {
+    "initial_target_location": "trajectory"
   }
 }

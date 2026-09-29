@@ -293,6 +293,7 @@ def trace(sc, source=None, n_frames=None):
     fps = n / t_compute if t_compute > 0 else float("inf")
     out = {
         "scenario": sc.name,
+        "atmosphere": fs.atmosphere_settings(sc),
         "frames": n,
         "acq_s": acq_time,
         "reacq_s": reacq_time,
@@ -555,6 +556,7 @@ def record(r):
     # sees the key and an explicit null, not a hole where a measurement should be.
     out = {
         "scenario": r["scenario"],
+        "atmosphere": r.get("atmosphere"),
         # --- the seven fields ISRO names ---
         "simulation_duration_s": _finite(frames / fs.FPS_NOMINAL),
         "frames_per_second": _finite(fps),
@@ -701,6 +703,11 @@ def _summary_block(x):
         + ("no dropout" if reacq is None else _show(reacq, ".2f", "s")),
         f"    controller saturation    {_show(x['controller_saturation_pct'], '.2f', '%')}",
     ]
+    atmosphere = x.get("atmosphere")
+    if atmosphere:
+        out += ["", f"  atmosphere preset          {atmosphere['preset']}",
+                f"    contrast gain            {atmosphere['contrast_gain']:g} ({atmosphere['contrast_gain_source']})",
+                f"    brightness offset        {atmosphere['brightness_offset']:g} ({atmosphere['brightness_offset_source']})"]
     g = x.get("geometry")
     if g:
         out.append(f"    geometry                 {g['sensor_px'][0]} x {g['sensor_px'][1]} px "
