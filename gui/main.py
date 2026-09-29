@@ -211,10 +211,11 @@ class BeaconApp:
         left.grid(row=0, column=0, sticky="n")
         right = ttk.Frame(body, padding=(24, 0, 0, 0))
         right.grid(row=0, column=1, sticky="new")
+        self.config_panel = right
         right.columnconfigure(0, weight=1)
 
         caption = ttk.Frame(left)
-        caption.pack(fill="x", pady=(0, 10))
+        caption.pack(fill="x", pady=(0, 6))
         self.caption = ttk.Label(caption, text="CAMERA VIEW  /  640 × 480 px")
         self.caption.pack(side="left")
         self.lock_label = ttk.Label(caption, textvariable=self.metrics["lock"], foreground=ACCENT)
@@ -255,19 +256,23 @@ class BeaconApp:
         self.track_item = self.canvas.create_oval(-20, -20, -10, -10, outline=ACCENT, width=2)
         self.truth_item = self.canvas.create_line(-20, -20, -10, -10, fill="#80bfff", width=2)
         legend = ttk.Frame(left)
-        legend.pack(fill="x", pady=(8, 8))
+        legend.pack(fill="x", pady=(4, 4))
         for text, color in (("□ Detection", WARNING), ("○ Filter estimate", ACCENT),
                             ("+ Simulated truth", "#80bfff")):
             ttk.Label(legend, text=text, foreground=color).pack(side="left", padx=(0, 20))
         ttk.Label(left, text="TRACKING ERROR  /  LAST 10 S", style="Muted.TLabel",
-                  font=("Segoe UI", 8)).pack(anchor="w", pady=(1, 4))
+                  font=("Segoe UI", 8)).pack(anchor="w", pady=(0, 2))
         self.error_chart = ErrorStrip(left, bg=PANEL, muted=MUTED, accent=ACCENT)
-        self.error_chart.pack(fill="x", pady=(0, 8))
+        self.error_chart.pack(fill="x", pady=(0, 4))
         ttk.Label(left, text="State: amber searching  /  green locked  /  red lost  /  blue re-acquired",
-                  style="Muted.TLabel", font=("Segoe UI", 8)).pack(anchor="w", pady=(0, 8))
+                  style="Muted.TLabel", font=("Segoe UI", 8)).pack(anchor="w", pady=(0, 4))
         self.progress = ttk.Progressbar(left, maximum=100)
-        self.progress.pack(fill="x", pady=(0, 10))
-        tiles = ttk.Frame(left)
+        self.progress.pack(fill="x", pady=(0, 4))
+        # Keep the camera and error chart in one column. The summary uses the room below
+        # Live Disturbances so a 1080p window shows every readout without scrolling.
+        extra = ttk.Frame(body)
+        summary = ttk.Frame(extra)
+        tiles = ttk.Frame(summary)
         tiles.pack(fill="x")
         for i, (key, label) in enumerate((("fps", "DISPLAY FPS"), ("time", "SOURCE TIME"),
                                          ("mean", "MEAN ERROR"), ("snr", "DETECTION SNR"))):
@@ -276,9 +281,9 @@ class BeaconApp:
             tiles.columnconfigure(i, weight=1)
             ttk.Label(tile, text=label, style="Panel.TLabel", font=("Segoe UI", 8)).pack(anchor="w")
             ttk.Label(tile, textvariable=self.metrics[key], style="Metric.TLabel").pack(anchor="w", pady=(6, 0))
-        self.source_details = ttk.Label(left, style="Muted.TLabel", wraplength=640)
+        self.source_details = ttk.Label(summary, style="Muted.TLabel", wraplength=550)
         self.source_details.pack(anchor="w", pady=(10, 2))
-        self.truth_notice = ttk.Label(left, style="Muted.TLabel", wraplength=640)
+        self.truth_notice = ttk.Label(summary, style="Muted.TLabel", wraplength=550)
         self.truth_notice.pack(anchor="w")
 
         ttk.Label(right, text="RUN CONFIGURATION", font=("Segoe UI", 11, "bold")).grid(row=0, sticky="w", pady=(0, 10))
@@ -362,14 +367,13 @@ class BeaconApp:
                 self.target_labels[target] = mark
         ttk.Label(right, text="Display FPS includes rendering. Processing rate measures detection + tracking only.",
                   style="Muted.TLabel", wraplength=370, font=("Segoe UI", 9)).grid(row=7, sticky="w", pady=(8, 0))
-        # TASK-B16: the live disturbances go beside the run configuration, where 1920 x 1080 has the
-        # width and this body's height stays as it was; a narrower screen gets them under it, and
-        # the body scrolls, as B8 made it
-        self.live = LivePanel(body, self._wheel, self._show_mark)
-        self.live.frame.grid(row=0, column=2, sticky="new", padx=(24, 0))
-        root.update_idletasks()
-        if body.winfo_reqwidth() + self.scrollbar.winfo_reqwidth() > root.winfo_screenwidth():
-            self.live.frame.grid(in_=right, row=8, column=0, sticky="ew", padx=0, pady=(10, 0))
+        # The third column holds live controls and the summary. On a narrow screen it moves
+        # below the configuration, where the existing scroll behavior keeps it reachable.
+        extra.grid(row=0, column=2, sticky="new", padx=(24, 0))
+        self.live = LivePanel(extra, self._wheel, self._show_mark)
+        self.live.frame.pack(fill="x")
+        summary.pack(fill="x", pady=(12, 0))
+        self.extra_column = extra
         footer = ttk.Frame(root, padding=(24, 10, 24, 16))
         footer.pack(fill="x", side="bottom", before=self.viewport)   # the body gives way, not this
         ttk.Label(footer, textvariable=self.status, wraplength=1050).pack(anchor="w")
@@ -478,6 +482,16 @@ class BeaconApp:
                 "the last entry, annexure default, searches."))
             if not self.decoder_ready:
                 self.message.set("MP4 decoder unavailable. Install the optional PyAV dependency or use the bundled app.")
+        self._place_extra()
+
+    def _place_extra(self):
+        """Measure the populated labels before deciding whether the third column fits."""
+        extra = self.extra_column
+        extra.grid(in_=self.body, row=0, column=2, sticky="new", padx=(24, 0))
+        self.root.update_idletasks()
+        if self.body.winfo_reqwidth() + self.scrollbar.winfo_reqwidth() > self.root.winfo_screenwidth():
+            extra.grid(in_=self.config_panel, row=8, column=0, sticky="ew", padx=0,
+                       pady=(10, 0))
 
     def open_video(self, path=None):
         if self.phase == "running":

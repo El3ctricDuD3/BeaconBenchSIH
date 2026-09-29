@@ -737,6 +737,20 @@ class WindowFitTests(unittest.TestCase):
                 with self.subTest(scaling=scaling, screen=screen):
                     self.check_fit(scaling, screen)
 
+    def test_body_fits_1080p_at_100_percent_without_scrolling(self):
+        root, app = self.open_window(96 / 72, 1080)
+        self.assertLessEqual(app.body.winfo_reqheight(), 850)
+        # Not the scrollbar: Tk caps a window at the real screen, so on a smaller or scaled
+        # display it maps whatever the layout (1920 x 1080 at 125% failed that way).
+
+    def test_populated_scenario_note_does_not_push_third_column_off_screen(self):
+        # At 1,650 px the empty labels fit, but their text grows the requested body.
+        root, app = self.open_window(96 / 72, 928)  # 928 * 16 / 9 = 1,649 px
+        self.assertTrue(app.source_details.cget("text"))
+        self.assertEqual(int(app.extra_column.grid_info()["row"]), 8)
+        self.assertLessEqual(app.body.winfo_reqwidth() + app.scrollbar.winfo_reqwidth(),
+                             928 * 16 // 9)
+
     def check_fit(self, scaling, screen):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -794,7 +808,7 @@ class WindowFitTests(unittest.TestCase):
         # window, whatever height the camera column grows to; on a screen too narrow for a third
         # column it goes under the run configuration, and the body scrolls as B8 made it
         root, app = self.open_window(1.333, 1080)
-        panel = app.live.frame
+        panel = app.extra_column
         self.assertEqual(int(panel.grid_info()["column"]), 2)
         self.assertLessEqual(root.winfo_reqwidth(), 1920)
         self.assertLessEqual(panel.winfo_x() + panel.winfo_width(), app.body.winfo_width())
@@ -803,8 +817,8 @@ class WindowFitTests(unittest.TestCase):
         root.update_idletasks()
         self.assertEqual(root.winfo_reqheight(), with_panel)
         root, app = self.open_window(1.333, 720)
-        self.assertEqual((int(app.live.frame.grid_info()["column"]), int(app.live.frame.grid_info()["row"])), (0, 8))
-        self.assertLessEqual(app.live.frame.winfo_x() + app.live.frame.winfo_width(), app.body.winfo_width())
+        self.assertEqual((int(app.extra_column.grid_info()["column"]), int(app.extra_column.grid_info()["row"])), (0, 8))
+        self.assertLessEqual(app.extra_column.winfo_x() + app.extra_column.winfo_width(), app.body.winfo_width())
 
     def test_the_wheel_over_a_closed_picker_scrolls_the_body_and_keeps_its_value(self):
         # TASK-B8b, #66's review: the wheel stepped a picker instead of scrolling, so a picker
