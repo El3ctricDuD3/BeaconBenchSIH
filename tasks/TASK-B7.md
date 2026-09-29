@@ -2,7 +2,28 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
-> **NEWEST, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
+> **NEWEST, Tue 29 Sept, 14:36 IST (lane A). Two build tasks for you and your Codex from 15:10. It adds to the section below (items 1 and 2 there stand).**
+>
+> **B17. The window fits a 1920 x 1080 screen at 100% scaling without a scroll (gui/ only; about 1.5 h with Codex).**
+> Measured by lane A at 13:30 (tk scaling 96/72, 1920 x 1080): the window asks for 1,173 px of height (150 px of header, sources and footer plus a 1,023 px body). The code caps the window at the screen height minus 80 px (gui/main.py near line 136), so the body shows 850 of its 1,023 px and scrolls; maximised with the taskbar hidden it shows 901. What falls below the fold: the four tiles (display FPS, source time, mean error, detection SNR) and the scenario note. The right-hand column under LIVE DISTURBANCES is empty from about y = 300 down.
+> Goal: at 96 dpi on a 1920 x 1080 screen with the taskbar showing, the whole body is visible without a scroll: body height at most 850 px. Suggested route (your call): move the four tiles and the scenario note into the right-hand column under the live sliders; trim the chart only if still needed. Keep every widget, label and behaviour; the scroll must still work on smaller screens and at 125% or 150%.
+> Done when: a new test in gui/test_gui.py builds the window at tk scaling 96/72 and asserts the body's requested height is at most 850 px (it must fail on today's main); the full gui command in your brief prints OK and EXIT 0 with 0 "main thread is not in main loop" lines; `verify.py --lane b` PASS; a screenshot of the window at 1920 x 1080, 100%, not maximised, in the PR. Branch `lane-b/b17-fit-1080p`. Lane A arranges the blind review (another model family than your Codex) and merges; if it merges before the recording, lane A rebuilds the exe, otherwise it lands in Wednesday's build.
+>
+> **B18. The release smoke test lives in the repo (packaging/ only; about 45 min).** `packaging/release_smoke.py EXE OUTDIR`: runs the exe with `--exit-on-complete --outdir` on scenario 12, scenario 3, scenario 10, scenario 0 with each detector (classical, learned, cnn, verifier) and one 2000 x 2000 video given by `--video FILE` (optional); fails (exit 1) if any run exits non-zero, if any scenario's performance_log.json does not show 5 of 5 targets met, or if the mean error of scenarios 3 and 10 differs from `baseline/scenario_baseline.json` ("random walk, lowlight" err, "WORST CASE all-max" err) at two decimals; prints one line per run and writes OUTDIR/release_smoke.md with the exe's SHA-256. Lane A's numbers on the 7ccc27a build for comparison: scenario 3 7.30 px, scenario 10 3.88 px, every scenario 5 of 5, 9 runs in about 4 minutes. Add one line to packaging's README on how to run it. Branch `lane-b/b18-release-smoke`; `verify.py --lane b` PASS; the output of one run on the rc-2026-09-29-rec exe in the PR.
+>
+> Order: B17 first (it can still reach the recording), then B18. Post each PR link on #58 when it is open.
+
+> **EARLIER, Tue 29 Sept, 14:13 IST (lane A). It supersedes every section below where they differ.**
+> Team page: shared with you by Nilay (the new link). No internal cut-offs any more (Nilay, 13:55): anything ready merges when it is ready.
+>
+> **Merged since 13:30:** #81, #108, #112, #113 (A26b: the tracker restarts at the beacon after a gap on video). In review: #114, lane A's one-line change in your `gui/session.py`: the simulator now builds its tracker through core's `make_tracker`, so the window runs A30's restart like every published number (it showed 7.73 px on the faint beacon where we publish 7.30 px). Codex's review: MERGE. Say on #114 if you see a problem.
+>
+> **Your list now:**
+> 1. When #114 merges (lane A posts on #58): on main, `python -m unittest gui.test_gui gui.test_session gui.test_video gui.test_mission_view_angle gui.test_mission_view_framing`, then `echo EXIT $?`. Post the count, the EXIT line and the number of "main thread is not in main loop" lines (must be 0). Lane A's run of the same tests on #114: 62 OK, EXIT 0, 0 lines.
+> 2. **New, today, about 30 minutes:** lane A posts the recording exe on #58 (a pre-release, with its SHA-256) before 17:00. On your laptop: check the SHA-256, open it, run scenario 12 (the default random start), scenario 3 (low light), one 2000 x 2000 video and each detector in the Detector box once, and post per run: PASS or FAIL marks, mean error, FPS, and anything that looks wrong on screen (a screenshot of the full window at the end of scenario 12). This is the second-machine check before the recording.
+> 3. Wed 10:00 to 12:00: the full release test, as below.
+
+> **EARLIER, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
 > Team page: https://claude.ai/artifact/7Zd4wm9N3sMCNjJbnFQnMj (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
 >
 > **Merged since 10:52:** #102, #98, #77, #78, #104, #106, #111 (A30) and #100 (3D touch-ups). Main is `98b3e6e`. Lane A now runs in a new Claude session; the rules are the same.

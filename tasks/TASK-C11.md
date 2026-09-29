@@ -2,7 +2,19 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
-> **NEWEST, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
+> **NEWEST, Tue 29 Sept, 14:13 IST (lane A). It supersedes every section below where they differ.**
+> Team page: shared with you by Nilay (the new link). No internal cut-offs (Nilay, 13:55). Nilay asked lane A to hand more work to your machine and your Codex; lane A's Claude usage is the tight limit today.
+>
+> **Merged since 13:30:** #81 (your charts), #108, #112, #113 (A26b). Main is `9a8ee3f` or later. Seen by lane A: new heads on #103, #91 and #84 at 13:59 to 14:04; post what changed on each PR.
+>
+> **Your list now, in order (details in the #59 posts of 14:00, 14:02 and 14:05):**
+> 1. **#84:** merge main 9a8ee3f (#113 changed the same freeze rows, the submission text and the technical report; keep both sides; `check_freeze.py` PASS); push; RESULT lines on #84. Your answer to Codex's blocker was checked by lane A and holds.
+> 2. **#91:** merge main; RESULT lines on #91.
+> 3. **#103** (the technical report thread), **#105** (three headings), **#110** (the label and the A/B rows): as asked at 13:21 and 13:28.
+> 4. **A30b on your machine (30 to 45 min):** the six commands in the 14:05 post, from `c6ed75b` exactly; the five outputs into `baseline/a30b_*.json` on `lane-a/a30b-decoy-guard`; your Codex writes Addendum 3; merge main; verify; push; open the PR. The guard stays off (bar 2 missed: 39.89 px against 35.46); these runs finish the record, and mt_c tells us whether A30's restart can be fooled in our decoy study.
+> 5. **By 18:00:** the two deck tables. **Tonight (C14):** the rebuild, with the numbers in the section below plus: video after a gap **21.77 to 47.13 px**, lock on **5 of 27** beaconless frames; video centroid **0.154 px over 2,865 frames**; slide 4's two old numbers and their `_before_a26b` freeze rows go.
+
+> **EARLIER, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
 > Team page: https://claude.ai/artifact/7Zd4wm9N3sMCNjJbnFQnMj (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
 >
 > **Checked by lane A:** your Codex probe (13:04: GPT-6, effort not shown, a venv under `.review`) is fine for reviews; say "effort not shown" in each verdict. #81 at `84068a0` with Codex's two fixes; #91, #84 and #103 have main `819fbd1` merged into their branches (none of the three is on main yet). Main is now `98b3e6e` (A30 merged as #111, then #100).
