@@ -366,6 +366,11 @@ SMOKE = {
     "acquisition_cdf.py": [("core", ["acquisition_cdf.py", "--quick"], "within 2 s", None)],
     "annexure_default.py": [("core", ["annexure_default.py", "--quick"], "quick run: nothing written",
                              None)],
+    "scorecard.py": [("core", ["scorecard.py", "--quick"],
+                      "quick run: 3 s runs with the blackout at 1.5 s on tuning seed 0", None)],
+    "envelope.py": [("core", ["envelope.py", "--quick"],
+                     "quick run: 1 cell, 1 seed, 3 s run with the blackout at 1.5 s on tuning "
+                     "seed 0", None)],
     "platform_boundary.py": [("core", ["platform_boundary.py", "--quick"], "holds", None)],
     "random_motion.py": [("core", ["random_motion.py", "--quick"], "tune seeds", None)],
     "random_motion_hypotheses.py": [("core", ["random_motion_hypotheses.py", "--quick"],

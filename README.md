@@ -76,6 +76,8 @@ python random_motion.py       # random target motion in clear air, 20 seeds
 python random_motion_hypotheses.py  # why it fails: four hypotheses on the tuning seeds
 python fullscreen_video.py    # makes its own .mp4s at 640x480, 1080p, 2000x2000 and measures speed, dropout, acquisition
 python annexure_default.py    # the annexure's default: a random start on the 2000 x 2000 screen, searched for, then tracked
+python scorecard.py           # TASK-A21: 100 random starts x 12 scenarios; held-out once, lane A's go
+python envelope.py --quick    # TASK-A21: smoke run of the pass/fail heatmaps (the full run: 3 planes, 102 cells)
 ```
 
 Every script and module command here and in `docs/user-manual.md` (`python <script>.py`,

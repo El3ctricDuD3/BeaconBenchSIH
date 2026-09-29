@@ -35,10 +35,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1329` | under 5% |
 | target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1329` |  |
 | target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1329` | at least 20 |
-| marking_functional_verification_pct | 20% | description | `README.md:124` | the four-band marking scheme |
-| marking_benchmark_performance_1_pct | 30% | description | `README.md:125` |  |
-| marking_benchmark_performance_2_pct | 30% | description | `README.md:126` |  |
-| marking_technical_evaluation_pct | 20% | description | `README.md:127` |  |
+| marking_functional_verification_pct | 20% | description | `README.md:126` | the four-band marking scheme |
+| marking_benchmark_performance_1_pct | 30% | description | `README.md:127` |  |
+| marking_benchmark_performance_2_pct | 30% | description | `README.md:128` |  |
+| marking_technical_evaluation_pct | 20% | description | `README.md:129` |  |
 | screen_px | 2000 px | slide 4, abstract, description | `baseline/acquisition_cdf.json:2` | the annexure's 2000 x 2000 screen; the video study uses the same size |
 | salt_pepper_max_pct | 10% | slide 3, description | `core/scenario_io.py:79` | the annexure maximum, 0.10 as a fraction |
 | jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:83` | the annexure maximum |
