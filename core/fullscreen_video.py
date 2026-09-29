@@ -118,6 +118,20 @@ def measure(path, sc, truths):
                   "decode_ms_per_frame": 1000.0 * t_decode / n}
 
 
+def _centroid_stats(vals):
+    """mean/RMSE/p95/max/n of a raw centroid error sample. X1: new field, additive only."""
+    if not vals:
+        return {"mean": None, "rmse": None, "p95": None, "max": None, "n": 0}
+    arr = np.asarray(vals, dtype=float)
+    return {
+        "mean": round(float(np.mean(arr)), 3),
+        "rmse": round(float(np.sqrt(np.mean(np.square(arr)))), 3),
+        "p95": round(float(np.percentile(arr, 95)), 3),
+        "max": round(float(np.max(arr)), 3),
+        "n": len(vals),
+    }
+
+
 def _visible(rows):
     """core's VisibleFrames over this study's own rows: a frame is visible when its beacon is
     present, so the measures verdict() scores since TASK-A24 come out as run() computes them."""
@@ -166,7 +180,36 @@ def summarise(rows, timing):
             "absent_frames_with_detection": sum(rows[i]["detected"] for i in gone),
             "max_err_2s_after_return_px": round(max(after_errs), 2) if after_errs else None,
         })
+    # X1: raw centroid error vs known truth on frames with a detection, additive only.
+    out["raw_centroid_error_px"] = {
+        "all": _centroid_stats(raws),
+        "locked": _centroid_stats([r["raw_err"] for r in rows if r["raw_err"] is not None and r["locked"]]),
+        "unlocked": _centroid_stats([r["raw_err"] for r in rows if r["raw_err"] is not None and not r["locked"]]),
+    }
     return out
+
+
+def measure_report_dir(report_dir, seeds=range(11, 16)):
+    """X1: measure the pre-made report videos in report_dir instead of generating new ones.
+    Same measure()/summarise() as the synth pipeline below; only the video source changes, so
+    tracking is unaffected. Seeds 11-15, 2000x2000, crf 23, with and without the 0.9 s dropout:
+    the set baseline/fullscreen_video.json's report_set already reports on."""
+    report_dir = Path(report_dir)
+    runs = []
+    for seed in seeds:
+        seed_run = {"seed": seed, "rows": []}
+        for dropout in (False, True):
+            name = f"fullscreen-2000x2000-seed{seed}-{DURATION_S:g}s{'-dropout' if dropout else ''}.mp4"
+            path = report_dir / name
+            truth_path = path.with_suffix(".truth.json")
+            truths = [tuple(v) for v in json.loads(truth_path.read_text(encoding="utf-8"))]
+            SCENE["seed"] = seed
+            sc = scenario(2000, 2000, dropout, DURATION_S)
+            rows, timing = measure(path, sc, truths)
+            seed_run["rows"].append({"width": 2000, "height": 2000, "dropout": dropout,
+                                     "source": name, **summarise(rows, timing)})
+        runs.append(seed_run)
+    return runs
 
 
 def processor_name():
@@ -209,12 +252,36 @@ def main(argv=None):
     ap.add_argument("--stats-step", type=int, default=getattr(fs.Detector, "STATS_STEP", 1),
                     help="S1; 1 is off")
     ap.add_argument("--out", type=Path, help="where to write the JSON (default beside this script)")
+    ap.add_argument("--report-dir", type=Path,
+                    help="X1: measure the pre-made report videos here instead of generating new "
+                         "ones (seeds 11-15, 2000x2000, with/without dropout); writes the same "
+                         "tracking fields plus raw_centroid_error_px to --out")
     args = ap.parse_args(argv)
 
     for flag, value in (("ROI_SMOOTHING", not args.no_roi_smoothing),
                         ("STATS_STEP", args.stats_step)):
         if hasattr(fs.Detector, flag):
             setattr(fs.Detector, flag, value)
+
+    if args.report_dir:
+        runs = measure_report_dir(args.report_dir)
+        record = {
+            "note": ("X1: raw centroid error vs known truth on the pre-made report videos "
+                     "(seeds 11-15, 2000x2000, crf 23, with/without the 0.9s dropout) that "
+                     "baseline/fullscreen_video.json's report_set already measures. Every "
+                     "field here except raw_centroid_error_px, the timing fields, and source must equal report_set bit for "
+                     "bit; raw_centroid_error_px is the only new field "
+                     "(core/fullscreen_video.py:_centroid_stats). Tracking is unchanged."),
+            "machine": f"{processor_name()} / {platform.platform()}",
+            "decoder": decoder_version(),
+            "source_dir": str(args.report_dir),
+            "runs": runs,
+        }
+        out = args.out or Path(__file__).with_name("fullscreen_video_centroid.json")
+        out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {out.name}: {sum(len(r['rows']) for r in runs)} videos")
+        return
+
     SCENE["seed"] = args.seed
     sizes = SIZES[:1] if args.quick else SIZES
     if args.size:
