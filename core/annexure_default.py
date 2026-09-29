@@ -182,8 +182,20 @@ def cell(runs):
     }
 
 
-def grid(seeds, arms, write=False, duration_s=None, reproduction=None):
-    scs = fs.annexure_default_scenarios(seeds)
+def scenarios(seeds, shape="gaussian", flux_match=False):
+    """Build the annexure grid without changing its Gaussian default."""
+    if shape not in ("gaussian", "square"):
+        raise ValueError(f"unknown target shape: {shape}")
+    if flux_match and shape != "square":
+        raise ValueError("--flux-match applies only to --shape square")
+    return [fs.Scenario(**{**sc.__dict__, "target_shape": shape,
+                           "target_flux_match": flux_match})
+            for sc in fs.annexure_default_scenarios(seeds)]
+
+
+def grid(seeds, arms, write=False, duration_s=None, reproduction=None,
+         shape="gaussian", flux_match=False, out=None):
+    scs = scenarios(seeds, shape, flux_match)
     if duration_s is not None:
         scs = [fs.Scenario(**{**sc.__dict__, "duration_s": duration_s}) for sc in scs]
     jobs = [("grid", arm, fs.Scenario(**{**sc.__dict__, "max_slew_deg_s": ARMS[arm][0]}))
@@ -200,7 +212,7 @@ def grid(seeds, arms, write=False, duration_s=None, reproduction=None):
                        "cells": cells, "total": total, "runs": runs}
     _print_grid(result, seeds, wall)
     if write:
-        _write(result, seeds, wall, reproduction)
+        _write(result, seeds, wall, reproduction, shape, flux_match, out)
     return result
 
 
@@ -229,7 +241,7 @@ def _print_grid(result, seeds, wall):
               f"{t['starts']}")
 
 
-def _write(result, seeds, wall, reproduction=None):
+def _write(result, seeds, wall, reproduction=None, shape="gaussian", flux_match=False, out=None):
     doc = {
         "generator": "core/annexure_default.py --seeds report --write --with-reproduction FILE",
         "pre_registration": ("tasks/TASK-A14.md, Pre-registration, committed 2026-09-28; the search "
@@ -252,6 +264,7 @@ def _write(result, seeds, wall, reproduction=None):
                      "frame at or after it. four_met_visible and the cells' "
                      "loss_under_5pct_visible, reacq_reappear_* and all_four_visible count targets "
                      "that way; every earlier field, the strict pair included, is unchanged."),
+        "target": {"shape": shape, "flux_match": flux_match},
         "seeds": list(seeds), "workers": WORKERS, "wall_s": round(wall, 1),
         "machine": f"{platform.processor()} / {platform.system()} {platform.release()} / "
                    f"Python {platform.python_version()}",
@@ -264,8 +277,9 @@ def _write(result, seeds, wall, reproduction=None):
                       "fraction_within_2s": STUDY_WITHIN_2S, "median_s": STUDY_MEDIAN_S,
                       "never_acquired": 0, "runs": 120},
             **reproduction}
-    OUT.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"\nwrote {OUT}")
+    path = Path(out) if out else OUT
+    path.write_text(json.dumps(doc, indent=1, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"\nwrote {path}")
 
 
 def reproduce(which):
@@ -328,10 +342,21 @@ def main(argv=None):
                     help=f"worker processes (default {WORKERS}); fewer when the machine is shared")
     ap.add_argument("--with-reproduction", metavar="FILE",
                     help="with --write: a --reproduce study JSON to store beside the grid")
+    ap.add_argument("--shape", choices=("gaussian", "square"), default="gaussian",
+                    help="beacon shape (default: gaussian)")
+    ap.add_argument("--flux-match", action="store_true",
+                    help="match a square beacon's total light to the Gaussian")
     ap.add_argument("--fps", action="store_true", help="throughput of the window's entry")
     ap.add_argument("--quick", action="store_true",
                     help="smoke test: one 2 s run per arm on seed 0; writes nothing")
     a = ap.parse_args(argv)
+    if a.flux_match and a.shape != "square":
+        ap.error("--flux-match requires --shape square")
+    if a.shape != "gaussian":
+        if not a.out:
+            ap.error("--shape square requires --out FILE; the published Gaussian record is protected")
+        if Path(a.out).resolve() == OUT.resolve():
+            ap.error("a non-default shape cannot write baseline/annexure_default.json")
     WORKERS = max(1, a.workers)
     if a.fps:
         fps()
@@ -359,11 +384,15 @@ def main(argv=None):
                        for k in ("R2a", "R2b"))):
             raise SystemExit(f"{a.with_reproduction} is not a --reproduce study result on "
                              f"seeds 0..119; only that one is stored beside the grid")
-    result = grid(SEEDS[a.seeds], arms, write=a.write, reproduction=reproduction)
+    result = grid(SEEDS[a.seeds], arms, write=a.write, reproduction=reproduction,
+                  shape=a.shape, flux_match=a.flux_match, out=a.out)
     if a.out:
-        Path(a.out).write_text(json.dumps({"seeds": list(SEEDS[a.seeds]), "arms": result},
-                                          indent=1, allow_nan=False) + "\n", encoding="utf-8")
-        print(f"wrote {a.out}")
+        if not a.write:
+            Path(a.out).write_text(json.dumps({"target": {"shape": a.shape,
+                                                            "flux_match": a.flux_match},
+                                               "seeds": list(SEEDS[a.seeds]), "arms": result},
+                                              indent=1, allow_nan=False) + "\n", encoding="utf-8")
+            print(f"wrote {a.out}")
     return 0
 
 
