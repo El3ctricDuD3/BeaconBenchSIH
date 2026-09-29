@@ -424,7 +424,10 @@ number that is simply not comparable to the published results.
 | `run.duration_s` | `duration_s` | 20.0 | 0.1 to 600 s | Simulated run length. 20 s is 600 frames at 30 FPS |
 | `run.induce_loss_at_s` | `induce_loss_at_s` | 10.0 | -1 to 600 s | When to force an occlusion, so re-acquisition can be measured. Negative turns it off |
 | `run.seed` | `seed` | 0 | 0 to 2147483647 | Random seed. The same seed reproduces the run exactly |
-| `run.detector` | `detector` | `classical` | `classical`, `learned` | Ours; the annexure allows "AI methods (if used)". `learned` runs the learned spot scorer (`core/ai_scorer.py`) inside the loop, trained once per process in about 20 s; `classical` is the median/MAD detector. Optional, so a file without it runs the classical detector and is still format version 2 |
+| `run.detector` | `detector` | `classical` | `classical`, `learned`, `cnn` | Ours; the annexure allows "AI methods (if used)". `learned` runs the learned spot scorer (`core/ai_scorer.py`) inside the loop, trained once per process in about 20 s; `cnn` runs the NumPy CNN re-ranker (`core/cnn_detector.py`, TASK-A17); `classical` is the median/MAD detector. Optional, so a file without it runs the classical detector and is still format version 2 |
+| `scene.world_width_px` | `world_width_px` | 2000 | 2000 to 20000 px | The annexure's Screen Size (min.), 2000 x 2000: the virtual screen the camera looks at, in pixels of the tracking field, 12.5 deg across at the default. Not `camera.screen_width_px`, which is the sensor. Optional |
+| `scene.world_height_px` | `world_height_px` | 2000 | 2000 to 20000 px | The screen's height. Not `camera.screen_height_px`, the sensor. Optional |
+| `scene.initial_target_location` | `initial_target_location` | `trajectory` | `random`, `trajectory`, or `[x, y]` in screen pixels | The annexure's Initial Target Location, default Random. `random` or `[x, y]` puts the beacon anywhere on the screen at least 24 px from its edge (a file with `[x, y]` closer to the edge is refused, saying so), and the run searches for it with a 12.5 deg field, the screen's full width at the default scale, before handing over to the tracking field; `trajectory` starts it where its motion's path starts, within 1.6 deg of the centre, as every file before TASK-A14 did. The camera always starts at the screen's centre. Optional, so a file without it runs as before |
 
 Two things are legal but warned about before the run. A field of view narrower than the beacon's
 own path lets the target leave the frame whenever the loop is not holding it, which shows in the
@@ -557,7 +560,7 @@ the Detector choice and Start, Pause and Reset sit on the right.
 | **Use simulator** | Leaves video mode and restores the scenario controls |
 | **Save centroid CSV…** | After a video run completes, saves its per-frame centroid log wherever you choose, `video_centroids.csv` by default. Disabled otherwise |
 | Scenario list | Any of the 12 published scenarios. Choosing one restores that preset's parameter values |
-| **Detector** | `classical`, the default, or `learned`, the learned spot scorer (AI) that TASK-A15 put in the loop. The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that fails says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
+| **Detector** | `classical`, the default, `learned`, the learned spot scorer (AI) that TASK-A15 put in the loop, or `cnn`, the NumPy CNN re-ranker (AI, TASK-A17) that needs no training in the window. The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that fails says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
 | **Start** | Runs the source from its first frame: 600 frames, 20 s of simulation at the nominal 30 FPS, or every frame of a video at the file's own frame rate. While paused this same button reads **Resume** and continues the run; after a log that could not be saved it reads **Retry save** |
 | **Pause** | Freezes the frame counter, the random generators, the camera and the filter, and on a video the source time |
 | **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed, or from a video's first frame. Your parameter edits are kept; choose the preset again to restore its defaults |
@@ -676,8 +679,8 @@ for them.
 
 | Option | Meaning |
 |---|---|
-| `--scenario N` | Start on scenario 0 to 11, in the order of the window's list, instead of the baseline; 11 is linear platform motion. A larger number is refused |
-| `--detector NAME` | `classical`, the default, or `learned`, as the Detector control; `learned` trains first, about 20 s |
+| `--scenario N` | Start on scenario 0 to 12, in the order of the window's list, instead of the baseline; 11 is linear platform motion, and 12 is the annexure's default, a random start on the 2000 x 2000 screen that the run searches for first. A larger number is refused |
+| `--detector NAME` | `classical`, the default, `learned` or `cnn`, as the Detector control; `learned` trains first, about 20 s |
 | `--video PATH` | Open that `.mp4` at start, as **Open MP4…** does, and run it unless `--no-autostart` is given. A file that will not open leaves the simulator selected and nothing running, with the reason in the window; with `--exit-on-complete` the program then exits with status 1 |
 | `--no-autostart` | Open on the configuration controls without running |
 | `--outdir PATH` | Write the performance log, or a video's `video_centroids.csv`, somewhere other than `reporting/out/` |

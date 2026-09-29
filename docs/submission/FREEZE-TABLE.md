@@ -44,8 +44,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:91` | the annexure maximum |
 | platform_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:96` | the annexure maximum, linear |
 | noise_range_grey_levels | 0.0 to 20.0 | description | `core/scenario_io.py:85` | the range in the example error message |
-| slew_default_deg_s | 5 deg/s | abstract, description | `baseline/acquisition_cdf.json:9` | the default slew, `MAX_SLEW_DEG_S`; the full-screen study's baseline arm |
-| slew_fast_deg_s | 10 deg/s | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:5` | the annexure's fastest slew; also the improved full-screen arm |
+| slew_default_deg_s | 5 deg/s | slide 4, abstract, description | `baseline/acquisition_cdf.json:9` | the default slew, `MAX_SLEW_DEG_S`; the full-screen study's baseline arm |
+| slew_fast_deg_s | 10 deg/s | slide 2, slide 4, abstract, description | `baseline/wide_fov_acquisition.json:5` | the annexure's fastest slew; also the improved full-screen arm |
 | tracking_field_horizontal_deg | 4 deg | slide 2, abstract, description | `core/fsoc_spike.py:42` |  |
 | tracking_field_vertical_deg | 3 deg | description | `docs/sources/atmosphere-scales.txt:3` | 4 x 3 deg |
 | wide_search_field_deg | 12.5 deg | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:92` | the whole screen in one frame |
@@ -53,7 +53,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | sensor_height_px | 480 px | description | `core/fsoc_spike.py:41` |  |
 | microradians_per_px | 109 microradians | description | `baseline/performance_log.json:14` | 109.08 |
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:25` | the 10 px target as an angle |
-| best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:363` | 0.09 px x 109.08 = 9.8, 'about 10' |
+| best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:361` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:93` | our reading of 'linear' |
 | detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:703` | `_box3`, against impulse noise |
 | lock_confirm_detections | three | description | `core/fsoc_spike.py:924` | consecutive accepted detections before lock |
@@ -62,7 +62,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:673` | 'twelve' in words too |
+| scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:668` | 'twelve' in words too |
 | scenarios_meeting_four_targets | 10 of 12 | slide 4, abstract, description | `baseline/hard_conditions_a19.json:5` | 'Ten of twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json`; 9 of 12 before TASK-A19 |
 | best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:20` | straight line through haze |
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
@@ -104,7 +104,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | salt_pepper_held_out | 40 of 40 | slide 4, abstract, description | `baseline/hard_conditions.json:16` | report seeds 10 to 19 on the four mandatory motions; '40/40' on slide 4 |
 | salt_pepper_held_out_before | 10 | description | `baseline/hard_conditions.json:8` | of 40, before TASK-A12 |
 | jitter_held_out | 39 of 40 | abstract, description | `baseline/hard_conditions_a19.json:4` | report seeds 10 to 19 on the four mandatory motions, TASK-A19; 0 of 40 before |
-| random_hypotheses_refuted | four | description | `docs/technical-report.md:683` | pre-registered, all refuted |
+| random_hypotheses_refuted | four | description | `docs/technical-report.md:678` | pre-registered, all refuted |
 
 ### Acquisition
 
@@ -119,7 +119,23 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | acq_wide_within_2s_pct | 89.2% | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:102` | 0.8917, the same at every sky fraction |
 | acq_wide_median_s | 0.167 s | description | `baseline/wide_fov_acquisition.json:103` |  |
 | acq_wide_spawns | 120 | abstract, description | `baseline/wide_fov_acquisition.json:99` |  |
-| acq_wide_misses | one in nine | slide 2, slide 4, abstract, description | `baseline/wide_fov_acquisition.json:102` | 100 - 89.17 = 10.83%, one in 9.2 |
+| app_random_starts | 20 | slide 4, abstract, description | `baseline/annexure_default.json:163` | TASK-A16's held-out seeds 300 to 319, one start each, run on the four mandatory motions |
+| app_random_runs | 80 | abstract, description | `baseline/annexure_default.json:148` | runs per arm, all 80 acquired |
+| app_5dps_runs_within_2s | 74 | abstract, description | `baseline/annexure_default.json:149` | of 80 runs, at 5 deg/s, the annexure's default |
+| app_5dps_starts_within_2s | 16 | slide 4, abstract, description | `baseline/annexure_default.json:164` | of 20 starts whose every run acquires within 2 s; '16/20' on slide 4 |
+| app_5dps_starts_bar | 17 | abstract, description | `tasks/TASK-A16.md:202` | pre-registered, missed by one start |
+| app_5dps_median_s | 0.95 s | description | `baseline/annexure_default.json:150` |  |
+| app_5dps_slowest_s | 2.1 s | description | `baseline/annexure_default.json:151` |  |
+| app_5dps_late_runs | 6 | description | `tasks/TASK-A16.md:277` | 80 - 74; all in the band the search reaches third |
+| app_late_frames | 1 to 3 frames | description | `tasks/TASK-A16.md:278` | how late each of the 6 is |
+| app_10dps_runs_within_2s | 80 of 80 | abstract, description | `baseline/annexure_default.json:3172` | 10 deg/s, the annexure's maximum |
+| app_10dps_starts_within_2s | 20 of 20 | slide 4 | `baseline/annexure_default.json:3187` | '20/20' on slide 4 |
+| app_10dps_median_s | 0.55 s | description | `baseline/annexure_default.json:3173` |  |
+| app_10dps_slowest_s | 1.167 s | description | `baseline/annexure_default.json:3174` | 1.1667 |
+| app_all_four_all_frames | 7 | description | `baseline/annexure_default.json:161` | of 80, at 5 deg/s; target loss counts the search |
+| app_all_four_from_first_lock | 73 | description | `baseline/annexure_default.json:162` | of 80, at 5 deg/s |
+| search_first_view_height_deg | 9.4 deg | description | `tasks/TASK-C10.md:636` | a 12.5 deg field on the 4:3 sensor |
+| acq_wide_misses | one in nine | slide 2, description | `baseline/wide_fov_acquisition.json:102` | 100 - 89.17 = 10.83%, one in 9.2 |
 | acq_narrow_control_within_2s_pct | 42.5% | slide 2 | `baseline/wide_fov_acquisition.json:18` | the 4 deg control, like for like with 89.2% |
 | screen_in_tracking_fields | about thirteen | description | `baseline/acquisition_cdf.json:3` | 12.5 x 12.5 deg over 4 x 3 deg = 13.0 |
 
@@ -131,7 +147,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | identity_detector_wrong_pct | 0.00% | slide 2, abstract, description | `baseline/multi_target_results.json:30` | 0.0 on all five identity rows |
 | identity_separation_min_deg | 0.15 deg | description | `baseline/multi_target_results.json:23` |  |
 | identity_separation_max_deg | 1.20 deg | description | `baseline/multi_target_results.json:127` |  |
-| identity_separations | five | description | `docs/technical-report.md:729` |  |
+| identity_separations | five | description | `docs/technical-report.md:724` |  |
 
 ### Supplied video
 

@@ -292,11 +292,9 @@ The twelve scenarios spawn the beacon in or near the initial field of view: righ
 tracking error and lock retention, wrong for acquisition, since no search is exercised.
 Full-screen acquisition is its own experiment: 500 random spawns over a 2000 px, 12.5 deg area,
 an expanding-square search with 15% tile overlap, in two configurations paired on the same 500
-seeds so a change in the search is not confused with luck in the spawns. Section 7 reports that
-neither meets ISRO's target. **Searching at a wider field is a third experiment**, 120 seeded
-spawns per cell at the 10 deg/s cap; the tiling follows the field, 25 waypoints at 4 deg and 9
-at 12.5 deg, and how the 18-count pedestal splits between sky and dark plus read noise, stated
-nowhere, was swept from all-dark to all-sky in every cell rather than assumed.
+seeds so a change in the search is not confused with luck in the spawns. **Searching at a wider
+field is a third**, 120 seeded spawns per cell at the 10 deg/s cap, and since TASK-A14 the
+application itself searches, on the annexure's default scenario (`--scenario 12`).
 
 ### The hardware caveat, stated before the results
 
@@ -440,46 +438,48 @@ after the dropout the tracker restarts at the returning beacon (TASK-A26b), and 
 These are published deliberately: a stated limit is a design specification, an unstated one is
 a failure discovered on stage.
 
-**Full-screen acquisition does not meet the 2 s target.** Over 500 random spawns across the
-full 2000 px search area, in two search configurations paired on identical seeds, and then at
-a search field wider than the tracking field:
+**Full-screen acquisition does not meet the 2 s target at the default 5 deg/s.** Over 500 random
+spawns on the full 2000 px screen, in two search configurations paired on identical seeds, at a
+wider search field, and in the application:
 
 | Search configuration | Within 2 s | Median | p90 | p95 | Timed out | Spawns |
 |---|---|---|---|---|---|---|
 | Baseline: 5 deg/s, fixed grid | **29.8%** | **3.750 s** | 12.603 s | 13.800 s | 0 | 500 |
 | 10 deg/s, half-tile offset on alternate passes | **49.4%** | **2.033 s** | 6.867 s | 7.267 s | 0 | 500 |
 | **12.5 deg search field at 10 deg/s, then handover to 4 deg** | **89.2%** | **0.167 s** | - | - | 0 | 120 per cell |
+| **The application, annexure default, random start, 5 deg/s** | **92.5%** | **0.950 s** | - | - | 0 | 80, 20 starts |
+| The application at 10 deg/s | **100%** | 0.550 s | - | - | 0 | 80, 20 starts |
 
-The faster search is a configuration change the annexure permits outright (its parameter
-table gives max pan and tilt speed as 5 to 10 deg/s, user-defined, with 5 the default), and
-paired over the same spawns it made 429 faster, 10 slower and 61 unchanged. **At a single
-field it still fails the target:** half those spawns miss 2 s and the median is still above
-it. A large improvement on a number that does not pass is reported as one.
+The faster search is a setting the annexure permits (pan and tilt speed 5 to 10 deg/s,
+user-defined, 5 the default); paired over the same spawns it made 429 faster, 10 slower and 61
+unchanged, and **at a single field it still fails the target**: half the spawns miss 2 s.
 
-**Two figures published here on 2026-09-02 were wrong, one of them in our favour**, and are
-corrected rather than dropped. 169 of 500 spawns were said never to acquire inside 25 s, but
-10 of the 25 waypoints sat at plus or minus 6.800 deg, outside the 6.250 deg travel limit, and
-a search that advances only within 0.05 deg of its waypoint stalled there. Clamped, over 40
-seeds, timeouts fell from 13 of 40 to 0 of 40 while the within-2 s count stayed at 16 of 40:
-a cause, not a correlation. And that version's median of 2.367 s, p90 of 5.1 s and p95 of
-5.633 s covered acquired runs only; every figure above covers all 500.
+**Two figures published here on 2026-09-02 were wrong, one of them in our favour:** 169 of 500
+spawns said never to acquire were a search stalled at waypoints outside the travel limit (CDF-5),
+and that version's 2.367 s median covered acquired runs only.
 
 The distribution is **bimodal**: the 53 spawns inside the initial field of view acquire in a
 median **0.067 s** under both configurations, the 447 outside in **4.600 s** at 5 deg/s and
-**2.533 s** at 10 deg/s, because a 4 deg field is searching a 12.5 deg area. That makes this a
-search-strategy limit, not a detection one, and it is where the faster slew buys its gain.
+**2.533 s** at 10 deg/s: a 4 deg field searching a 12.5 deg area, a search limit, not a detection one.
 
-**The third row is the one that changes the answer.** The annexure makes field of view
-user-defined, 4 x 3 deg only the default, so the coarse stage may search wide and narrow to the
-4 deg tracking field once locked; at 12.5 deg the whole screen is one frame. Its time is the
-lock **after handover**, since a detection that cannot be reproduced once narrowed is not an
-acquisition. **It still does not meet the target for every spawn**: roughly one in nine misses
-2 s. The 4 deg control there reads 42.5% against the 49.4% above, a smaller sample with the
-tracker re-initialised at handover, so it is a consistency check, not a reproduction.
+**The third row is the one that changes the answer.** The annexure makes field of view user-defined, 4 x 3
+deg only the default, so the coarse stage may search wide and narrow to the 4 deg tracking field
+once locked; at 12.5 deg the screen's full width is one frame, and 9.4 of its 12.5 deg of height. Its time
+is the lock **after handover**, since a detection that cannot be reproduced once narrowed is not an
+acquisition. **It still does not meet the target for every spawn**: roughly one in nine misses 2 s, every one
+starting above 4.69 deg elevation, beyond that first view. Its 4 deg control, 42.5% against
+the 49.4% above, is a consistency check, not a reproduction.
 
-The sky background, swept rather than assumed, did not move the result at 4, 8 or 12.5 deg.
-It costs margin: all-sky at 12.5 deg puts the background at 176 counts, 79 below saturation,
-and cuts contrast from 39.5 to 13.2 SNR against a detector floor of 5.0, threefold.
+**The application now searches (TASK-A14, TASK-A16)**, in `run()`, the window and the performance log:
+it looks at the centre, then at the two bands the first view leaves, and hands over once its estimate is
+inside the tracking field. Over 20 held-out random starts on each mandatory motion, the last two rows
+above, it finds all 80 targets in both arms. At 5 deg/s 16 of 20 starts acquire within 2 s on every motion,
+one short of the 17 pre-registered; the 6 late runs all start in the band the search reaches third and
+miss by 1 to 3 frames. Target loss counts the search, so 7 of 80 runs per arm meet all four targets over
+all frames, 73 and 79 from the first lock.
+
+The sky background, swept rather than assumed, did not move the result at 4, 8 or 12.5 deg;
+all-sky at 12.5 deg costs margin, 176 counts, 79 below saturation, and SNR 13.2 against 39.5, floor 5.0.
 
 **The compound worst case fails, on loss.** With every disturbance at its annexure maximum at once,
 linear platform motion at 20 px/frame included, mean tracking error is **3.88 px** against a 10 px target,
@@ -525,11 +525,10 @@ scenario; the reference with scintillation off is **0.116 px, 4.33% loss, 5 of 5
 Ranges span the two coherence times. "Met" is out of five here and includes throughput, unlike
 the 4/4 column earlier; the target the severe row misses is target loss.
 
-**It breaks on lock, not on accuracy.** At Rytov 3.81 the mean error is 0.504 px, twenty times
-*inside* the 10 px target, while target loss goes from 4.33% to 7.00% against a 5% limit. The
-tracker is not centroiding badly, it is losing the beacon in deep fades and finding it again:
-a different engineering problem with a different fix, and reporting it as a tracking-accuracy
-result would aim that fix at the wrong component.
+**It breaks on lock, not on accuracy.** At Rytov 3.81 the mean error is 0.504 px, twenty times *inside* the 10
+px target, while target loss goes from 4.33% to 7.00% against a 5% limit. The tracker is not centroiding
+badly, it is losing the beacon in deep fades and finding it again: a different engineering problem with a
+different fix, and reporting it as a tracking-accuracy result would aim that fix at the wrong component.
 
 **Coherence time barely mattered, and not where it was expected to.** Between 10 ms and 40 ms
 mean error moves by under 0.01 px and no verdict changes; the severe row's acquisition goes
@@ -590,7 +589,7 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 | Tracks a square target | 11 of 12 flux-matched, 12 of 12 Gaussian, on visible-frame loss (11 of 12 each over all frames) | measured, not adopted |
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18; at crf 28 7.036 px mean but **35.996 px RMSE**, 227.315 px worst frame | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
-| Acquires within 2 s from an arbitrary position | 29.8% to 49.4% at a single field; 89.2%, median 0.167 s, searching at 12.5 deg and handing over | **not met for every spawn**, one in nine misses |
+| Acquires within 2 s from an arbitrary position | the application, 20 held-out starts: 80 of 80 runs at 10 deg/s, 74 of 80 at 5; studies 29.8% to 89.2% | met at 10 deg/s; **not at the default 5 deg/s** |
 | Survives every disturbance maximum at once | 3.88 px, 5.83% loss, 36.5% saturation | **not supported** |
 | Tracks through impulse noise and low light | 40 of 40 and 64 of 80 held-out runs; 2.93 px at 2% in rain | since TASK-A12, **not low light under random motion** |
 | Turbulence model matches theory | exponent 1.652 vs 1.667 | supported; screens not in use |
@@ -603,33 +602,29 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 
 Ordered by marks at stake rather than by ease.
 
-### The last ninth of the acquisition gap
+### The last 6 runs at 5 deg/s
 
-Acquisition was the largest gap here and is no longer, but 89.2% is not 100%: about one spawn
-in nine still takes longer than 2 s to lock after handover. At a 12.5 deg search field the
-whole screen is in frame, so the search is no longer the limit, and where that last ninth goes
-has not been measured. Naming it needs an instrumented run, not an argument.
+They all start in the band the application's search reaches third, as the study's 13 misses start
+beyond its first view. Reaching that band sooner, or a search field as tall as the screen, would
+each be a new pre-registered trial.
 
 ### What the phase screens would still buy
 
 `turbulence.py` is off the tracking path because section 6 measures its angular effects as
-sub-pixel here. A screen would capture what a log-normal draw does not, aperture averaging and
-saturated scintillation, the regime of the Rytov 3.806 row; a larger aperture or a longer path
-than those specified would make it worth doing.
+sub-pixel here. A screen would capture aperture averaging and saturated scintillation, the Rytov
+3.806 regime, which a log-normal draw does not; a larger aperture or a longer path would need it.
 
 ### More than one distractor, and where the bearing hint comes from
 
 The sweep uses one distractor of identical brightness; three, or one brighter than the
-designated target, are not measured. Nor is the hint: the experiment gives a bearing with a
-stated 20 px error, and on a real terminal it comes from an ephemeris or a prior acquisition,
-with an error nobody here has bounded. A designation rule is only as good as its hint.
+designated target, are not measured. Nor is the hint: the experiment gives a bearing with a stated
+20 px error, where a real terminal's comes from an ephemeris or a prior acquisition, unbounded here.
 
 ### Hardware in the loop
 
-Everything here is measured against a simulator with a model gimbal. The honest next step is
-a physical camera on a real mount observing a real beacon, testing vignetting, fixed-pattern
-noise, gimbal backlash and resonance, and a non-stationary atmosphere. We expect worse errors,
-and publishing the simulated limits first makes that comparison.
+Everything here is measured against a simulator with a model gimbal. The next step is a physical
+camera on a real mount observing a real beacon: vignetting, fixed-pattern noise, gimbal backlash
+and resonance, a non-stationary atmosphere. We expect worse errors; the simulated limits come first.
 
 ### What would change our minds
 
@@ -691,11 +686,11 @@ not checked: in prose they would raise more false alarms than findings.
 | CDF-2 | Baseline arm, 5 deg/s: 29.8% within 2 s, 149 of 500; median 3.750 s, p90 12.603 s, p95 13.800 s, slowest 22.767 s | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-3 | Improved arm, 10 deg/s, half-tile offset on alternate passes: 49.4%, 247 of 500; median 2.033 s, p90 6.867 s, p95 7.267 s, slowest 11.833 s; paired over the same spawns, 429 faster, 10 slower, 61 unchanged | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
 | CDF-4 | Inside the initial FOV: 53 runs, median 0.067 s in both arms. Outside: 447 runs, median 4.600 s baseline, 2.533 s improved | `baseline/acquisition_cdf.json` | `core/acquisition_cdf.py` |
-| CDF-5 | Waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg limit, arrival tolerance 0.05 deg; clamped, timeouts 13 of 40 to 0 of 40, within-2 s unchanged at 16 of 40 | `tasks/TASK-C5.md` | measured by lane A under TASK-A1 |
-| CDF-6 | Superseded 2026-09-02 figures, over acquired runs only: median 2.367 s, p90 5.1 s, p95 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | withdrawn; superseded and not regenerable |
+| CDF-5 | Waypoint defect: 10 of 25 waypoints at plus or minus 6.800 deg against a plus or minus 6.250 deg limit, arrival tolerance 0.05 deg; clamped, timeouts 13 of 40 to 0 of 40, within-2 s unchanged at 16 of 40. Withdrawn 2026-09-02 figures, acquired runs only: median 2.367 s, p90 5.1 s, p95 5.633 s, 169 of 500 timed out | `tasks/TASK-C5.md` | lane A under TASK-A1; the withdrawn ones are not regenerable |
 | WFA-1 | Nine cells, 120 seeded spawns each at a 10 deg/s cap, no timeouts; tiling follows the field, 25 waypoints at 4 deg and 9 at 12.5 deg | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
-| WFA-2 | 12.5 deg: 89.2% within 2 s, median 0.167 s, timed after handover to 4 deg. 8.0 deg: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
+| WFA-2 | 12.5 deg: 89.2% within 2 s, median 0.167 s, timed after handover to 4 deg; its 13 misses all start above 4.69 deg, outside the first view, 9.4 deg tall. 8.0 deg: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json`, `tasks/TASK-A14.md` | `core/wide_fov_acquisition.py` |
 | WFA-3 | Sky fraction 0.0 to 1.0, same result in every cell; all-sky at 12.5 deg: background 176 counts, SNR 13.2 against 39.5 all-dark, floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
+| ANX-1 | The application, annexure default (TASK-A16): random start on 2000 x 2000, camera at centre, 4 motions x 20 held-out seeds (300..319), 80 of 80 found per arm. 5 deg/s: 74 of 80 within 2 s, median 0.950 s, slowest 2.100 s; 16 of 20 starts on every motion, 17 pre-registered; 6 late runs, 1 to 3 frames. 10 deg/s: 80 of 80, median 0.550 s, slowest 1.167 s. All four targets 7 of 80 per arm, 73 and 79 from the first lock; before TASK-A14, 12 found | `baseline/annexure_default.json`, `tasks/TASK-A16.md` | `core/annexure_default.py` |
 
 ### Learned scorer, always beside its classical baseline
 
