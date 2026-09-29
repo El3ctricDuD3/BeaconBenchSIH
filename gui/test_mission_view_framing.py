@@ -202,6 +202,39 @@ class TestSceneSettings(unittest.TestCase):
         self.assertEqual(renderer.render(self.PAN, self.TILT, self.TRUTH, self.DPP).size, (640, 480))
         self.assertEqual(renderer.render(0.0, 0.0, None, self.DPP).size, (640, 480))   # no beacon this frame
 
+    def test_a_render_that_overlaps_reset_leaves_the_new_runs_trail_alone(self):
+        # TASK-A40 (CodeRabbit on #132): a render drew on self.trail, so one still running when
+        # reset() started the next run put the old run's direction on the new run's trail
+        renderer = self.scene()
+        renderer.render(self.PAN, self.TILT, self.TRUTH, self.DPP)
+        renderer.render(self.PAN, self.TILT, self.TRUTH, self.DPP)
+        self.assertEqual(len(renderer.trail), 2)
+        geometry = renderer.geometry
+
+        def geometry_then_reset(*args, **kwargs):
+            answer = geometry(*args, **kwargs)
+            renderer.reset("Annexure Default")       # the Tk thread, while this render is under way
+            return answer
+
+        renderer.geometry = geometry_then_reset
+        renderer.render(self.PAN, self.TILT, self.TRUTH, self.DPP)
+        renderer.geometry = geometry
+        self.assertEqual(renderer.trail, [], "the old run's render wrote to the new run's trail")
+        renderer.render(self.PAN, self.TILT, self.TRUTH, self.DPP)
+        self.assertEqual(len(renderer.trail), 1)
+
+    def test_a_new_run_state_clears_the_trail_of_the_render_process(self):
+        # the render process keeps a trail of its own, and it belongs to the run the state names
+        window, worker = self.scene(), MissionViewRenderer(640, 480)
+        for _ in range(3):
+            worker.apply_state(window.state())
+            worker.render(self.PAN, self.TILT, self.TRUTH, self.DPP)
+        self.assertEqual(len(worker.trail), 3)
+        window.reset("Annexure Default")
+        worker.apply_state(window.state())
+        self.assertEqual(worker.trail, [])
+        self.assertEqual(worker.run, window.run)
+
     def test_the_scene_frame_command_writes_a_picture_with_settings(self):
         import subprocess
         import sys

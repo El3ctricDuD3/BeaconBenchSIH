@@ -29,6 +29,7 @@ from gui.error_chart import ErrorStrip
 from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
 from gui.mission_view import MissionViewRenderer
+from gui.mission_worker import MissionWorker
 from gui.live_panel import LivePanel
 from gui.batch_runs import BatchRuns
 from gui.scene_settings import SceneSettingsDialog
@@ -57,6 +58,10 @@ PLAYBACK = {"1x": 1.0, "0.5x": 0.5, "0.25x": 0.25, "0.1x": 0.1}
 # 1/15 s because a render at 640 x 480 takes about 20 ms (p95 27 ms) on the laptop; was 0.2 s (5 a second).
 MISSION_REDRAW_INTERVAL = 1.0 / 15.0
 
+# TASK-A40: the metrics text and the error chart change this often (10 a second) while a run plays;
+# they are display only, the log keeps every frame, and pause and the end of a run show the last one.
+STATS_INTERVAL = 0.1
+
 
 def catalog():
     """The twelve published scenarios, then the annexure's default, `--scenario 12` (TASK-A14):
@@ -64,24 +69,12 @@ def catalog():
     return scenarios() + [fs.annexure_default()]
 
 
-def _render_mission(renderer, pan, tilt, truth, deg_per_px, result, stage=None):
-    """Body of the 3D view's render thread.
-
-    It is handed plain data only (the renderer, numbers, a tuple and the dict it answers in) and
-    never the app. Tk belongs to the thread that made it: a Variable, a PhotoImage or the root
-    released on another thread raises "main thread is not in main loop" and then aborts Python
-    with "Tcl_AsyncDelete: async handler deleted by the wrong thread". A closure over the app, or
-    a bound method of it, made this thread the last owner of every Tk object whenever the window
-    closed during a render. The Tk thread reads `result` in draw().
-    """
-    try:
-        result["image"] = renderer.render(pan, tilt, truth, deg_per_px, stage)
-    except Exception as error:   # shown by draw(), which turns the view off
-        result["error"] = error
-
-
 def _train_scorer(result):
-    """Body of the training thread: plain data in and out, never the app (see _render_mission)."""
+    """Body of the training thread: plain data in and out, never the app. Tk belongs to the
+    thread that made it: a Variable, a PhotoImage or the root released on another thread raises
+    "main thread is not in main loop" and then aborts Python with "Tcl_AsyncDelete: async handler
+    deleted by the wrong thread". A closure over the app, or a bound method of it, made this
+    thread the last owner of every Tk object whenever the window closed during training."""
     try:
         ai_scorer.trained()
     except Exception as error:   # reported on the Tk thread by _await_training
@@ -111,8 +104,11 @@ class BeaconApp:
         self.image = None
         self.mission_renderer = MissionViewRenderer(fs.W, fs.H)
         self.mission_image = None
-        self._mission_result = {}     # what the render thread left, "image" or "error": plain data
+        self.mission_worker = MissionWorker()     # TASK-A40: the 3D view renders in a process of its own
+        self._mission_result = {}     # what the render process left, "image" or "error": plain data
         self.frame_times = deque(maxlen=60)
+        self._stats_at = 0.0          # when the metrics text and the error chart were last brought up to date
+        self._stage_shown = None      # the stage the camera caption names
         self.active_seconds = 0.0
         self.segment_start = None
         self.displayed_frames = 0
@@ -432,7 +428,7 @@ class BeaconApp:
         if not self.latest_snapshot:
             self.redraw_mission()          # TASK-A38: before a run, the scene as its settings have it
             return
-        thread = getattr(self, "_mission_thread", None)
+        thread = getattr(self, "_mission_job", None)
         if thread is not None and thread.is_alive():   # a render is in flight: ask again when it ends
             self._tab_retry = self.root.after(50, self._on_tab_changed, None)
             return
@@ -443,7 +439,7 @@ class BeaconApp:
     def _apply_mission_when_done(self, run):
         if run != getattr(self, "_run_generation", 0):   # Reset since: that render belongs to the old run
             return
-        thread = getattr(self, "_mission_thread", None)
+        thread = getattr(self, "_mission_job", None)
         if thread is not None and thread.is_alive():
             self.root.after(50, self._apply_mission_when_done, run)
             return
@@ -513,14 +509,14 @@ class BeaconApp:
 
     def redraw_mission(self):
         """Show a changed setting or view now, unless a running frame will (TASK-A38): while a run
-        is live the next redraw, at most 5 a second, carries it. Before any run the scene is drawn
+        is live the next redraw, at most 15 a second, carries it. Before any run the scene is drawn
         as it stands, the beacon dead ahead."""
         if not self.mission_renderer or self.phase == "running":
             return
         mission_visible = (self.notebook.select() == str(self.mission_tab))
         if not mission_visible:
             return
-        thread = getattr(self, "_mission_thread", None)
+        thread = getattr(self, "_mission_job", None)
         if thread is not None and thread.is_alive():      # one render at a time: ask again when it ends
             if self._redraw_retry is None:
                 self._redraw_retry = self.root.after(60, self._retry_redraw)
@@ -529,11 +525,9 @@ class BeaconApp:
             self._render_latest(force_mission=True)
         else:
             self._mission_result = {}
-            self._mission_thread = threading.Thread(
-                target=_render_mission, daemon=True,
-                args=(self.mission_renderer, 0.0, 0.0, (fs.W / 2.0, fs.H / 2.0), fs.DEG_PER_PX,
-                      self._mission_result))
-            self._mission_thread.start()
+            self._mission_job = self.mission_worker.submit(
+                self.mission_renderer, 0.0, 0.0, (fs.W / 2.0, fs.H / 2.0), fs.DEG_PER_PX,
+                self._mission_result)
         self.root.after(50, self._apply_mission_when_done, getattr(self, "_run_generation", 0))
 
     def _retry_redraw(self):
@@ -823,7 +817,7 @@ class BeaconApp:
             self.live.sync(self.session)        # TASK-B16: a control moved since the last frame
             self.latest_snapshot = self.session.step()
             if self.session.done:
-                self._render_latest()
+                self._render_latest(stats=True)
                 self.finish()
             else:
                 self.next_process_at = max(self.next_process_at + self.session.dt / self._playback_speed(), started)
@@ -852,8 +846,14 @@ class BeaconApp:
         self.next_display_at = max(self.next_display_at + fs.DT / self._playback_speed(), time.perf_counter())
         self.display_timer = self.root.after(self._delay(self.next_display_at), self._display)
 
-    def _render_latest(self, force_mission=False):
-        if self.latest_snapshot is None or (self.last_displayed_index == self.session.index and not force_mission):
+    def _render_latest(self, force_mission=False, stats=False):
+        if self.latest_snapshot is None:
+            return
+        if self.last_displayed_index == self.session.index and not force_mission:
+            if stats:       # pause: the text and the chart catch up with the frame already on screen
+                self._stats_at = time.perf_counter()
+                self.update_metrics(self.latest_snapshot)
+                self.error_chart.refresh(self.session)
             return
         is_new_frame = self.last_displayed_index != self.session.index
 
@@ -862,9 +862,16 @@ class BeaconApp:
         if is_new_frame:
             self.last_displayed_index = self.session.index
             self.displayed_frames += 1
-            self.frame_times.append(time.perf_counter())
-            self.update_metrics(self.latest_snapshot)
-            self.error_chart.refresh(self.session)
+            now = time.perf_counter()
+            self.frame_times.append(now)
+            stage = self.latest_snapshot.get("stage")      # every frame: a stage can last two of them
+            if stage is not None and stage != self._stage_shown:
+                self._stage_shown = stage
+                self.caption.configure(text=caption_text(STAGE_CAPTIONS[stage], self.session.scenario))
+            if stats or now - self._stats_at >= STATS_INTERVAL:   # the text and the chart, 10 a second
+                self._stats_at = now
+                self.update_metrics(self.latest_snapshot)
+                self.error_chart.refresh(self.session)
 
     def draw(self, snapshot, force_mission=False):
         started = time.perf_counter()
@@ -918,7 +925,7 @@ class BeaconApp:
             self.__class__._disable_mission_view = _disable_mission_view
 
         # Check pending render results from thread (on main thread)
-        render_running = hasattr(self, "_mission_thread") and self._mission_thread.is_alive()
+        render_running = hasattr(self, "_mission_job") and self._mission_job.is_alive()
         mission_visible = (self.notebook.select() == str(self.mission_tab))
         self._apply_mission_answer(force_mission)
 
@@ -940,11 +947,9 @@ class BeaconApp:
                 self._mission_started_t = time.perf_counter()
                 self.last_mission_draw = now
                 self._mission_result = {}     # a new answer each time: an unread old one is dropped
-                self._mission_thread = threading.Thread(
-                    target=_render_mission, daemon=True,
-                    args=(self.mission_renderer, pan, tilt, truth, deg_per_px, self._mission_result,
-                          snapshot.get("stage")))
-                self._mission_thread.start()
+                self._mission_job = self.mission_worker.submit(
+                    self.mission_renderer, pan, tilt, truth, deg_per_px, self._mission_result,
+                    snapshot.get("stage"))
 
     def _apply_mission_answer(self, force_mission=False):
         """Show a finished 3D render, on the Tk thread; draw() and the after-run poll both call it."""
@@ -978,8 +983,6 @@ class BeaconApp:
         self.metrics["mean"].set(f"{sum(session.errors) / len(session.errors):.2f} px" if session.errors else "—")
         self.metrics["max"].set(f"{max(session.errors):.2f} px" if session.errors else "—")
         self.metrics["lock"].set(snapshot["lock"].upper())
-        if snapshot.get("stage") is not None:
-            self.caption.configure(text=caption_text(STAGE_CAPTIONS[snapshot["stage"]], session.scenario))
         # TASK-A24: the verdict's measures, loss on visible frames and re-acquisition from
         # reappearance, then in brackets the strict ones from the same counters and formula as
         # the exported log's loss_pct and reacq_s. n/a: this source cannot say when the beacon
@@ -1059,7 +1062,7 @@ class BeaconApp:
         if self.phase != "running":
             return
         self._cancel_timer()
-        self._render_latest()
+        self._render_latest(stats=True)
         self._stop_clock()
         self.phase = "paused"
         self.start_button.configure(state="normal", text="Resume")
@@ -1083,6 +1086,8 @@ class BeaconApp:
         self.displayed_frames = 0
         self.latest_snapshot = None
         self.last_displayed_index = 0
+        self._stats_at = 0.0
+        self._stage_shown = None
         if self.profile is not None:
             self.profile = FrameProfile()
         self.frame_times.clear()
@@ -1209,12 +1214,13 @@ class BeaconApp:
         self._stop_clock()
         # __init__ made report_callback_exception a bound method of this app, and the app holds
         # the root: a cycle. A closed window left in a cycle is freed by the next garbage
-        # collection, on whichever thread runs it, and a render or training thread allocates
+        # collection, on whichever thread runs it, and the training thread allocates
         # enough to be that thread; there the root's Tcl interpreter dies on the wrong thread and
-        # Python aborts (see _render_mission). Without the cycle, reference counting frees the
+        # Python aborts (see _train_scorer). Without the cycle, reference counting frees the
         # window on the thread that lets go of the app, the Tk thread.
         vars(self.root).pop("report_callback_exception", None)
         self.live.close()       # TASK-B16: the panel holds bound methods of this app
+        self.mission_worker.close()     # TASK-A40: the render process ends with the window
         self.root.destroy()
 
 
@@ -1260,5 +1266,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    multiprocessing.freeze_support()    # TASK-A44: the packaged exe's batch workers re-launch it
+    multiprocessing.freeze_support()    # TASK-A40, A44: the packaged exe's render process and batch workers start here
     sys.exit(main())

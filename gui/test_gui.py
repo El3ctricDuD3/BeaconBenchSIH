@@ -23,9 +23,29 @@ from PIL import Image
 
 from core import ai_scorer, fsoc_spike as fs
 from gui.live_panel import LivePanel
-from gui.main import PLAYBACK, BeaconApp
+from gui.main import PLAYBACK, STATS_INTERVAL, BeaconApp
 from gui.mission_view import MissionViewRenderer
+from gui.mission_worker import MissionWorker
 from gui.session import LIVE_RANGE, LIVE_STEP, ConfiguredSource, Settings, default_values
+
+
+class InProcessWorker:
+    """TASK-A40: stands in for the render process in the tests that count, fail or hold up
+    renderer.render(): a patched method cannot be seen from another process. One thread per render,
+    the same calls as a RenderJob (is_alive, join)."""
+
+    def submit(self, renderer, pan, tilt, truth, deg_per_px, result, stage=None):
+        def render():
+            try:
+                result["image"] = renderer.render(pan, tilt, truth, deg_per_px, stage)
+            except Exception as error:
+                result["error"] = error
+        job = threading.Thread(target=render, daemon=True)
+        job.start()
+        return job
+
+    def close(self):
+        pass
 
 
 class GuiTests(unittest.TestCase):
@@ -64,6 +84,56 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.app.target_marks["acq"].get(), "PASS")
         self.assertEqual(self.app.target_marks["mean"].get(), "PASS")
         self.assertIn(self.app.target_marks["reacq"].get(), ("…", "PASS"))
+
+    def test_metrics_and_chart_change_ten_times_a_second_and_pause_and_the_end_show_the_last_frame(self):
+        # TASK-A40: the text and the chart are display only; the log keeps every frame
+        app = self.app
+        app.catalog[0] = replace(app.catalog[0], duration_s=1.0)
+        app.start()
+        app._cancel_timer()
+        with patch.object(app, "update_metrics", wraps=app.update_metrics) as metrics, \
+                patch.object(app.error_chart, "refresh", wraps=app.error_chart.refresh) as chart:
+            self.advance(1)
+            app._render_latest()
+            self.assertEqual((metrics.call_count, chart.call_count), (1, 1), "the first frame shows at once")
+            for _ in range(3):                                   # 3 frames well inside 0.1 s
+                self.advance(1)
+                app._render_latest()
+            self.assertEqual((metrics.call_count, chart.call_count), (1, 1), "the text changed every frame")
+            app._stats_at = time.perf_counter() - STATS_INTERVAL - 0.01
+            self.advance(1)
+            app._render_latest()
+            self.assertEqual((metrics.call_count, chart.call_count), (2, 2), "the text never caught up")
+            app._stats_at = time.perf_counter()
+            self.advance(1)
+            app.pause()                                          # paused on frame 6: it must say so
+            self.assertEqual(app.metrics["time"].get(), f"{app.latest_snapshot['time']:.2f} s")
+            self.assertEqual(metrics.call_count, 3)
+            app.start()
+            app._cancel_timer()
+            while app.session.index < app.session.total_frames - 1:
+                self.advance(1)
+            app._stats_at = time.perf_counter()                  # the last frame comes right after an update
+            self.advance(1)
+            self.assertEqual(app.phase, "complete")
+            self.assertEqual(app.metrics["time"].get(), f"{app.latest_snapshot['time']:.2f} s")
+            self.assertEqual(app.progress["value"], 100.0)
+            self.assertNotIn("…", {mark.get() for key, mark in app.target_marks.items() if key != "reacq"})
+
+    def test_pause_on_a_frame_already_drawn_still_brings_the_text_up_to_it(self):
+        # Codex review of A40: pause inside the 0.1 s window after a draw left the text a frame behind
+        app = self.app
+        app.catalog[0] = replace(app.catalog[0], duration_s=1.0)
+        app.start()
+        app._cancel_timer()
+        self.advance(1)
+        app._render_latest()
+        app._stats_at = time.perf_counter()          # the next frame lands inside the 0.1 s window
+        self.advance(1)
+        app._render_latest()                         # drawn, but the text is held back
+        self.assertNotEqual(app.metrics["time"].get(), f"{app.latest_snapshot['time']:.2f} s")
+        app.pause()
+        self.assertEqual(app.metrics["time"].get(), f"{app.latest_snapshot['time']:.2f} s")
 
     def test_pause_freezes_reset_reseeds_and_close_cancels_callbacks(self):
         self.app.start()
@@ -422,14 +492,14 @@ class GuiTests(unittest.TestCase):
         while self.app.phase != "complete":
             self.advance(1)
             self.app.root.update()
-            if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
-                self.app._mission_thread.join(0.5)
+            if getattr(self.app, "_mission_job", None) and self.app._mission_job.is_alive():
+                self.app._mission_job.join(0.5)
             self.app._render_latest(force_mission=True)
 
         self.assertEqual(self.app.phase, "complete")
 
-        if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
-            self.app._mission_thread.join()
+        if getattr(self.app, "_mission_job", None) and self.app._mission_job.is_alive():
+            self.app._mission_job.join()
 
         self.app.root.update()
 
@@ -453,12 +523,13 @@ class GuiTests(unittest.TestCase):
         def failing_render(*args, **kwargs):
             raise RuntimeError("Fake rendering failure")
 
+        self.app.mission_worker = InProcessWorker()
         self.app.mission_renderer.render = failing_render
         self.app.start()
         for _ in range(6):
             self.advance(1)
-            if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
-                self.app._mission_thread.join(0.5)
+            if getattr(self.app, "_mission_job", None) and self.app._mission_job.is_alive():
+                self.app._mission_job.join(0.5)
             self.app._render_latest(force_mission=True)
             self.app.root.update()
 
@@ -466,8 +537,8 @@ class GuiTests(unittest.TestCase):
             self.advance(1)
             self.app.root.update()
 
-        if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
-            self.app._mission_thread.join()
+        if getattr(self.app, "_mission_job", None) and self.app._mission_job.is_alive():
+            self.app._mission_job.join()
         self.app.root.update()
 
         self.assertEqual(self.app.phase, "complete")
@@ -481,14 +552,15 @@ class GuiTests(unittest.TestCase):
         def counting_render(*args, **kwargs):
             call_count[0] += 1
             return original_render(*args, **kwargs)
+        self.app.mission_worker = InProcessWorker()
         self.app.mission_renderer.render = counting_render
         
         self.app.start()
         for _ in range(60):
             self.advance(1)
             self.app._render_latest()
-            if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
-                self.app._mission_thread.join()
+            if getattr(self.app, "_mission_job", None) and self.app._mission_job.is_alive():
+                self.app._mission_job.join()
         
         self.assertEqual(call_count[0], 0, "Mission view rendered while hidden")
 
@@ -501,22 +573,23 @@ class GuiTests(unittest.TestCase):
         def counting_render(*args, **kwargs):
             starts.append(time.perf_counter())
             return original_render(*args, **kwargs)
+        self.app.mission_worker = InProcessWorker()
         self.app.mission_renderer.render = counting_render
         self.app.start()
         self.advance(3)
         self.app.notebook.select(self.app.mission_tab)
         self.app.root.update()
-        thread = getattr(self.app, "_mission_thread", None)
+        thread = getattr(self.app, "_mission_job", None)
         if thread is not None and thread.is_alive():
             thread.join()
         before = len(starts)
         self.app.last_mission_draw = time.perf_counter() - 0.1
         self.app.draw(self.app.latest_snapshot)
-        self.app._mission_thread.join()
+        self.app._mission_job.join()
         self.assertEqual(len(starts), before + 1, "3D view waited more than 0.1 s before the next render")
         self.app.last_mission_draw = time.perf_counter() - 0.02   # too soon: 1/15 s has not passed
         self.app.draw(self.app.latest_snapshot)
-        self.app._mission_thread.join()
+        self.app._mission_job.join()
         self.assertEqual(len(starts), before + 1, "3D view rendered again within 1/15 s")
 
     def test_mission_view_draws_when_selected_after_the_run(self):
@@ -526,6 +599,7 @@ class GuiTests(unittest.TestCase):
         def counting_render(*args, **kwargs):
             call_count[0] += 1
             return original_render(*args, **kwargs)
+        self.app.mission_worker = InProcessWorker()
         self.app.mission_renderer.render = counting_render
         self.app.start()
         for _ in range(90):
@@ -540,8 +614,8 @@ class GuiTests(unittest.TestCase):
         self.app.notebook.select(self.app.mission_tab)
         self.app.root.update()
         self.app._on_tab_changed(None)
-        if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
-            self.app._mission_thread.join()
+        if getattr(self.app, "_mission_job", None) and self.app._mission_job.is_alive():
+            self.app._mission_job.join()
         self.assertGreater(call_count[0], 0, "Mission view not drawn when selected after the run")
         for _ in range(100):   # the after-run poll applies the finished image on the Tk thread
             if self.app.mission_canvas.itemcget(self.app.mission_image_item, "image"):
@@ -589,9 +663,9 @@ class GuiTests(unittest.TestCase):
     def test_hidden_3d_tab_settings_change_starts_no_render(self):
         app = self.app
         app.notebook.select(app.camera_tab)
-        self.assertIsNone(getattr(app, "_mission_thread", None))
+        self.assertIsNone(getattr(app, "_mission_job", None))
         app.redraw_mission()
-        self.assertIsNone(getattr(app, "_mission_thread", None))
+        self.assertIsNone(getattr(app, "_mission_job", None))
 
     def test_scene_settings_reach_the_renderer_through_the_dialog_and_closing_frees_it(self):
         from gui.scene_settings import step_from_dist, step_from_km
@@ -917,7 +991,7 @@ class LiveDisturbanceTests(unittest.TestCase):
         return self.app.session
 
     def test_no_tk_object_is_touched_off_the_tk_thread_while_controls_move_during_a_run(self):
-        # the 3D view renders on a worker thread; a Tk variable used or freed there took the window down
+        # the learned scorer trains on a thread; a Tk variable used or freed there took the window down
         main, seen = threading.current_thread(), []
 
         def watched(method):
@@ -937,7 +1011,7 @@ class LiveDisturbanceTests(unittest.TestCase):
                     self.move("noise_sigma", 150)
                 self.advance(1)
                 self.app._render_latest(force_mission=True)
-                thread = getattr(self.app, "_mission_thread", None)
+                thread = getattr(self.app, "_mission_job", None)
                 if thread is not None:
                     thread.join()
         self.assertGreater(len(seen), 40)
@@ -1204,11 +1278,12 @@ class WindowFitTests(unittest.TestCase):
 class TkThreadTests(unittest.TestCase):
     """Tk belongs to the thread that made it: a Variable, a PhotoImage or the root released on
     another thread raises "main thread is not in main loop", and the last of them aborts Python
-    with "Tcl_AsyncDelete: async handler deleted by the wrong thread" (exit code 3). The 3D view
-    renders and the learned scorer trains on threads of their own, so neither may be handed the
-    app or a bound method of it, and a closed window must be freed by reference counting on the
-    Tk thread, not left in a reference cycle for whichever thread next runs the garbage
-    collector (a render thread allocates enough to be that thread)."""
+    with "Tcl_AsyncDelete: async handler deleted by the wrong thread" (exit code 3). The learned
+    scorer trains on a thread of its own, so it may not be handed the app or a bound method of
+    it, and a closed window must be freed by reference counting on the Tk thread, not left in a
+    reference cycle for whichever thread next runs the garbage collector (a training thread
+    allocates enough to be that thread). The 3D view renders in a process (TASK-A40), which
+    holds no Tk object at all and must end with the window."""
 
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -1231,54 +1306,39 @@ class TkThreadTests(unittest.TestCase):
             self.addCleanup(gc.enable)
             self.addCleanup(gc.collect)     # a failing run's leftovers go here, on this thread
 
-    def open_with_render_running(self, gate):
-        """A window with the 3D view on, its render thread busy inside render() until `gate` is
-        set, then closed. Only weak references and the thread come back, so nothing here keeps
-        the window alive."""
+    def open_with_render_running(self, wait_for_render):
+        """A window with the 3D view on and a render asked of its process, then closed at once (or
+        once the image is back). Only weak references and the process come back, so nothing here
+        keeps the window alive."""
         root = tk.Tk()
         root.withdraw()
         app = BeaconApp(root, autostart=False, outdir=self.directory.name)
-        entered = threading.Event()
-
-        def render(*args):
-            entered.set()
-            gate.wait(10)
-            return Image.new("RGB", (fs.W, fs.H))
-
-        app.mission_renderer.render = render
         app.start()
         app._cancel_timer()
         app._tick()
         app._cancel_timer()
-        app._render_latest(force_mission=True)          # starts the render thread
-        self.assertTrue(entered.wait(5), "the render thread never reached render()")
+        app._render_latest(force_mission=True)          # asks the render process, starting it
+        process = app.mission_worker.process
+        self.assertIsNotNone(process, "no render process was started")
+        if wait_for_render:
+            app._mission_job.join(30)
         app.close()
-        return weakref.ref(app), weakref.ref(root), app._mission_thread
+        return weakref.ref(app), weakref.ref(root), process
 
-    def test_the_render_thread_does_not_hold_the_window(self):
-        gate = threading.Event()
-        app_ref, root_ref, thread = self.open_with_render_running(gate)
-        self.addCleanup(thread.join, 5)
-        self.addCleanup(gate.set)                       # runs first: let the render finish
-        # still inside render(), so still holding everything it was given: if that included the
-        # app, the thread would be the last to let go of it and would free every Tk object
-        self.assertTrue(thread.is_alive())
-        self.assertIsNone(app_ref(), "the render thread holds the app")
+    def test_the_render_process_ends_with_the_window_and_does_not_hold_it(self):
+        app_ref, root_ref, process = self.open_with_render_running(wait_for_render=False)
+        self.addCleanup(process.join, 5)
+        self.assertFalse(process.is_alive(), "the 3D render process outlived its window")
+        self.assertIsNone(app_ref(), "the render process holds the app")
         self.assertIsNone(root_ref(), "the closed window is waiting for the garbage collector")
-        gate.set()
-        thread.join(5)
-        gc.collect()
-        self.assertFalse(thread.is_alive())
         self.assertEqual(self.unraisable, [])
         self.assertEqual(set(self.freed_on), {threading.main_thread()})
 
     def test_a_closed_window_is_freed_by_reference_counting(self):
         # root.report_callback_exception was a bound method of the app, and the app holds the
         # root: a cycle, so the window outlived close() until some thread collected garbage
-        gate = threading.Event()
-        gate.set()
-        app_ref, root_ref, thread = self.open_with_render_running(gate)
-        thread.join(5)
+        app_ref, root_ref, process = self.open_with_render_running(wait_for_render=True)
+        self.assertFalse(process.is_alive())
         self.assertIsNone(app_ref(), "a closed window is left in a reference cycle")
         self.assertIsNone(root_ref())
         self.assertEqual(self.unraisable, [])
@@ -1316,6 +1376,92 @@ class TkThreadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MissionProcessTests(unittest.TestCase):
+    """TASK-A40: the 3D view renders in a process of its own, so a render never holds the window GIL.
+    What comes back must be what the window would have drawn itself, and the process must end with
+    the window."""
+
+    PAN, TILT, TRUTH, DPP = 1.5, -0.8, (400.0, 200.0), 4.0 / 640.0
+
+    def setUp(self):
+        self.window = MissionViewRenderer(640, 480)
+        self.window.reset("Annexure Default", "random")
+        self.worker = MissionWorker()
+        self.addCleanup(self.worker.close)
+
+    def ask(self, renderer, truth=None, stage="tracking", worker=None):
+        result = {}
+        job = (worker or self.worker).submit(renderer, self.PAN, self.TILT, truth or self.TRUTH, self.DPP, result, stage)
+        job.join(30)
+        self.assertFalse(job.is_alive(), "the render process gave no answer in 30 s")
+        return result
+
+    def test_the_picture_from_the_process_is_the_one_the_window_would_draw(self):
+        local = MissionViewRenderer(640, 480)
+        local.reset("Annexure Default", "random")
+        for step in range(4):
+            if step == 1:
+                for renderer in (self.window, local):
+                    renderer.set_scene(cam_x=2.0, beacon_type="satellite", marker_color="cyan", grid=False)
+                    renderer.orbit(30, -10)
+            if step == 3:                       # a new run: the trail starts again on both sides
+                for renderer in (self.window, local):
+                    renderer.reset("Annexure Default", "random")
+            truth = (self.TRUTH[0] - 150.0 * (3 - step), self.TRUTH[1])   # the beacon moves, so the trail has a shape
+            answer = self.ask(self.window, truth=truth)
+            self.assertNotIn("error", answer)
+            expected = local.render(self.PAN, self.TILT, truth, self.DPP, "tracking")
+            self.assertEqual(answer["image"].size, expected.size)
+            self.assertEqual(answer["image"].tobytes(), expected.tobytes(), f"render {step} differs")
+
+    def test_one_bad_request_is_an_error_answer_and_the_process_carries_on(self):
+        answer = self.ask(self.window, truth=(1.0,))
+        self.assertIsInstance(answer["error"], RuntimeError)
+        self.assertIn("IndexError", str(answer["error"]))
+        self.assertIn("image", self.ask(self.window))
+
+    def test_a_process_that_died_answers_with_an_error_instead_of_hanging(self):
+        self.assertIn("image", self.ask(self.window))
+        self.worker.process.terminate()
+        self.worker.process.join(5)
+        answer = self.ask(self.window)
+        self.assertIsInstance(answer["error"], RuntimeError)
+
+    def test_one_render_at_a_time(self):
+        job = self.worker.submit(self.window, self.PAN, self.TILT, self.TRUTH, self.DPP, {})
+        with self.assertRaises(RuntimeError):
+            self.worker.submit(self.window, self.PAN, self.TILT, self.TRUTH, self.DPP, {})
+        job.join(30)
+
+    def test_closing_ends_the_process_and_so_does_losing_the_window(self):
+        self.ask(self.window)
+        process = self.worker.process
+        self.worker.close()
+        self.assertFalse(process.is_alive())
+        self.worker.close()                      # a second close is harmless
+        orphan = MissionWorker()                 # a window that died without closing: its pipe end goes
+        self.addCleanup(orphan.close)
+        self.assertIn("image", self.ask(self.window, worker=orphan))
+        process = orphan.process
+        orphan.conn.close()
+        process.join(10)
+        self.assertFalse(process.is_alive(), "the render process outlived a window that vanished")
+
+    def test_the_render_process_imports_no_tk_so_a_packaged_exe_opens_no_second_window(self):
+        # a frozen exe starts its child from the same executable: the child must land in
+        # gui.mission_worker.serve, which needs no Tk, and main() must sit behind freeze_support()
+        import ast
+        import subprocess
+        root = Path(__file__).resolve().parent.parent
+        code = "import sys, gui.mission_worker; sys.exit(1 if {'tkinter', 'PIL.ImageTk'} & set(sys.modules) else 0)"
+        done = subprocess.run([sys.executable, "-c", code], cwd=root)
+        self.assertEqual(done.returncode, 0, "gui.mission_worker pulls in Tk")
+        tree = ast.parse((root / "gui" / "main.py").read_text(encoding="utf-8"))
+        guard = next(node for node in tree.body if isinstance(node, ast.If) and
+                     isinstance(node.test, ast.Compare) and getattr(node.test.left, "id", "") == "__name__")
+        self.assertEqual(ast.unparse(guard.body[0]), "multiprocessing.freeze_support()")
 
 
 class TestMissionViewAngle(unittest.TestCase):

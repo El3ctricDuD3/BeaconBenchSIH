@@ -182,6 +182,7 @@ class MissionViewRenderer:
         self.dist = NORMAL_VIEW["dist"]
         self.center = np.array(NORMAL_VIEW["center"])
         self.trail = []           # the beacon's recent directions, (az, el): placed again at each draw
+        self.run = 0              # TASK-A40: which run the trail belongs to; reset() starts the next
         self.is_mission = False
         self.motion = None
         self.pass_records = []
@@ -235,10 +236,34 @@ class MissionViewRenderer:
 
     def reset(self, scenario_name, motion=None):
         self.trail = []
+        self.run += 1
         self.is_mission = "A27" in scenario_name or "Mission" in scenario_name
         self.motion = motion
         self.set_view("mission" if self.is_mission else "normal")
         self.pass_records = self._compute_pass()
+
+    # ---- the render process (TASK-A40) ---------------------------------------------------------
+    def state(self):
+        """Everything a render reads, as plain data for the render process; the trail stays with
+        whoever renders, tagged by `run`."""
+        with self._lock:
+            user = dict(self.user)
+        return {"width": self.width, "height": self.height, "az": self.az, "el": self.el, "dist": self.dist,
+                "center": [float(v) for v in self.center], "is_mission": self.is_mission,
+                "motion": self.motion, "user": user, "run": self.run}
+
+    def apply_state(self, state):
+        """Take a state() from the other side. A new run starts a new trail."""
+        self.az, self.el, self.dist = state["az"], state["el"], state["dist"]
+        self.center = np.array(state["center"], float)
+        self.is_mission, self.motion = state["is_mission"], state["motion"]
+        with self._lock:
+            changed = self.user != state["user"]
+            self.user = dict(state["user"])
+        if state["run"] != self.run:
+            self.trail, self.run = [], state["run"]
+        if changed or not self.pass_records:
+            self.pass_records = self._compute_pass()
 
     # ---- the view: presets, zoom, pan, orbit ---------------------------------------------------
     def set_view(self, name):
@@ -297,6 +322,7 @@ class MissionViewRenderer:
         if self.width <= 1 or self.height <= 1:
             return Image.new("RGB", (max(1, int(self.width)), max(1, int(self.height))), (16, 24, 32))
         s = self.scene_settings()          # one snapshot: the Tk thread may change a setting meanwhile
+        trail = self.trail                 # and this run's trail: a reset() meanwhile starts a new list
         eye, V, P = self.get_view_proj()
         geo = self.geometry(pan, tilt, truth_px, deg_per_px, s)
         cam, R = geo["cam"], geo["range_disp"]
@@ -407,12 +433,12 @@ class MissionViewRenderer:
 
         # the beacon: at the simulation's direction, at the range the user set
         if geo["beacon"] is not None:
-            self.trail.append((geo["az"], geo["el"]))
-            if len(self.trail) > 100:
-                self.trail.pop(0)
+            trail.append((geo["az"], geo["el"]))
+            if len(trail) > 100:
+                trail.pop(0)
             if s["trail"]:
-                for i in range(len(self.trail) - 1):
-                    add("line", TRAIL, pts=[at(*self.trail[i]), at(*self.trail[i + 1])], color=(255, 170, 70), width=2)
+                for i in range(len(trail) - 1):
+                    add("line", TRAIL, pts=[at(*trail[i]), at(*trail[i + 1])], color=(255, 170, 70), width=2)
             b = geo["beacon"]
             if s["los"]:
                 add("line", SOLID, pts=[cam_l, b.tolist()], color=(100, 200, 255), width=2)
