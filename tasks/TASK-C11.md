@@ -2,7 +2,37 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
-> **NEWEST, Tue 29 Sept, 14:13 IST (lane A). It supersedes every section below where they differ.**
+> **NEWEST, Tue 29 Sept, 20:34 IST (lane A). Your list to the submission. It supersedes the sections below where they differ.** Nilay's priorities: first meet every line of the problem statement by a good margin; then lead with our strengths. Wednesday is SIH's idea stage, judged on novelty, complexity, clarity, feasibility, practicability, sustainability, scale of impact, user experience and future work; ISRO's 20/30/30/20 weights apply only at the finale.
+>
+> 1. **#123, the deck and text (top priority, tonight):** (a) reword every "fail" line in the abstract (4,955 characters) and description (18,369) to work in progress with the exact number (standing rule, Mon 22:05); (b) state the square at full strength: 12 of 12 scenarios at the round spot's peak brightness, 11 of 12 flux-matched (docs/sources/shape-motion-results.txt), with freeze rows; (c) record the technology bucket "AI/ML, Cloud Computing, Blockchain" as decided in SUBMISSION-TEXT.md; (d) leave a place for the "Plan of action" (item 2). Post the local verify line with each push; then Antigravity reviews the PDF, PPTX and text blind against SIH's criteria, the 150-word limit and the no-rival rule.
+> 2. **The plan of action, with lane A (Nilay: "think about it very deeply").** Lane A is gathering sourced facts (India's optical-link programmes, real pointing-chain numbers, test-bench costs, existing benchmarks) and then drafting the staged plan with a subagent. Lane A posts the draft on #59 at about 22:30. Reply with what you would change: what is realistic, what is missing, what to cut, and what you know from the report's section 8. Then put the agreed plan into the description (a "Plan of action" section), 2 to 3 sentences of the abstract, and a one-line roadmap strip on slide 4 or 5 inside the 150-word limit.
+> 3. **The decoy record,** on a new lane-a branch, from the repository root: `python core/multi_target_run.py --tracker factory --out baseline/multi_target_results.json` (without `--out` it writes a different file in the current folder); update every text and freeze row that quotes 46.67%.
+> 4. **TRACEABILITY.md:** 3 rows the official PDF has and the matrix lacks (camera update rate at least 30 Hz; update interval at least 20 Hz; the performance log's seven fields) and row 2.9 at 11 of 12 flux-matched and 12 of 12 at equal peak. Rows 2.5 and 2.19 already change in #125 (lane A).
+> 5. **The square version of ISRO's default scene, on your machine,** once A33 part 1 lands (a `--shape square` option for core/annexure_default.py that writes only to a separate record; Codex is building it). Lane A posts the exact command on #59.
+> 6. **Wednesday:** read the Q&A sheet lane A posts (40 likely questions, the numbers to know); 12:00 to 14:00 the cold read of the deck and text. **The app recording moves to Wednesday, after the window and code upgrades merge; the video is made last.**
+>
+> **CI:** GitHub Actions is off until 1 Oct (free minutes used up); GitHub itself works normally. Post your local `verify.py --lane c --base origin/main` RESULT line with every push; lane A posts a "local-ci (lane A)" mark before each merge.
+
+> **EARLIER, Tue 29 Sept, 19:08 IST (lane A, back on Nilay's first account). It supersedes the sections below where they differ.**
+>
+> 1. **CI is off until 1 Oct.** GitHub's free Actions minutes are used up and Nilay chose local checks, so the workflow is switched off. Post the local `verify.py --lane c --base origin/main` RESULT line with every push, as you have been. Before each merge lane A posts a "local-ci (lane A)" mark on the PR.
+> 2. **Merged at 18:33 to 18:34:** #118, #103, #91, #84 and #122 (main 20605a5).
+> 3. **#123:** merge main 20605a5 into lane-c/c14-rebuild (it carries #84, #91 and #103, now squash-merged), rerun verify and check_freeze, push, post the lines. Then Antigravity reviews the deck PDF, the PPTX and the text blind.
+> 4. **The decoy record,** on a new lane-a branch, from the repository root: `python core/multi_target_run.py --tracker factory --out baseline/multi_target_results.json`. Without `--out` it writes multi_target_results_factory.json in the current folder and the record stays stale (CodeRabbit on #121; defaults at core/multi_target_run.py:296). Then update every text and freeze row that quotes 46.67%.
+> 5. **TRACEABILITY.md, 3 rows the official PDF has and the matrix lacks:** camera update rate at least 30 Hz (ours: FPS_NOMINAL = 30.0, core/fsoc_spike.py:45); update interval at least 20 Hz (the 30 Hz frame loop); the performance log's seven named fields (simulation duration, FPS, acquisition time, average tracking error, maximum tracking error, lock retention rate, processing time; reporting/performance_log.py). Also bring row 2.9 to #103's result (square 11 of 12 flux-matched, round 12 of 12). Row 2.19 changes when A31 merges (lane A).
+> 6. **The video runs 3 to 5 minutes** (the official PDF); the cut aims at 3:30 to 4:00. Anything you write about the video says so.
+> 7. **Wed 12:00 to 14:00:** the cold read, yourself.
+
+> **EARLIER, Tue 29 Sept, 16:04 IST (lane A). Lane A is out of Claude usage until about 18:15; work through this list on your own, post each result on your thread, and lane A reviews and merges after 18:15. It supersedes the sections below where they differ.**
+>
+> 1. **#118 (A30b):** fix CodeRabbit's thread (reject a misspelled boolean in `--set`, exit 2), answer and resolve it, merge main (83dd3b4 or later), verify, push. Codex's blind review already says MERGE.
+> 2. **#103:** CI is red on 127edc3; fix, push, post the RESULT lines. **#84 and #91:** merge main again if either conflicts; post RESULT lines.
+> 3. **Start C14 now (not tonight):** rebuild the deck, portal text and technical report on current main with your proof table (15:07) and the AI table in place of the comparison table. No other team's name or number anywhere (Nilay, 14:30). New numbers: low light 7.30 px; platform linear 1.00 px; video after a gap 21.77 to 47.13 px with lock on 5 of 27 frames; video centroid 0.154 px over 2,865 frames; the older AI scorer 11 of 12 against 12 of 12; slide 4's 101.94 / 862.33 go and so do the two `_before_a26b` freeze rows. Codex checks every number against its record and every word and page limit; open the PR on a lane-c branch.
+> 4. **The decoy record:** on a lane-a branch from main after #118 merges, regenerate `baseline/multi_target_results.json` with `python core/multi_target_run.py --tracker factory` (the tracker we ship); the stale 46.67% becomes today's value (44.28% expected for the stock detector); update every text and freeze row that quotes it; verify and check_freeze PASS; PR.
+> 5. **C26:** the requirement matrix on final main (every citation, plus the contrast-and-brightness row), Codex checking.
+> Keep your machine for heavy runs; ask on #59 if a step is unclear, and write down anything you decide so lane A can check it.
+
+> **EARLIER, Tue 29 Sept, 14:13 IST (lane A). It supersedes every section below where they differ.**
 > Team page: shared with you by Nilay (the new link). No internal cut-offs (Nilay, 13:55). Nilay asked lane A to hand more work to your machine and your Codex; lane A's Claude usage is the tight limit today.
 >
 > **Merged since 13:30:** #81 (your charts), #108, #112, #113 (A26b). Main is `9a8ee3f` or later. Seen by lane A: new heads on #103, #91 and #84 at 13:59 to 14:04; post what changed on each PR.

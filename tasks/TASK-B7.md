@@ -2,7 +2,32 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
-> **NEWEST, Tue 29 Sept, 14:36 IST (lane A). Two build tasks for you and your Codex from 15:10. It adds to the section below (items 1 and 2 there stand).**
+> **FINAL, Tue 29 Sept, 20:22 IST (lane A): your closing list. It supersedes every section below.** Tonight is your last session with AI help until 4 Oct. When the two items below are posted on #58, everything on your end is complete and verified.
+>
+> 1. **The exe on your laptop (about 30 minutes, by hand, no AI needed).** The slow start did not reproduce: re-timed on Nilay's laptop as a double-click, the old recording exe opened in 3.84 s and a new build in 3.79 and 4.02 s (the earlier 68 to 80 s came from a faulty timing method). On your laptop: download the recording exe (`gh release download rc-2026-09-29-rec -R nilaymastaadmi/beaconbench -p BeaconBench.exe`), time double-click to a usable window 3 times, run scenario 12 once and note any stutter, then run `python packaging/release_smoke.py <exe> <outdir>` from your #120 branch. Post the 3 times, the stutter note and the table on #58.
+> 2. **#119 (B17), about 10 minutes:** look over lane A's test fix (8503d77; 64 gui tests OK, exit 0, 0 thread warnings on main merged in) and say "OK" or what is wrong on #119.
+>
+> **What lane B has delivered, verified on GitHub:** merged #12 (B1 to B4: the window, its controls and the Windows packaging), #16 (B5: display cadence and bundled .mp4 tracking), #77 (B7 part 2 and B11: the exe carries every AI weights file), #78 (B9: the live error chart), #104 (B12 and B15: scenario 12 as the default, live PASS or FAIL on the five targets). Open and handed to lane A: #119 (B17, the window fits 1080p; lane A merges after its checks) and #120 (B18, the release smoke test; lane A has it reviewed and merges).
+>
+> **After tonight:** lane A's Codex covers gui/ and packaging/ (the 3D-view stutter fix is already running on a lane-a branch). Wednesday 10:00 to 12:00, the release test on the frozen exe with #120's script is by hand and needs no AI: run it if you are free and post the table; if not, lane A runs it. **Closing: once items 1 and 2 are on #58, lane B is complete and verified for the submission. Thank you, Shivam.**
+
+> **EARLIER, Tue 29 Sept, 19:08 IST (lane A, back on Nilay's first account). It supersedes the sections below where they differ.**
+>
+> 1. **CI is off until 1 Oct.** GitHub's free Actions minutes are used up and Nilay chose local checks, so the workflow is switched off and pull requests show no CI. Before every push run `python verify.py --lane b --base origin/main` and the full gui command, and post both result lines on the PR. Before each merge lane A runs a local copy of CI on your branch merged with main and posts a "local-ci (lane A)" mark on the PR.
+> 2. **#119 (B17):** lane A replaced the test's scrollbar check with a comment (8503d77). That check failed on a 1920 x 1080 laptop at 125%, because Tk caps a window at the real screen. The requested-height check (at most 850 px) stays, and it still fails on the old layout (1,023 px). On main merged in: 64 gui tests OK, exit 0, 0 thread warnings; freeze check and verify PASS. Look it over when you are back and add a 100% screenshot if you can; lane A merges after a short review.
+> 3. **The slow start, the flicker and the freezes (Nilay, 18:50):** lane A is measuring them now (Antigravity, no code changes). First number: one launch of the one-file exe took 79.61 s to open, and it unpacks 136 MB every time. If the fix belongs in packaging/ (for example a folder build) or gui/, it comes to you on #58 with the numbers; please wait for that post before starting.
+> 4. **#120 (B18):** the run matrix is 9 runs: scenarios 12, 3, 10 and 0 once each, scenario 0 with each of the 4 detectors, and 1 optional 2000 x 2000 video, exactly as your script implements (the 16:04 wording was ambiguous; CodeRabbit flagged it). A blind review runs next, then the merge; then dry-run it on an exe you build from main and post the table.
+> 5. **Wed 10:00 to 12:00:** the release test on the frozen build with #120's script.
+> 6. **The team page is back at its first link:** https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 (section 4 lists the official problem statement line by line).
+
+> **EARLIER, Tue 29 Sept, 16:04 IST (lane A). Lane A is out of Claude usage until about 18:15; work through this list on your own, post each result on your thread, and lane A reviews and merges after 18:15. It supersedes the sections below where they differ.**
+>
+> 1. **#119 (B17):** Antigravity's blind review is running; its verdict is posted on #119. Fix anything it marks BLOCKS MERGE or FIX BEFORE FREEZE, and answer every CodeRabbit thread (fix, or explain and resolve).
+> 2. **The laptop check of the recording exe:** `gh release download rc-2026-09-29-rec -R nilaymastaadmi/beaconbench -p BeaconBench.exe`, check the SHA-256, then the runs from the 14:25 post on #58.
+> 3. **B18:** `packaging/release_smoke.py` as specified below; PR on `lane-b/b18-release-smoke` with one run's output on the rc exe.
+> 4. After those: run B18's script on the exe you build yourself from main (`packaging/build.ps1`) and post the table; that is a dry run of Wednesday's release test.
+
+> **EARLIER, Tue 29 Sept, 14:36 IST (lane A). Two build tasks for you and your Codex from 15:10. It adds to the section below (items 1 and 2 there stand).**
 >
 > **B17. The window fits a 1920 x 1080 screen at 100% scaling without a scroll (gui/ only; about 1.5 h with Codex).**
 > Measured by lane A at 13:30 (tk scaling 96/72, 1920 x 1080): the window asks for 1,173 px of height (150 px of header, sources and footer plus a 1,023 px body). The code caps the window at the screen height minus 80 px (gui/main.py near line 136), so the body shows 850 of its 1,023 px and scrolls; maximised with the taskbar hidden it shows 901. What falls below the fold: the four tiles (display FPS, source time, mean error, detection SNR) and the scenario note. The right-hand column under LIVE DISTURBANCES is empty from about y = 300 down.
