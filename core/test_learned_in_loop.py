@@ -42,7 +42,13 @@ def test_default_is_classical():
 
 def test_learned_reproduces_the_published_ab():
     sc = next(s for s in fs.scenarios() if s.name == NAME)
-    r = fs.run(dataclasses.replace(sc, detector="learned"))
+    # the published A/B (baseline/ai_scorer_results.json) was measured with the tracker of 6047d87; TASK-A30's restart is on
+    # since, so it is switched off here to reproduce that record, and put back
+    saved, fs.Tracker.REVERSAL_RESTART = fs.Tracker.REVERSAL_RESTART, False
+    try:
+        r = fs.run(dataclasses.replace(sc, detector="learned"))
+    finally:
+        fs.Tracker.REVERSAL_RESTART = saved
     want = PUBLISHED["ai"][NAME]
     # ai_scorer.py writes each float rounded to 3 places, so that is the last published decimal
     for key in ("err_mean_px", "err_max_px", "err_p95_px", "loss_pct", "acq_s", "reacq_s"):

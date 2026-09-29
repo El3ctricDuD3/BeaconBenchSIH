@@ -70,12 +70,12 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:75` |  |
 | salt_pepper_max_error_before_a12_px | 8.22 px | description | `tasks/TASK-C10.md:527` | before TASK-A12 |
 | salt_pepper_max_error_before_px | 11.68 px | description | `docs/sources/shape-motion-results-a7.txt:64` | before TASK-A11 and TASK-A9 |
-| lowlight_random_error_px | 10.84 px | slide 4, abstract, description | `baseline/verifier_scenarios.json:94` | the classical detector, the low-light mode off; the shipped loop reads 7.73 px since TASK-A28 (`baseline/scenario_baseline.json:46`), and the text still says 10.84 |
+| lowlight_random_error_px | 10.84 px | slide 4, abstract, description | `baseline/verifier_scenarios.json:94` | the classical detector, the low-light mode off; the shipped loop reads 7.30 px since TASK-A30 (7.73 px since TASK-A28; `baseline/scenario_baseline.json:46`), and the text still says 10.84 |
 | jitter_max_error_px | 0.92 px | slide 4, description | `baseline/scenario_baseline.json:85` | meets all four targets since TASK-A19 |
 | jitter_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:88` | since TASK-A19 |
 | jitter_max_error_before_px | 11.04 px | abstract, description | `docs/sources/shape-motion-results-a11.txt:70` | before TASK-A9 |
-| platform_linear_max_error_px | 6.44 px | description | `baseline/scenario_baseline.json:150` |  |
-| platform_linear_max_p95_px | 50.66 px | description | `baseline/scenario_baseline.json:151` |  |
+| platform_linear_max_error_px | 6.44 px | description | `baseline/lowlight_grid.json:143` | the grid before TASK-A30; the shipped loop reads 1.00 px since it (`baseline/scenario_baseline.json:150`), and the text still says 6.44 |
+| platform_linear_max_p95_px | 50.66 px | description | `baseline/lowlight_grid.json:144` | the grid before TASK-A30; the shipped loop reads 0.34 px since it (`baseline/scenario_baseline.json:151`), and the text still says 50.66 |
 | worst_case_error_px | 3.88 px | slide 4, abstract, description | `baseline/scenario_baseline.json:137` | every annexure maximum at once, a published failure; since TASK-A19 it fails on loss |
 | worst_case_loss_pct | 5.83% | slide 4, abstract, description | `baseline/scenario_baseline.json:140` | over the 5% target |
 | worst_case_error_before_px | 449.33 px | description | `tasks/TASK-C10.md:528` | before TASK-A12 |

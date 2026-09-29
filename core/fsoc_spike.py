@@ -1085,7 +1085,7 @@ class Controller:
         self.max_step = max_slew * dt       # degrees per frame
         self.saturated_frames = 0
 
-    def update(self, err_px_x, err_px_y):
+    def update(self, err_px_x, err_px_y, trk=None):
         ex = err_px_x * self.deg_per_px
         ey = err_px_y * self.deg_per_px
         self.ix = max(-0.5, min(0.5, self.ix + ex * self.dt))
@@ -1291,8 +1291,8 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
     dt = 1.0 / float(src_fps) if src_fps else DT
 
     det = detector if detector is not None else make_detector(sc)
-    trk = Tracker(dt=dt, deg_per_px=sc.deg_per_px)
-    ctl = Controller(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
+    trk = make_tracker(sc, dt)  # TASK-A30
+    ctl = make_controller(sc, dt)  # TASK-A30
     # TASK-A14: a target whose start the system is not told is searched for first. None for the
     # twelve, whose loop below is unchanged.
     acq = make_acquisition(sc, dt, det) if src.steerable else None
@@ -1352,7 +1352,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
             fh, fw = img.shape[:2]
             ex = trk.pos[0] - fw / 2.0
             ey = trk.pos[1] - fh / 2.0
-            dpan, dtilt = ctl.update(ex, ey)
+            dpan, dtilt = ctl.update(ex, ey, trk)  # TASK-A30
             # a real gimbal has travel limits; without them a bad lock walks the
             # camera off the sky and the run never recovers
             new_pan = max(-lim_pan, min(lim_pan, pan + dpan))
@@ -1706,6 +1706,45 @@ def main():
 # TASK-A28 (tasks/TASK-A28-prereg.md): the low-light mode, ON since its four bars were met; LOWLIGHT_MODE False is today's classical detector,
 # bit for bit. LOWLIGHT_DARK False is candidate 1 (SNR only), LOWLIGHT_NET False the no-network control. Set here, after every line the freeze table cites.
 Detector.LOWLIGHT_MODE, Detector.LOWLIGHT_DARK, Detector.LOWLIGHT_NET = True, True, True
+
+
+# TASK-A30 (tasks/TASK-A30-prereg.md): velocity feed-forward in the pan-tilt command, OFF: both switches False is today's Controller, bit for bit.
+# FEEDFORWARD is candidate 1 (the tracker's velocity added to the step on every frame), FEEDFORWARD_GATED candidate 2 (only while the estimate is fresh
+# and not white jitter; it wins when both are True), FEEDFORWARD_GAIN the gain. Set here, after every line the freeze table cites.
+Controller.FEEDFORWARD, Controller.FEEDFORWARD_GATED, Controller.FEEDFORWARD_GAIN = False, False, 1.0
+
+
+def make_controller(sc, dt):
+    """The pan-tilt controller a scenario gets. The only place that decision is made: today's Controller unless
+    Controller.FEEDFORWARD or FEEDFORWARD_GATED is on (TASK-A30), when core/feedforward.py's, imported here and not at
+    the top because it imports this module."""
+    kw = dict(max_slew=sc.max_slew_deg_s, deg_per_px=sc.deg_per_px, dt=dt)
+    if not (Controller.FEEDFORWARD or Controller.FEEDFORWARD_GATED):
+        return Controller(**kw)
+    if __package__:
+        from . import feedforward
+    else:
+        import feedforward  # noqa: E401
+    return feedforward.FeedForwardController(Controller.FEEDFORWARD_GAIN, Controller.FEEDFORWARD_GATED, **kw)
+
+
+# TASK-A30 (tasks/TASK-A30-prereg.md, addendum 1): a restart on the first outlier of a fast reversal, ON since its four bars were met; False is the tracker of 6047d87, bit for bit.
+# REVERSAL_MIN_PX is the speed (px/frame) below which the restart stays disarmed, REVERSAL_TOL_PX how far the detection may lie from the mirror image
+# of the coasted track, REVERSAL_SNR the weakest detection it acts on. Set here, after every line the freeze table cites.
+Tracker.REVERSAL_RESTART, Tracker.REVERSAL_MIN_PX, Tracker.REVERSAL_TOL_PX, Tracker.REVERSAL_SNR = True, 10.0, 12.0, 15.0
+
+
+def make_tracker(sc, dt):
+    """The tracker a scenario gets. The only place that decision is made: today's Tracker unless
+    Tracker.REVERSAL_RESTART is on (TASK-A30), when core/reversal.py's, imported here and not at the top because it
+    imports this module."""
+    if not Tracker.REVERSAL_RESTART:
+        return Tracker(dt=dt, deg_per_px=sc.deg_per_px)
+    if __package__:
+        from . import reversal
+    else:
+        import reversal  # noqa: E401
+    return reversal.ReversalTracker(dt=dt, deg_per_px=sc.deg_per_px)
 
 
 if __name__ == "__main__":
