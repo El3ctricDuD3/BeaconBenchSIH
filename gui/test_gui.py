@@ -27,7 +27,8 @@ class GuiTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.root = tk.Tk()
         self.root.withdraw()
-        self.app = BeaconApp(self.root, autostart=False, outdir=self.directory.name)
+        scenario = {} if self._testMethodName == "test_window_defaults_to_annexure_scenario" else {"scenario_index": 0}
+        self.app = BeaconApp(self.root, autostart=False, outdir=self.directory.name, **scenario)
         self.root.update_idletasks()
 
     def tearDown(self):
@@ -44,6 +45,19 @@ class GuiTests(unittest.TestCase):
         for _ in range(frames):
             self.app._tick()
             self.app._cancel_timer()
+
+    def test_window_defaults_to_annexure_scenario(self):
+        self.assertEqual(self.app.scenario_name.get(), self.app.catalog[12].name)
+        self.assertEqual(self.app.picker.get(), self.app.catalog[12].name)
+
+    def test_five_target_marks_update_live(self):
+        self.assertEqual(set(self.app.target_marks), {"acq", "mean", "loss", "reacq", "compute"})
+        self.app.start()
+        self.advance(6)
+        self.app._render_latest()
+        self.assertEqual(self.app.target_marks["acq"].get(), "PASS")
+        self.assertEqual(self.app.target_marks["mean"].get(), "PASS")
+        self.assertIn(self.app.target_marks["reacq"].get(), ("…", "PASS"))
 
     def test_pause_freezes_reset_reseeds_and_close_cancels_callbacks(self):
         self.app.start()
@@ -197,6 +211,11 @@ class GuiTests(unittest.TestCase):
                          f"{result['reacq_from_reappearance_s']:.3f} s ({result['reacq_s']:.3f} s)")
         self.assertEqual(self.app.metrics["loss"].get(), "0.35 % (4.33 %)")
         self.assertEqual(self.app.metrics["reacq"].get(), "0.067 s (0.800 s)")
+        self.assertEqual({key: mark.get() for key, mark in self.app.target_marks.items()},
+                         dict.fromkeys(self.app.target_marks, "PASS"))
+        self.app.session.errors[:] = [20.0]
+        self.app.update_metrics(self.app.latest_snapshot)
+        self.assertEqual(self.app.target_marks["mean"].get(), "FAIL")
         # a later loss reads as searching, not as the first re-acquisition's time
         self.app.session.was_locked, self.app.session.loss_started = False, 15.0
         self.app.update_metrics(self.app.latest_snapshot)

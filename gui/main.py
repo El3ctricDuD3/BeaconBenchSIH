@@ -74,7 +74,7 @@ def _train_scorer(result):
 
 
 class BeaconApp:
-    def __init__(self, root, *, scenario_index=0, outdir=None, autostart=True,
+    def __init__(self, root, *, scenario_index=12, outdir=None, autostart=True,
                  diagnostics=None, exit_on_complete=False, profile=False, video=None,
                  detector="classical"):
         self.profile = FrameProfile() if profile else None
@@ -109,6 +109,8 @@ class BeaconApp:
         self.metrics = {key: tk.StringVar(root, "—") for key in (
             "fps", "time", "acq", "current", "mean", "max", "lock", "loss", "reacq", "compute",
             "pointing", "snr", "centroid")}
+        self.target_marks = {key: tk.StringVar(root, "—") for key in
+                             ("acq", "mean", "loss", "reacq", "compute")}
         self.status = tk.StringVar(root, "Ready — configure the next run, then press Start.")
         self.message = tk.StringVar(root, "")
         self.scenario_name = tk.StringVar(root, self.catalog[scenario_index].name)
@@ -329,13 +331,24 @@ class BeaconApp:
         stats.columnconfigure(1, weight=1)
         # All five of ISRO's targets are on screen while a run is live: acquisition, error, loss,
         # re-acquisition and the processing rate.
-        for row, (label, key) in enumerate((("Acquisition time", "acq"), ("Current error", "current"),
-                                           ("Maximum error", "max"), ("Target loss (visible; strict)", "loss"),
-                                           ("Re-acquisition (reappearance; strict)", "reacq"), ("Processing rate", "compute"),
-                                           ("Camera pan / tilt", "pointing"), ("Centroid (source px)", "centroid"))):
+        self.target_labels = {}
+        for row, (label, key, target) in enumerate((("Acquisition time", "acq", "acq"),
+                                                   ("Mean error", "mean", "mean"),
+                                                   ("Current error", "current", None),
+                                                   ("Maximum error", "max", None),
+                                                   ("Target loss (visible; strict)", "loss", "loss"),
+                                                   ("Re-acquisition (reappearance; strict)", "reacq", "reacq"),
+                                                   ("Processing rate", "compute", "compute"),
+                                                   ("Camera pan / tilt", "pointing", None),
+                                                   ("Centroid (source px)", "centroid", None))):
             ttk.Label(stats, text=label, style="Panel.TLabel").grid(row=row, column=0, sticky="w", pady=1)
             ttk.Label(stats, textvariable=self.metrics[key], style="Panel.TLabel",
                       font=("Consolas", 10)).grid(row=row, column=1, sticky="e", padx=(8, 0))
+            if target is not None:
+                mark = ttk.Label(stats, textvariable=self.target_marks[target], style="Panel.TLabel",
+                                 font=("Consolas", 9, "bold"), foreground=MUTED)
+                mark.grid(row=row, column=2, sticky="e", padx=(8, 0))
+                self.target_labels[target] = mark
         ttk.Label(right, text="Display FPS includes rendering. Processing rate measures detection + tracking only.",
                   style="Muted.TLabel", wraplength=370, font=("Segoe UI", 9)).grid(row=7, sticky="w", pady=(8, 0))
         footer = ttk.Frame(root, padding=(24, 10, 24, 16))
@@ -759,9 +772,48 @@ class BeaconApp:
                 self.metrics[key].set("Unavailable")
             self.metrics["mean"].set("N/A")
             self.metrics["pointing"].set("Disabled (video)")
+        self._update_target_marks(snapshot)
         self.progress["value"] = session.index / session.total_frames * 100
         if self.profile is not None:
             self.profile.record("tk_metrics", started)
+
+    def _update_target_marks(self, snapshot):
+        """Show the five scored thresholds as each measure becomes available."""
+        session = self.session
+        targets = fs.TARGETS
+        if session.done:
+            result = session.result()
+            checks = dict(acq=result["acq_s"] is not None and result["acq_s"] <= targets["acq_s"],
+                          mean=result["err_mean_px"] <= targets["err_mean_px"],
+                          loss=fs.scored_loss(result) < targets["loss_pct"],
+                          reacq=fs.scored_reacq(result) is None or
+                                 fs.scored_reacq(result) <= targets["reacq_s"],
+                          compute=result["fps"] >= targets["fps"])
+        else:
+            visible = session.visible.result()
+            mean = sum(session.errors) / len(session.errors) if session.errors else None
+            loss = (100.0 * (1.0 - session.locked_frames / session.index)
+                    if session.is_video and session.index else visible["loss_visible_pct"])
+            reacq = (session.reacquisition if session.is_video else
+                     visible["reacq_from_reappearance_s"])
+            recovering = session.loss_started is not None and not session.was_locked
+            since = (session.loss_started if session.is_video else session.visible.reappeared)
+            checks = dict(acq=(session.acquisition <= targets["acq_s"] if session.acquisition is not None
+                               else False if snapshot["time"] > targets["acq_s"] else None),
+                          mean=None if mean is None else mean <= targets["err_mean_px"],
+                          loss=None if loss is None else loss < targets["loss_pct"],
+                          reacq=(False if recovering and since is not None and
+                                 snapshot["time"] - since > targets["reacq_s"] else
+                                 None if recovering or reacq is None else reacq <= targets["reacq_s"]),
+                          compute=(session.index / session.compute_seconds >= targets["fps"]
+                                   if session.compute_seconds else None))
+        for key, passed in checks.items():
+            # a video has no ground truth, so its mean error is not measured: neutral, not failed
+            unavailable = session.is_video and key == "mean"
+            self.target_marks[key].set("N/A" if unavailable else
+                                       "…" if passed is None else "PASS" if passed else "FAIL")
+            self.target_labels[key].configure(foreground=MUTED if unavailable or passed is None else
+                                              ACCENT if passed else "#f16d75")
 
     def _stop_clock(self):
         if self.segment_start is not None:
@@ -819,6 +871,9 @@ class BeaconApp:
                                 font=("Segoe UI", 18), tags="placeholder")
         for metric in self.metrics.values():
             metric.set("—")
+        for key, mark in self.target_marks.items():
+            mark.set("—")
+            self.target_labels[key].configure(foreground=MUTED)
         self.progress["value"] = 0
         self.message.set("")
         self._source_labels()
@@ -913,7 +968,7 @@ class BeaconApp:
 def main(argv=None):
     parser = argparse.ArgumentParser(description="BeaconBench FSOC desktop tracking demo")
     count = len(catalog())
-    parser.add_argument("--scenario", type=int, choices=range(count), default=0, metavar=f"0..{count - 1}")
+    parser.add_argument("--scenario", type=int, choices=range(count), default=12, metavar=f"0..{count - 1}")
     parser.add_argument("--detector", choices=fs.DETECTORS, default="classical",
                         help="learned runs the AI spot scorer (trains once, about 20 s)")
     parser.add_argument("--outdir", type=Path, help="Performance log destination")
