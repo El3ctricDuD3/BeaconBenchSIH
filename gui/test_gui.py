@@ -1,16 +1,20 @@
 """Real Tk lifecycle tests; run on a desktop: python -m unittest gui.test_gui."""
 
 from dataclasses import replace
+import gc
 import json
 from pathlib import Path
+import sys
 import tempfile
 import threading
 import time
 import tkinter as tk
 import unittest
 from unittest.mock import patch
+import weakref
 
 import numpy as np
+from PIL import Image
 
 from core import ai_scorer, fsoc_spike as fs
 from gui.main import BeaconApp
@@ -29,6 +33,10 @@ class GuiTests(unittest.TestCase):
         if self.root is not None:
             self.app.close()
         self.directory.cleanup()
+        # a mock keeps what it was called with, and an exception its traceback (and so the app),
+        # until a collection: make it here, on the Tk thread, once nothing else holds the window
+        self.app = self.root = None
+        gc.collect()
 
     def advance(self, frames):
         self.app._cancel_timer()
@@ -355,6 +363,9 @@ class WindowFitTests(unittest.TestCase):
     DPI-aware process sees a 1080 px screen; one that is not sees 864 at 125% and 720 at 150%.
     This laptop is 1.333 on 864; Shivam's, whose python is DPI-aware, is 1.667 on 1080."""
 
+    def setUp(self):
+        self.addCleanup(gc.collect)     # runs last: a mock's hold on a window ends here, on the Tk thread
+
     def test_window_fits_the_screen_at_100_125_and_150_percent(self):
         for scaling in (1.333, 1.667, 2.0):
             for screen in (1080, 864, 720):
@@ -418,7 +429,7 @@ class WindowFitTests(unittest.TestCase):
         # scrolled under a resting pointer changed the scenario, or chose learned and trained
         root, app = self.open_window(1.333, 720)          # 150% on 1080p, not DPI-aware
         self.assertTrue(app.scrollbar.winfo_ismapped())
-        with patch.object(app, "_train", lambda: None):   # no 20 s of training if it does choose
+        with patch.object(ai_scorer, "trained", lambda: None):   # no 20 s of training if it does choose
             for name, picker in (("scenario", app.picker), ("detector", app.detector_picker)):
                 with self.subTest(picker=name):
                     app.viewport.yview_moveto(0)
@@ -450,6 +461,119 @@ class WindowFitTests(unittest.TestCase):
                         self.assertGreaterEqual(part.winfo_height(), part.winfo_reqheight())
                 self.assertGreaterEqual(app.viewport.winfo_height(), root.winfo_pixels("150p"))
                 self.assertTrue(app.scrollbar.winfo_ismapped())
+
+
+class TkThreadTests(unittest.TestCase):
+    """Tk belongs to the thread that made it: a Variable, a PhotoImage or the root released on
+    another thread raises "main thread is not in main loop", and the last of them aborts Python
+    with "Tcl_AsyncDelete: async handler deleted by the wrong thread" (exit code 3). The 3D view
+    renders and the learned scorer trains on threads of their own, so neither may be handed the
+    app or a bound method of it, and a closed window must be freed by reference counting on the
+    Tk thread, not left in a reference cycle for whichever thread next runs the garbage
+    collector (a render thread allocates enough to be that thread)."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.unraisable, self.freed_on = [], []
+        self.addCleanup(setattr, sys, "unraisablehook", sys.unraisablehook)
+        sys.unraisablehook = self.unraisable.append
+        original = tk.Variable.__del__
+
+        def record(variable):
+            self.freed_on.append(threading.current_thread())
+            original(variable)
+
+        patcher = patch.object(tk.Variable, "__del__", record)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        gc.collect()            # a window an earlier test left behind is freed here, on this thread
+        if gc.isenabled():
+            gc.disable()        # from here on only reference counting frees anything
+            self.addCleanup(gc.enable)
+            self.addCleanup(gc.collect)     # a failing run's leftovers go here, on this thread
+
+    def open_with_render_running(self, gate):
+        """A window with the 3D view on, its render thread busy inside render() until `gate` is
+        set, then closed. Only weak references and the thread come back, so nothing here keeps
+        the window alive."""
+        root = tk.Tk()
+        root.withdraw()
+        app = BeaconApp(root, autostart=False, outdir=self.directory.name)
+        entered = threading.Event()
+
+        def render(*args):
+            entered.set()
+            gate.wait(10)
+            return Image.new("RGB", (fs.W, fs.H))
+
+        app.mission_renderer.render = render
+        app.start()
+        app._cancel_timer()
+        app._tick()
+        app._cancel_timer()
+        app._render_latest(force_mission=True)          # starts the render thread
+        self.assertTrue(entered.wait(5), "the render thread never reached render()")
+        app.close()
+        return weakref.ref(app), weakref.ref(root), app._mission_thread
+
+    def test_the_render_thread_does_not_hold_the_window(self):
+        gate = threading.Event()
+        app_ref, root_ref, thread = self.open_with_render_running(gate)
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(gate.set)                       # runs first: let the render finish
+        # still inside render(), so still holding everything it was given: if that included the
+        # app, the thread would be the last to let go of it and would free every Tk object
+        self.assertTrue(thread.is_alive())
+        self.assertIsNone(app_ref(), "the render thread holds the app")
+        self.assertIsNone(root_ref(), "the closed window is waiting for the garbage collector")
+        gate.set()
+        thread.join(5)
+        gc.collect()
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(self.unraisable, [])
+        self.assertEqual(set(self.freed_on), {threading.main_thread()})
+
+    def test_a_closed_window_is_freed_by_reference_counting(self):
+        # root.report_callback_exception was a bound method of the app, and the app holds the
+        # root: a cycle, so the window outlived close() until some thread collected garbage
+        gate = threading.Event()
+        gate.set()
+        app_ref, root_ref, thread = self.open_with_render_running(gate)
+        thread.join(5)
+        self.assertIsNone(app_ref(), "a closed window is left in a reference cycle")
+        self.assertIsNone(root_ref())
+        self.assertEqual(self.unraisable, [])
+        self.assertEqual(set(self.freed_on), {threading.main_thread()})
+
+    def test_the_training_thread_does_not_hold_the_window(self):
+        gate = threading.Event()
+        entered = threading.Event()
+
+        def blocked_training():
+            entered.set()
+            gate.wait(10)
+
+        def open_and_close():
+            root = tk.Tk()
+            root.withdraw()
+            app = BeaconApp(root, autostart=False, outdir=self.directory.name)
+            app.detector_name.set("learned")
+            app._prepare_detector()                     # starts the training thread
+            app.close()
+            return weakref.ref(app), weakref.ref(root), app.training
+
+        with patch.object(ai_scorer, "trained", blocked_training):
+            app_ref, root_ref, thread = open_and_close()
+            self.addCleanup(thread.join, 5)
+            self.addCleanup(gate.set)
+            self.assertTrue(entered.wait(5))
+            self.assertTrue(thread.is_alive())
+            self.assertIsNone(app_ref(), "the training thread holds the app")
+            self.assertIsNone(root_ref())
+            gate.set()
+            thread.join(5)
+            self.assertFalse(thread.is_alive())
 
 
 if __name__ == "__main__":

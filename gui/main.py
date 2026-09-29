@@ -48,6 +48,30 @@ def catalog():
     return scenarios() + [fs.annexure_default()]
 
 
+def _render_mission(renderer, pan, tilt, truth, deg_per_px, result):
+    """Body of the 3D view's render thread.
+
+    It is handed plain data only (the renderer, numbers, a tuple and the dict it answers in) and
+    never the app. Tk belongs to the thread that made it: a Variable, a PhotoImage or the root
+    released on another thread raises "main thread is not in main loop" and then aborts Python
+    with "Tcl_AsyncDelete: async handler deleted by the wrong thread". A closure over the app, or
+    a bound method of it, made this thread the last owner of every Tk object whenever the window
+    closed during a render. The Tk thread reads `result` in draw().
+    """
+    try:
+        result["image"] = renderer.render(pan, tilt, truth, deg_per_px)
+    except Exception as error:   # shown by draw(), which turns the view off
+        result["error"] = error
+
+
+def _train_scorer(result):
+    """Body of the training thread: plain data in and out, never the app (see _render_mission)."""
+    try:
+        ai_scorer.trained()
+    except Exception as error:   # reported on the Tk thread by _await_training
+        result["error"] = error
+
+
 class BeaconApp:
     def __init__(self, root, *, scenario_index=0, outdir=None, autostart=True,
                  diagnostics=None, exit_on_complete=False, profile=False, video=None,
@@ -71,6 +95,7 @@ class BeaconApp:
         self.image = None
         self.mission_renderer = MissionViewRenderer(fs.W, fs.H)
         self.mission_image = None
+        self._mission_result = {}     # what the render thread left, "image" or "error": plain data
         self.frame_times = deque(maxlen=60)
         self.active_seconds = 0.0
         self.segment_start = None
@@ -90,7 +115,7 @@ class BeaconApp:
         self.training = None          # the thread training the learned scorer, once per session
         self.pending_start = False    # Start pressed while it trains: start when it finishes
         self.training_timer = None    # the poll that watches it; cancelled on close
-        self.training_error = None    # what the training thread raised, shown instead of "ready"
+        self.training_result = {}     # the training thread's "error", if it raised: shown instead of "ready"
         self._build()
         self.load_scenario()
         # 1120 x 960 holds the panel at 100% display scaling; at 125-150% the same widgets need
@@ -115,7 +140,6 @@ class BeaconApp:
             self.error_message = self.message.get()
             autostart = False
         self.root.protocol("WM_DELETE_WINDOW", self.close)
-        self.root.report_callback_exception = self.callback_error
         self.ready_timer = self.root.after_idle(self._ready)
         if self.error_message and self.exit_on_complete:
             self.root.after(250, self.close)
@@ -123,6 +147,10 @@ class BeaconApp:
             self._prepare_detector()   # start training now, not when Start is pressed
         if autostart:
             self.timer = self.root.after(250, self.start)
+        # last, after every step that can raise: this bound method ties the root to the app,
+        # and only close() unties it, so an exception above must not leave the pair behind.
+        # No Tk callback can run before mainloop, so nothing is missed by setting it here.
+        self.root.report_callback_exception = self.callback_error
 
     def _build(self):
         root = self.root
@@ -449,19 +477,13 @@ class BeaconApp:
             return
         if self.training is not None:
             return
-        self.training_error = None
-        self.training = threading.Thread(target=self._train, daemon=True)
+        self.training_result = {}
+        self.training = threading.Thread(target=_train_scorer, args=(self.training_result,), daemon=True)
         self.training.start()
         self.start_button.configure(state="disabled")
         self.message.set("Training the learned spot scorer on 16,000 simulated patches, "
                          "once per session: about 20 s.")
         self._await_training()
-
-    def _train(self):
-        try:
-            ai_scorer.trained()
-        except Exception as error:   # reported on the Tk thread by _await_training
-            self.training_error = error
 
     def _await_training(self):
         if self.training_timer is not None:
@@ -470,9 +492,10 @@ class BeaconApp:
         if self.training.is_alive():
             self.training_timer = self.root.after(200, self._await_training)
             return
-        if self.training_error is not None:
+        error = self.training_result.get("error")
+        if error is not None:
             # never report a scorer that failed as ready; choosing learned again retries
-            self.message.set(f"Could not train the learned spot scorer: {self.training_error}")
+            self.message.set(f"Could not train the learned spot scorer: {error}")
             self.training = None
             self.pending_start = False
             if self.phase == "ready" and self.detector_name.get() == "classical":
@@ -642,28 +665,27 @@ class BeaconApp:
             self.__class__._disable_mission_view = _disable_mission_view
 
         # Check pending render results from thread (on main thread)
-        if getattr(self, "_mission_error_pending", None) is not None:
-            self._disable_mission_view(self._mission_error_pending)
-            self._mission_error_pending = None
-        elif getattr(self, "_mission_img_pending", None) is not None:
+        render_running = hasattr(self, "_mission_thread") and self._mission_thread.is_alive()
+        answer = self._mission_result
+        if answer.get("error") is not None:
+            self._disable_mission_view(answer.pop("error"))
+        elif answer.get("image") is not None:
+            pending = answer.pop("image")
             if getattr(self, "mission_renderer", None) is not None:
                 try:
                     self.mission_canvas.delete("placeholder")
-                    self.mission_image = ImageTk.PhotoImage(self._mission_img_pending, master=self.root)
+                    self.mission_image = ImageTk.PhotoImage(pending, master=self.root)
                     self.mission_canvas.itemconfigure(self.mission_image_item, image=self.mission_image)
                     if self.profile is not None and getattr(self, "_mission_started_t", None):
                         self.profile.record("tk_mission_view", self._mission_started_t)
                 except Exception as e:
                     self._disable_mission_view(e)
-            self._mission_img_pending = None
 
         # Render 3D mission view (throttled to ~5 fps)
         if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
             now = time.perf_counter()
             if not hasattr(self, "last_mission_draw"):
                 self.last_mission_draw = 0.0
-
-            render_running = hasattr(self, "_mission_thread") and self._mission_thread.is_alive()
 
             if not render_running and (force_mission or now - self.last_mission_draw >= 0.2):
                 if self.auto_orbit_var.get() and not force_mission:
@@ -675,16 +697,11 @@ class BeaconApp:
                 deg_per_px = self.session.settings.deg_per_px
 
                 self._mission_started_t = time.perf_counter()
-
-                def render_worker():
-                    try:
-                        mission_img = self.mission_renderer.render(pan, tilt, truth, deg_per_px)
-                        self._mission_img_pending = mission_img
-                    except Exception as e:
-                        self._mission_error_pending = e
-
                 self.last_mission_draw = now
-                self._mission_thread = threading.Thread(target=render_worker, daemon=True)
+                self._mission_result = {}     # a new answer each time: an unread old one is dropped
+                self._mission_thread = threading.Thread(
+                    target=_render_mission, daemon=True,
+                    args=(self.mission_renderer, pan, tilt, truth, deg_per_px, self._mission_result))
                 self._mission_thread.start()
 
     def update_metrics(self, snapshot):
@@ -868,6 +885,13 @@ class BeaconApp:
             self.root.after_cancel(self.ready_timer)
             self.ready_timer = None
         self._stop_clock()
+        # __init__ made report_callback_exception a bound method of this app, and the app holds
+        # the root: a cycle. A closed window left in a cycle is freed by the next garbage
+        # collection, on whichever thread runs it, and a render or training thread allocates
+        # enough to be that thread; there the root's Tcl interpreter dies on the wrong thread and
+        # Python aborts (see _render_mission). Without the cycle, reference counting frees the
+        # window on the thread that lets go of the app, the Tk thread.
+        vars(self.root).pop("report_callback_exception", None)
         self.root.destroy()
 
 

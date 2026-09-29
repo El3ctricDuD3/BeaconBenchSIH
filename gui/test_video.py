@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import tkinter as tk
 import unittest
+import gc
 from unittest.mock import patch
 
 from core import fsoc_spike as fs
@@ -25,6 +26,9 @@ class VideoTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.directory.cleanup()
+
+    def tearDown(self):
+        gc.collect()        # a mock's hold on a window ends here, on the Tk thread
 
     def test_native_rate_geometry_truth_free_export_and_core_parity(self):
         source = VideoFrameSource(self.path)
@@ -132,6 +136,9 @@ class NoDecoderTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
+
+    def tearDown(self):
+        gc.collect()        # a mock's hold on a window ends here, on the Tk thread
 
     def test_bad_video_preserves_selection_and_missing_decoder_disables_open(self):
         root = tk.Tk()
