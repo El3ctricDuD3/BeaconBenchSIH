@@ -49,6 +49,18 @@ detections on absent frames, and tracks reported on absent frames.
 Use `--fps RATE` to set the video's frame rate; otherwise the tool reads it from the video container
 or frames CSV, then assumes 30 fps and records the selected source in both reports.
 
+For the seed 11 10-second dropout video, the `.truth.json` sidecar contains a truth point on every
+frame and does not mark the blackout. The simulator applies `abs(t - induce_loss_at_s) < 0.45`, so
+compare with `--absent-window 4.55 5.45`:
+
+```bash
+python reporting/compare_truth.py --video C:/path/to/fullscreen-2000x2000-seed11-10s-crf23-dropout.mp4 --truth C:/path/to/fullscreen-2000x2000-seed11-10s-crf23-dropout.truth.json --absent-window 4.55 5.45 --outdir reporting/out
+```
+
+Truth coordinates default to top-left origin; `--truth-origin center` shifts them by half of `--width`
+and `--height`. `--truth-offset-px DX DY` is added to the truth coordinates (truth + offset = our pixel). Truth JSON list
+indices are always zero-based; truth CSV frame keys use `--truth-frame-base 0` or `1` (default `0`).
+
 ## Entry point for lane B
 
 ```python

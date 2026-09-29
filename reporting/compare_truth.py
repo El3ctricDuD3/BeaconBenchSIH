@@ -38,7 +38,7 @@ def _number(value, label):
     return number
 
 
-def _read_truth(path, fps):
+def _read_truth(path, fps, frame_base=0):
     """Read truth JSON points or a keyed truth CSV."""
     path = Path(path)
     if path.suffix.lower() == ".json":
@@ -81,19 +81,28 @@ def _read_truth(path, fps):
                 if raw_key is None or not raw_key.strip():
                     raise CompareError(f"truth row {row_no} has an empty {key_name} key")
                 value = _number(raw_key, f"truth row {row_no} {key_name}")
-                key = int(value) if frame_name else int(round(value * fps))
-                if frame_name and value != key:
+                if frame_name and value != int(value):
                     raise CompareError(f"truth row {row_no} frame key must be an integer")
+                key = int(value) - frame_base if frame_name else int(round(value * fps))
+                if key < 0:
+                    raise CompareError(f"truth row {row_no} maps to frame {key}; check --truth-frame-base "
+                                       "or the time column")
                 if key in truth:
                     raise CompareError(f"truth row {row_no} duplicates frame key {key}")
-                visible = row.get(visible_name, "") if visible_name else ""
-                if visible is not None and visible.strip().lower() in ("0", "false", "no"):
-                    truth[key] = None
-                    continue
+                visible = row.get(visible_name) if visible_name else None
+                if visible_name:
+                    token = "" if visible is None else visible.strip().lower()
+                    if token in ("0", "0.0", "false", "no", "n"):
+                        truth[key] = None
+                        continue
+                    if token and token not in ("1", "1.0", "true", "yes", "y"):
+                        raise CompareError(f"truth row {row_no} has invalid {visible_name} value {visible!r}")
                 raw_x, raw_y = row.get(x_name), row.get(y_name)
                 empty_x = raw_x is None or not raw_x.strip()
                 empty_y = raw_y is None or not raw_y.strip()
                 if empty_x and empty_y:
+                    if visible_name and token:
+                        raise CompareError(f"truth row {row_no} says {visible_name} {visible!r} but has no x and y")
                     truth[key] = None
                 elif empty_x != empty_y:
                     raise CompareError(f"truth row {row_no} must have both x and y or neither")
@@ -136,11 +145,13 @@ def _read_frames(path, fps):
                 for measure in MEASURES:
                     x = row.get(lowered[f"{measure}_x_px"])
                     y = row.get(lowered[f"{measure}_y_px"])
-                    parsed[measure] = (None if x is None or not x.strip() else
+                    empty_x = x is None or not x.strip()
+                    empty_y = y is None or not y.strip()
+                    if empty_x != empty_y:
+                        raise CompareError(f"frames row {row_no} must have both x and y or neither for {measure}")
+                    parsed[measure] = (None if empty_x else
                                        (_number(x, f"frames row {row_no} {measure} x"),
                                         _number(y, f"frames row {row_no} {measure} y")))
-                    if parsed[measure] is not None and (y is None or not y.strip()):
-                        raise CompareError(f"frames row {row_no} has x without y for {measure}")
                 rows.append(parsed)
     except OSError as exc:
         raise CompareError(f"cannot read frames CSV {path}: {exc}")
@@ -257,13 +268,13 @@ def _block(pairs):
 
 def compare(frames_path, truth_path, log_path=None, outdir=None, truth_origin="topleft",
             truth_offset_px=(0.0, 0.0), width=None, height=None, absent_windows=(),
-            fps=30.0, frame_rate_source="assumed 30"):
+            fps=30.0, frame_rate_source="assumed 30", truth_frame_base=0):
     """Compare frame and truth coordinates and write JSON and text reports."""
     log = _log_data(log_path)
     fps = _number(fps, "frame rate")
     if fps <= 0:
         raise CompareError("frame rate must be greater than 0")
-    truth = _read_truth(truth_path, fps)
+    truth = _read_truth(truth_path, fps, truth_frame_base)
     frame_rows = _read_frames(frames_path, fps)
     absent_frames = {key for key, point in truth.items() if point is None}
     absent_frames.update(_window_absent_frames(frame_rows, fps, absent_windows))
@@ -323,6 +334,11 @@ def compare(frames_path, truth_path, log_path=None, outdir=None, truth_origin="t
         "frames_with_no_track": missing_track, "timing": _timing(log),
         "timing_label": "this run, this machine" if log_path else None,
     }
+    radial_errors = [math.hypot(measured[0] - target[0], measured[1] - target[1])
+                     for measured, target in pairs["centroid"]]
+    if not absent_frames and radial_errors and sum(error > 100 for error in radial_errors) / len(radial_errors) > 0.01:
+        print("warning: truth has no absent frames and more than 1% of matched centroid errors exceed 100 px; "
+              "if the video contains a dropout, pass --absent-window START END", file=sys.stderr)
     destination = Path(outdir) if outdir else Path(frames_path).parent
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "compare_truth.json").write_text(
@@ -395,7 +411,11 @@ def _self_test():
 
 def main(argv=None):
     """Parse arguments, optionally run video tracking, then compare inputs."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        epilog=("Truth CSV frame keys use --truth-frame-base (default 0); truth JSON array indices are always 0-based. "
+                "--truth-origin center shifts coordinates by half --width and --height. "
+                "--truth-offset-px DX DY is added to truth coordinates (truth + offset = our pixel)."))
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--frames", help="per-frame CSV produced by performance_log.py")
     source.add_argument("--video", help="run performance_log.py on this video first")
@@ -404,10 +424,14 @@ def main(argv=None):
     parser.add_argument("--fps", type=float,
                         help="video frame rate for mapping time keys and absent windows")
     parser.add_argument("--outdir")
-    parser.add_argument("--truth-origin", choices=("topleft", "center"), default="topleft")
-    parser.add_argument("--truth-offset-px", nargs=2, type=float, default=(0.0, 0.0), metavar=("DX", "DY"))
-    parser.add_argument("--width", type=float)
-    parser.add_argument("--height", type=float)
+    parser.add_argument("--truth-origin", choices=("topleft", "center"), default="topleft",
+                        help="coordinate origin of truth values (default: topleft)")
+    parser.add_argument("--truth-offset-px", nargs=2, type=float, default=(0.0, 0.0), metavar=("DX", "DY"),
+                        help="pixel offset added to truth x and y (truth + offset = our pixel)")
+    parser.add_argument("--width", type=float, help="frame width in pixels for center-origin truth")
+    parser.add_argument("--height", type=float, help="frame height in pixels for center-origin truth")
+    parser.add_argument("--truth-frame-base", type=int, choices=(0, 1), default=0,
+                        help="frame number origin for truth CSV frame keys (default: 0)")
     parser.add_argument("--absent-window", nargs=2, action="append", type=float, default=[],
                         metavar=("START_S", "END_S"),
                         help="mark frame times in [START_S, END_S) absent; repeatable")
@@ -465,7 +489,7 @@ def main(argv=None):
                 log_path = str(timing)
         report = compare(frames_path, args.truth, log_path, args.outdir,
                          args.truth_origin, args.truth_offset_px, args.width, args.height,
-                         args.absent_window, fps, frame_rate_source)
+                         args.absent_window, fps, frame_rate_source, args.truth_frame_base)
         print(f"wrote {Path(args.outdir or Path(frames_path).parent) / 'compare_truth.json'}")
         print(f"wrote {Path(args.outdir or Path(frames_path).parent) / 'compare_truth.txt'}")
         return 0
