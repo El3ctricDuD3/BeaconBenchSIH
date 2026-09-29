@@ -444,6 +444,57 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.app.phase, "complete")
         self.assertIsNone(getattr(self.app, "mission_renderer", None))
 
+    def test_mission_view_does_not_render_when_hidden(self):
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=2.0)
+        
+        call_count = [0]
+        original_render = self.app.mission_renderer.render
+        def counting_render(*args, **kwargs):
+            call_count[0] += 1
+            return original_render(*args, **kwargs)
+        self.app.mission_renderer.render = counting_render
+        
+        self.app.start()
+        for _ in range(60):
+            self.advance(1)
+            self.app._render_latest()
+            if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
+                self.app._mission_thread.join()
+        
+        self.assertEqual(call_count[0], 0, "Mission view rendered while hidden")
+
+    def test_mission_view_draws_when_selected_after_the_run(self):
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=2.0)
+        call_count = [0]
+        original_render = self.app.mission_renderer.render
+        def counting_render(*args, **kwargs):
+            call_count[0] += 1
+            return original_render(*args, **kwargs)
+        self.app.mission_renderer.render = counting_render
+        self.app.start()
+        for _ in range(90):
+            self.advance(1)
+            if self.app.phase != "running":
+                break
+        self.assertNotEqual(self.app.phase, "running")
+        self.assertEqual(call_count[0], 0)
+        # One tab change, as one click gives: the binding is replaced by a single direct call,
+        # so a second event cannot apply the first render's image and hide a missing poll.
+        self.app.notebook.unbind("<<NotebookTabChanged>>")
+        self.app.notebook.select(self.app.mission_tab)
+        self.app.root.update()
+        self.app._on_tab_changed(None)
+        if getattr(self.app, "_mission_thread", None) and self.app._mission_thread.is_alive():
+            self.app._mission_thread.join()
+        self.assertGreater(call_count[0], 0, "Mission view not drawn when selected after the run")
+        for _ in range(100):   # the after-run poll applies the finished image on the Tk thread
+            if self.app.mission_canvas.itemcget(self.app.mission_image_item, "image"):
+                break
+            self.app.root.after(20)
+            self.app.root.update()
+        self.assertTrue(self.app.mission_canvas.itemcget(self.app.mission_image_item, "image"),
+                        "Mission image not applied when selected after the run")
+
     def test_mission_view_orbit_and_export_command(self):
         import subprocess
         import sys

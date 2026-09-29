@@ -226,6 +226,7 @@ class BeaconApp:
         self.mission_tab = ttk.Frame(self.notebook)
         self.notebook.add(self.camera_tab, text="Camera View")
         self.notebook.add(self.mission_tab, text="3D Mission View")
+        self.notebook.bind("<<NotebookTabChanged>>", self._on_tab_changed)
         self.canvas = tk.Canvas(self.camera_tab, width=fs.W, height=fs.H, bg="#050b10", highlightthickness=0)
         self.canvas.pack()
 
@@ -377,6 +378,29 @@ class BeaconApp:
         footer = ttk.Frame(root, padding=(24, 10, 24, 16))
         footer.pack(fill="x", side="bottom", before=self.viewport)   # the body gives way, not this
         ttk.Label(footer, textvariable=self.status, wraplength=1050).pack(anchor="w")
+
+    def _on_tab_changed(self, event):
+        if getattr(self, "_tab_retry", None) is not None:   # at most one retry waits for a render
+            self.root.after_cancel(self._tab_retry)
+            self._tab_retry = None
+        if self.notebook.select() != str(self.mission_tab) or not self.latest_snapshot:
+            return
+        thread = getattr(self, "_mission_thread", None)
+        if thread is not None and thread.is_alive():   # a render is in flight: ask again when it ends
+            self._tab_retry = self.root.after(50, self._on_tab_changed, None)
+            return
+        self._render_latest(force_mission=True)       # running, paused or complete
+        if self.phase != "running":                   # no next frame will apply the image, so poll for it
+            self.root.after(50, self._apply_mission_when_done, getattr(self, "_run_generation", 0))
+
+    def _apply_mission_when_done(self, run):
+        if run != getattr(self, "_run_generation", 0):   # Reset since: that render belongs to the old run
+            return
+        thread = getattr(self, "_mission_thread", None)
+        if thread is not None and thread.is_alive():
+            self.root.after(50, self._apply_mission_when_done, run)
+            return
+        self._apply_mission_answer()   # shown only while the tab is visible; selecting it again asks anew
 
     def on_mission_press(self, event):
         self.mission_last_x = event.x
@@ -765,28 +789,16 @@ class BeaconApp:
 
         # Check pending render results from thread (on main thread)
         render_running = hasattr(self, "_mission_thread") and self._mission_thread.is_alive()
-        answer = self._mission_result
-        if answer.get("error") is not None:
-            self._disable_mission_view(answer.pop("error"))
-        elif answer.get("image") is not None:
-            pending = answer.pop("image")
-            if getattr(self, "mission_renderer", None) is not None:
-                try:
-                    self.mission_canvas.delete("placeholder")
-                    self.mission_image = ImageTk.PhotoImage(pending, master=self.root)
-                    self.mission_canvas.itemconfigure(self.mission_image_item, image=self.mission_image)
-                    if self.profile is not None and getattr(self, "_mission_started_t", None):
-                        self.profile.record("tk_mission_view", self._mission_started_t)
-                except Exception as e:
-                    self._disable_mission_view(e)
+        mission_visible = (self.notebook.select() == str(self.mission_tab))
+        self._apply_mission_answer(force_mission)
 
-        # Render 3D mission view (throttled to ~5 fps)
+        # Render 3D mission view (throttled to ~5 fps, and only while its tab is visible)
         if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
             now = time.perf_counter()
             if not hasattr(self, "last_mission_draw"):
                 self.last_mission_draw = 0.0
 
-            if not render_running and (force_mission or now - self.last_mission_draw >= 0.2):
+            if not render_running and (force_mission or (mission_visible and now - self.last_mission_draw >= 0.2)):
                 if self.auto_orbit_var.get() and not force_mission:
                     self.mission_renderer.az += 0.02
 
@@ -802,6 +814,24 @@ class BeaconApp:
                     target=_render_mission, daemon=True,
                     args=(self.mission_renderer, pan, tilt, truth, deg_per_px, self._mission_result))
                 self._mission_thread.start()
+
+    def _apply_mission_answer(self, force_mission=False):
+        """Show a finished 3D render, on the Tk thread; draw() and the after-run poll both call it."""
+        answer = self._mission_result
+        mission_visible = (self.notebook.select() == str(self.mission_tab))
+        if answer.get("error") is not None:
+            self._disable_mission_view(answer.pop("error"))
+        elif answer.get("image") is not None:
+            pending = answer.pop("image")
+            if hasattr(self, "mission_renderer") and self.mission_renderer is not None and (mission_visible or force_mission):
+                try:
+                    self.mission_canvas.delete("placeholder")
+                    self.mission_image = ImageTk.PhotoImage(pending, master=self.root)
+                    self.mission_canvas.itemconfigure(self.mission_image_item, image=self.mission_image)
+                    if self.profile is not None and getattr(self, "_mission_started_t", None):
+                        self.profile.record("tk_mission_view", self._mission_started_t)
+                except Exception as e:
+                    self._disable_mission_view(e)
 
     def update_metrics(self, snapshot):
         started = time.perf_counter()
@@ -908,6 +938,8 @@ class BeaconApp:
         self.status.set(f"Paused at {shown:.2f} s. Resume continues; Reset starts from frame zero.")
 
     def reset(self):
+        self._run_generation = getattr(self, "_run_generation", 0) + 1   # drops polls of the old run
+        self._mission_result = {}   # a render still in flight writes to the old run's answer, never shown
         self._cancel_timer()
         self._stop_clock()
         self.phase = "ready"
