@@ -1,0 +1,11 @@
+# TASK-A42 progress
+
+- Initial note written first: yes. Starting inspection and pre-registration.
+
+- Step 1: pre-registration written before tuning; seeds fixed to seed 0 and scorecard tuning seeds 0..9. Preparing prereg-only commit.
+- Step 1 commit attempt: blocked; Git could not create shared metadata index.lock (Permission denied). Prereg file remains uncommitted; all further artifacts will be completed locally.
+- Step 2 diagnosis: seed-0 full 20 s WORST CASE all-max reproduction captured in .a42/worst-case-frame-traces.csv. Square meets acquisition 0.067 s, mean 5.308 px, reacquisition 0.367 s, but visible-frame loss is 9.807% against the <5% target; Gaussian visible loss is 1.926%. In 570 visible post-acquisition frames, square had 52 no-detection frames and 1 returned detection below SNR 5; Gaussian had 9 no-detection frames and no weak returned detections. Both had 18 gate rejects, so gate rejection count alone does not explain the shape gap. The square's long loss episode begins at frame 557 after its estimate is 226.5 px from truth at frame 555, outside the 70 px ROI; Gaussian remains locked at frame 557. Proceeding to candidates.
+- Step 3 tuning completed: 480 measured runs (12 scenarios x seeds 0..9 x baseline + 3 separate candidates) saved in .a42/tuning-runs.csv. Full table and rule outcomes written to docs/sources/square-improve-tuning.txt and .a42/RESULTS.md. Preparing interpretation and verification decision.
+- Step 3 interpretation: candidate 1 improved 1/12, candidate 2 improved 1/12 (worse on 11/12 with 20 target failures across 16 seed/scenario pairs), candidate 3 matched baseline on all 12. None meets the 8/12 rule, so no implementation is warranted; conditional implementation tests and verify.py are not run. Held-out confirmation remains unrun.
+- Git delivery remains blocked at the prereg-only commit; no commit or push SHA exists. The source results and task preregistration are present locally; attempting further Git writes is outside the .git read-only sandbox boundary.
+- Delivery review complete: source and task files are CRLF with no BOM; core/ and baseline/ have no changes. No held-out run was started. Git write restrictions still prevent commit/push.
