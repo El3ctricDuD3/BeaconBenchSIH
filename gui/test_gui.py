@@ -960,3 +960,15 @@ class TkThreadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMissionViewAngle(unittest.TestCase):
+    def test_default_angle(self):
+        from gui.mission_view import MissionViewRenderer
+        import math
+        renderer = MissionViewRenderer()
+        self.assertAlmostEqual(renderer.az, math.radians(135))
+        self.assertAlmostEqual(renderer.el, math.radians(30))
+        renderer.reset("Annexure Default")
+        self.assertAlmostEqual(renderer.az, math.radians(135))
+        self.assertAlmostEqual(renderer.el, math.radians(30))

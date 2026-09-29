@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 import traceback
 
+import numpy as np
 from PIL import Image, ImageTk
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +27,7 @@ from gui.session import FIELDS, Session, Settings, default_outdir, default_value
 from gui.error_chart import ErrorStrip
 from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
-from gui.mission_view import MissionViewRenderer
+from gui.mission_view import MISSION_VIEW, NORMAL_VIEW, MissionViewRenderer
 from gui.live_panel import LivePanel
 
 BG = "#101820"
@@ -390,8 +391,12 @@ class BeaconApp:
 
     def reset_mission_view(self):
         if hasattr(self, "mission_renderer") and self.mission_renderer:
-            self.mission_renderer.az = math.radians(45)
-            self.mission_renderer.el = math.radians(20)
+            # the same framing the view opens on: the mission pass has its own
+            view = MISSION_VIEW if self.mission_renderer.is_mission else NORMAL_VIEW
+            self.mission_renderer.az = math.radians(view["az_deg"])
+            self.mission_renderer.el = math.radians(view["el_deg"])
+            self.mission_renderer.dist = view["dist"]
+            self.mission_renderer.center = np.array(view["center"], float)
             if self.phase != "running" and self.latest_snapshot:
                 self._render_latest(force_mission=True)
 

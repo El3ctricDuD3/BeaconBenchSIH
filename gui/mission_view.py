@@ -4,6 +4,19 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+NORMAL_VIEW = {
+    "az_deg": 135,
+    "el_deg": 30,
+    "dist": 22.0,
+    "center": [0.0, 0.0, 5.0],
+}
+MISSION_VIEW = {
+    "az_deg": 250,
+    "el_deg": 15,
+    "dist": 16.0,
+    "center": [0.0, 5.0, 2.0],
+}
+
 def look_at(eye, target, up):
     f = target - eye
     norm_f = np.linalg.norm(f)
@@ -105,10 +118,10 @@ class MissionViewRenderer:
     def __init__(self, width=640, height=480):
         self.width = width
         self.height = height
-        self.az = math.radians(-110)
-        self.el = math.radians(30)
-        self.dist = 22.0
-        self.center = np.array([0.0, 0.0, 5.0])
+        self.az = math.radians(NORMAL_VIEW["az_deg"])
+        self.el = math.radians(NORMAL_VIEW["el_deg"])
+        self.dist = NORMAL_VIEW["dist"]
+        self.center = np.array(NORMAL_VIEW["center"])
         self.trail = []
         self.is_mission = False
         self.pass_records = []
@@ -116,8 +129,11 @@ class MissionViewRenderer:
     def reset(self, scenario_name):
         self.trail = []
         self.is_mission = "A27" in scenario_name or "Mission" in scenario_name
-        self.az = math.radians(-110)
-        self.el = math.radians(30)
+        view = MISSION_VIEW if self.is_mission else NORMAL_VIEW
+        self.az = math.radians(view["az_deg"])
+        self.el = math.radians(view["el_deg"])
+        self.dist = view["dist"]
+        self.center = np.array(view["center"])
         self.pass_records = calculate_pass_geometry(duration_s=60.0, dt=1.0)
 
     def get_view_proj(self):
@@ -160,8 +176,10 @@ class MissionViewRenderer:
         if self.is_mission:
             add_pass_geometry(self.pass_records)
             if self.pass_records:
-                mid_pt = pt_from_spherical(z_dist, self.pass_records[len(self.pass_records)//2]["az"], self.pass_records[len(self.pass_records)//2]["el"])
-                objects.append({'type': 'label', 'pt': mid_pt, 'text': 'Satellite pass', 'color': (220, 220, 220), 'offset': (50, -50)})
+                # label the arc away from its middle, where the beam and its label meet it
+                arc_rec = self.pass_records[len(self.pass_records) // 5]
+                arc_pt = pt_from_spherical(z_dist, arc_rec["az"], arc_rec["el"])
+                objects.append({'type': 'label', 'pt': arc_pt, 'text': 'Satellite pass', 'color': (220, 220, 220), 'offset': (-40, 40)})
         else:
             add_pass_geometry(self.pass_records, caption='illustrative geometry')
             s = 10.0
@@ -189,7 +207,7 @@ class MissionViewRenderer:
         for i, j in [[0,1], [1,2], [2,3], [3,0], [4,5], [5,6], [6,7], [7,4], [0,4], [1,5], [2,6], [3,7]]:
             objects.append({'type': 'line', 'pts': [cb_r[i], cb_r[j]], 'color': (200, 200, 200), 'width': 2})
 
-        objects.append({'type': 'label', 'pt': cam_pos.tolist(), 'text': 'Camera (pan-tilt)', 'color': (220, 220, 220), 'offset': (-150, -80)})
+        objects.append({'type': 'label', 'pt': cam_pos.tolist(), 'text': 'Camera (pan-tilt)', 'color': (220, 220, 220), 'offset': (-60, 50)})
 
         # FOV Cone (4x3 deg field)
         fw, fh = 2.0, 1.5
@@ -229,7 +247,7 @@ class MissionViewRenderer:
 
             objects.append({'type': 'line', 'pts': [cam_pos.tolist(), tgt], 'color': (100, 200, 255), 'width': 1})
             objects.append({'type': 'dot', 'pt': tgt, 'color': (255, 255, 255), 'radius': 4})
-            objects.append({'type': 'label', 'pt': tgt, 'text': 'Beacon', 'color': (220, 220, 220), 'offset': (40, 20)})
+            objects.append({'type': 'label', 'pt': tgt, 'text': 'Satellite' if self.is_mission else 'Beacon', 'color': (220, 220, 220), 'offset': (-90, -35)})
 
         def get_depth(obj):
             if obj['type'] in ('text', 'label'):
@@ -288,26 +306,35 @@ class MissionViewRenderer:
 
 def main():
     parser = argparse.ArgumentParser(description="Export 3D mission view frames")
-    parser.add_argument("--export-frames", type=Path, required=True, help="Folder to save PNG frames")
+    parser.add_argument("--export-frames", type=Path, help="Folder to save PNG frames")
     parser.add_argument("--frames", type=int, default=120, help="Number of frames to export")
+    parser.add_argument("--mission-frame", type=Path, help="File to save mission frame")
     args = parser.parse_args()
 
-    outdir = args.export_frames
-    outdir.mkdir(parents=True, exist_ok=True)
+    if args.export_frames:
+        outdir = args.export_frames
+        outdir.mkdir(parents=True, exist_ok=True)
 
     renderer = MissionViewRenderer(1280, 720)
-    renderer.reset("Annexure Default")
+    if args.export_frames:
+        renderer.reset("Annexure Default")
+        orbit_step = (2 * math.pi) / args.frames
+        for i in range(args.frames):
+            renderer.az = math.radians(135) + orbit_step * i
 
-    orbit_step = (2 * math.pi) / args.frames
-    for i in range(args.frames):
-        renderer.az = orbit_step * i
+            pan = math.sin(i * 0.1) * 3.0
+            tilt = math.cos(i * 0.1) * 2.0
+            truth_px = (320.0 + math.sin(i * 0.15) * 100, 240.0 + math.cos(i * 0.15) * 100)
 
-        pan = math.sin(i * 0.1) * 3.0
-        tilt = math.cos(i * 0.1) * 2.0
-        truth_px = (320.0 + math.sin(i * 0.15) * 100, 240.0 + math.cos(i * 0.15) * 100)
-
-        img = renderer.render(pan, tilt, truth_px, 12.5 / 640.0)
-        img.save(outdir / f"frame_{i:04d}.png")
+            img = renderer.render(pan, tilt, truth_px, 12.5 / 640.0)
+            img.save(outdir / f"frame_{i:04d}.png")
+            
+    if args.mission_frame:
+        renderer.reset("Mission A27")
+        mid = renderer.pass_records[len(renderer.pass_records) // 2]
+        img = renderer.render(mid["az"], mid["el"], (320.0, 240.0), 12.5 / 640.0)
+        args.mission_frame.parent.mkdir(parents=True, exist_ok=True)
+        img.save(args.mission_frame)
 
 if __name__ == "__main__":
     main()
