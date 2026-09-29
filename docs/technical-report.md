@@ -387,11 +387,11 @@ the target by 0.85 to 3.20 px, p95 29.16 to 34.68 px: a pass on the report seeds
 **Every published figure uses a Gaussian spot, and stays that way.** A beacon is a point source,
 diffraction-limited at 0.14 px (section 6), so the sensor records the optics' blur of a point, which a
 Gaussian models; the annexure's default square is the image of an extended object. The square is
-measured, not adopted, and flux-matched: at equal peak it carries 1.48 times the light. **Before
-TASK-A19 both shapes met every target on 9 of 12** (8 of 11 against 7 before TASK-A11). Loss
-agrees within a point on eleven of twelve since TASK-A12, and there the square is ahead on six by at
-most 1.37 px and behind on five, by up to 0.55 px. On the worst case it held the target 82.67% of the
-run at 47.98 px, against the Gaussian's 72.17% at 53.25 px: different frames, so not a ranking.
+measured, not adopted, and flux-matched: at equal peak it carries 1.48 times the light. **On
+visible-frame loss the Gaussian meets every target on 12 of 12 and the square on 11 of 12; on loss
+over all frames, 11 of 12 each.** Elsewhere loss agrees within a point; the square is ahead on six
+by at most 0.14 px, behind on five by up to 0.55 px. In the worst case it lost 13.33% of frames
+(9.81% visible) at 5.31 px, the Gaussian 5.83% (1.93%) at 3.88 px: not a ranking.
 Measuring it found a bias: `argmax` on a flat top returns a corner, so the centroid window sat off-centre
 and read a 20 px square **3.24 px** wrong, inside the 10 px target and so invisible to every pass-fail
 check; the detector now centres on the plateau, for squares only. Spiral and sinusoidal, optional in
@@ -587,7 +587,7 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 | Tracks to well within 10 px in benign and moderate conditions | 10 of 12 scenarios, best 0.09 px | supported |
 | Tracks random motion, one of the four mandatory motions | clear air: 10 of 10 report seeds, 0 of 20 before TASK-A9; 6.80 to 9.15 px over all 20; the fix cost jitter until TASK-A19 | supported on the report seeds, **thin margin** |
 | Holds the annexure's linear platform motion, up to 20 px/frame | 20 of 20 report runs, 6.44 px at 20 px/frame, p95 50.66 px | supported; turns cost the tail |
-| Tracks a square target | 9 of 12 flux-matched before TASK-A19, as the Gaussian; lower errors on three rows, over fewer frames | measured, not adopted |
+| Tracks a square target | 11 of 12 flux-matched, 12 of 12 Gaussian, on visible-frame loss (11 of 12 each over all frames) | measured, not adopted |
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18; at crf 28 7.036 px mean but **35.996 px RMSE**, 227.315 px worst frame | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | 29.8% to 49.4% at a single field; 89.2%, median 0.167 s, searching at 12.5 deg and handing over | **not met for every spawn**, one in nine misses |
@@ -677,8 +677,8 @@ not checked: in prose they would raise more false alarms than findings.
 | VID-2 | Since TASK-A11, identical after A9: crf 23 0.335 px mean, 1.363 RMSE, 23.866 max, 4.33% loss; crf 28 7.036 px, 35.996, 227.315, 0.50%. As first published: crf 23 0.595, 3.505, 54.075, 4.50%; crf 28 20.138, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5, re-measured under TASK-A9 |
 | VID-3 | 2000 x 2000, end to end: 5.44 FPS in our blind review. One laptop (i7-1360P), 5 held-out videos; median, with a 0.9 s dropout, slowest: 24 Sept, TASK-A10, 39.00, 35.92, 35.30; 25 Sept, as submitted, run once, 26.80, 20.53, 18.34, below 20; that hour, the code before TASK-A12 on the seed 7 tuning video: 29.86, 30.54 (39.94 on 24 Sept); 28 Sept, rerun after seeing it: 30.58, unpublished; tracking identical. Open: first locks up to 39.45 px; after the dropout 21.77 to 47.13 px with TASK-A26b's restart, lock on 5 of 27 beaconless frames | 5.44: `docs/submission/JUDGE-REPORT.md`; 24 Sept: `baseline/fullscreen_video.json`; 25 and 28 Sept: `baseline/fullscreen_video_a12.json` | the review's re-execution; `core/fullscreen_video.py` |
 | PERF-4 | Salt and pepper at the annexure maximum, 0.14 px since TASK-A12, 8.22 px before it, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
-| SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched, all targets met on 9 of 12, as the Gaussian; loss within a point on 11 of 12 since TASK-A12, ahead on 6 by at most 1.37 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-25 and 2026-09-22 |
-| SHP-2 | Flux-matched square against the published Gaussian since TASK-A12: salt and pepper 0.16 px against 0.14 px, random walk lowlight 11.36 px against 10.84 px, all at 4.33% loss; worst case 47.98 px at 17.33% against 53.25 px at 27.83%, holding the target 82.67% of the run against 72.17% | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
+| SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Flux-matched square: 11 of 12 on visible-frame loss (Gaussian 12 of 12; 11 of 12 each over all frames); ahead on 6 by up to 0.14 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-29 and 2026-09-22 |
+| SHP-2 | Flux-matched square against the Gaussian: salt and pepper 0.16 px against 0.14 px, random walk lowlight 7.16 px against 7.30 px, all at 4.33% loss; worst case 5.31 px at 13.33% (9.81% visible) against 3.88 px at 5.83% (1.93%) | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
 | SHP-3 | Plateau bias on a 20 px square, argmax at a corner: -2.29 px in each axis, 3.24 px | `core/test_target_shapes.py` | its flat-top test and docstring |
 | RND-1 | Random motion, clear air, default noise, 20 s. After TASK-A9's fix: report seeds 10 to 19, 10 of 10 hold; tuning seeds 0 to 9, 8 of 10; all 20, mean 6.80 to 9.15 px, 0.85 to 3.20 px inside 10 px, p95 29.16 to 34.68 px. Before: 0 of 20, mean 13.13 to 18.29 px, median 15.11, loss 6.17 to 14.67%; four pre-registered hypotheses refuted | `baseline/random_motion.json`, `tasks/TASK-C10.md` | `core/random_motion.py`; before values and hypotheses from lane A's A9 record |
 | IMP-1 | 2% salt and pepper, rain, noise 15, Poisson, 800 x 600 at 8 deg/s: 2.93 px since TASK-A12, 25.36 before it, 26.74 before TASK-A9, 263.79 before TASK-A11. Without impulse noise 3.16 px | `core/test_scenario_io.py` | its impulse-noise docstring |
