@@ -27,6 +27,7 @@ from gui.error_chart import ErrorStrip
 from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
 from gui.mission_view import MissionViewRenderer
+from gui.live_panel import LivePanel
 
 BG = "#101820"
 PANEL = "#1a2530"
@@ -360,6 +361,14 @@ class BeaconApp:
                 self.target_labels[target] = mark
         ttk.Label(right, text="Display FPS includes rendering. Processing rate measures detection + tracking only.",
                   style="Muted.TLabel", wraplength=370, font=("Segoe UI", 9)).grid(row=7, sticky="w", pady=(8, 0))
+        # TASK-B16: the live disturbances go beside the run configuration, where 1920 x 1080 has the
+        # width and this body's height stays as it was; a narrower screen gets them under it, and
+        # the body scrolls, as B8 made it
+        self.live = LivePanel(body, self._wheel, self._show_mark)
+        self.live.frame.grid(row=0, column=2, sticky="new", padx=(24, 0))
+        root.update_idletasks()
+        if body.winfo_reqwidth() + self.scrollbar.winfo_reqwidth() > root.winfo_screenwidth():
+            self.live.frame.grid(in_=right, row=8, column=0, sticky="ew", padx=0, pady=(10, 0))
         footer = ttk.Frame(root, padding=(24, 10, 24, 16))
         footer.pack(fill="x", side="bottom", before=self.viewport)   # the body gives way, not this
         ttk.Label(footer, textvariable=self.status, wraplength=1050).pack(anchor="w")
@@ -425,8 +434,16 @@ class BeaconApp:
             self.variables[key].set(value)
         self.preset_details.configure(text=f"{sc.motion} · {sc.atmosphere} · {sc.spot_px:g} px spot"
                                       + (" · Poisson noise" if sc.poisson else ""))
+        self.live.load(sc)          # TASK-B16: each live control at this scenario's value
         self.message.set("")
         self._source_labels()
+
+    def _show_mark(self, note):
+        """TASK-B16: the line under the scenario's name says when a run has been changed while it
+        ran, so a number from it is never taken for the preset's published one."""
+        details = self.preset_details.cget("text").partition("\n")[0]
+        self.preset_details.configure(text=details + ("\n" + note if note else ""),
+                                      foreground=WARNING if note else MUTED)
 
     def _source_labels(self):
         if self.video_path is not None:
@@ -569,6 +586,7 @@ class BeaconApp:
             self.start()
 
     def _controls(self, editable):
+        self.live.enable(not editable and self.video_path is None)   # TASK-B16: live only during a run
         self.open_button.configure(state="normal" if editable and self.decoder_ready else "disabled")
         self.sim_button.configure(state="normal" if editable else "disabled")
         self.detector_picker.configure(state="readonly" if editable else "disabled")
@@ -609,6 +627,7 @@ class BeaconApp:
             if settings.scenario.scint_rytov > 1:
                 warnings.append("Rytov > 1 pushes the log-normal model beyond weak turbulence.")
             self.message.set(" ".join(warnings))
+            self.live.begin(self.session)           # TASK-B16: from the values this run starts with
             self._controls(False)
         self.phase = "running"
         self.frame_times.clear()
@@ -628,6 +647,7 @@ class BeaconApp:
         try:
             # Every source frame is processed. Display callbacks consume only the
             # latest snapshot, so a late repaint never creates a frame backlog.
+            self.live.sync(self.session)        # TASK-B16: a control moved since the last frame
             self.latest_snapshot = self.session.step()
             if self.session.done:
                 self._render_latest()
@@ -910,6 +930,7 @@ class BeaconApp:
             mark.set("—")
             self.target_labels[key].configure(foreground=MUTED)
         self.progress["value"] = 0
+        self.live.load(next(sc for sc in self.catalog if sc.name == self.scenario_name.get()))
         self.message.set("")
         self._source_labels()
         self.status.set("Reset — time, camera, filter and random seed cleared. Parameters retained; press Start.")
@@ -923,11 +944,13 @@ class BeaconApp:
         self.sim_button.configure(state="normal")
         self.export_button.configure(state="normal" if self.session.is_video else "disabled")
         self.pause_button.configure(state="disabled")
+        self.live.enable(False)
         try:
             self.paths = export_session(self.session, self.outdir)
             self.error_message = None
             result = self.session.result()
             score = "Error unavailable (no ground truth)" if self.session.is_video else f"{fs.verdict(result)[0]}/5 targets"
+            score += f" ({self.live.mark.get()})" if self.live.mark.get() else ""
             self.status.set(f"Complete · {score} · Log saved: {self.paths[0]} · Reset for another run.")
         except (OSError, ValueError) as error:
             self.error_message = f"Could not save the performance log: {error}"
@@ -997,6 +1020,7 @@ class BeaconApp:
         # Python aborts (see _render_mission). Without the cycle, reference counting frees the
         # window on the thread that lets go of the app, the Tk thread.
         vars(self.root).pop("report_callback_exception", None)
+        self.live.close()       # TASK-B16: the panel holds bound methods of this app
         self.root.destroy()
 
 

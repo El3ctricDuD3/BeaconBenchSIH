@@ -1,7 +1,9 @@
 """Real Tk lifecycle tests; run on a desktop: python -m unittest gui.test_gui."""
 
+from contextlib import ExitStack
 from dataclasses import replace
 import gc
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -18,8 +20,10 @@ import numpy as np
 from PIL import Image
 
 from core import ai_scorer, fsoc_spike as fs
+from gui.live_panel import LivePanel
 from gui.main import BeaconApp
-from gui.session import Settings, default_values
+from gui.mission_view import MissionViewRenderer
+from gui.session import LIVE_RANGE, LIVE_STEP, ConfiguredSource, Settings, default_values
 
 
 class GuiTests(unittest.TestCase):
@@ -460,6 +464,261 @@ class GuiTests(unittest.TestCase):
         self.assertGreaterEqual(width / 1280, 0.40)
 
 
+class LiveDisturbanceTests(unittest.TestCase):
+    """TASK-B16: the Live disturbances panel changes a run that is in progress, from its next frame,
+    marks every such run, and changes nothing in a run where no control moved."""
+
+    TIMING = {"frames_per_second", "processing_time_s", "processing_time_per_frame_ms", "targets",
+              "targets_met", "verdict"}
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = tk.Tk()
+        self.root.withdraw()
+        # scenario 0 opens in view, so a run tracks from its first frame; the window's default, 12, searches first
+        self.app = BeaconApp(self.root, autostart=False, outdir=self.directory.name, scenario_index=0)
+        self.app.mission_renderer = None          # these tests are about the disturbances
+        self.root.update_idletasks()
+
+    def tearDown(self):
+        self.app.close()
+        self.directory.cleanup()
+        self.app = self.root = None         # as GuiTests: collect here, on the Tk thread, with nothing holding the window
+        gc.collect()
+
+    def advance(self, frames):
+        self.app._cancel_timer()
+        for _ in range(frames):
+            self.app._tick()
+            self.app._cancel_timer()
+
+    def use(self, seconds, **changes):
+        """Entry 0 for this long, with these values (the same name, so the window still finds it)."""
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=seconds, **changes)
+        self.app.load_scenario()
+
+    def move(self, control, position):
+        """What the user does: put a slider at this many steps, or the list at this choice."""
+        self.app.live.vars[control].set(position)
+
+    def noise(self):
+        """The standard deviation of a patch of the last frame that holds no beacon."""
+        return float(np.std(self.app.latest_snapshot["image"][:100, :150].astype(float)))
+
+    def log(self):
+        return json.loads(Path(self.directory.name, "performance_log.json").read_text())["runs"][0]
+
+    def test_moving_the_noise_control_changes_the_next_frames_noise(self):
+        self.use(2.0)
+        self.app.start()
+        self.advance(20)
+        before = self.noise()
+        self.assertEqual(self.app.session.source.sc.noise_sigma, 6.0)
+        self.move("noise_sigma", 200)                   # 20.0 grey levels
+        self.advance(1)
+        self.assertEqual(self.app.session.source.sc.noise_sigma, 20.0)
+        self.assertGreater(self.noise(), 2 * before)    # the very next frame, not a later one
+        self.assertEqual(self.app.session.live_changes[0]["time_s"], 20 * self.app.session.dt)
+        self.assertEqual(self.app.live.readouts["noise_sigma"].get(), "20")
+
+    def test_the_atmosphere_and_the_other_three_controls_reach_the_frames_too(self):
+        self.use(2.0)
+        self.app.start()
+        self.advance(10)
+        sky = float(np.mean(self.app.latest_snapshot["image"][:100, :150]))
+        self.move("atmosphere", "fog")
+        self.advance(1)
+        self.assertGreater(float(np.mean(self.app.latest_snapshot["image"][:100, :150])), sky + 10)
+        for control, position, field, value in (("salt_pepper", 100, "salt_pepper", 0.1),
+                                                 ("jitter_px", 200, "jitter_px", 20.0),
+                                                 ("platform_px", 200, "platform_px", 20.0)):
+            with self.subTest(control=control):
+                self.move(control, position)
+                self.advance(1)
+                self.assertEqual(getattr(self.app.session.source.sc, field), value)
+        self.assertEqual(self.app.session.source.sc.atmosphere, "fog")
+        self.assertEqual(len(self.app.session.live_changes), 4)
+
+    def test_a_change_is_in_the_log_and_the_summary_and_the_run_is_marked(self):
+        self.use(1.0)
+        self.app.start()
+        self.advance(10)
+        self.move("noise_sigma", 200)
+        self.advance(1)
+        self.move("atmosphere", "low light")
+        self.advance(30)
+        self.assertEqual(self.app.phase, "complete")
+        dt = self.app.session.dt
+        note = "custom: changed during the run"
+        run = self.log()
+        self.assertEqual(run["live_changes"], [
+            {"time_s": 10 * dt, "control": "noise_std_dev", "old": 6.0, "new": 20.0},
+            {"time_s": 11 * dt, "control": "atmospheric_condition", "old": "clear", "new": "lowlight"}])
+        self.assertEqual(run["custom_run"], note)
+        self.assertEqual(run["scenario"], self.app.catalog[0].name + " [" + note + "]")
+        summary = Path(self.directory.name, "performance_summary.txt").read_text()
+        self.assertIn(note.upper(), summary)
+        self.assertIn("noise_std_dev", summary)
+        self.assertIn("lowlight", summary)
+        self.assertEqual(self.app.live.mark.get(), note)                 # in the window, too:
+        self.assertIn(note, self.app.preset_details.cget("text"))        # beside the scenario name
+        self.assertIn(note, self.app.status.get())
+        self.app.reset()                                                 # a new run starts unmarked
+        self.assertEqual(self.app.live.mark.get(), "")
+        self.assertNotIn(note, self.app.preset_details.cget("text"))
+
+    def digest(self, frames):
+        """Run the loaded scenario to its end; a hash of every frame and every track, and the log."""
+        self.app.start()
+        chain = hashlib.sha256()
+        for _ in range(frames):
+            self.advance(1)
+            snap = self.app.latest_snapshot
+            chain.update(snap["image"].tobytes())
+            chain.update(repr((snap["position"], snap["detection"], snap["truth"])).encode())
+        self.assertEqual(self.app.phase, "complete")
+        run = {k: v for k, v in self.log().items() if k not in self.TIMING}
+        return chain.hexdigest(), run
+
+    def test_with_no_control_moved_the_log_equals_a_run_without_the_panel_code_path(self):
+        # values that are not whole steps of a slider: an untouched slider must not round them
+        self.use(2.0, noise_sigma=7.35, salt_pepper=0.0125, jitter_px=13.37, platform_px=6.66,
+                 platform_motion="figure8")
+        with_panel = self.digest(60)
+        self.assertEqual(self.app.session.live_changes, [])
+        self.assertEqual(self.app.live.mark.get(), "")
+        self.app.reset()
+        with patch.object(LivePanel, "sync", lambda panel, session: None):
+            without = self.digest(60)
+        self.assertEqual(with_panel[0], without[0])           # every frame and track, bit for bit
+        self.assertEqual(with_panel[1], without[1])           # and every tracking value in the log
+        self.assertNotIn("live_changes", with_panel[1])
+        self.assertEqual(with_panel[1]["scenario"], self.app.catalog[0].name)   # an unmarked name
+
+    def test_the_wheel_over_an_unfocused_control_does_not_change_it(self):
+        # TASK-B8b: a picker under a resting pointer changed on the wheel; a slider must not.
+        # Enabled as a run enables them, but no run: this test must not depend on how fast one goes.
+        self.app.live.enable(True)
+        self.root.deiconify()
+        self.root.update()
+        for control, widget in self.app.live.controls.items():
+            with self.subTest(control=control):
+                value = self.app.live.vars[control].get()
+                for delta in (-120, 120):
+                    widget.event_generate("<MouseWheel>", delta=delta)
+                    self.root.update()
+                    self.assertEqual(self.app.live.vars[control].get(), value)   # after each turn
+        # a slider that has the focus does take the wheel, one step each way
+        noise = self.app.live.controls["noise_sigma"]
+        value = self.app.live.vars["noise_sigma"].get()
+        with patch.object(LivePanel, "_focused", staticmethod(lambda widget: True)):
+            noise.event_generate("<MouseWheel>", delta=120)
+            self.assertEqual(self.app.live.vars["noise_sigma"].get(), value + 1)
+            noise.event_generate("<MouseWheel>", delta=-120)
+            self.assertEqual(self.app.live.vars["noise_sigma"].get(), value)
+
+    def test_ranges_are_the_annexures_and_each_control_starts_at_and_resets_to_the_scenario(self):
+        from core import scenario_io
+        table = {attr: rng for _, _, attr, _, rng, _ in scenario_io.FIELDS}
+        for attr, (low, high) in LIVE_RANGE.items():
+            self.assertEqual((low, high), table[attr])
+            widget = self.app.live.controls[attr]
+            self.assertEqual((float(widget.cget("from")), float(widget.cget("to"))),
+                             (0.0, round(high / LIVE_STEP[attr])))
+        self.assertEqual(list(self.root.tk.splitlist(self.app.live.controls["atmosphere"].cget("values"))),
+                         ["clear", "haze", "fog", "rain", "low light"])
+        sc = next(sc for sc in self.app.catalog if sc.salt_pepper > 0)
+        haze = next(sc for sc in self.app.catalog if sc.atmosphere == "haze")
+        self.app.scenario_name.set(sc.name)
+        self.app.load_scenario()
+        self.assertEqual(self.app.live.readouts["salt_pepper"].get(), f"{sc.salt_pepper:g}")
+        self.assertEqual(self.app.live.readouts["noise_sigma"].get(), f"{sc.noise_sigma:g}")
+        self.assertEqual(self.app.live.vars["salt_pepper"].get(), sc.salt_pepper / LIVE_STEP["salt_pepper"])
+        self.assertEqual(self.app.live.vars["atmosphere"].get(), "clear")
+        self.app.scenario_name.set(haze.name)
+        self.app.load_scenario()
+        self.assertEqual(self.app.live.vars["atmosphere"].get(), "haze")
+        self.app.start()
+        self.advance(3)
+        self.move("noise_sigma", 200)
+        self.advance(1)
+        self.app.reset()
+        self.assertEqual(self.app.live.readouts["noise_sigma"].get(), f"{haze.noise_sigma:g}")
+        self.assertEqual(self.app.live.vars["atmosphere"].get(), "haze")
+        self.assertTrue(self.app.live.controls["noise_sigma"].instate(["disabled"]))   # live only in a run
+
+    def test_a_platform_rate_carries_on_from_where_the_platform_is(self):
+        # the path is a phase that grows at the rate; a new rate must not put the platform somewhere
+        # else. Two sources, one changed at frame 30; only the change frame onwards may differ.
+        base = replace(self.app.catalog[0], jitter_px=0.0, platform_motion="circular", platform_px=10.0)
+        steady, moved = ConfiguredSource(Settings(base)), ConfiguredSource(Settings(base))
+        gaps = []
+        for i in range(60):
+            t = i * fs.DT
+            if i == 30:
+                moved.set_live("platform_px", 20.0, t)
+            steady.frame(t, 0.0, 0.0)
+            moved.frame(t, 0.0, 0.0)
+            gaps.append(np.hypot(*np.subtract(steady.truth(t), moved.truth(t))))
+        self.assertLess(max(gaps[:31]), 1e-9)                  # up to and including the change frame
+        self.assertGreater(gaps[31], 0.5)                      # then the faster platform is ahead
+        # from rest, on a path core sets up only for a nonzero rate: no jump, and it then moves
+        for kind in fs.PLATFORM_MOTIONS:
+            with self.subTest(platform_motion=kind):
+                source = ConfiguredSource(Settings(replace(base, platform_motion=kind, platform_px=0.0)))
+                still = ConfiguredSource(Settings(replace(base, platform_motion=kind, platform_px=0.0)))
+                for i in range(40):
+                    t = i * fs.DT
+                    if i == 20:
+                        source.set_live("platform_px", 10.0, t)
+                    source.frame(t, 0.0, 0.0)
+                    still.frame(t, 0.0, 0.0)
+                    if i in (19, 20):
+                        self.assertEqual(source.truth(t), still.truth(t))
+                self.assertGreater(np.hypot(*np.subtract(source.truth(t), still.truth(t))), 1.0)
+
+    def test_the_session_takes_plain_values_only_in_range_and_records_only_real_changes(self):
+        session = self.start_session()
+        self.assertIsNone(session.set_live("noise_sigma", session.live["noise_sigma"]))
+        for attr, bad in (("noise_sigma", 20.5), ("salt_pepper", -0.001), ("jitter_px", float("nan")),
+                          ("atmosphere", "smog"), ("speed", 1.0)):
+            with self.subTest(attr=attr), self.assertRaises(ValueError):
+                session.set_live(attr, bad)
+        self.assertEqual(session.live_changes, [])
+
+    def start_session(self):
+        self.app.start()
+        return self.app.session
+
+    def test_no_tk_object_is_touched_off_the_tk_thread_while_controls_move_during_a_run(self):
+        # the 3D view renders on a worker thread; a Tk variable used or freed there took the window down
+        main, seen = threading.current_thread(), []
+
+        def watched(method):
+            def call(variable, *args):
+                seen.append(threading.current_thread())
+                return method(variable, *args)
+            return call
+        self.use(2.0)
+        with ExitStack() as stack:
+            for cls, name in ((tk.StringVar, "get"), (tk.DoubleVar, "get"), (tk.BooleanVar, "get"),
+                              (tk.Variable, "set")):
+                stack.enter_context(patch.object(cls, name, watched(getattr(cls, name))))
+            self.app.mission_renderer = MissionViewRenderer(fs.W, fs.H)
+            self.app.start()
+            for i in range(20):
+                if i == 10:
+                    self.move("noise_sigma", 150)
+                self.advance(1)
+                self.app._render_latest(force_mission=True)
+                thread = getattr(self.app, "_mission_thread", None)
+                if thread is not None:
+                    thread.join()
+        self.assertGreater(len(seen), 40)
+        self.assertEqual({thread for thread in seen}, {main})
+        self.assertEqual(len(self.app.session.live_changes), 1)
+
+
 class WindowFitTests(unittest.TestCase):
     """TASK-B8: the window fits the screen at 100%, 125% and 150% display scaling, whether or
     not the process is DPI-aware, and what the screen cannot hold scrolls into view.
@@ -529,6 +788,23 @@ class WindowFitTests(unittest.TestCase):
         root.deiconify()
         root.update()
         return root, app
+
+    def test_the_live_panel_sits_beside_the_run_configuration_on_1080p_and_under_it_on_a_narrow_screen(self):
+        # TASK-B16: at 100% on 1920 x 1080 the panel sits in a third column and adds no height to the
+        # window, whatever height the camera column grows to; on a screen too narrow for a third
+        # column it goes under the run configuration, and the body scrolls as B8 made it
+        root, app = self.open_window(1.333, 1080)
+        panel = app.live.frame
+        self.assertEqual(int(panel.grid_info()["column"]), 2)
+        self.assertLessEqual(root.winfo_reqwidth(), 1920)
+        self.assertLessEqual(panel.winfo_x() + panel.winfo_width(), app.body.winfo_width())
+        with_panel = root.winfo_reqheight()
+        panel.grid_remove()
+        root.update_idletasks()
+        self.assertEqual(root.winfo_reqheight(), with_panel)
+        root, app = self.open_window(1.333, 720)
+        self.assertEqual((int(app.live.frame.grid_info()["column"]), int(app.live.frame.grid_info()["row"])), (0, 8))
+        self.assertLessEqual(app.live.frame.winfo_x() + app.live.frame.winfo_width(), app.body.winfo_width())
 
     def test_the_wheel_over_a_closed_picker_scrolls_the_body_and_keeps_its_value(self):
         # TASK-B8b, #66's review: the wheel stepped a picker instead of scrolling, so a picker

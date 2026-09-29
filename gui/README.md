@@ -19,7 +19,15 @@ screen before any frames are processed. No internet, GPU or extra UI package is 
   frames may be skipped when a repaint is late. This never skips processing or changes
   simulation time, controller updates, errors or exported results. The final frame is shown.
 - Pause freezes the frame number, random generators, camera and filter. Resume continues
-  the same run. Configuration is disabled while running or paused.
+  the same run. Configuration is disabled while running or paused, except the Live
+  disturbances panel (TASK-B16): Gaussian noise 0 to 20, salt and pepper 0 to 0.10, camera
+  jitter 0 to 20 px/frame, platform motion 0 to 20 px/frame (the scenario's own path) and the
+  atmosphere, each starting at the scenario's value. A control moved during a run acts from the
+  next frame. The run is then marked "custom: changed during the run" beside the scenario name,
+  in its `performance_log.json` entry (`live_changes`: time in s, control, old value, new value)
+  and in `performance_summary.txt`, and its scenario name says so: it is never a preset's
+  published number. A run where no control moves is bit-identical to one without the panel. The
+  wheel moves a slider only while it has the focus; elsewhere it scrolls the window.
 - Reset discards the incomplete run, clears the image and statistics, and starts the next
   run with a fresh camera, filter and the preset's original seed. Parameter edits are kept.
   Choose a preset again to restore its default parameters.

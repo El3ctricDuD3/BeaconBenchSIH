@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core import fsoc_spike as fs
+from core import fsoc_spike as fs, scenario_io
 from reporting import performance_log as reporting
 
 CHART_WINDOW_S = 10.0
@@ -28,6 +28,19 @@ FIELDS = {
     "fov_x": ("Horizontal FOV", "deg", 2.0, 8.0),
     "slew": ("Slew limit", "deg/s", 5.0, 10.0),
 }
+
+
+# TASK-B16: the disturbances a live run can change, by Scenario field. The range is the annexure's,
+# read from core/scenario_io.py's own table so it cannot drift from it; the key is what a scenario
+# file and the log call the same thing; the step is how finely the window sets it. The fifth,
+# atmosphere, is a choice among fs.ATMOSPHERE.
+LIVE_NOTE = "custom: changed during the run"
+LIVE_KEYS = ("noise_sigma", "salt_pepper", "jitter_px", "platform_px", "atmosphere")
+_TABLE = {attr: (key, rng) for _, key, attr, _, rng, _ in scenario_io.FIELDS}
+LIVE_NAME = {attr: _TABLE[attr][0] for attr in LIVE_KEYS}
+LIVE_RANGE = {attr: _TABLE[attr][1] for attr in LIVE_KEYS if attr != "atmosphere"}
+LIVE_STEP = {"noise_sigma": 0.1, "salt_pepper": 0.001, "jitter_px": 0.1, "platform_px": 0.1}
+_PROBE_PX = 20.0    # the rate core's own platform setup is asked for, to read its phase per px/frame
 
 
 @dataclass(frozen=True)
@@ -97,9 +110,36 @@ class ConfiguredSource(fs.SceneFrameSource):
         self._speed_state = {"az": 0.0, "el": 0.0, "vaz": 0.0, "vel": 0.0,
                              "rng": np.random.default_rng(self.sc.seed + 1)}
         self._walk = []
+        self._plat = None    # TASK-B16: (phase, time, phase per frame) once the platform rate is changed
+
+    def set_live(self, attr, value, t):
+        """TASK-B16: draw every frame from time t on with this disturbance value.
+
+        core reads a scenario's disturbances once per frame, at the top of its frame(), so putting
+        the new value on the scenario between two frames is the whole change for four of the five.
+        The platform's path is a phase that grows at its rate, so a new rate must carry on from the
+        phase the platform has reached: rebuilt from the new rate alone, the platform would jump
+        to wherever that rate puts it at time t. Until a control moves, none of this runs and every
+        frame is core's own."""
+        if attr == "platform_px":
+            self._retime_platform(value, t)
+        self.sc = replace(self.sc, **{attr: value})
+
+    def _retime_platform(self, px, t):
+        if self._plat is None:
+            phase = self._plat_phase_per_frame * t * fs.FPS_NOMINAL
+            # core sets the path up for a nonzero rate only; ask it for one instead of copying it
+            probe = fs.SceneFrameSource(replace(self.sc, platform_px=_PROBE_PX))
+            self._plat_coeffs, self._plat_rate = probe._plat_coeffs, probe._plat_phase_per_frame / _PROBE_PX
+        else:
+            phase = self._plat[0] + self._plat[2] * (t - self._plat[1]) * fs.FPS_NOMINAL
+        self._plat = (phase, t, px * self._plat_rate)
 
     def frame(self, t, pan, tilt):
         self._time = t
+        if self._plat is not None:
+            phase = self._plat[0] + self._plat[2] * (t - self._plat[1]) * fs.FPS_NOMINAL
+            self._plat_phase_per_frame = phase / (t * fs.FPS_NOMINAL) if t else 0.0
         return super().frame(t, pan, tilt)
 
     def _world_to_px(self, az, el, pan, tilt):
@@ -165,6 +205,11 @@ class Session:
         # stepped where run() steps it
         self.visible = fs.VisibleFrames(fs.visibility(self.source))
         self.last = None
+        # TASK-B16: what the window has changed while the run was live, from the scenario's own
+        # values; only the simulator's disturbances can be changed, a video's cannot
+        self.live_capable = isinstance(self.source, ConfiguredSource)
+        self.live = {attr: getattr(self.scenario, attr) for attr in LIVE_KEYS}
+        self.live_changes = []
 
     @property
     def done(self):
@@ -198,6 +243,28 @@ class Session:
         while self.chart_samples and self.chart_samples[0][0] < cutoff - 1e-9:
             self.chart_previous_state = self.chart_samples.popleft()[2]
         return snapshot
+
+    def set_live(self, attr, value):
+        """TASK-B16: change one disturbance from the next frame on, and record it: the time of the
+        first frame that carries it, the control, its old value and its new one. Plain values in,
+        so the caller keeps every window object on its own thread. None when it is no change."""
+        if not self.live_capable or attr not in LIVE_KEYS:
+            raise ValueError(f"{attr}: a live run of the simulator can change {', '.join(LIVE_KEYS)}.")
+        if attr == "atmosphere":
+            if value not in fs.ATMOSPHERE:
+                raise ValueError(f"atmosphere: choose {', '.join(fs.ATMOSPHERE)}.")
+        else:
+            low, high = LIVE_RANGE[attr]
+            if not (math.isfinite(value) and low <= value <= high):
+                raise ValueError(f"{LIVE_NAME[attr]}: use {low:g} to {high:g}.")
+        old = self.live[attr]
+        if value == old:
+            return None
+        t = self.index * self.dt
+        self.source.set_live(attr, value, t)
+        self.live[attr] = value
+        self.live_changes.append({"time_s": t, "control": LIVE_NAME[attr], "old": old, "new": value})
+        return self.live_changes[-1]
 
     def _search(self, t):
         """One frame of core's search (TASK-A14): drawn at the stage's field, the camera moved by
@@ -299,6 +366,10 @@ class Session:
         start = fs.initial_target_px(self.scenario)
         if start is not None:
             out["scene"] = reporting.scene(self.scenario, start)   # TASK-A14: where it started
+        if self.live_changes:
+            # TASK-B16: a run that was changed while it ran is a custom run and says so in its name,
+            # as one whose settings were edited before it does; never a preset's published number
+            out["scenario"] = f"{self.scenario.name} [{LIVE_NOTE}]"
         return out
 
 
@@ -308,6 +379,14 @@ def default_outdir():
         base = Path(os.environ.get("LOCALAPPDATA", Path.home()))
         return base / "BeaconBench" / "reporting" / "out"
     return reporting.DEFAULT_OUTDIR
+
+
+def live_changes_text(changes):
+    """TASK-B16: the summary's block for a run that was changed while it ran."""
+    lines = ["", LIVE_NOTE.upper() + ". This is not a published preset's number.",
+             f"  {'time s':>8}  {'control':<30}{'old':>10}{'new':>10}"]
+    lines += [f"  {c['time_s']:8.3f}  {c['control']:<30}{c['old']!s:>10}{c['new']!s:>10}" for c in changes]
+    return "\n".join(lines) + "\n"
 
 
 def export_session(session, outdir=None):
@@ -337,4 +416,11 @@ def export_session(session, outdir=None):
             run["mean_tracking_error_mrad"] = mean * urad / 1000 if mean is not None else None
         jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         sp.write_text(reporting.summarise(log), encoding="utf-8")
+    if session.live_changes:
+        # TASK-B16: every change, in both artefacts, under the run's own entry
+        log = json.loads(jp.read_text(encoding="utf-8"))
+        log["runs"][0]["custom_run"] = LIVE_NOTE
+        log["runs"][0]["live_changes"] = session.live_changes
+        jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        sp.write_text(reporting.summarise(log) + live_changes_text(session.live_changes), encoding="utf-8")
     return jp, sp
