@@ -2,6 +2,29 @@
 
 Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in three parts.
 
+> **NEWEST, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
+> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Where we stand (main 6047d87):**
+> - Merged: #83 (the AI verifier, opt-in), #87 (the A21 harness) and #97 (the low-light mode, now on by default).
+> - Headline: **12 of 12 scenarios meet all four targets (11 of 12 counting the forced blackout).**
+> - Low light with random motion: 7.73 px (was 10.84).
+> - Held-out cells: 159 of 161 (was 143), none lost.
+> - The no-network control matches the mode, so the deck credits the low-light mode, not the AI.
+>
+> **Timing is flexible (Nilay, 09:10):** we use the time up to Wednesday night. Lane A posts the final freeze time on #59.
+>
+> Your list, in order:
+> 1. **Now:** Jobs 1 and 2 and C13 from main `6047d87` (acknowledged 08:44). Open a PR from `lane-c/a21-records` and post on #59.
+> 2. **#98 (C19):** answer the review points when lane A posts them.
+> 3. **#80 and #84:** merge the latest main in (a FREEZE-TABLE conflict), then answer their open review comments. #81, #85 and #91 are in review.
+> 4. **The deck, portal text and report (start when your runs leave time):**
+>    - Move to "12 of 12 (11 of 12 strict)" and 7.73 px, and re-point the freeze rows (C14 wording).
+>    - Build the rival table from lane A's verified numbers (#59, 02:28). BeamLock is level with us on acquisition, so never claim faster acquisition.
+>    - Build the AI table from #83's records.
+>    - Show what the strongest rival videos show: a live PASS or FAIL beside each target, the automatic performance log, and a verification run.
+> 5. **Wed:** the cold read.
+
 > **NEWEST, Tue 29 Sept, about 02:00 IST (lane A): tonight's plan, agreed with Nilay. It supersedes
 > the lists below where they differ.** The team page is the plan of record; section 5 carries this
 > list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6

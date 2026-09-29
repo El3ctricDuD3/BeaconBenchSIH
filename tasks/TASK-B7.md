@@ -2,6 +2,23 @@
 
 Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min in three parts.
 
+> **NEWEST, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
+> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+>
+> **Nothing from lane B has reached GitHub since Mon 20:46.** Your last commits are 5e5c68c on #78 and 089a569 on #77. If you are working locally, push now, even unfinished, so lane A can see it.
+>
+> **Your list (unchanged):**
+> 1. Merge the latest main into #77 and #78.
+> 2. B12: open the window on scenario 12.
+> 3. B15: a PASS or FAIL mark beside each of the five live targets.
+> 4. Wed: the release test.
+>
+> **What changed:**
+> - The 3D view (#94, Antigravity) is nearly ready. It merges without waiting for your gui PRs; whichever merges second takes main in.
+> - The default detector now runs the low-light mode, which loads `core/verifier_weights.npz`. B11 (bundle every `core/*.npz` into the exe) is therefore essential for the 15:00 build.
+>
+> **If there is no push or reply on #58 by 10:00, Antigravity takes items 1 to 3.**
+
 > **NEWEST, Tue 29 Sept, about 01:55 IST (lane A): tonight's plan. It supersedes every section below.**
 > The team page, section 5, carries the same list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 >
