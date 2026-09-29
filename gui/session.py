@@ -182,7 +182,9 @@ class Session:
         # core's one detector decision (A8), so the window runs what run() runs, the learned
         # scorer included when the scenario asks for it (A15)
         self.detector = fs.make_detector(self.scenario)
-        self.tracker = fs.Tracker(dt=self.dt)
+        # core's one tracker decision (TASK-A30), so the simulator runs what run() runs, the reversal
+        # restart included; a video keeps fs.Tracker, as core/fullscreen_video.py does for the video records
+        self.tracker = fs.Tracker(dt=self.dt) if self.is_video else fs.make_tracker(self.scenario, self.dt)
         self.controller = fs.Controller(max_slew=settings.slew)
         # TASK-A14: core's search, the one run() and trace() call, for a target whose start the
         # system is not told; None for the twelve. The window's Slew limit is its cap too.

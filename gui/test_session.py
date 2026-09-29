@@ -47,6 +47,14 @@ class SessionTests(unittest.TestCase):
                 for key in expected.keys() - UNCOMPARED:
                     self.assertEqual(expected[key], actual[key], key)
 
+    def test_simulator_builds_the_tracker_run_builds(self):
+        # the 1.6 s parity run above is too short for A30's reversal restart to arm (20 accepted
+        # detections, a fast reversal), so check the construction itself
+        for scenario in scenarios():
+            with self.subTest(scenario=scenario.name):
+                session = Session(Settings(scenario))
+                self.assertIs(type(session.tracker), type(fs.make_tracker(scenario, session.dt)))
+
     def test_overlay_position_matches_displayed_frame_before_camera_moves(self):
         session = Session(Settings(scenarios()[0]))
         while session.index < 6:
