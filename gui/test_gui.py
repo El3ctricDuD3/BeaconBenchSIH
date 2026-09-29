@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from dataclasses import replace
 import gc
 import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
@@ -12,6 +13,7 @@ import tempfile
 import threading
 import time
 import tkinter as tk
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import weakref
@@ -21,7 +23,7 @@ from PIL import Image
 
 from core import ai_scorer, fsoc_spike as fs
 from gui.live_panel import LivePanel
-from gui.main import BeaconApp
+from gui.main import PLAYBACK, BeaconApp
 from gui.mission_view import MissionViewRenderer
 from gui.session import LIVE_RANGE, LIVE_STEP, ConfiguredSource, Settings, default_values
 
@@ -490,6 +492,33 @@ class GuiTests(unittest.TestCase):
         
         self.assertEqual(call_count[0], 0, "Mission view rendered while hidden")
 
+    def test_mission_view_redraws_at_least_ten_times_a_second(self):
+        # TASK-A38: 0.2 s between renders (5 a second) looked laggy. A render that finished 0.1 s
+        # ago must be followed by a new one while the tab is visible and none is running.
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=2.0)
+        starts = []
+        original_render = self.app.mission_renderer.render
+        def counting_render(*args, **kwargs):
+            starts.append(time.perf_counter())
+            return original_render(*args, **kwargs)
+        self.app.mission_renderer.render = counting_render
+        self.app.start()
+        self.advance(3)
+        self.app.notebook.select(self.app.mission_tab)
+        self.app.root.update()
+        thread = getattr(self.app, "_mission_thread", None)
+        if thread is not None and thread.is_alive():
+            thread.join()
+        before = len(starts)
+        self.app.last_mission_draw = time.perf_counter() - 0.1
+        self.app.draw(self.app.latest_snapshot)
+        self.app._mission_thread.join()
+        self.assertEqual(len(starts), before + 1, "3D view waited more than 0.1 s before the next render")
+        self.app.last_mission_draw = time.perf_counter() - 0.02   # too soon: 1/15 s has not passed
+        self.app.draw(self.app.latest_snapshot)
+        self.app._mission_thread.join()
+        self.assertEqual(len(starts), before + 1, "3D view rendered again within 1/15 s")
+
     def test_mission_view_draws_when_selected_after_the_run(self):
         self.app.catalog[0] = replace(self.app.catalog[0], duration_s=2.0)
         call_count = [0]
@@ -540,6 +569,96 @@ class GuiTests(unittest.TestCase):
         xs = proj[:, 0]
         width = np.max(xs) - np.min(xs)
         self.assertGreaterEqual(width / 1280, 0.40)
+
+    def run_and_digest(self, frames, between=None):
+        """The loaded entry to its end frame by frame: a hash of every frame and every track, and the
+        log's tracking values (timing fields excepted)."""
+        self.app.start()
+        chain = hashlib.sha256()
+        for k in range(frames):
+            self.advance(1)
+            snap = self.app.latest_snapshot
+            chain.update(snap["image"].tobytes())
+            chain.update(repr((snap["position"], snap["detection"], snap["truth"], snap["pan"], snap["tilt"])).encode())
+            if between is not None:
+                between(k)
+        self.assertEqual(self.app.phase, "complete")
+        log = json.loads(Path(self.directory.name, "performance_log.json").read_text())["runs"][0]
+        return chain.hexdigest(), {k: v for k, v in log.items() if k not in LiveDisturbanceTests.TIMING}
+
+    def test_hidden_3d_tab_settings_change_starts_no_render(self):
+        app = self.app
+        app.notebook.select(app.camera_tab)
+        self.assertIsNone(getattr(app, "_mission_thread", None))
+        app.redraw_mission()
+        self.assertIsNone(getattr(app, "_mission_thread", None))
+
+    def test_scene_settings_reach_the_renderer_through_the_dialog_and_closing_frees_it(self):
+        from gui.scene_settings import step_from_dist, step_from_km
+        app, renderer = self.app, self.app.mission_renderer
+        app.open_scene_settings()
+        dialog = app.scene_dialog
+        self.assertIsNotNone(dialog)
+        app.open_scene_settings()                               # a second press raises the same dialog
+        self.assertIs(app.scene_dialog, dialog)
+        self.root.update()
+        dialog.vars["cam_x"].set(4.0)                           # what a slider's command does after a drag
+        dialog._moved("cam_x", 0.1)
+        self.assertEqual(renderer.scene_settings()["cam_x"], 4.0)
+        dialog.vars["beacon_km"].set(step_from_km(50.0))
+        dialog._moved("beacon_km", 1)
+        self.assertAlmostEqual(renderer.scene_settings()["beacon_km"], 50.0, places=6)
+        dialog.vars["beacon_type"].set("UAV")
+        dialog._type_chosen(None)
+        settings = renderer.scene_settings()
+        self.assertEqual((settings["beacon_type"], settings["beacon_km"]), ("uav", 5.0))
+        self.assertAlmostEqual(dialog.vars["beacon_km"].get(), step_from_km(5.0), places=6)   # the slider follows
+        dialog._apply(labels=False)
+        self.assertFalse(renderer.scene_settings()["labels"])
+        dialog.vars["zoom"].set(step_from_dist(10.0))
+        dialog._moved("zoom", 1)
+        self.assertAlmostEqual(renderer.dist, 10.0, places=6)
+        app.set_mission_view("top")                             # a preset moves the zoom slider too
+        self.assertAlmostEqual(dialog.vars["zoom"].get(), step_from_dist(26.0), places=6)
+        self.assertTrue(dialog.controls["altitude_km"].instate(["disabled"]))   # not a mission pass
+        # the canvas: wheel zooms, left-drag orbits, shift- or right-drag pans
+        before = renderer.dist
+        self.assertEqual(app.on_mission_wheel(SimpleNamespace(delta=120)), "break")
+        self.assertLess(renderer.dist, before)
+        app.on_mission_press(SimpleNamespace(x=10, y=10))
+        az, center = renderer.az, renderer.center.copy()
+        app.on_mission_drag(SimpleNamespace(x=30, y=10, state=0))
+        self.assertNotEqual(renderer.az, az)
+        self.assertTrue(np.array_equal(renderer.center, center))
+        az = renderer.az
+        app.on_mission_drag(SimpleNamespace(x=50, y=10, state=1))
+        app.on_mission_drag(SimpleNamespace(x=70, y=10, state=0), pan=True)
+        self.assertEqual(renderer.az, az)
+        self.assertFalse(np.array_equal(renderer.center, center))
+        dialog.reset_scene()
+        self.assertEqual(renderer.user, {})
+        dialog.close()
+        self.assertIsNone(app.scene_dialog)
+        self.assertIsNone(dialog.app)                           # the app is not held by a closed dialog
+
+    def test_changing_scene_settings_during_a_run_leaves_the_tracking_as_it_was(self):
+        self.app.catalog[0] = replace(self.app.catalog[0], duration_s=0.4)
+        renderer = self.app.mission_renderer
+        self.app.mission_renderer = None
+        plain = self.run_and_digest(12)
+        self.app.reset()
+        self.app.mission_renderer = renderer
+
+        def between(k):                 # the settings moved while the run runs, as far as they go
+            if k == 2:
+                self.app.set_scene(beacon_km=900.0, cam_x=-7.0, cam_y=6.0, search_deg=30.0, beacon_type="satellite")
+            elif k == 5:
+                self.app.set_mission_view("top")
+            elif k == 8:
+                self.app.on_mission_wheel(SimpleNamespace(delta=-360))
+        moved = self.run_and_digest(12, between)
+        self.assertEqual(moved[0], plain[0])                    # every frame, track, pointing angle, bit for bit
+        self.assertEqual(moved[1], plain[1])                    # and every tracking value in the log
 
 
 class LiveDisturbanceTests(unittest.TestCase):
@@ -824,6 +943,122 @@ class LiveDisturbanceTests(unittest.TestCase):
         self.assertGreater(len(seen), 40)
         self.assertEqual({thread for thread in seen}, {main})
         self.assertEqual(len(self.app.session.live_changes), 1)
+
+
+class SlowMotionTests(unittest.TestCase):
+    """TASK-A38: a playback speed below 1x stretches the wall-clock wait between frames and nothing
+    else. The window's own _tick and _display run here on a virtual clock the pending callbacks
+    move, which is what the Tk loop does without the waiting, so the pacing is the real code's."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = tk.Tk()
+        self.root.withdraw()
+        self.app = BeaconApp(self.root, autostart=False, outdir=self.directory.name)   # entry 12 searches first
+        self.app.mission_renderer = None
+        self.root.update_idletasks()
+
+    def tearDown(self):
+        self.app.close()
+        self.directory.cleanup()
+        self.app = self.root = None
+        gc.collect()
+
+    def play(self, speed, seconds):
+        app = self.app
+        app.reset()
+        app.catalog[12] = replace(app.catalog[12], duration_s=seconds)
+        app.load_scenario()
+        app.playback.set(speed)
+        app._playback_changed()
+        clock, queue, tokens = [1000.0], [], itertools.count(1)
+
+        def perf():
+            clock[0] += 1e-6            # every reading moves the clock on: a step takes a nonzero time
+            return clock[0]
+
+        def after(ms, func=None, *args):
+            token = next(tokens)
+            queue.append((clock[0] + ms / 1000.0, token, func, args))
+            return token
+
+        def after_cancel(token):
+            queue[:] = [item for item in queue if item[1] != token]
+
+        chain, walls, stages = hashlib.sha256(), [], []
+        with patch("time.perf_counter", perf), patch.object(app.root, "after", after), \
+                patch.object(app.root, "after_cancel", after_cancel):
+            begun = clock[0]
+            app.start()
+            while queue and app.phase == "running":
+                queue.sort()
+                due, _, func, args = queue.pop(0)
+                clock[0] = max(clock[0], due)
+                index = app.session.index
+                func(*args)
+                if app.session.index != index:          # a frame was processed: when, and what it was
+                    snap = app.latest_snapshot
+                    walls.append(clock[0] - begun)
+                    stages.append(snap["stage"])
+                    chain.update(snap["image"].tobytes())
+                    chain.update(repr((snap["position"], snap["detection"], snap["truth"],
+                                       snap["pan"], snap["tilt"], snap["time"])).encode())
+        self.assertEqual(app.phase, "complete")
+        log = json.loads(Path(self.directory.name, "performance_log.json").read_text())["runs"][0]
+        tracking = {k: v for k, v in log.items() if k not in LiveDisturbanceTests.TIMING | {"playback"}}
+        return SimpleNamespace(digest=chain.hexdigest(), tracking=tracking, log=log, walls=walls, stages=stages)
+
+    def test_the_choices_are_one_a_half_a_quarter_and_a_tenth(self):
+        self.assertEqual(list(PLAYBACK.values()), [1.0, 0.5, 0.25, 0.1])
+        self.assertEqual(tuple(self.app.playback_picker.cget("values")), tuple(PLAYBACK))
+        self.assertEqual(self.app.playback.get(), "1x")
+
+    def test_slow_motion_stretches_only_the_pacing(self):
+        fast = self.play("1x", 3.0)
+        slow = self.play("0.25x", 3.0)
+        self.assertEqual(len(fast.walls), 90)
+        self.assertEqual(fast.digest, slow.digest)          # every frame, detection, truth and pointing angle, bit for bit
+        self.assertEqual(fast.tracking, slow.tracking)      # and every tracking value in the log
+        self.assertNotIn("playback", fast.log)
+        self.assertEqual((slow.log["playback"]["mode"], slow.log["playback"]["speed"]), ("slow motion", 0.25))
+        self.assertAlmostEqual(fast.walls[-1], 89 / 30.0, delta=0.05)         # 90 frames at 30 a second
+        self.assertAlmostEqual(slow.walls[-1] / fast.walls[-1], 4.0, delta=0.05)   # the same frames, 4 times as long
+
+    def test_at_a_tenth_the_two_second_acquisition_plays_over_twenty_seconds(self):
+        run = self.play("0.1x", 2.5)
+        self.assertAlmostEqual(run.walls[60], 20.0, delta=0.5)      # frame 60 is 2.0 s of the run
+        self.assertEqual(run.stages[0], "search")                   # the camera view shows the wide search first
+        self.assertIn("tracking", run.stages[:61])                  # then the hand-over and the lock, inside those 2 s
+        self.assertEqual(self.play("1x", 2.5).digest, run.digest)
+
+    def test_the_window_and_the_log_say_slow_motion_and_label_the_rate(self):
+        self.assertEqual((self.app.slow_mark.get(), self.app.fps_title.get()), ("", "DISPLAY FPS"))
+        self.play("0.25x", 1.0)
+        self.assertIn("SLOW MOTION 0.25x", self.app.slow_mark.get())
+        self.assertEqual(self.app.fps_title.get(), "PLAYBACK FPS (0.25x)")
+        self.assertIn("SLOW MOTION 0.25x playback", self.app.status.get())
+        self.assertIn("SLOW MOTION PLAYBACK, 0.25x", Path(self.directory.name, "performance_summary.txt").read_text())
+        self.app.diagnostics = Path(self.directory.name, "diagnostics.json")
+        self.app._write_diagnostics()
+        data = json.loads(self.app.diagnostics.read_text())
+        self.assertEqual((data["slow_motion"], data["playback_speed"]), (True, 0.25))
+        self.play("1x", 1.0)                                        # back at real time: nothing is marked
+        self.assertEqual((self.app.slow_mark.get(), self.app.fps_title.get()), ("", "DISPLAY FPS"))
+        self.assertNotIn("SLOW MOTION", self.app.status.get())
+        self.assertNotIn("SLOW MOTION", Path(self.directory.name, "performance_summary.txt").read_text())
+
+    def test_a_change_during_the_run_marks_it_slow_motion(self):
+        self.app.catalog[12] = replace(self.app.catalog[12], duration_s=1.0)
+        self.app.load_scenario()
+        self.app.start()
+        self.app._cancel_timer()
+        self.assertEqual(self.app.session.playback_slowest, 1.0)
+        self.app.playback.set("0.5x")
+        self.app._playback_changed()
+        self.assertEqual(self.app.session.playback_slowest, 0.5)
+        self.app.playback.set("1x")
+        self.app._playback_changed()
+        self.assertEqual(self.app.session.playback_slowest, 0.5)    # the slowest pace the run was shown at
 
 
 class WindowFitTests(unittest.TestCase):

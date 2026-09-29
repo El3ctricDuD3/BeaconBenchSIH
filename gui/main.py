@@ -14,7 +14,6 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 import traceback
 
-import numpy as np
 from PIL import Image, ImageTk
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,8 +27,9 @@ from gui.session import FIELDS, Session, Settings, default_outdir, default_value
 from gui.error_chart import ErrorStrip
 from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
-from gui.mission_view import MISSION_VIEW, NORMAL_VIEW, MissionViewRenderer
+from gui.mission_view import MissionViewRenderer
 from gui.live_panel import LivePanel
+from gui.scene_settings import SceneSettingsDialog
 from gui.scenario_builder import BUTTONS, caption_text
 
 BG = "#101820"
@@ -47,6 +47,14 @@ STAGE_CAPTIONS = {
     "tracking": "TRACKING / 4 x 3 deg field",
 }
 
+# TASK-A38: the playback speeds. Below 1x only the wall-clock wait between frames grows: the
+# simulation's dt, every frame the detector sees and every tracking value stay the same.
+PLAYBACK = {"1x": 1.0, "0.5x": 0.5, "0.25x": 0.25, "0.1x": 0.1}
+
+# TASK-A38: the 3D view starts a render when the last one has finished and this long has passed.
+# 1/15 s because a render at 640 x 480 takes about 20 ms (p95 27 ms) on the laptop; was 0.2 s (5 a second).
+MISSION_REDRAW_INTERVAL = 1.0 / 15.0
+
 
 def catalog():
     """The twelve published scenarios, then the annexure's default, `--scenario 12` (TASK-A14):
@@ -54,7 +62,7 @@ def catalog():
     return scenarios() + [fs.annexure_default()]
 
 
-def _render_mission(renderer, pan, tilt, truth, deg_per_px, result):
+def _render_mission(renderer, pan, tilt, truth, deg_per_px, result, stage=None):
     """Body of the 3D view's render thread.
 
     It is handed plain data only (the renderer, numbers, a tuple and the dict it answers in) and
@@ -65,7 +73,7 @@ def _render_mission(renderer, pan, tilt, truth, deg_per_px, result):
     closed during a render. The Tk thread reads `result` in draw().
     """
     try:
-        result["image"] = renderer.render(pan, tilt, truth, deg_per_px)
+        result["image"] = renderer.render(pan, tilt, truth, deg_per_px, stage)
     except Exception as error:   # shown by draw(), which turns the view off
         result["error"] = error
 
@@ -81,7 +89,7 @@ def _train_scorer(result):
 class BeaconApp:
     def __init__(self, root, *, scenario_index=12, outdir=None, autostart=True,
                  diagnostics=None, exit_on_complete=False, profile=False, video=None,
-                 detector="classical"):
+                 detector="classical", playback="1x"):
         self.profile = FrameProfile() if profile else None
         self.root = root
         self.catalog = catalog()
@@ -120,12 +128,18 @@ class BeaconApp:
         self.message = tk.StringVar(root, "")
         self.scenario_name = tk.StringVar(root, self.catalog[scenario_index].name)
         self.detector_name = tk.StringVar(root, detector)
+        self.playback = tk.StringVar(root, playback)      # TASK-A38: a key of PLAYBACK
+        self.slow_mark = tk.StringVar(root, "")
+        self.fps_title = tk.StringVar(root, "DISPLAY FPS")
+        self.scene_dialog = None      # the Scene settings dialog, while it is open
+        self._redraw_retry = None     # the poll that redraws the 3D view after a render in flight
         self.training = None          # the thread training the learned scorer, once per session
         self.pending_start = False    # Start pressed while it trains: start when it finishes
         self.training_timer = None    # the poll that watches it; cancelled on close
         self.training_result = {}     # the training thread's "error", if it raised: shown instead of "ready"
         self._build()
         self.load_scenario()
+        self._playback_changed()
         # 1120 x 960 holds the panel at 100% display scaling; at 125-150% the same widgets need
         # more pixels, so grow the window to its content rather than clip the statistics, but
         # never past the screen (TASK-B8): past it, the body scrolls. The taskbar (48 px) and the
@@ -203,6 +217,15 @@ class BeaconApp:
                                  for text, action in BUTTONS]
         for button in self.scenario_buttons:
             button.pack(side="left", padx=(0, 8))
+        # TASK-A38: below 1x only the wait between frames grows; the run and its numbers do not change
+        ttk.Label(sources, text="Playback speed").pack(side="left", padx=(16, 4))
+        self.playback_picker = ttk.Combobox(sources, textvariable=self.playback, state="readonly",
+                                            values=list(PLAYBACK), width=6)
+        self.playback_picker.pack(side="left")
+        self.playback_picker.bind("<<ComboboxSelected>>", self._playback_changed)
+        self.playback_picker.bind("<MouseWheel>", self._wheel)
+        ttk.Label(sources, textvariable=self.slow_mark, foreground=WARNING,
+                  font=("Segoe UI", 9, "bold")).pack(side="left", padx=10)
         self.export_button = ttk.Button(sources, text="Save centroid CSV…", command=self.save_centroids,
                                        state="disabled")
         self.export_button.pack(side="right")
@@ -247,6 +270,10 @@ class BeaconApp:
         self.auto_orbit_cb.pack(side="left", padx=5)
         self.reset_view_btn = ttk.Button(self.mission_controls, text="Reset View", command=self.reset_mission_view)
         self.reset_view_btn.pack(side="left", padx=5)
+        self.scene_btn = ttk.Button(self.mission_controls, text="Scene settings...", command=self.open_scene_settings)
+        self.scene_btn.pack(side="left", padx=5)
+        ttk.Label(self.mission_controls, text="wheel zooms, drag orbits, right-drag pans",
+                  style="Muted.TLabel", font=("Segoe UI", 8)).pack(side="left", padx=8)
 
         self.mission_canvas = tk.Canvas(self.mission_tab, width=fs.W, height=fs.H, bg="#050b10", highlightthickness=0)
         self.mission_canvas.pack()
@@ -254,6 +281,9 @@ class BeaconApp:
 
         self.mission_canvas.bind("<ButtonPress-1>", self.on_mission_press)
         self.mission_canvas.bind("<B1-Motion>", self.on_mission_drag)
+        self.mission_canvas.bind("<ButtonPress-3>", self.on_mission_press)
+        self.mission_canvas.bind("<B3-Motion>", lambda event: self.on_mission_drag(event, pan=True))
+        self.mission_canvas.bind("<MouseWheel>", self.on_mission_wheel)
         self.mission_last_x = 0
         self.mission_last_y = 0
         self.canvas.create_text(fs.W / 2, fs.H / 2, text="Ready to acquire", fill=MUTED,
@@ -290,7 +320,8 @@ class BeaconApp:
             tile = ttk.Frame(tiles, style="Panel.TFrame", padding=12)
             tile.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 8, 0))
             tiles.columnconfigure(i, weight=1)
-            ttk.Label(tile, text=label, style="Panel.TLabel", font=("Segoe UI", 8)).pack(anchor="w")
+            ttk.Label(tile, style="Panel.TLabel", font=("Segoe UI", 8),
+                      **({"textvariable": self.fps_title} if key == "fps" else {"text": label})).pack(anchor="w")
             ttk.Label(tile, textvariable=self.metrics[key], style="Metric.TLabel").pack(anchor="w", pady=(6, 0))
         self.source_details = ttk.Label(summary, style="Muted.TLabel", wraplength=550)
         self.source_details.pack(anchor="w", pady=(10, 2))
@@ -393,7 +424,10 @@ class BeaconApp:
         if getattr(self, "_tab_retry", None) is not None:   # at most one retry waits for a render
             self.root.after_cancel(self._tab_retry)
             self._tab_retry = None
-        if self.notebook.select() != str(self.mission_tab) or not self.latest_snapshot:
+        if self.notebook.select() != str(self.mission_tab):
+            return
+        if not self.latest_snapshot:
+            self.redraw_mission()          # TASK-A38: before a run, the scene as its settings have it
             return
         thread = getattr(self, "_mission_thread", None)
         if thread is not None and thread.is_alive():   # a render is in flight: ask again when it ends
@@ -416,27 +450,104 @@ class BeaconApp:
         self.mission_last_x = event.x
         self.mission_last_y = event.y
 
-    def on_mission_drag(self, event):
+    def on_mission_drag(self, event, pan=False):
         dx = event.x - self.mission_last_x
         dy = event.y - self.mission_last_y
         self.mission_last_x = event.x
         self.mission_last_y = event.y
-        if hasattr(self, "mission_renderer") and self.mission_renderer:
-            self.mission_renderer.az -= dx * 0.01
-            self.mission_renderer.el += dy * 0.01
-            if self.phase != "running" and self.latest_snapshot:
-                self._render_latest(force_mission=True)
+        renderer = self.mission_renderer
+        if renderer:
+            # TASK-A38: left-drag orbits; right-drag or shift-left-drag slides the scene
+            (renderer.pan_view if pan or event.state & 0x0001 else renderer.orbit)(dx, dy)
+            self._view_changed()
+
+    def on_mission_wheel(self, event):
+        """TASK-A38: the wheel zooms the 3D view; "break" keeps the body from scrolling under it."""
+        if self.mission_renderer:
+            self.mission_renderer.zoom(event.delta / 120.0)
+            self._view_changed()
+        return "break"
+
+    def _view_changed(self):
+        self.redraw_mission()
+        if self.scene_dialog is not None:
+            self.scene_dialog.sync()
+
+    def set_mission_view(self, name):
+        if self.mission_renderer:
+            self.mission_renderer.set_view(name)
+            self._view_changed()
+
+    def set_mission_zoom(self, dist):
+        if self.mission_renderer:
+            self.mission_renderer.dist = dist
+            self.redraw_mission()
 
     def reset_mission_view(self):
-        if hasattr(self, "mission_renderer") and self.mission_renderer:
-            # the same framing the view opens on: the mission pass has its own
-            view = MISSION_VIEW if self.mission_renderer.is_mission else NORMAL_VIEW
-            self.mission_renderer.az = math.radians(view["az_deg"])
-            self.mission_renderer.el = math.radians(view["el_deg"])
-            self.mission_renderer.dist = view["dist"]
-            self.mission_renderer.center = np.array(view["center"], float)
-            if self.phase != "running" and self.latest_snapshot:
-                self._render_latest(force_mission=True)
+        # the same framing the view opens on: the mission pass has its own
+        if self.mission_renderer:
+            self.set_mission_view("mission" if self.mission_renderer.is_mission else "normal")
+
+    def set_scene(self, **changes):
+        """TASK-A38: a Scene settings change, plain values only; it places the illustration and
+        never reaches the tracking."""
+        if self.mission_renderer:
+            self.mission_renderer.set_scene(**changes)
+            self.redraw_mission()
+
+    def clear_scene(self):
+        if self.mission_renderer:
+            self.mission_renderer.clear_scene()
+            self._view_changed()
+
+    def open_scene_settings(self):
+        if not self.mission_renderer:
+            return
+        if self.scene_dialog is not None:
+            self.scene_dialog.top.lift()
+        else:
+            self.scene_dialog = SceneSettingsDialog(self)
+
+    def redraw_mission(self):
+        """Show a changed setting or view now, unless a running frame will (TASK-A38): while a run
+        is live the next redraw, at most 5 a second, carries it. Before any run the scene is drawn
+        as it stands, the beacon dead ahead."""
+        if not self.mission_renderer or self.phase == "running":
+            return
+        mission_visible = (self.notebook.select() == str(self.mission_tab))
+        if not mission_visible:
+            return
+        thread = getattr(self, "_mission_thread", None)
+        if thread is not None and thread.is_alive():      # one render at a time: ask again when it ends
+            if self._redraw_retry is None:
+                self._redraw_retry = self.root.after(60, self._retry_redraw)
+            return
+        if self.latest_snapshot is not None:
+            self._render_latest(force_mission=True)
+        else:
+            self._mission_result = {}
+            self._mission_thread = threading.Thread(
+                target=_render_mission, daemon=True,
+                args=(self.mission_renderer, 0.0, 0.0, (fs.W / 2.0, fs.H / 2.0), fs.DEG_PER_PX,
+                      self._mission_result))
+            self._mission_thread.start()
+        self.root.after(50, self._apply_mission_when_done, getattr(self, "_run_generation", 0))
+
+    def _retry_redraw(self):
+        self._redraw_retry = None
+        self.redraw_mission()
+
+    def _playback_speed(self):
+        return PLAYBACK[self.playback.get()]
+
+    def _playback_changed(self, event=None):
+        """TASK-A38: label a slowed window everywhere a wall-clock rate shows, and tell the session
+        so its log says slow motion."""
+        slow = self._playback_speed() < 1.0
+        self.slow_mark.set(f"SLOW MOTION {self.playback.get()}: playback only, tracking unchanged" if slow else "")
+        self.fps_title.set(f"PLAYBACK FPS ({self.playback.get()})" if slow else "DISPLAY FPS")
+        if self.session is not None and self.phase in ("running", "paused"):
+            self.session.note_playback(self._playback_speed())
 
     def _ready(self):
         self.ready_timer = None
@@ -472,7 +583,9 @@ class BeaconApp:
             return
         sc = next(sc for sc in self.catalog if sc.name == self.scenario_name.get())
         if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
-            self.mission_renderer.reset(sc.name)
+            self.mission_renderer.reset(sc.name, sc.motion)
+            if self.scene_dialog is not None:
+                self.scene_dialog.sync()
         for key, value in default_values(sc).items():
             self.variables[key].set(value)
         self.preset_details.configure(text=f"{sc.motion} · {sc.atmosphere} · {sc.spot_px:g} px spot"
@@ -683,6 +796,7 @@ class BeaconApp:
             self.live.begin(self.session)           # TASK-B16: from the values this run starts with
             self._controls(False)
         self.phase = "running"
+        self.session.note_playback(self._playback_speed())     # TASK-A38
         self.frame_times.clear()
         self.segment_start = time.perf_counter()
         self.next_process_at = self.next_display_at = self.segment_start
@@ -706,7 +820,7 @@ class BeaconApp:
                 self._render_latest()
                 self.finish()
             else:
-                self.next_process_at = max(self.next_process_at + self.session.dt, started)
+                self.next_process_at = max(self.next_process_at + self.session.dt / self._playback_speed(), started)
                 self.timer = self.root.after(self._delay(self.next_process_at), self._tick)
         except Exception as error:
             self._cancel_timer()
@@ -729,7 +843,7 @@ class BeaconApp:
         if self.phase != "running":
             return
         self._render_latest()
-        self.next_display_at = max(self.next_display_at + fs.DT, time.perf_counter())
+        self.next_display_at = max(self.next_display_at + fs.DT / self._playback_speed(), time.perf_counter())
         self.display_timer = self.root.after(self._delay(self.next_display_at), self._display)
 
     def _render_latest(self, force_mission=False):
@@ -802,13 +916,13 @@ class BeaconApp:
         mission_visible = (self.notebook.select() == str(self.mission_tab))
         self._apply_mission_answer(force_mission)
 
-        # Render 3D mission view (throttled to ~5 fps, and only while its tab is visible)
+        # Render 3D mission view (at most 15 a second, one at a time, and only while its tab is visible)
         if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
             now = time.perf_counter()
             if not hasattr(self, "last_mission_draw"):
                 self.last_mission_draw = 0.0
 
-            if not render_running and (force_mission or (mission_visible and now - self.last_mission_draw >= 0.2)):
+            if not render_running and (force_mission or (mission_visible and now - self.last_mission_draw >= MISSION_REDRAW_INTERVAL)):
                 if self.auto_orbit_var.get() and not force_mission:
                     self.mission_renderer.az += 0.02
 
@@ -822,7 +936,8 @@ class BeaconApp:
                 self._mission_result = {}     # a new answer each time: an unread old one is dropped
                 self._mission_thread = threading.Thread(
                     target=_render_mission, daemon=True,
-                    args=(self.mission_renderer, pan, tilt, truth, deg_per_px, self._mission_result))
+                    args=(self.mission_renderer, pan, tilt, truth, deg_per_px, self._mission_result,
+                          snapshot.get("stage")))
                 self._mission_thread.start()
 
     def _apply_mission_answer(self, force_mission=False):
@@ -976,7 +1091,10 @@ class BeaconApp:
         self.mission_canvas.itemconfigure(self.mission_image_item, image="")
         self.mission_image = None
         if hasattr(self, "mission_renderer") and self.mission_renderer is not None:
-            self.mission_renderer.reset(self.scenario_name.get())
+            self.mission_renderer.reset(self.scenario_name.get(),
+                                        next(sc.motion for sc in self.catalog if sc.name == self.scenario_name.get()))
+            if self.scene_dialog is not None:
+                self.scene_dialog.sync()
         for item in (self.detection_item, self.track_item, self.truth_item):
             self.canvas.itemconfigure(item, state="hidden")
         self.canvas.delete("placeholder")
@@ -1012,6 +1130,7 @@ class BeaconApp:
             result = self.session.result()
             score = "Error unavailable (no ground truth)" if self.session.is_video else f"{fs.verdict(result)[0]}/5 targets"
             score += f" ({self.live.mark.get()})" if self.live.mark.get() else ""
+            score += f" · SLOW MOTION {self.session.playback_slowest:g}x playback" if self.session.playback_slowest < 1.0 else ""
             self.status.set(f"Complete · {score} · Log saved: {self.paths[0]} · Reset for another run.")
         except (OSError, ValueError) as error:
             self.error_message = f"Could not save the performance log: {error}"
@@ -1029,6 +1148,8 @@ class BeaconApp:
             "phase": self.phase, "frames_displayed": self.displayed_frames,
             "active_wall_seconds": self.active_seconds,
             "display_fps": self.displayed_frames / self.active_seconds if self.active_seconds else 0,
+            "playback_speed": self._playback_speed(),       # TASK-A38: below 1, display_fps is a playback rate
+            "slow_motion": self._playback_speed() < 1.0,
             "window_ready_seconds": self.window_ready_seconds,
             "python": sys.version, "frozen": bool(getattr(sys, "frozen", False)),
             "log_paths": [str(path) for path in self.paths] if self.paths else [],
@@ -1065,6 +1186,11 @@ class BeaconApp:
 
     def close(self):
         self._cancel_timer()
+        if self._redraw_retry is not None:
+            self.root.after_cancel(self._redraw_retry)
+            self._redraw_retry = None
+        if self.scene_dialog is not None:
+            self.scene_dialog.close()
         if self.training_timer is not None:
             self.root.after_cancel(self.training_timer)
             self.training_timer = None
@@ -1098,13 +1224,15 @@ def main(argv=None):
     parser.add_argument("--profile", action="store_true", help="Include per-stage timing in diagnostics")
     parser.add_argument("--video", type=Path, help="Open MP4 (also available through the file dialog)")
     parser.add_argument("--no-mission-view", action="store_true", help="Disable 3D mission view for benchmarking")
+    parser.add_argument("--playback", choices=list(PLAYBACK), default="1x",
+                        help="playback speed; below 1x is slow motion: only the wait between frames grows")
     args = parser.parse_args(argv)
     root = tk.Tk()
     root.withdraw()     # A37: build unseen; Windows paints a grey ghost of a window that is busy
     app = BeaconApp(root, scenario_index=args.scenario, outdir=args.outdir,
                     autostart=not args.no_autostart, diagnostics=args.diagnostics,
                     exit_on_complete=args.exit_on_complete, profile=args.profile, video=args.video,
-                    detector=args.detector)
+                    detector=args.detector, playback=args.playback)
     if args.no_mission_view:
         app.mission_renderer = None
     # A37: shown once, complete: maximized on Windows when the screen is wide enough, else at

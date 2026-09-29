@@ -223,6 +223,13 @@ class Session:
         self.live["contrast_gain"] = self.scenario.contrast_gain if self.scenario.contrast_gain is not None else preset_gain
         self.live["brightness_offset"] = self.scenario.brightness_offset if self.scenario.brightness_offset is not None else preset_offset
         self.live_changes = []
+        self.playback_slowest = 1.0      # TASK-A38: the slowest pace the window played this run at
+
+    def note_playback(self, speed):
+        """TASK-A38: the window's playback speed, 1.0 being real time. Slow motion stretches the
+        wall-clock wait between frames and nothing else, so no frame, detection or track changes;
+        the slowest pace the run was shown at is what its log records."""
+        self.playback_slowest = min(self.playback_slowest, float(speed))
 
     @property
     def done(self):
@@ -421,6 +428,13 @@ def live_changes_text(changes):
     return "\n".join(lines) + "\n"
 
 
+def playback_text(speed):
+    """TASK-A38: the summary's block for a run that was shown in slow motion."""
+    return (f"\nSLOW MOTION PLAYBACK, {speed:g}x. Only the wait between frames was stretched: every frame, "
+            "detection and tracking value is the real-time run's. A display rate read in this run is a "
+            "playback rate, not a real-time one.\n")
+
+
 def export_session(session, outdir=None):
     """Use lane C's writer and schema, correcting its fixed camera metadata only.
 
@@ -465,4 +479,12 @@ def export_session(session, outdir=None):
         log["runs"][0]["live_changes"] = session.live_changes
         jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         sp.write_text(reporting.summarise(log) + live_changes_text(session.live_changes), encoding="utf-8")
+    if session.playback_slowest < 1.0:
+        # TASK-A38: a run shown in slow motion says so, so a rate read from it is never a real-time one
+        log = json.loads(jp.read_text(encoding="utf-8"))
+        log["runs"][0]["playback"] = {"mode": "slow motion", "speed": session.playback_slowest,
+                                      "note": "wall-clock pacing only; no tracking value differs from real time"}
+        jp.write_text(json.dumps(log, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        sp.write_text(reporting.summarise(log) + (live_changes_text(session.live_changes) if session.live_changes else "")
+                      + playback_text(session.playback_slowest), encoding="utf-8")
     return jp, sp
