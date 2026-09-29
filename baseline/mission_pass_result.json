@@ -1,0 +1,112 @@
+{
+  "format": "mission_pass_result, version 1",
+  "generated_by": "python -m core.mission_pass --write",
+  "scenario_file": "mission_pass.json",
+  "pass": {
+    "kind": "overhead",
+    "description": "the orbit's node is chosen so the ground track passes over the station at closest approach (t = 0): zenith, elevation 90 deg, slant range equal to the orbit altitude",
+    "window_s": 20.0,
+    "window_centre": "closest approach",
+    "node_deg": 1.718245,
+    "argument_of_latitude_at_closest_approach_deg": 13.111122,
+    "max_elevation_deg": 90.0,
+    "min_slant_range_km": 550.0,
+    "closest_approach_s": 0.0,
+    "los_rate_max_deg_s": 0.798964,
+    "los_rate_max_at_s": 0.0
+  },
+  "parameters": {
+    "earth_mean_radius": {
+      "value": 6371.0084,
+      "unit": "km",
+      "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html : Earth row, Mean Radius (km), 6371.0084"
+    },
+    "earth_gm": {
+      "value": 398600.435507,
+      "unit": "km^3 s^-2",
+      "source": "https://ssd.jpl.nasa.gov/astro_par.html : Planetary Masses, JPL planetary ephemeris DE440, GM (km3 s-2), Earth 398600.435507"
+    },
+    "earth_sidereal_rotation_period": {
+      "value": 0.99726968,
+      "unit": "d",
+      "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html : Earth row, Sidereal Rotation Period (d), 0.99726968"
+    },
+    "orbit_altitude": {
+      "value": 550.0,
+      "unit": "km",
+      "source": "assumed example value"
+    },
+    "orbit_inclination": {
+      "value": 97.4,
+      "unit": "deg",
+      "source": "assumed example value"
+    },
+    "station_latitude": {
+      "value": 13.0,
+      "unit": "deg",
+      "source": "assumed example value"
+    },
+    "ephemeris_timing_error": {
+      "value": 0.5,
+      "unit": "s",
+      "source": "assumed example value"
+    },
+    "handover_range": {
+      "value": 50.0,
+      "unit": "urad",
+      "source": "assumed example value"
+    },
+    "beam_divergence": {
+      "value": 100.0,
+      "unit": "urad",
+      "source": "assumed example value; the 1/e^2 intensity half-angle"
+    }
+  },
+  "derived": {
+    "earth_rotation_rate_rad_s": 7.292115024135738e-05,
+    "camera_urad_per_px": 109.0830782496456,
+    "camera_urad_per_px_source": "the annexure sensor, 640 px over 4 deg (core/fsoc_spike.py W, FOV_X_DEG); a spec, not a citation"
+  },
+  "results": {
+    "acquisition_s": 0.066667,
+    "frames": 600,
+    "frames_locked": 598,
+    "open_loop_residual_max_px": 63.917093,
+    "open_loop_residual_max_urad": 6972.273264,
+    "pull_in_s": 0.266667,
+    "pointing_error_hold_mean_px": 0.187397,
+    "pointing_error_hold_mean_urad": 20.441824,
+    "pointing_error_hold_p95_px": 0.347157,
+    "pointing_error_hold_p95_urad": 37.869007,
+    "pointing_error_hold_max_px": 0.395037,
+    "pointing_error_hold_max_urad": 43.091838,
+    "handover_range_urad": 50.0,
+    "handover_frames": 592,
+    "handover_share": 0.986667,
+    "handover_share_of_locked_frames": 0.989967,
+    "beam_divergence_urad": 100.0,
+    "time_in_beam_s": 19.733333,
+    "pointing_loss_db_hold_at_mean_error": 0.362956,
+    "pointing_loss_db_hold_frame_mean": 0.444945,
+    "pointing_loss_db_hold_worst_frame": 1.612888,
+    "tracker_error_mean_px": 0.026616,
+    "tracker_error_mean_urad": 2.903372,
+    "tracker_error_p95_px": 0.053248,
+    "tracker_error_p95_urad": 5.808494,
+    "tracker_error_max_px": 0.084256,
+    "tracker_error_max_urad": 9.190878
+  },
+  "definitions": {
+    "pointing_error": "the beacon's offset from the camera's optical axis in each locked frame, from the scene's truth, with the axis following the tracker (closed loop); the transmit beam is taken to share the axis, with no point-ahead. urad = px x camera_urad_per_px",
+    "pull_in_s": "time from the start of the window until the pointing error stays inside handover_range_urad; pointing_error_hold and pointing_loss_db_hold are over the frames after it",
+    "handover_share": "frames with pointing error <= handover_range_urad, over ALL frames of the window (a frame without a lock counts as outside)",
+    "handover_share_of_locked_frames": "the same count over the locked frames only",
+    "pointing_loss_db_hold": "-10 log10 exp(-2 (error / beam_divergence_urad)^2), over the hold frames; the divergence is the 1/e^2 intensity half-angle. at_mean_error uses the mean error, frame_mean the mean of the per-frame dB, worst_frame the largest",
+    "time_in_beam_s": "frames with pointing error <= beam_divergence_urad, over 30 fps",
+    "tracker_error": "the benchmark's own metric: the tracker's position against the beacon's true position, on locked frames; the measurement error, not the pointing error",
+    "open_loop_residual": "the beacon's offset from the boresight before the tracker acts: line-of-sight rate x ephemeris_timing_error",
+    "forced_blackout": "off (induce_loss_at_s = -1); the benchmark's 0.9 s blackout would sit on closest approach and cap handover_share at 95.5%",
+    "link_margin": "not computed: no transmit power or receiver sensitivity is modelled; pointing_loss_db is the term that comes off a link margin",
+    "az_offset_deg, el_offset_deg": "horizontal and vertical image axes: along the pass's motion at closest approach, and across it"
+  }
+}

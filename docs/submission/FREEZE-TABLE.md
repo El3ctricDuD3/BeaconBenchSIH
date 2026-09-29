@@ -30,20 +30,20 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1329` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1329` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1329` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1329` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1329` | at least 20 |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1345` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1345` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1345` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1345` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1345` | at least 20 |
 | marking_functional_verification_pct | 20% | description | `README.md:126` | the four-band marking scheme |
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:127` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:128` |  |
 | marking_technical_evaluation_pct | 20% | description | `README.md:129` |  |
 | screen_px | 2000 px | slide 4, abstract, description | `baseline/acquisition_cdf.json:2` | the annexure's 2000 x 2000 screen; the video study uses the same size |
-| salt_pepper_max_pct | 10% | slide 3, description | `core/scenario_io.py:79` | the annexure maximum, 0.10 as a fraction |
-| jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:83` | the annexure maximum |
-| platform_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:88` | the annexure maximum, linear |
-| noise_range_grey_levels | 0.0 to 20.0 | description | `core/scenario_io.py:77` | the range in the example error message |
+| salt_pepper_max_pct | 10% | slide 3, description | `core/scenario_io.py:81` | the annexure maximum, 0.10 as a fraction |
+| jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:85` | the annexure maximum |
+| platform_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:90` | the annexure maximum, linear |
+| noise_range_grey_levels | 0.0 to 20.0 | description | `core/scenario_io.py:79` | the range in the example error message |
 | slew_default_deg_s | 5 deg/s | abstract, description | `baseline/acquisition_cdf.json:9` | the default slew, `MAX_SLEW_DEG_S`; the full-screen study's baseline arm |
 | slew_fast_deg_s | 10 deg/s | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:5` | the annexure's fastest slew; also the improved full-screen arm |
 | tracking_field_horizontal_deg | 4 deg | slide 2, abstract, description | `core/fsoc_spike.py:35` |  |
@@ -55,7 +55,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:24` | the 10 px target as an angle |
 | best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:364` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:80` | our reading of 'linear' |
-| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:630` | `_box3`, against impulse noise |
+| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:644` | `_box3`, against impulse noise |
 | lock_confirm_detections | three | description | `core/fsoc_spike.py:850` | consecutive accepted detections before lock |
 
 ### The scenario suite

@@ -49,7 +49,7 @@ MOTIONS = ("straight", "circular", "figure8", "random")
 #: The annexure's optional extras: "Optional: Spiral, Sinusoidal, User-defined". Kept in
 #: their own tuple so the distinction between what is required and what is upside survives
 #: in the code, and so a scenario file can say which it is using.
-OPTIONAL_MOTIONS = ("spiral", "sinusoidal")
+OPTIONAL_MOTIONS = ("spiral", "sinusoidal", "user-defined")
 ALL_MOTIONS = MOTIONS + OPTIONAL_MOTIONS
 
 #: Target shapes. "Target Shape: User-defined. Remarks: Default Square."
@@ -176,6 +176,7 @@ class Scenario:
     # designated one; the rest are distractors of identical brightness and size, because a
     # dimmer distractor would make the test meaningless.
     n_targets: int = 1
+    user_defined_csv: str = ""
     distractor_sep_deg: float = 0.8   # how close a distractor passes to the designated target
 
     # Parameters the annexure's table calls user-defined and we had hardcoded as module
@@ -289,6 +290,8 @@ def beacon_truth(t, motion, rng_state):
         # A linear sweep in azimuth with a real oscillation in elevation. Distinct from
         # "straight", whose elevation term is nearly flat at 0.35*sin(0.05t).
         return (-1.5 + 0.15 * t, 0.9 * math.sin(2 * math.pi * t / 6.0))
+    if motion == "user-defined":
+        return (0.0, 0.0)
     if motion == "random":
         # smooth random walk, deterministic in t via the supplied state
         az, el = rng_state["az"], rng_state["el"]
@@ -383,6 +386,9 @@ class SceneFrameSource(FrameSource):
                     "rng": np.random.default_rng(sc.seed + 1)}
         self._last_truth_px = None
         self._all_truth_px = []
+        self._user_csv_data = None
+        if sc.user_defined_csv or sc.motion == "user-defined":
+            self._user_csv_data = _load_user_path(sc.user_defined_csv)
         # Geometry from the scenario, not from the module constants. Identical for the
         # eleven, which all use the annexure's 640x480 over 4 deg, and different the
         # moment an evaluator hands us a scenario file with another sensor in it.
@@ -476,7 +482,16 @@ class SceneFrameSource(FrameSource):
 
     def frame(self, t, pan, tilt):
         sc = self.sc
-        az, el = self._place(*beacon_truth(t, sc.motion, self._rs))
+        base_az, base_el = beacon_truth(t, sc.motion, self._rs)
+        if self._user_csv_data is not None:
+            frame_idx = int(round(t * FPS_NOMINAL))
+            if frame_idx < len(self._user_csv_data):
+                base_az += float(self._user_csv_data[frame_idx, 0])   # float: an np.float64 makes
+                base_el += float(self._user_csv_data[frame_idx, 1])   # NumPy 2 round pixels differently
+            elif len(self._user_csv_data) > 0:
+                base_az += float(self._user_csv_data[-1, 0])
+                base_el += float(self._user_csv_data[-1, 1])
+        az, el = self._place(base_az, base_el)
 
         # angle-of-arrival jitter (beam wander) plus platform motion, in pixels
         jit_x = self.rng.normal(0, sc.jitter_px / 3.0) if sc.jitter_px else 0.0
@@ -1319,6 +1334,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
         "err_mean_px": err_mean,
         "err_max_px": err_max,
         "err_p95_px": err_p95,
+        "errs_px": errs,
         "loss_pct": 100.0 * (1.0 - locked_frames / n),
         "fps": fps,
         "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),
@@ -1575,6 +1591,24 @@ def _box3_u8(u, y0, y1, x0, x1):
     acc = r[:-2] + r[1:-1]
     acc += r[2:]
     return np.divide(acc, 9.0, dtype=np.float32)   # float32 / 9.0, as _box3 divides
+
+
+def _load_user_path(csv_path):
+    """The per-frame beacon offsets of a user-defined motion, in degrees, shape (frames, 2).
+
+    One header row, then one row per frame: the horizontal and the vertical offset. Row i is the
+    frame at t = i / FPS_NOMINAL, and past the last row the last offset holds. A file of any other
+    shape is refused here, naming the file, instead of as an IndexError inside frame().
+    """
+    if not csv_path:
+        raise ValueError('motion "user-defined" needs user_defined_csv: the CSV of per-frame '
+                         'beacon offsets, in degrees')
+    data = np.loadtxt(csv_path, delimiter=',', skiprows=1, ndmin=2)
+    if data.shape[0] < 1 or data.shape[1] != 2 or not np.all(np.isfinite(data)):
+        raise ValueError(f"{csv_path}: a user-defined path is one header row, then at least one "
+                         f"row of exactly two finite numbers (horizontal and vertical offset, in "
+                         f"degrees); this file reads as shape {data.shape}")
+    return data
 
 
 def main():

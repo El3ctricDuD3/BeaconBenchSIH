@@ -153,7 +153,7 @@ def squares_beside_gaussians(scs):
 
 def the_optional_motions(duration_s=20.0):
     width = _head("Spiral and sinusoidal, the annexure's optional extras")
-    for motion in fs.OPTIONAL_MOTIONS:
+    for motion in (m for m in fs.OPTIONAL_MOTIONS if m != "user-defined"):  # it needs a CSV
         for shape in ("gaussian", "square"):
             sc = fs.Scenario(f"{motion}, clear", motion=motion, target_shape=shape,
                              duration_s=duration_s)

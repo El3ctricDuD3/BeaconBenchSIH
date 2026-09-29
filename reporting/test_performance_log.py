@@ -161,6 +161,8 @@ def _handoff(truths=True):
 
 
 def _same(a, b):
+    if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
+        return np.array_equal(a, b)          # errs_px, core's per-frame error array
     return a == b or (isinstance(a, float) and isinstance(b, float)
                       and math.isnan(a) and math.isnan(b))
 

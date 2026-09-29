@@ -291,6 +291,7 @@ def trace(sc, source=None, n_frames=None):
         "err_mean_px": mean,
         "err_max_px": mx,
         "err_p95_px": p95,
+        "errs_px": np.asarray(errs),          # run() returns it since TASK-A27; compared in the test
         "loss_pct": 100.0 * (1.0 - locked_frames / n),
         "fps": fps,
         "sat_pct": 100.0 * ctl.saturated_frames / max(1, locked_frames),

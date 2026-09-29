@@ -12,6 +12,10 @@ import numpy as np
 
 from core import fsoc_spike as fs
 from gui.session import ConfiguredSource, FIELDS, Session, Settings, default_values, export_session
+
+# Not compared between the loops: fps moves with machine load, and errs_px is core's raw
+# per-frame error array (TASK-A27), which Session does not report; its mean, p95 and max are.
+UNCOMPARED = {"fps", "errs_px"}
 from reporting.performance_log import scenarios
 
 
@@ -30,7 +34,7 @@ class SessionTests(unittest.TestCase):
                 scenario = replace(scenario, duration_s=1.6, induce_loss_at_s=0.65)
                 expected = fs.run(scenario)
                 actual = complete(Settings(scenario)).result()
-                for key in expected.keys() - {"fps"}:
+                for key in expected.keys() - UNCOMPARED:
                     self.assertEqual(expected[key], actual[key], key)
 
     def test_overlay_position_matches_displayed_frame_before_camera_moves(self):
@@ -52,7 +56,7 @@ class SessionTests(unittest.TestCase):
         actual = complete(Settings(scenario), fs.ArrayFrameSource(frames, truths))
         self.assertEqual(actual.pan, 0)
         self.assertEqual(actual.tilt, 0)
-        for key in expected.keys() - {"fps"}:
+        for key in expected.keys() - UNCOMPARED:
             self.assertEqual(expected[key], actual.result()[key])
 
     def test_no_lock_is_null_in_report_and_partial_runs_cannot_export(self):
@@ -146,7 +150,7 @@ class SessionTests(unittest.TestCase):
             self.assertIsNotNone(want[key], key)
             self.assertIn(key, logged)
             self.assertIn(key, got)
-        for key in want.keys() - {"fps"}:
+        for key in want.keys() - UNCOMPARED:
             for loop, value in (("trace", logged[key]), ("Session", got[key])):
                 with self.subTest(key=key, loop=loop):
                     if want[key] is None:

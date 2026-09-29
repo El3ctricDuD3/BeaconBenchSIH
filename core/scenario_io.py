@@ -69,6 +69,8 @@ FIELDS = [
      'Target Size: "5-20 x 5-20 pixels (user-defined). Default 10 x 10"'),
     ("target", "number_of_targets", "n_targets", "int", (1, 8),
      'Number of Targets: "1" mandatory, remark "multiple optional"'),
+    ("target", "user_defined_csv", "user_defined_csv", "str", None,
+     'Motion: "User-defined" path, loaded from this CSV and added to the analytical motion.'),
     ("target", "distractor_separation_deg", "distractor_sep_deg", "float", (0.0, 4.0),
      "How close a distractor passes the designated target. Ours, not the annexure's."),
 
@@ -141,6 +143,7 @@ SECTIONS = ("target", "disturbances", "camera", "run", "scene")
 # described. This is only for knobs that are ours: an evaluator writing a file should not
 # have to take a position on how we scale a square against a Gaussian.
 OPTIONAL_WITH_DEFAULT = {
+    ("target", "user_defined_csv"): "",
     ("target", "match_gaussian_flux"): False,
     ("disturbances", "platform_wobble_amplitude_px"): 0.0,
     # TASK-A15. Optional, so every file written before it loads unchanged, as version 2.
@@ -190,6 +193,11 @@ def _check_one(section, key, attr, kind, limit, note, value):
     if kind == "bool":
         if not isinstance(value, bool):
             _fail(f"{where} must be true or false, got {value!r}\n    annexure: {note}")
+        return value
+
+    if kind == "str":
+        if not isinstance(value, str):
+            _fail(f"{where} must be a string, got {value!r}\n    annexure: {note}")
         return value
 
     if kind == "choice":
@@ -296,6 +304,10 @@ def from_dict(d, source="<dict>"):
                 _fail(f"{source}: scene.initial_target_location {axis} must be "
                       f"{SPAWN_MARGIN_PX} to {size - SPAWN_MARGIN_PX} on a {size} px screen, "
                       f"got {v:g}: a target starts at least {SPAWN_MARGIN_PX} px inside the screen")
+
+    if kwargs["motion"] == "user-defined" and not kwargs["user_defined_csv"]:
+        _fail(f"{source}: target.motion is user-defined, so target.user_defined_csv must name the "
+              f"CSV of per-frame beacon offsets (one header row, then two columns, in degrees)")
 
     # Square pixels. deg/px is derived from the horizontal FOV and the width, so a
     # height that does not match would silently make the vertical scale wrong.
@@ -410,7 +422,13 @@ def load(path):
         d = json.loads(text)
     except json.JSONDecodeError as exc:
         _fail(f"{path} is not valid JSON: line {exc.lineno}, column {exc.colno}: {exc.msg}")
-    return from_dict(d, source=str(path))
+    sc = from_dict(d, source=str(path))
+    # A relative CSV path names a file next to the scenario file, wherever the command runs from.
+    # A path that is not there stays as written, so a working-directory-relative path still works.
+    csv = sc.user_defined_csv
+    if csv and not Path(csv).is_absolute() and (path.parent / csv).is_file():
+        sc.user_defined_csv = str(path.parent / csv)
+    return sc
 
 
 def _slug(name):

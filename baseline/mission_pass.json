@@ -1,0 +1,42 @@
+{
+  "format_version": 2,
+  "name": "LEO Pass Mission (A27)",
+  "target": {
+    "motion": "user-defined",
+    "shape": "gaussian",
+    "match_gaussian_flux": false,
+    "size_px": 10.0,
+    "number_of_targets": 1,
+    "user_defined_csv": "mission_pass.csv",
+    "distractor_separation_deg": 0.8
+  },
+  "disturbances": {
+    "atmospheric_condition": "clear",
+    "noise_std_dev": 6.0,
+    "salt_pepper_fraction": 0.0,
+    "poisson_noise": false,
+    "camera_jitter_px_per_frame": 0.0,
+    "platform_motion": "linear",
+    "platform_motion_px_per_frame": 0.0,
+    "platform_wobble_amplitude_px": 0.0,
+    "scintillation_rytov_variance": 0.0,
+    "scintillation_coherence_time_s": 0.01
+  },
+  "camera": {
+    "fov_x_deg": 4.0,
+    "screen_width_px": 640,
+    "screen_height_px": 480,
+    "max_pan_tilt_speed_deg_s": 5.0
+  },
+  "run": {
+    "duration_s": 20.0,
+    "induce_loss_at_s": -1.0,
+    "seed": 0,
+    "detector": "classical"
+  },
+  "scene": {
+    "world_width_px": 2000,
+    "world_height_px": 2000,
+    "initial_target_location": "trajectory"
+  }
+}

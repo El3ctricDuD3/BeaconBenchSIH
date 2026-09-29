@@ -128,7 +128,7 @@ def test_the_two_optional_motions_stay_inside_the_same_bounds():
     """Comparable with the mandatory four, or the numbers beside them mean nothing."""
     ref = max(abs(v) for t in range(600)
               for v in fs.beacon_truth(t * fs.DT, "circular", None))
-    for motion in fs.OPTIONAL_MOTIONS:
+    for motion in (m for m in fs.OPTIONAL_MOTIONS if m != "user-defined"):  # a path, not a curve
         pts = [fs.beacon_truth(i * fs.DT, motion, None) for i in range(600)]
         ax = max(abs(p[0]) for p in pts)
         ay = max(abs(p[1]) for p in pts)
