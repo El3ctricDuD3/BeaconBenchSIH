@@ -246,6 +246,22 @@ class Session:
             self.profile.record("detection_tracking", started)
         return self._record(self._account(t, img, detection))
 
+    def display_image(self, snapshot):
+        """The frame as the window draws it (A37). A frame at the search field carries the study's
+        sky radiometry, 176 counts of background where the tracking field has 18, so drawn as it
+        is the camera panel flashes light grey for the first second of every run and then snaps
+        dark. The window takes that pedestal's extra counts off the search field's frames and
+        draws every other frame as it is. Display only: the detector was handed the frame in the
+        snapshot, unchanged."""
+        img = snapshot["image"]
+        if self.searcher is None or snapshot.get("stage") not in ("search", "handover"):
+            return img
+        ratio = self.searcher.search_deg_per_px / self.scenario.deg_per_px
+        sky = fs.SEARCH_SKY_FRACTION
+        wide = min(254.0, 18.0 * (1.0 - sky) + 18.0 * sky * ratio * ratio)   # as fsoc_spike draws it
+        return np.clip(img.astype(np.float32) - (wide - 18.0) * self.live["contrast_gain"],
+                       0, 255).astype(np.uint8)
+
     def _record(self, snapshot):
         sample = (snapshot["time"], snapshot["error"], snapshot["lock"])
         self.chart_samples.append(sample)

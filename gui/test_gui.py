@@ -251,6 +251,33 @@ class GuiTests(unittest.TestCase):
         log = json.loads(Path(self.directory.name, "performance_log.json").read_text())
         self.assertEqual(log["runs"][0]["scene"]["initial_target_px"], list(fs.initial_target_px(sc)))
 
+    def test_the_search_view_is_drawn_as_dark_as_the_tracking_view_and_the_detector_still_gets_the_bright_frame(self):
+        # A37: a frame at the search field carries 176 counts of sky where the tracking field has 18,
+        # so the camera panel flashed light grey for the first second of a run. The window draws the
+        # search field's frames without that pedestal; the frame the detector is handed is not touched.
+        sc = self.app.catalog[12]
+        self.app.catalog[12] = replace(sc, duration_s=2.0)
+        self.app.scenario_name.set(sc.name)
+        self.app.load_scenario()
+        self.app.start()
+
+        def shown():        # the canvas image's own pixels, at its four corners (no beacon there)
+            get = lambda x, y: int(self.root.tk.call(str(self.app.image), "get", x, y)[0])
+            return sum(get(x, y) for x, y in ((4, 4), (600, 4), (4, 440), (600, 440))) / 4
+
+        dark = {"search": [], "handover": [], "tracking": []}
+        while self.app.phase == "running" and not dark["tracking"]:
+            self.advance(1)
+            self.app._render_latest()
+            stage = self.app.latest_snapshot["stage"]
+            if stage in dark:
+                dark[stage].append(shown())
+                if stage != "tracking":     # what the detector sees is still the bright frame
+                    self.assertGreater(self.app.latest_snapshot["image"].mean(), 100)
+        wide = dark["search"] + dark["handover"]
+        self.assertTrue(wide and dark["tracking"])
+        self.assertLess(max(wide), 2 * max(dark["tracking"]) + 10, (max(wide), max(dark["tracking"])))
+
     def test_load_path_adds_a_selected_entry_that_runs_and_a_bad_file_says_why(self):
         # TASK-A29: ISRO's user-defined motion. One control loads a CSV of t_s, x_px, y_px; the path
         # becomes the last entry, selected, and a second path replaces it. A bad file changes nothing.

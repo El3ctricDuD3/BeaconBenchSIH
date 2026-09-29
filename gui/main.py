@@ -3,6 +3,7 @@
 import argparse
 from collections import deque
 from dataclasses import replace
+import importlib
 import json
 import math
 from pathlib import Path
@@ -136,6 +137,9 @@ class BeaconApp:
         available = self.root.winfo_screenheight() - self.root.winfo_pixels("60p")
         height = min(max(960, self.root.winfo_reqheight()), available)
         width = max(1120, self.root.winfo_reqwidth() + self.scrollbar.winfo_reqwidth())
+        # A37: the height is already the screen's (the body scrolls past it), so what decides whether
+        # main() may open it maximized is the width the layout needs
+        self.fits_width = width <= self.root.winfo_screenwidth()
         left, top = max(0, (self.root.winfo_screenwidth() - width) // 2), max(0, (available - height) // 2)
         # TASK-B8b: it can be made shorter by hand, down to the header, sources and footer over a
         # body that still shows 150 points (200 px at 100%) and scrolls the rest
@@ -738,7 +742,7 @@ class BeaconApp:
 
     def draw(self, snapshot, force_mission=False):
         started = time.perf_counter()
-        pixels = Image.fromarray(snapshot["image"])
+        pixels = Image.fromarray(self.session.display_image(snapshot))
         # Track at native resolution; resize only the displayed copy and overlays.
         width, height = pixels.size
         ratio = min(fs.W / width, fs.H / height)
@@ -1090,12 +1094,26 @@ def main(argv=None):
     parser.add_argument("--no-mission-view", action="store_true", help="Disable 3D mission view for benchmarking")
     args = parser.parse_args(argv)
     root = tk.Tk()
+    root.withdraw()     # A37: build unseen; Windows paints a grey ghost of a window that is busy
     app = BeaconApp(root, scenario_index=args.scenario, outdir=args.outdir,
                     autostart=not args.no_autostart, diagnostics=args.diagnostics,
                     exit_on_complete=args.exit_on_complete, profile=args.profile, video=args.video,
                     detector=args.detector)
     if args.no_mission_view:
         app.mission_renderer = None
+    # A37: shown once, complete: maximized on Windows when the screen is wide enough, else at
+    # the size the constructor chose; then the first paint, then the packaged app's splash goes
+    if sys.platform == "win32" and app.fits_width:
+        root.state("zoomed")
+    else:
+        root.deiconify()
+    root.update()
+    try:
+        # Bundled only by PyInstaller's --splash (packaging/build.ps1), so it is looked up by name:
+        # a bootloader hook, not a runtime dependency for verify.py's import allowlist
+        importlib.import_module("pyi_splash").close()
+    except ImportError:
+        pass
     root.mainloop()
     return 1 if app.error_message else 0
 
