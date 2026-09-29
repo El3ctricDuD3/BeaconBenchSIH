@@ -357,7 +357,7 @@ def test_a_random_start_file_runs_through_both_scenario_file_paths():
         header = (Path(d) / run["per_frame_log"]).read_text().splitlines()[0]
     assert run["scene"]["initial_target_px"] == [x, y], run["scene"]
     assert run["acquisition_time_s"] == want["acq_s"], run
-    assert header.endswith(",stage"), header
+    assert header.endswith(",stage,lock_suspect"), header  # TASK-A20 appended lock_suspect
     print(f"        both paths: start ({x:.1f}, {y:.1f}) px, acquisition {want['acq_s']:.3f} s "
           f"after the search")
 

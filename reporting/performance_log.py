@@ -53,6 +53,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import core.fsoc_spike as fs  # noqa: E402  (path must be set before this import)
+import core.lock_integrity as li  # noqa: E402
 
 DEFAULT_OUTDIR = ROOT / "reporting" / "out"
 
@@ -96,6 +97,12 @@ TRUTH_COLUMNS = ("truth_x_px", "truth_y_px", "error_px")
 STAGE_COLUMN = ("stage", "the acquisition stage, TASK-A14: search and handover frames are drawn "
                          "at the 12.5 deg search field and their pixels are that field's; confirm "
                          "and tracking frames are at the tracking field")
+# TASK-A20: a pure function of state this log already carries (locked, snr, centroid, track
+# and their history), computed by core/lock_integrity.py and never written back into the
+# tracker. 1 when the lock looks suspect, 0 when verified, empty when the frame is not locked.
+LOCK_SUSPECT_COLUMN = ("lock_suspect", "1 when core/lock_integrity.py flags this locked frame's "
+                                       "evidence as insufficient (suspect), 0 when verified, "
+                                       "empty when the frame is not locked")
 
 
 def _finite(v):
@@ -175,6 +182,10 @@ def trace(sc, source=None, n_frames=None):
     # the field they were drawn at.
     acq = fs.make_acquisition(sc, dt, det) if src.steerable else None
     lim_pan, lim_tilt = sc.pointing_limit_deg
+    # TASK-A20: reads trk.locked/trk.pos and the detector's own output below, after each
+    # step; writes nothing back. One monitor for the whole call, so its evidence-run state
+    # carries correctly across frames.
+    lock_mon = li.LockIntegrityMonitor()
 
     pan = tilt = 0.0
     if n_frames is None:
@@ -206,7 +217,8 @@ def trace(sc, source=None, n_frames=None):
                              "centroid": (float(d[0]), float(d[1])) if d else None,
                              "track": None,
                              "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
-                             "error_px": None, "stage": acq.drawn})
+                             "error_px": None, "stage": acq.drawn,
+                             "lock_suspect": lock_mon.update(False, None, d)})
                 continue
             trk = acq.tracker             # locked at the tracking field on this frame
         else:
@@ -244,7 +256,8 @@ def trace(sc, source=None, n_frames=None):
                      "centroid": (float(d[0]), float(d[1])) if d else None,
                      "track": track,
                      "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
-                     "error_px": err})
+                     "error_px": err,
+                     "lock_suspect": lock_mon.update(trk.locked, track, d)})
         if acq is not None:
             rows[-1]["stage"] = acq.stage
 
@@ -326,6 +339,8 @@ def write_frame_log(result, path):
     cols = [c for c in FRAME_COLUMNS if has_truth or c not in TRUTH_COLUMNS]
     if any("stage" in r for r in rows):
         cols.append(STAGE_COLUMN[0])
+    if any(LOCK_SUSPECT_COLUMN[0] in r for r in rows):
+        cols.append(LOCK_SUSPECT_COLUMN[0])
 
     def values(r):
         c, k, g = r["centroid"], r["track"], r["truth"]
@@ -334,7 +349,8 @@ def write_frame_log(result, path):
                 "centroid_x_px": c and c[0], "centroid_y_px": c and c[1],
                 "track_x_px": k and k[0], "track_y_px": k and k[1],
                 "truth_x_px": g and g[0], "truth_y_px": g and g[1],
-                "error_px": r["error_px"], "stage": r.get("stage")}
+                "error_px": r["error_px"], "stage": r.get("stage"),
+                "lock_suspect": r.get("lock_suspect")}
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -409,6 +425,15 @@ def record(r):
     only the human-readable summary formats for reading.
     """
     frames, fps = r["frames"], r["fps"]
+    # TASK-A20: null when this run's rows carry no lock_suspect key at all (a bare run()
+    # dict, or a GUI session row built some other way), never a count of zero standing in
+    # for "not measured".
+    log_rows = r.get("rows")
+    if log_rows is not None and any(LOCK_SUSPECT_COLUMN[0] in row for row in log_rows):
+        suspect_lock_frames = sum(1 for row in log_rows if row.get("lock_suspect") is True)
+        verified_lock_frames = sum(1 for row in log_rows if row.get("lock_suspect") is False)
+    else:
+        suspect_lock_frames = verified_lock_frames = None
     # run() computes fps as n / t_compute, so this inverts to the exact compute time it
     # measured. No second timing run, and no value core does not already expose.
     processing_s = frames / fps if fps else float("inf")
@@ -447,6 +472,8 @@ def record(r):
         "per_frame_log": r.get("per_frame_log"),
         "target_loss_pct": _finite(r["loss_pct"]),
         "controller_saturation_pct": _finite(r["sat_pct"]),
+        "suspect_lock_frames": suspect_lock_frames,
+        "verified_lock_frames": verified_lock_frames,
         # --- TASK-A24, the two the verdict scores; null when the source cannot say when the
         # beacon is visible (a supplied recording) or there was nothing to measure ---
         "target_loss_visible_pct": _finite(r.get("loss_visible_pct")),
@@ -485,8 +512,12 @@ def build_log(results):
         "targets": fs.TARGETS,
         "target_in_angle": (
             {"tracking_error_10px_mrad": round(10 * _urad_per_px(g) / 1000, 3)} if g else None),
-        "per_frame_log_columns": ({**FRAME_COLUMNS, STAGE_COLUMN[0]: STAGE_COLUMN[1]}
-                                  if any(x.get("scene") for x in runs) else FRAME_COLUMNS),
+        "per_frame_log_columns": {
+            **FRAME_COLUMNS,
+            **({STAGE_COLUMN[0]: STAGE_COLUMN[1]} if any(x.get("scene") for x in runs) else {}),
+            **({LOCK_SUSPECT_COLUMN[0]: LOCK_SUSPECT_COLUMN[1]}
+               if any(x.get("suspect_lock_frames") is not None for x in runs) else {}),
+        },
         "scenarios_meeting_all_targets": f"{passing}/{len(runs)}",
         "runs": runs,
     }
@@ -542,6 +573,10 @@ def _summary_block(x):
         f"    maximum tracking error   {_show(x['max_tracking_error_px'], '.2f', 'px')}",
         f"    lock retention rate      {_show(x['lock_retention_rate_pct'], '.2f', '%')}",
         f"    processing time          {processing}",
+        f"    lock integrity           " + (
+            "not measured" if x.get("suspect_lock_frames") is None
+            else f"{x['suspect_lock_frames']} suspect, {x['verified_lock_frames']} verified "
+                 f"of {x['suspect_lock_frames'] + x['verified_lock_frames']} locked frames"),
         "",
         "  supporting",
         f"    p95 tracking error       {_show(x['p95_tracking_error_px'], '.2f', 'px')}",
