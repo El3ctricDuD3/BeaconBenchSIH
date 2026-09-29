@@ -69,6 +69,24 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(atmosphere["contrast_gain_source"], "preset")
         self.assertEqual(atmosphere["brightness_offset_source"], "preset")
 
+    def test_boresight_offset_list(self):
+        scenario = replace(scenarios()[0], duration_s=0.2, noise_sigma=0)
+        source = fs.ArrayFrameSource([np.zeros((fs.H, fs.W), dtype=np.uint8)] * 6, [(320, 240), (330, 240), None, (320, 250), (320, 240), (320, 240)])
+        truths = [(320, 240), (330, 240), None, (320, 250), (320, 240), (320, 240)]
+        blank = [np.zeros((fs.H, fs.W), dtype=np.uint8)] * 6
+        session = Session(Settings(scenario), fs.ArrayFrameSource(blank, truths))
+        while not session.done:     # blank frames never lock, so nothing counts before a lock
+            session.step()
+        self.assertEqual(session.boresight_offsets, [])
+        session = Session(Settings(scenario), source)
+        session.acquisition = 0.0   # as if locked on the first frame: every visible frame counts
+        while not session.done:
+            session.step()
+        self.assertEqual(len(session.boresight_offsets), 5)
+        self.assertEqual(session.boresight_offsets[0], 0)
+        self.assertEqual(session.boresight_offsets[1], 10)
+        self.assertEqual(session.boresight_offsets[2], 10) # 4th truth
+        
     def test_chart_history_stays_bounded_and_remembers_evicted_state(self):
         session = Session(Settings(replace(scenarios()[0], duration_s=0.1)))
         for i in range(400):

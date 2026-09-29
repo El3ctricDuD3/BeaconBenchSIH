@@ -286,7 +286,10 @@ class BeaconApp:
         self.mission_last_y = 0
         self.canvas.create_text(fs.W / 2, fs.H / 2, text="Ready to acquire", fill=MUTED,
                                 font=("Segoe UI", 18), tags="placeholder")
-        self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text="Ready", fill=MUTED,
+        self.mission_canvas.delete("placeholder")
+        from gui.link_readout import point_ahead_urad
+        pa = point_ahead_urad()
+        self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text=f"Ready (point-ahead: {pa:.1f} urad)", fill=MUTED,
                                 font=("Segoe UI", 18), tags="placeholder")
         self.image_item = self.canvas.create_image(0, 0, anchor="nw")
         self.canvas.create_line(308, 240, 332, 240, fill="#526576")
@@ -410,6 +413,9 @@ class BeaconApp:
         # The third column holds live controls and the summary. On a narrow screen it moves
         # below the configuration, where the existing scroll behavior keeps it reachable.
         extra.grid(row=0, column=2, sticky="new", padx=(24, 0))
+        from gui.link_readout import LinkReadout, point_ahead_urad
+        self.link_readout = LinkReadout(extra, BG, PANEL, TEXT, MUTED, ACCENT, WARNING)
+        self.link_readout.pack(fill="x", pady=(0, 12))
         self.live = LivePanel(extra, self._wheel, self._show_mark)
         self.live.frame.pack(fill="x")
         self.batch = BatchRuns(self, extra, row=None)      # TASK-A44: the chance of meeting each target
@@ -1011,6 +1017,7 @@ class BeaconApp:
             self.metrics["mean"].set("N/A")
             self.metrics["pointing"].set("Disabled (video)")
         self._update_target_marks(snapshot)
+        self.link_readout.update_metrics(snapshot, session)
         self.progress["value"] = session.index / session.total_frames * 100
         if self.profile is not None:
             self.profile.record("tk_metrics", started)
@@ -1112,13 +1119,16 @@ class BeaconApp:
         self.canvas.create_text(fs.W / 2, fs.H / 2, text="Ready to acquire", fill=MUTED,
                                 font=("Segoe UI", 18), tags="placeholder")
         self.mission_canvas.delete("placeholder")
-        self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text="Ready", fill=MUTED,
+        from gui.link_readout import point_ahead_urad
+        pa = point_ahead_urad()
+        self.mission_canvas.create_text(fs.W / 2, fs.H / 2, text=f"Ready (point-ahead: {pa:.1f} urad)", fill=MUTED,
                                 font=("Segoe UI", 18), tags="placeholder")
         for metric in self.metrics.values():
             metric.set("—")
         for key, mark in self.target_marks.items():
             mark.set("—")
             self.target_labels[key].configure(foreground=MUTED)
+        self.link_readout.reset()
         self.progress["value"] = 0
         self.live.load(next(sc for sc in self.catalog if sc.name == self.scenario_name.get()))
         self.message.set("")
@@ -1220,6 +1230,7 @@ class BeaconApp:
         # window on the thread that lets go of the app, the Tk thread.
         vars(self.root).pop("report_callback_exception", None)
         self.live.close()       # TASK-B16: the panel holds bound methods of this app
+        self.link_readout.close()   # TASK-A43: drops a widget cycle that holds the root
         self.mission_worker.close()     # TASK-A40: the render process ends with the window
         self.root.destroy()
 

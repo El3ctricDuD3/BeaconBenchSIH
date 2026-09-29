@@ -205,10 +205,12 @@ class Session:
         if self.total_frames < 1:
             raise ValueError("A run must contain at least one frame.")
         self.errors = []
+        self.boresight_offsets = []
         self.chart_samples = deque()  # every source frame within the displayed window
         self.chart_previous_state = None
         self.rows = []
         self.acquisition = self.reacquisition = self.loss_started = None
+        self.post_acquisition_frames = 0
         self.was_locked = False
         self.compute_seconds = 0.0
         # TASK-A24: loss on visible frames and re-acquisition from reappearance, core's counter,
@@ -338,6 +340,8 @@ class Session:
         locked = self.tracker.locked
         if locked and self.acquisition is None:
             self.acquisition = t
+        if self.acquisition is not None:
+            self.post_acquisition_frames += 1
         if self.was_locked and not locked:
             self.loss_started = t
         if not self.was_locked and locked and self.loss_started is not None and self.reacquisition is None:
@@ -347,6 +351,11 @@ class Session:
         truth = self.source.truth(t)
         position = self.tracker.pos
         error = None
+        boresight_offset = None
+        if truth is not None:
+            boresight_offset = math.hypot(truth[0] - self.scenario.width / 2.0, truth[1] - self.scenario.height / 2.0)
+            if self.acquisition is not None:     # the run's statistics start at the first lock
+                self.boresight_offsets.append(boresight_offset)
         if locked:
             self.locked_frames += 1
             if truth is not None:
@@ -354,7 +363,8 @@ class Session:
                 self.errors.append(error)
         self.last = {
             "image": img, "time": t, "truth": truth, "position": position,
-            "detection": z, "error": error, "snr": float(detection[2]) if detection else None,
+            "detection": z, "error": error, "boresight_offset": boresight_offset,
+            "snr": float(detection[2]) if detection else None,
             "lock": "locked" if locked else ("lost" if self.acquisition is not None else "searching"),
             "pan": self.pan, "tilt": self.tilt,
             "stage": "tracking" if self.searcher is not None else None,

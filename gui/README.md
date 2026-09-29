@@ -194,3 +194,8 @@ The generated MP4 is ignored by Git. The test fixture contains only the project'
 rendered scene. Integration checks cover real 1280×720 decoding, 25/29.97 FPS timing,
 open-loop behavior, core parity, truth-free CSV, file-picker routing, letterboxed
 overlays, reset and decoder release.
+
+## Link Readout Citation
+
+The formula for pointing loss of a Gaussian beam used in the Link Readout is: L_dB = -10 log10(exp(-2 theta^2 / theta_d^2)).
+This is the definition of a Gaussian beam's far-field profile, I(theta)/I0 = exp(-2 theta^2 / theta_d^2), with theta_d the 1/e^2 intensity half-angle; theta_d and the hand-over range are the assumed values of core/mission_pass.py.
