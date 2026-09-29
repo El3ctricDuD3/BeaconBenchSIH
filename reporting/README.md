@@ -89,6 +89,10 @@ Four are returned by `core.fsoc_spike.run()` directly. Three are derived here, s
 | processing time | `processing_time_s` | `frames / fps`, exact: `run()` defines `fps` as `n / t_compute` |
 
 Field names carry their units so an evaluator can read the log without reading our code.
+Beside the tracking error, the tracker's estimate against the true beacon, each run also gives
+`raw_centroid_error_*_px`, the detection against the true beacon, and `pointing_error_*_px`,
+the true beacon against the image centre, over locked frames, the raw centroid only where the
+detector gave a centroid (`error_definitions` in the log says so); rivals quote one or the other, and the targets use the first.
 The original schema's values are all still emitted alongside these, under the same names as
 before where they were already self-describing.
 

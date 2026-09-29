@@ -738,12 +738,24 @@ VERDICT:  PASS  (5/5 ISRO targets met)
   supporting
     p95 tracking error       0.52 px
     RMSE tracking error      0.32 px
+    raw centroid error       0.05 px mean, 0.06 px RMSE
+    pointing error           6.96 px mean, 15.31 px RMSE (0.759 mrad)
     per-frame log            frames_baseline-clear-circular.csv
     charts                   error_vs_time_baseline-clear-circular.png, trajectory_baseline-clear-circular.png, targets_baseline-clear-circular.png
     re-acquisition time      0.80 s
     controller saturation    1.39 %
     geometry                 640 x 480 px over 4 x 3 deg, slew cap 5 deg/s
 ```
+
+**Three errors, and the targets use the first.** The *tracking error* is the tracker's reported
+position against the true beacon; the targets, the verdict and every published count use it. The
+*raw centroid error* is the detector's centroid against the true beacon, before the filter. The
+*pointing error* is the true beacon against the image centre, where the camera actually points;
+it is what a mount holds, and what "boresight" or "pointing" error usually means. All
+three are over locked frames at the tracking field, search and handover frames left out (the raw centroid error only where the detector gave a centroid), and `performance_log.json` restates them under
+`error_definitions`. The pointing error's RMSE carries the gimbal's slew onto the beacon after
+each lock, at most the run's 5 deg/s slew cap, which is why it sits well above its mean: in the run above, 10 of 574
+locked frames are more than 20 px off centre, all of them in the frames right after a lock.
 
 **Read the verdict line, not the error alone.** Mean error is computed over locked frames
 only, so a scenario that loses lock often reports a smaller error over a smaller sample. The
@@ -769,7 +781,10 @@ The seven fields the problem statement names, and the key each is emitted under:
 
 Supporting fields are also emitted: `processing_time_per_frame_ms`, `frames`,
 `reacquisition_time_s`, `p95_tracking_error_px`, `target_loss_pct`,
-`controller_saturation_pct`, `mean_tracking_error_mrad`, `targets_met` and `verdict`, plus a
+`controller_saturation_pct`, `mean_tracking_error_mrad`, `raw_centroid_error_mean_px`,
+`raw_centroid_error_rmse_px`, `raw_centroid_error_p95_px`, `pointing_error_mean_px`,
+`pointing_error_rmse_px`, `pointing_error_p95_px`, `pointing_error_mean_mrad`, `targets_met` and
+`verdict`, plus a
 `targets` array giving the measured value, the requirement and a verdict for each of the five.
 
 **Each run states its own camera under `geometry`**, sensor, field of view, angular scale and

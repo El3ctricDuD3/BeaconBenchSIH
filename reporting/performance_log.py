@@ -476,6 +476,51 @@ def _urad_per_px(g):
     return math.radians(g["deg_per_px"]) * 1e6 if g else fs.URAD_PER_PX
 
 
+# Three errors, each against the true beacon, because PAT write-ups quote different ones (#79,
+# proposal 1). The targets and every published count use the first; the other two are
+# measured on locked frames too (the raw centroid only where the detector gave one) so the log
+# can be read beside such results.
+ERROR_DEFINITIONS = {
+    "tracking error": "the tracker's reported beacon position against the true beacon, on "
+                      "locked frames; ISRO's targets and every published count use this one",
+    "raw centroid error": "the detector's centroid against the true beacon, on locked frames "
+                          "with a detection, before the filter",
+    "pointing error": "the true beacon against the image centre, where the camera points (the "
+                      "boresight), on locked frames",
+}
+
+
+def error_kinds(r):
+    """Raw centroid and pointing error, from a trace()'s per-frame rows.
+
+    Over locked frames at the tracking field, the frames the tracking error is measured on:
+    the search stages are drawn at a wider field, in other pixels. The image centre is the
+    point the controller steers the track to. A bare run() dict has no rows, and a run with
+    no ground truth has no truth, so each gets null rather than an estimate.
+    """
+    g = r.get("geometry")
+    cen, pnt = [], []
+    if g:
+        cx, cy = g["sensor_px"][0] / 2.0, g["sensor_px"][1] / 2.0
+        for x in r.get("rows") or []:
+            k = x.get("truth")
+            if not x["locked"] or k is None or x.get("stage") not in (None, "tracking"):
+                continue
+            pnt.append(math.hypot(k[0] - cx, k[1] - cy))
+            if x.get("centroid") is not None:
+                c = x["centroid"]
+                cen.append(math.hypot(c[0] - k[0], c[1] - k[1]))
+    out = {}
+    for name, v in (("raw_centroid_error", cen), ("pointing_error", pnt)):
+        a = np.array(v, dtype=float)
+        out[f"{name}_mean_px"] = _finite(float(a.mean())) if v else None
+        out[f"{name}_rmse_px"] = _finite(float(np.sqrt(np.mean(a * a)))) if v else None
+        out[f"{name}_p95_px"] = _finite(float(np.percentile(a, 95))) if v else None
+    m = out["pointing_error_mean_px"]
+    out["pointing_error_mean_mrad"] = None if m is None else _finite(m * _urad_per_px(g) / 1000.0)
+    return out
+
+
 def record(r):
     """Turn one `core.fsoc_spike.run()` dict into an ISRO-named log record.
 
@@ -527,6 +572,8 @@ def record(r):
         # Benchmark Performance-2 names RMSE. It needs the per-frame errors, which only a
         # trace() result carries; a bare run() dict gets null, not an estimate.
         "rmse_tracking_error_px": _finite(r.get("rmse_px")),
+        # locked frames measured two more ways; ERROR_DEFINITIONS says how
+        **error_kinds(r),
         "per_frame_log": r.get("per_frame_log"),
         # TASK-C12: the run's three PNGs beside this file, null when none were drawn
         "charts": r.get("charts"),
@@ -570,6 +617,7 @@ def build_log(results):
         "isro_required_fields": ISRO_REQUIRED_FIELDS,
         "geometry": g,
         "targets": fs.TARGETS,
+        "error_definitions": ERROR_DEFINITIONS,
         "target_in_angle": (
             {"tracking_error_10px_mrad": round(10 * _urad_per_px(g) / 1000, 3)} if g else None),
         "per_frame_log_columns": {
@@ -641,6 +689,11 @@ def _summary_block(x):
         "  supporting",
         f"    p95 tracking error       {_show(x['p95_tracking_error_px'], '.2f', 'px')}",
         f"    RMSE tracking error      {_show(x.get('rmse_tracking_error_px'), '.2f', 'px')}",
+        f"    raw centroid error       {_show(x.get('raw_centroid_error_mean_px'), '.2f', 'px')} mean, "
+        f"{_show(x.get('raw_centroid_error_rmse_px'), '.2f', 'px')} RMSE",
+        f"    pointing error           {_show(x.get('pointing_error_mean_px'), '.2f', 'px')} mean, "
+        f"{_show(x.get('pointing_error_rmse_px'), '.2f', 'px')} RMSE "
+        f"({_show(x.get('pointing_error_mean_mrad'), '.3f', 'mrad')})",
         f"    per-frame log            {x.get('per_frame_log') or 'not written for this run'}",
         f"    charts                   "
         + (", ".join(x["charts"].values()) if x.get("charts") else "not drawn for this run"),
@@ -702,6 +755,10 @@ def summarise(log):
             missed = ", ".join(t["target"] for t in x["targets"] if t["verdict"] == "FAIL")
             head.append(f"  {x['scenario']}: {x['targets_met']}, missing {missed}")
 
+    head += ["", "Tracking error is the tracker's estimate against the true beacon, the error the",
+             "targets use. Each run below also gives the raw centroid error, the detection",
+             "against the true beacon, and the pointing error, the true beacon against the",
+             "image centre, which is where the camera points."]
     body = [""] + ["-" * w] + [""]
     for x in runs:
         body += [_summary_block(x), "", "-" * w, ""]

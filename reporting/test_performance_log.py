@@ -26,8 +26,8 @@ if str(ROOT) not in sys.path:
 
 import core.fsoc_spike as fs  # noqa: E402
 from reporting.performance_log import (  # noqa: E402
-    ISRO_REQUIRED_FIELDS, TRUTH_COLUMNS, build_log, export_centroid_track, record, scenarios,
-    summarise, trace, write_frame_log, write_performance_log,
+    ISRO_REQUIRED_FIELDS, TRUTH_COLUMNS, build_log, error_kinds, export_centroid_track, record,
+    scenarios, summarise, trace, write_frame_log, write_performance_log,
 )
 
 # A run meeting all five targets, and the published compound failure, values taken from
@@ -560,6 +560,31 @@ def test_truth_free_and_plain_runs_get_no_charts():
             [None, None]
         assert not list(Path(d).glob("*.png"))
         assert "not drawn for this run" in sp.read_text(encoding="utf-8")
+
+
+def test_pointing_and_raw_centroid_errors_are_measured_against_truth():
+    # Proposal 1 of the review in #79: locked frames measured two more ways.
+    # Pointing error is the true beacon against the image centre, raw centroid error the
+    # detection against the true beacon; unlocked frames and the wider search field are left out.
+    g = {"sensor_px": [640, 480], "deg_per_px": 4.0 / 640}
+    rows = [
+        {"locked": True, "truth": (323.0, 244.0), "centroid": (323.0, 245.0)},   # 5 px off centre
+        {"locked": True, "truth": (320.0, 228.0), "centroid": None},             # 12 px, no detection
+        {"locked": False, "truth": (0.0, 0.0), "centroid": (0.0, 0.0)},          # not locked
+        {"locked": True, "truth": (0.0, 0.0), "centroid": (9.0, 9.0), "stage": "handover"},
+    ]
+    x = error_kinds({"geometry": g, "rows": rows})
+    assert math.isclose(x["pointing_error_mean_px"], 8.5), x
+    assert math.isclose(x["pointing_error_rmse_px"], math.sqrt((25 + 144) / 2)), x
+    assert math.isclose(x["raw_centroid_error_mean_px"], 1.0), x
+    assert math.isclose(x["pointing_error_mean_mrad"], 8.5 * math.radians(4.0 / 640) * 1e3), x
+    # a bare run() dict has no rows: null, never an estimate
+    assert set(error_kinds(PASSING).values()) == {None}
+    # and a real run carries all of them, with the definitions in the log
+    log = build_log([trace(fs.scenarios()[0])])
+    r = log["runs"][0]
+    assert 0 < r["raw_centroid_error_mean_px"] < r["mean_tracking_error_px"] < r["pointing_error_mean_px"], r
+    assert set(log["error_definitions"]) == {"tracking error", "raw centroid error", "pointing error"}
 
 
 def main():
