@@ -1,5 +1,6 @@
 {
  "train_acc": 0.997,
+ "note_a24": "TASK-A24: scenarios_passing_all_targets, in classical and in ai, counts loss on the visible frames (loss_visible_pct) and re-acquisition from the beacon's reappearance (reacq_from_reappearance_s), as fs.verdict() scores them, not the adjacent strict loss_pct and reacq_s. Every value in this file is unchanged by this note.",
  "classical": {
   "baseline clear circular": {
    "frames": 600,
@@ -9,8 +10,11 @@
    "err_max_px": 2.702,
    "err_p95_px": 0.516,
    "loss_pct": 4.333,
-   "fps": 106.938,
-   "sat_pct": 1.394
+   "fps": 448.969,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "straight line, haze": {
    "frames": 600,
@@ -20,8 +24,11 @@
    "err_max_px": 1.153,
    "err_p95_px": 0.261,
    "loss_pct": 4.333,
-   "fps": 106.469,
-   "sat_pct": 1.394
+   "fps": 460.526,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "figure8, rain": {
    "frames": 600,
@@ -31,19 +38,25 @@
    "err_max_px": 7.317,
    "err_p95_px": 2.007,
    "loss_pct": 4.333,
-   "fps": 106.224,
-   "sat_pct": 0.348
+   "fps": 472.493,
+   "sat_pct": 0.348,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "random walk, lowlight": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.8,
-   "err_mean_px": 10.842,
-   "err_max_px": 59.878,
-   "err_p95_px": 39.424,
+   "err_mean_px": 7.727,
+   "err_max_px": 46.442,
+   "err_p95_px": 29.978,
    "loss_pct": 4.333,
-   "fps": 113.085,
-   "sat_pct": 6.62
+   "fps": 140.829,
+   "sat_pct": 5.226,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "fog + poisson": {
    "frames": 600,
@@ -53,8 +66,11 @@
    "err_max_px": 4.845,
    "err_p95_px": 1.392,
    "loss_pct": 4.333,
-   "fps": 103.223,
-   "sat_pct": 1.394
+   "fps": 440.424,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "salt&pepper 10% (annexure max)": {
    "frames": 600,
@@ -64,19 +80,25 @@
    "err_max_px": 2.839,
    "err_p95_px": 0.585,
    "loss_pct": 4.333,
-   "fps": 86.104,
-   "sat_pct": 1.394
+   "fps": 88.921,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "jitter 20px/frame (max)": {
    "frames": 600,
    "acq_s": 0.067,
-   "reacq_s": 0.033,
-   "err_mean_px": 14.062,
-   "err_max_px": 92.314,
-   "err_p95_px": 38.314,
-   "loss_pct": 6.667,
-   "fps": 102.542,
-   "sat_pct": 1.786
+   "reacq_s": 0.8,
+   "err_mean_px": 0.92,
+   "err_max_px": 33.024,
+   "err_p95_px": 1.547,
+   "loss_pct": 4.333,
+   "fps": 434.087,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "platform wobble, 20 px amplitude": {
    "frames": 600,
@@ -86,8 +108,11 @@
    "err_max_px": 27.836,
    "err_p95_px": 5.019,
    "loss_pct": 4.333,
-   "fps": 107.832,
-   "sat_pct": 1.742
+   "fps": 449.153,
+   "sat_pct": 1.742,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "small spot 5px": {
    "frames": 600,
@@ -97,8 +122,11 @@
    "err_max_px": 3.102,
    "err_p95_px": 0.667,
    "loss_pct": 4.333,
-   "fps": 109.086,
-   "sat_pct": 1.394
+   "fps": 419.067,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "large spot 20px": {
    "frames": 600,
@@ -108,19 +136,25 @@
    "err_max_px": 2.916,
    "err_p95_px": 0.622,
    "loss_pct": 4.333,
-   "fps": 109.158,
-   "sat_pct": 1.394
+   "fps": 365.263,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "WORST CASE all-max": {
    "frames": 600,
    "acq_s": 0.067,
    "reacq_s": 0.033,
-   "err_mean_px": 53.252,
-   "err_max_px": 287.152,
-   "err_p95_px": 168.599,
-   "loss_pct": 27.833,
-   "fps": 82.759,
-   "sat_pct": 66.051
+   "err_mean_px": 3.884,
+   "err_max_px": 138.97,
+   "err_p95_px": 8.967,
+   "loss_pct": 5.833,
+   "fps": 87.31,
+   "sat_pct": 36.46,
+   "loss_visible_pct": 1.926,
+   "reacq_from_reappearance_s": 0.333,
+   "reacq_reappeared": true
   },
   "platform linear, 20 px/frame": {
    "frames": 600,
@@ -130,10 +164,13 @@
    "err_max_px": 80.625,
    "err_p95_px": 50.661,
    "loss_pct": 4.333,
-   "fps": 108.848,
-   "sat_pct": 35.192
+   "fps": 419.849,
+   "sat_pct": 35.192,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
-  "scenarios_passing_all_targets": 9
+  "scenarios_passing_all_targets": 12
  },
  "ai": {
   "baseline clear circular": {
@@ -144,8 +181,11 @@
    "err_max_px": 2.702,
    "err_p95_px": 0.516,
    "loss_pct": 4.333,
-   "fps": 61.4,
-   "sat_pct": 1.394
+   "fps": 62.482,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "straight line, haze": {
    "frames": 600,
@@ -155,8 +195,11 @@
    "err_max_px": 1.153,
    "err_p95_px": 0.261,
    "loss_pct": 4.333,
-   "fps": 61.315,
-   "sat_pct": 1.394
+   "fps": 62.993,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "figure8, rain": {
    "frames": 600,
@@ -166,8 +209,11 @@
    "err_max_px": 7.317,
    "err_p95_px": 2.007,
    "loss_pct": 4.333,
-   "fps": 60.639,
-   "sat_pct": 0.348
+   "fps": 64.362,
+   "sat_pct": 0.348,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "random walk, lowlight": {
    "frames": 600,
@@ -177,8 +223,11 @@
    "err_max_px": 45.517,
    "err_p95_px": 28.438,
    "loss_pct": 4.5,
-   "fps": 60.236,
-   "sat_pct": 5.41
+   "fps": 65.554,
+   "sat_pct": 5.41,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "fog + poisson": {
    "frames": 600,
@@ -188,8 +237,11 @@
    "err_max_px": 4.845,
    "err_p95_px": 1.392,
    "loss_pct": 4.333,
-   "fps": 57.658,
-   "sat_pct": 1.394
+   "fps": 60.012,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "salt&pepper 10% (annexure max)": {
    "frames": 600,
@@ -199,19 +251,25 @@
    "err_max_px": 187.208,
    "err_p95_px": 0.666,
    "loss_pct": 2.667,
-   "fps": 56.346,
-   "sat_pct": 2.568
+   "fps": 62.488,
+   "sat_pct": 2.568,
+   "loss_visible_pct": 0.0,
+   "reacq_from_reappearance_s": 0.0,
+   "reacq_reappeared": true
   },
   "jitter 20px/frame (max)": {
    "frames": 600,
    "acq_s": 0.067,
-   "reacq_s": 0.033,
-   "err_mean_px": 14.062,
-   "err_max_px": 92.314,
-   "err_p95_px": 38.314,
-   "loss_pct": 6.667,
-   "fps": 55.463,
-   "sat_pct": 1.786
+   "reacq_s": 0.8,
+   "err_mean_px": 0.92,
+   "err_max_px": 33.024,
+   "err_p95_px": 1.547,
+   "loss_pct": 4.333,
+   "fps": 61.527,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "platform wobble, 20 px amplitude": {
    "frames": 600,
@@ -221,8 +279,11 @@
    "err_max_px": 27.836,
    "err_p95_px": 5.019,
    "loss_pct": 4.333,
-   "fps": 56.666,
-   "sat_pct": 1.742
+   "fps": 61.673,
+   "sat_pct": 1.742,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "small spot 5px": {
    "frames": 600,
@@ -232,8 +293,11 @@
    "err_max_px": 3.102,
    "err_p95_px": 0.667,
    "loss_pct": 4.333,
-   "fps": 54.973,
-   "sat_pct": 1.394
+   "fps": 61.613,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "large spot 20px": {
    "frames": 600,
@@ -243,8 +307,11 @@
    "err_max_px": 2.916,
    "err_p95_px": 0.622,
    "loss_pct": 4.333,
-   "fps": 41.2,
-   "sat_pct": 1.394
+   "fps": 61.878,
+   "sat_pct": 1.394,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
   "WORST CASE all-max": {
    "frames": 600,
@@ -254,8 +321,11 @@
    "err_max_px": 240.61,
    "err_p95_px": 194.679,
    "loss_pct": 93.667,
-   "fps": 46.016,
-   "sat_pct": 89.474
+   "fps": 57.043,
+   "sat_pct": 89.474,
+   "loss_visible_pct": 93.002,
+   "reacq_from_reappearance_s": 2.267,
+   "reacq_reappeared": true
   },
   "platform linear, 20 px/frame": {
    "frames": 600,
@@ -265,10 +335,13 @@
    "err_max_px": 80.625,
    "err_p95_px": 50.661,
    "loss_pct": 4.333,
-   "fps": 47.269,
-   "sat_pct": 35.192
+   "fps": 62.771,
+   "sat_pct": 35.192,
+   "loss_visible_pct": 0.35,
+   "reacq_from_reappearance_s": 0.067,
+   "reacq_reappeared": true
   },
-  "scenarios_passing_all_targets": 10
+  "scenarios_passing_all_targets": 11
  },
  "heldout_acc": 0.9965,
  "heldout_patches": 8000

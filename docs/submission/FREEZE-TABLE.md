@@ -51,8 +51,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | wide_search_field_deg | 12.5 deg | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:92` | the whole screen in one frame |
 | sensor_width_px | 640 px | description | `core/fsoc_spike.py:41` |  |
 | sensor_height_px | 480 px | description | `core/fsoc_spike.py:41` |  |
-| microradians_per_px | 109 microradians | description | `baseline/performance_log.json:13` | 109.08 |
-| tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:24` | the 10 px target as an angle |
+| microradians_per_px | 109 microradians | description | `baseline/performance_log.json:14` | 109.08 |
+| tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:25` | the 10 px target as an angle |
 | best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:363` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:93` | our reading of 'linear' |
 | detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:703` | `_box3`, against impulse noise |
@@ -174,10 +174,12 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:142` |  |
 | scorer_patch_size_px | 21 x 21 | description | `core/ai_scorer.py:34` | the learned scorer's input patch, `P = 21` |
 | scorer_training_accuracy | 0.997 | description | `docs/sources/ai-scorer-results.txt:14` |  |
-| scorer_heldout_accuracy | 0.9965 | description | `baseline/ai_scorer_results.json:273` | 8,000 patches it never trained on, same simulator, own seed |
-| scorer_heldout_patches | 8,000 | description | `baseline/ai_scorer_results.json:274` |  |
-| ab_classical_scenarios | 9 | abstract, description | `docs/sources/ai-scorer-results.txt:29` | the classical arm of the A/B, run before TASK-A19 |
-| ab_learned_scenarios | 10 | abstract, description | `docs/sources/ai-scorer-results.txt:44` | '10 of 12' in an A/B run before TASK-A19; an option in the loop since TASK-A15 (#46), classical the default |
+| scorer_heldout_accuracy | 0.9965 | description | `baseline/ai_scorer_results.json:346` | 8,000 patches it never trained on, same simulator, own seed |
+| scorer_heldout_patches | 8,000 | description | `baseline/ai_scorer_results.json:347` |  |
+| ab_classical_scenarios | 12 |  | `baseline/ai_scorer_results.json:173` | the classical arm of the A/B as regenerated for C13 (#110), low-light mode on; counts the scored loss and re-acquisition (the record's note_a24); quoted from tonight's rebuild (C14) |
+| ab_learned_scenarios | 11 |  | `baseline/ai_scorer_results.json:344` | the learned arm of the same run; an option in the loop since TASK-A15 (#46), classical the default; quoted from tonight's rebuild (C14) |
+| ab_classical_scenarios_before_a19 | 9 | abstract, description | `docs/sources/ai-scorer-results.txt:29` | the classical arm of the A/B run before TASK-A19, as the text still quotes it; goes in tonight's rebuild (C14) |
+| ab_learned_scenarios_before_a19 | 10 | abstract, description | `docs/sources/ai-scorer-results.txt:44` | '10 of 12' in the A/B run before TASK-A19; goes in tonight's rebuild (C14) |
 | ab_learned_lowlight_error_px | 7.28 px | slide 4, description | `docs/sources/ai-scorer-results.txt:35` |  |
 | ab_learned_lowlight_loss_pct | 4.5% | abstract, description | `docs/sources/ai-scorer-results.txt:35` | the extra scenario, against the 5% limit |
 | ab_learned_worst_case_error_px | 76.80 px | description | `docs/sources/ai-scorer-results.txt:48` | abstention, not accuracy |

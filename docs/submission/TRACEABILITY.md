@@ -37,7 +37,7 @@ Statuses use the targets' own thresholds and our current definitions: target los
 | 2.15 | Salt and pepper, about 10% of the image | `disturbances.salt_pepper_fraction`, 0 to 0.10 (`core/scenario_io.py:80`); at 10%, 0.14 px and 4.33% loss (`baseline/scenario_baseline.json:62`); 40 of 40 held-out runs (`baseline/hard_conditions.json:16`) | met |
 | 2.16 | Camera jitter up to +/-20 px/frame | `disturbances.camera_jitter_px_per_frame`, 0 to 20 (`core/scenario_io.py:84`); at 20 px/frame, 0.92 px and 4.33% loss since TASK-A19 (`baseline/scenario_baseline.json:73`); 39 of 40 held-out runs (`baseline/hard_conditions_a19.json:17`) | met |
 | 2.17 | Platform motion: linear by default and mandatory, up to +/-20 px/frame; optional circular, random, spiral, figure of 8 | `disturbances.platform_motion` (`core/fsoc_spike.py:73`) and `platform_motion_px_per_frame`, 0 to 20; linear at 20 px/frame, 6.44 px, p95 50.66 px (`baseline/scenario_baseline.json:128`); 20 of 20 held-out runs from 5 to 20 px/frame (`tasks/TASK-C10.md:296`) | met |
-| 2.18 | AI methods, if used | Opt-in: `classical` (default), `learned`, `cnn` (`core/fsoc_spike.py:67`); the learned scorer holds 0.9965 accuracy on 8,000 held-out patches (`baseline/ai_scorer_results.json:273`) | met |
+| 2.18 | AI methods, if used | Opt-in: `classical` (default), `learned`, `cnn` (`core/fsoc_spike.py:67`); the learned scorer holds 0.9965 accuracy on 8,000 held-out patches (`baseline/ai_scorer_results.json:346`) | met |
 
 ## 3. The scored bands
 

@@ -2,6 +2,7 @@
  "generator": "core/annexure_default.py --seeds report --write --with-reproduction FILE",
  "pre_registration": "tasks/TASK-A14.md, Pre-registration, committed 2026-09-28; the search order, the handover and the report seeds 300..319 are tasks/TASK-A16.md's, pre-registered the same day",
  "note": "The annexure's default scenario: a random start on the 2000 x 2000 screen, the camera at its centre, each of the four mandatory motions, every other value the Scenario default (clear air, noise 6, 10 px Gaussian, 640 x 480 over 4 x 3 deg, 20 s, forced dropout at 10 s). Every value is fsoc_spike.run()'s. loss_pct is over all frames, as the twelve are scored and verdict() counts it, so the search counts as loss; loss_after_acq_pct is over the frames from the first lock. A re-acquisition of null with nothing lost passes vacuously and is labelled so. four_met_loss_from_first_lock counts the four targets with that loss in place of loss_pct; starts_within_2s_every_run counts a start once, since acquisition follows the start and not the motion. fps was measured with the runs spread over worker processes, so it is a floor.",
+ "note_a24": "TASK-A24: verdict() now scores loss_visible_pct, over the frames from the first lock on where the beacon is visible, and reacq_from_reappearance_s, from the first visible frame after the forced blackout to the first locked frame at or after it. four_met_visible and the cells' loss_under_5pct_visible, reacq_reappear_* and all_four_visible count targets that way; every earlier field, the strict pair included, is unchanged.",
  "seeds": [
   300,
   301,
@@ -25,8 +26,8 @@
   319
  ],
  "workers": 3,
- "wall_s": 1874.9,
- "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel / Windows 11 / Python 3.13.5",
+ "wall_s": 494.1,
+ "machine": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel / Windows 11 / Python 3.14.6",
  "arms": {
   "A": {
    "slew_cap_deg_s": 5.0,
@@ -52,7 +53,12 @@
      "all_four_loss_from_first_lock": 18,
      "starts": 20,
      "starts_within_2s_every_run": 18,
-     "fps_min": 34.5
+     "fps_min": 358.7,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.369,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 18
     },
     "circular": {
      "runs": 20,
@@ -74,7 +80,12 @@
      "all_four_loss_from_first_lock": 17,
      "starts": 20,
      "starts_within_2s_every_run": 17,
-     "fps_min": 43.3
+     "fps_min": 354.6,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.369,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 17
     },
     "figure8": {
      "runs": 20,
@@ -96,7 +107,12 @@
      "all_four_loss_from_first_lock": 19,
      "starts": 20,
      "starts_within_2s_every_run": 19,
-     "fps_min": 41.1
+     "fps_min": 349.6,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.367,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 19
     },
     "random": {
      "runs": 20,
@@ -118,7 +134,12 @@
      "all_four_loss_from_first_lock": 19,
      "starts": 20,
      "starts_within_2s_every_run": 20,
-     "fps_min": 40.2
+     "fps_min": 311.5,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.368,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 19
     }
    },
    "total": {
@@ -141,7 +162,12 @@
     "all_four_loss_from_first_lock": 73,
     "starts": 20,
     "starts_within_2s_every_run": 16,
-    "fps_min": 34.5
+    "fps_min": 311.5,
+    "loss_under_5pct_visible": 80,
+    "loss_visible_pct_median": 0.368,
+    "reacq_reappear_measured": 80,
+    "reacq_reappear_within_1s": 80,
+    "all_four_visible": 73
    },
    "runs": [
     {
@@ -164,7 +190,7 @@
      "loss_pct": 14.166666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.3592233009708738,
-     "fps": 41.1880356636288,
+     "fps": 360.9575988016767,
      "loss_after_acq_pct": 4.452690166975882,
      "reacq": "measured",
      "meets": {
@@ -175,7 +201,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.390625,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "straight",
@@ -197,7 +226,7 @@
      "loss_pct": 6.499999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.7130124777183601,
-     "fps": 42.42385829544514,
+     "fps": 368.15028782400276,
      "loss_after_acq_pct": 4.102564102564102,
      "reacq": "measured",
      "meets": {
@@ -208,7 +237,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35842293906810035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -230,7 +262,7 @@
      "loss_pct": 12.83333333333333,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.7648183556405354,
-     "fps": 41.10547418053799,
+     "fps": 361.7946098545746,
      "loss_after_acq_pct": 4.387568555758683,
      "reacq": "measured",
      "meets": {
@@ -241,7 +273,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38461538461538464,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -263,7 +298,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.7761989342806395,
-     "fps": 35.36015335745979,
+     "fps": 359.24544804764247,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -274,7 +309,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -296,7 +334,7 @@
      "loss_pct": 8.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.4571948998178506,
-     "fps": 34.502166684274926,
+     "fps": 361.4576067035636,
      "loss_after_acq_pct": 4.18848167539267,
      "reacq": "measured",
      "meets": {
@@ -307,7 +345,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3663003663003663,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -329,7 +370,7 @@
      "loss_pct": 9.83333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.9242144177449169,
-     "fps": 34.7054995138205,
+     "fps": 359.04683120295977,
      "loss_after_acq_pct": 4.247787610619469,
      "reacq": "measured",
      "meets": {
@@ -340,7 +381,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37174721189591076,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -362,7 +406,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8849557522123894,
-     "fps": 36.692327119444194,
+     "fps": 361.372986061319,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -373,7 +417,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -395,7 +442,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.7005253940455342,
-     "fps": 36.529286271495764,
+     "fps": 369.91854458268216,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -406,7 +453,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -428,7 +478,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8880994671403197,
-     "fps": 36.458340105954605,
+     "fps": 363.39993348425105,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -439,7 +489,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -461,7 +514,7 @@
      "loss_pct": 7.9999999999999964,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2681159420289856,
-     "fps": 44.52795348772754,
+     "fps": 359.7547623291243,
      "loss_after_acq_pct": 4.166666666666667,
      "reacq": "measured",
      "meets": {
@@ -472,7 +525,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36429872495446264,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -494,7 +550,7 @@
      "loss_pct": 10.499999999999998,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.303538175046555,
-     "fps": 43.50303647941829,
+     "fps": 366.7179949837658,
      "loss_after_acq_pct": 4.278074866310161,
      "reacq": "measured",
      "meets": {
@@ -505,7 +561,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37453183520599254,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -527,7 +586,7 @@
      "loss_pct": 7.166666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8976660682226212,
-     "fps": 43.49156519143111,
+     "fps": 367.86279505134627,
      "loss_after_acq_pct": 4.130808950086059,
      "reacq": "measured",
      "meets": {
@@ -538,7 +597,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -560,7 +622,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.5253940455341506,
-     "fps": 37.49834233893878,
+     "fps": 366.02294410580464,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -571,7 +633,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -593,7 +658,7 @@
      "loss_pct": 12.333333333333329,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.7604562737642585,
-     "fps": 36.715233005729,
+     "fps": 367.1102275742647,
      "loss_after_acq_pct": 4.363636363636363,
      "reacq": "measured",
      "meets": {
@@ -604,7 +669,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3824091778202677,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -626,7 +694,7 @@
      "loss_pct": 14.500000000000002,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.364522417153996,
-     "fps": 36.71934556582053,
+     "fps": 360.99671194759554,
      "loss_after_acq_pct": 4.4692737430167595,
      "reacq": "measured",
      "meets": {
@@ -637,7 +705,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.39215686274509803,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "straight",
@@ -659,7 +730,7 @@
      "loss_pct": 7.9999999999999964,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.9057971014492754,
-     "fps": 40.67145977098834,
+     "fps": 362.7121072820151,
      "loss_after_acq_pct": 4.166666666666667,
      "reacq": "measured",
      "meets": {
@@ -670,7 +741,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36429872495446264,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -692,7 +766,7 @@
      "loss_pct": 13.166666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.3435700575815739,
-     "fps": 40.94670306152216,
+     "fps": 366.4230889820729,
      "loss_after_acq_pct": 4.4036697247706424,
      "reacq": "measured",
      "meets": {
@@ -703,7 +777,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3861003861003861,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -725,7 +802,7 @@
      "loss_pct": 13.83333333333333,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.1605415860735009,
-     "fps": 40.48327721849163,
+     "fps": 358.6974689842659,
      "loss_after_acq_pct": 4.436229205175601,
      "reacq": "measured",
      "meets": {
@@ -736,7 +813,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38910505836575876,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -758,7 +838,7 @@
      "loss_pct": 13.166666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.1516314779270633,
-     "fps": 56.754538804578694,
+     "fps": 359.4867966908328,
      "loss_after_acq_pct": 4.4036697247706424,
      "reacq": "measured",
      "meets": {
@@ -769,7 +849,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3861003861003861,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -791,7 +874,7 @@
      "loss_pct": 9.83333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.6635859519408502,
-     "fps": 57.020904633191535,
+     "fps": 366.58284546258403,
      "loss_after_acq_pct": 4.247787610619469,
      "reacq": "measured",
      "meets": {
@@ -802,7 +885,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37174721189591076,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -824,7 +910,7 @@
      "loss_pct": 14.166666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.3300970873786406,
-     "fps": 56.52013870951975,
+     "fps": 357.96163040488193,
      "loss_after_acq_pct": 4.452690166975882,
      "reacq": "measured",
      "meets": {
@@ -835,7 +921,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.390625,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "circular",
@@ -857,7 +946,7 @@
      "loss_pct": 6.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8896797153024911,
-     "fps": 49.58338920767573,
+     "fps": 367.4933736188092,
      "loss_after_acq_pct": 4.09556313993174,
      "reacq": "measured",
      "meets": {
@@ -868,7 +957,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35778175313059035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -890,7 +982,7 @@
      "loss_pct": 12.333333333333329,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.9505703422053232,
-     "fps": 48.73003280815576,
+     "fps": 369.38056726379614,
      "loss_after_acq_pct": 4.363636363636363,
      "reacq": "measured",
      "meets": {
@@ -901,7 +993,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3824091778202677,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -923,7 +1018,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.1314387211367674,
-     "fps": 49.23512737270731,
+     "fps": 359.0749582853437,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -934,7 +1029,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -956,7 +1054,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.8281535648994516,
-     "fps": 44.938360298102786,
+     "fps": 364.4275247035462,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -967,7 +1065,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -989,7 +1090,7 @@
      "loss_pct": 9.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.4732965009208103,
-     "fps": 43.29610224528742,
+     "fps": 362.5522883222407,
      "loss_after_acq_pct": 4.232804232804233,
      "reacq": "measured",
      "meets": {
@@ -1000,7 +1101,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37037037037037035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1022,7 +1126,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.415929203539823,
-     "fps": 43.28287850588507,
+     "fps": 364.99829392091925,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -1033,7 +1137,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1055,7 +1162,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.0507880910683012,
-     "fps": 57.105949839514075,
+     "fps": 369.04456639844454,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -1066,7 +1173,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1088,7 +1198,7 @@
      "loss_pct": 6.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2455516014234875,
-     "fps": 58.192519962610675,
+     "fps": 367.71095764625477,
      "loss_after_acq_pct": 4.09556313993174,
      "reacq": "measured",
      "meets": {
@@ -1099,7 +1209,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35778175313059035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1121,7 +1234,7 @@
      "loss_pct": 7.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.4466546112115732,
-     "fps": 60.217899674398815,
+     "fps": 364.39614058868654,
      "loss_after_acq_pct": 4.15944540727903,
      "reacq": "measured",
      "meets": {
@@ -1132,7 +1245,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36363636363636365,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1154,7 +1270,7 @@
      "loss_pct": 9.83333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.478743068391867,
-     "fps": 60.72072402655019,
+     "fps": 371.7257466686988,
      "loss_after_acq_pct": 4.247787610619469,
      "reacq": "measured",
      "meets": {
@@ -1165,7 +1281,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37174721189591076,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1187,7 +1306,7 @@
      "loss_pct": 7.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2589928057553956,
-     "fps": 58.45830143037795,
+     "fps": 366.25584766388744,
      "loss_after_acq_pct": 4.137931034482759,
      "reacq": "measured",
      "meets": {
@@ -1198,7 +1317,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3616636528028933,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1220,7 +1342,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8756567425569177,
-     "fps": 58.76341328776177,
+     "fps": 360.2729860474471,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -1231,7 +1353,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1253,7 +1378,7 @@
      "loss_pct": 12.83333333333333,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.338432122370937,
-     "fps": 50.88942889914272,
+     "fps": 366.853064718242,
      "loss_after_acq_pct": 4.387568555758683,
      "reacq": "measured",
      "meets": {
@@ -1264,7 +1389,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38461538461538464,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1286,7 +1414,7 @@
      "loss_pct": 14.500000000000002,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.949317738791423,
-     "fps": 47.88063778354974,
+     "fps": 361.4935611990039,
      "loss_after_acq_pct": 4.4692737430167595,
      "reacq": "measured",
      "meets": {
@@ -1297,7 +1425,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.39215686274509803,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "circular",
@@ -1319,7 +1450,7 @@
      "loss_pct": 7.666666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.444043321299639,
-     "fps": 48.51222584493448,
+     "fps": 364.0400731161428,
      "loss_after_acq_pct": 4.1522491349480966,
      "reacq": "measured",
      "meets": {
@@ -1330,7 +1461,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3629764065335753,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1352,7 +1486,7 @@
      "loss_pct": 14.333333333333332,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.9455252918287937,
-     "fps": 48.43833945916528,
+     "fps": 364.93036246724074,
      "loss_after_acq_pct": 4.4609665427509295,
      "reacq": "measured",
      "meets": {
@@ -1363,7 +1497,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.3913894324853229,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "circular",
@@ -1385,7 +1522,7 @@
      "loss_pct": 14.000000000000002,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.3255813953488373,
-     "fps": 49.02988208706957,
+     "fps": 354.5839220730054,
      "loss_after_acq_pct": 4.444444444444445,
      "reacq": "measured",
      "meets": {
@@ -1396,7 +1533,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3898635477582846,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1418,7 +1558,7 @@
      "loss_pct": 13.5,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.348747591522158,
-     "fps": 48.73549068292314,
+     "fps": 357.917556915829,
      "loss_after_acq_pct": 4.419889502762431,
      "reacq": "measured",
      "meets": {
@@ -1429,7 +1569,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3875968992248062,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -1451,7 +1594,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.6544117647058822,
-     "fps": 60.788258982794964,
+     "fps": 357.4095953449409,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -1462,7 +1605,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1484,7 +1630,7 @@
      "loss_pct": 13.33333333333333,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.3461538461538463,
-     "fps": 59.630923937036656,
+     "fps": 349.6222331200297,
      "loss_after_acq_pct": 4.411764705882353,
      "reacq": "measured",
      "meets": {
@@ -1495,7 +1641,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38684719535783363,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1517,7 +1666,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.0657193605683837,
-     "fps": 59.2014926353392,
+     "fps": 352.1660176200359,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -1528,7 +1677,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1550,7 +1702,7 @@
      "loss_pct": 12.0,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.1363636363636365,
-     "fps": 57.40264950727934,
+     "fps": 362.8552791405487,
      "loss_after_acq_pct": 4.3478260869565215,
      "reacq": "measured",
      "meets": {
@@ -1561,7 +1713,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38095238095238093,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1583,7 +1738,7 @@
      "loss_pct": 6.499999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.3172905525846703,
-     "fps": 57.589765239107535,
+     "fps": 366.43933589667205,
      "loss_after_acq_pct": 4.102564102564102,
      "reacq": "measured",
      "meets": {
@@ -1594,7 +1749,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35842293906810035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1616,7 +1774,7 @@
      "loss_pct": 8.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.0,
-     "fps": 58.532892939695486,
+     "fps": 365.2660923803116,
      "loss_after_acq_pct": 4.181184668989547,
      "reacq": "measured",
      "meets": {
@@ -1627,7 +1785,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3656307129798903,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1649,7 +1810,7 @@
      "loss_pct": 9.166666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.1009174311926606,
-     "fps": 45.277816190496566,
+     "fps": 367.216501987876,
      "loss_after_acq_pct": 4.21792618629174,
      "reacq": "measured",
      "meets": {
@@ -1660,7 +1821,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36900369003690037,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1682,7 +1846,7 @@
      "loss_pct": 6.000000000000005,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.5957446808510638,
-     "fps": 45.74990476004188,
+     "fps": 375.8565770729344,
      "loss_after_acq_pct": 4.081632653061225,
      "reacq": "measured",
      "meets": {
@@ -1693,7 +1857,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35650623885918004,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1715,7 +1882,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8756567425569177,
-     "fps": 45.8306704759132,
+     "fps": 365.35023263782847,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -1726,7 +1893,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1748,7 +1918,7 @@
      "loss_pct": 6.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2455516014234875,
-     "fps": 47.77280629182837,
+     "fps": 373.0412536427096,
      "loss_after_acq_pct": 4.09556313993174,
      "reacq": "measured",
      "meets": {
@@ -1759,7 +1929,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35778175313059035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1781,7 +1954,7 @@
      "loss_pct": 8.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.8181818181818181,
-     "fps": 51.86149219890438,
+     "fps": 368.08975896338876,
      "loss_after_acq_pct": 4.181184668989547,
      "reacq": "measured",
      "meets": {
@@ -1792,7 +1965,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3656307129798903,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1814,7 +1990,7 @@
      "loss_pct": 9.83333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.2181146025878005,
-     "fps": 50.92028658272365,
+     "fps": 367.50564116095836,
      "loss_after_acq_pct": 4.247787610619469,
      "reacq": "measured",
      "meets": {
@@ -1825,7 +2001,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37174721189591076,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1847,7 +2026,7 @@
      "loss_pct": 7.666666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.444043321299639,
-     "fps": 53.24542962522687,
+     "fps": 376.3758183043331,
      "loss_after_acq_pct": 4.1522491349480966,
      "reacq": "measured",
      "meets": {
@@ -1858,7 +2037,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3629764065335753,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1880,7 +2062,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.8756567425569177,
-     "fps": 52.287116924872755,
+     "fps": 368.9738272167299,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -1891,7 +2073,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1913,7 +2098,7 @@
      "loss_pct": 12.5,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.1428571428571428,
-     "fps": 51.512250282746756,
+     "fps": 358.4575214599716,
      "loss_after_acq_pct": 4.371584699453552,
      "reacq": "measured",
      "meets": {
@@ -1924,7 +2109,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3831417624521073,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1946,7 +2134,7 @@
      "loss_pct": 14.000000000000002,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.3565891472868217,
-     "fps": 43.53244930534248,
+     "fps": 365.4904412456225,
      "loss_after_acq_pct": 4.444444444444445,
      "reacq": "measured",
      "meets": {
@@ -1957,7 +2145,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3898635477582846,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -1979,7 +2170,7 @@
      "loss_pct": 7.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.0810810810810811,
-     "fps": 43.927906603242285,
+     "fps": 368.2549728884531,
      "loss_after_acq_pct": 4.1450777202072535,
      "reacq": "measured",
      "meets": {
@@ -1990,7 +2181,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36231884057971014,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -2012,7 +2206,7 @@
      "loss_pct": 13.666666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.3513513513513513,
-     "fps": 44.00909345232703,
+     "fps": 369.14056265265674,
      "loss_after_acq_pct": 4.428044280442805,
      "reacq": "measured",
      "meets": {
@@ -2023,7 +2217,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3883495145631068,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -2045,7 +2242,7 @@
      "loss_pct": 13.33333333333333,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.1538461538461537,
-     "fps": 41.09225599788376,
+     "fps": 365.30512169055254,
      "loss_after_acq_pct": 4.411764705882353,
      "reacq": "measured",
      "meets": {
@@ -2056,7 +2253,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38684719535783363,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -2078,7 +2278,7 @@
      "loss_pct": 14.166666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.7475728155339805,
-     "fps": 41.654716969758965,
+     "fps": 373.9490628877321,
      "loss_after_acq_pct": 4.452690166975882,
      "reacq": "measured",
      "meets": {
@@ -2089,7 +2289,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.390625,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "figure8",
@@ -2111,7 +2314,7 @@
      "loss_pct": 9.666666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 2.029520295202952,
-     "fps": 42.26241974706437,
+     "fps": 371.0673815761961,
      "loss_after_acq_pct": 4.240282685512367,
      "reacq": "measured",
      "meets": {
@@ -2122,7 +2325,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37105751391465674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2144,7 +2350,7 @@
      "loss_pct": 13.5,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 9.633911368015415,
-     "fps": 50.743996209234695,
+     "fps": 327.9220008972617,
      "loss_after_acq_pct": 4.419889502762431,
      "reacq": "measured",
      "meets": {
@@ -2155,7 +2361,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3875968992248062,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2177,7 +2386,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 6.927175843694494,
-     "fps": 52.13534648760874,
+     "fps": 323.03894364629974,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -2188,7 +2397,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2210,7 +2422,7 @@
      "loss_pct": 12.16666666666667,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 9.108159392789373,
-     "fps": 51.77772832617672,
+     "fps": 323.80562274284324,
      "loss_after_acq_pct": 4.3557168784029034,
      "reacq": "measured",
      "meets": {
@@ -2221,7 +2433,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3816793893129771,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2243,7 +2458,7 @@
      "loss_pct": 6.333333333333336,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 8.00711743772242,
-     "fps": 51.73745854273777,
+     "fps": 326.2942953077371,
      "loss_after_acq_pct": 4.258943781942079,
      "reacq": "measured",
      "meets": {
@@ -2254,7 +2469,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2276,7 +2494,7 @@
      "loss_pct": 8.499999999999996,
      "reacq_s": 0.8666666666666671,
      "sat_pct": 9.47176684881603,
-     "fps": 49.84931341834848,
+     "fps": 322.96599915029157,
      "loss_after_acq_pct": 4.521739130434782,
      "reacq": "measured",
      "meets": {
@@ -2287,7 +2505,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36496350364963503,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2309,7 +2530,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 11.517367458866545,
-     "fps": 49.164542826756325,
+     "fps": 329.19292758686066,
      "loss_after_acq_pct": 4.370629370629371,
      "reacq": "measured",
      "meets": {
@@ -2320,7 +2541,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3669724770642202,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2342,7 +2566,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 13.982300884955752,
-     "fps": 41.17741887996875,
+     "fps": 324.01006956128214,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -2353,7 +2577,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2375,7 +2602,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 12.43432574430823,
-     "fps": 40.2423458455379,
+     "fps": 326.2712998170385,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -2386,7 +2613,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2408,7 +2638,7 @@
      "loss_pct": 6.833333333333336,
      "reacq_s": 0.9666666666666668,
      "sat_pct": 9.481216457960643,
-     "fps": 40.161203052887835,
+     "fps": 319.7192098193842,
      "loss_after_acq_pct": 4.931972789115647,
      "reacq": "measured",
      "meets": {
@@ -2419,7 +2649,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 1.2477718360071302,
+     "reacq_from_reappearance_s": 0.2333333333333325,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2441,7 +2674,7 @@
      "loss_pct": 8.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 6.7272727272727275,
-     "fps": 42.75393455371018,
+     "fps": 320.81540153636007,
      "loss_after_acq_pct": 4.181184668989547,
      "reacq": "measured",
      "meets": {
@@ -2452,7 +2685,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3656307129798903,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2474,7 +2710,7 @@
      "loss_pct": 9.666666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 9.22509225092251,
-     "fps": 41.29563911444879,
+     "fps": 312.18547313562215,
      "loss_after_acq_pct": 4.240282685512367,
      "reacq": "measured",
      "meets": {
@@ -2485,7 +2721,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37105751391465674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2507,7 +2746,7 @@
      "loss_pct": 6.999999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 10.931899641577061,
-     "fps": 41.38745082822203,
+     "fps": 322.6112759417461,
      "loss_after_acq_pct": 4.123711340206185,
      "reacq": "measured",
      "meets": {
@@ -2518,7 +2757,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36036036036036034,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2540,7 +2782,7 @@
      "loss_pct": 5.000000000000004,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 7.894736842105263,
-     "fps": 53.03712874812475,
+     "fps": 319.1546062898699,
      "loss_after_acq_pct": 4.201680672268908,
      "reacq": "measured",
      "meets": {
@@ -2551,7 +2793,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2573,7 +2818,7 @@
      "loss_pct": 13.0,
      "reacq_s": 0.03333333333333344,
      "sat_pct": 16.85823754789272,
-     "fps": 55.357980871652124,
+     "fps": 317.980628011859,
      "loss_after_acq_pct": 4.570383912248629,
      "reacq": "measured",
      "meets": {
@@ -2584,7 +2829,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.5769230769230769,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2606,7 +2854,7 @@
      "loss_pct": 12.83333333333333,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 7.839388145315487,
-     "fps": 57.05172651831116,
+     "fps": 319.8944433598813,
      "loss_after_acq_pct": 4.387568555758683,
      "reacq": "measured",
      "meets": {
@@ -2617,7 +2865,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.38461538461538464,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2639,7 +2890,7 @@
      "loss_pct": 7.9999999999999964,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 12.318840579710145,
-     "fps": 60.11867064880983,
+     "fps": 321.6883922658345,
      "loss_after_acq_pct": 4.166666666666667,
      "reacq": "measured",
      "meets": {
@@ -2650,7 +2901,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36429872495446264,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2672,7 +2926,7 @@
      "loss_pct": 13.5,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 7.514450867052023,
-     "fps": 58.47786788130703,
+     "fps": 324.54325943149064,
      "loss_after_acq_pct": 4.419889502762431,
      "reacq": "measured",
      "meets": {
@@ -2683,7 +2937,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3875968992248062,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2699,13 +2956,13 @@
      "start_in_tracking_field": false,
      "start_in_first_search_view": false,
      "acq_s": 1.8333,
-     "err_mean_px": 9.326249953159245,
+     "err_mean_px": 9.302895228082182,
      "err_p95_px": 33.987107082133626,
-     "err_max_px": 83.57674024898613,
+     "err_max_px": 83.57655101887893,
      "loss_pct": 13.166666666666671,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 10.748560460652591,
-     "fps": 59.610547601701185,
+     "fps": 318.9556117607445,
      "loss_after_acq_pct": 4.4036697247706424,
      "reacq": "measured",
      "meets": {
@@ -2716,7 +2973,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3861003861003861,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -2738,7 +2998,7 @@
      "loss_pct": 11.333333333333329,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 14.285714285714286,
-     "fps": 52.51031604548787,
+     "fps": 311.50729760948497,
      "loss_after_acq_pct": 4.316546762589928,
      "reacq": "measured",
      "meets": {
@@ -2749,7 +3009,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.3780718336483932,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "random",
@@ -2771,7 +3034,7 @@
      "loss_pct": 9.499999999999996,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 13.259668508287293,
-     "fps": 51.77461326930332,
+     "fps": 318.87084006296135,
      "loss_after_acq_pct": 4.401408450704225,
      "reacq": "measured",
      "meets": {
@@ -2782,7 +3045,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     }
    ]
   },
@@ -2810,7 +3076,12 @@
      "all_four_loss_from_first_lock": 20,
      "starts": 20,
      "starts_within_2s_every_run": 20,
-     "fps_min": 40.8
+     "fps_min": 354.0,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.36,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 20
     },
     "circular": {
      "runs": 20,
@@ -2832,7 +3103,12 @@
      "all_four_loss_from_first_lock": 20,
      "starts": 20,
      "starts_within_2s_every_run": 20,
-     "fps_min": 38.5
+     "fps_min": 349.4,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.36,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 20
     },
     "figure8": {
      "runs": 20,
@@ -2854,7 +3130,12 @@
      "all_four_loss_from_first_lock": 20,
      "starts": 20,
      "starts_within_2s_every_run": 20,
-     "fps_min": 39.2
+     "fps_min": 343.9,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.359,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 20
     },
     "random": {
      "runs": 20,
@@ -2876,7 +3157,12 @@
      "all_four_loss_from_first_lock": 19,
      "starts": 20,
      "starts_within_2s_every_run": 20,
-     "fps_min": 37.4
+     "fps_min": 306.3,
+     "loss_under_5pct_visible": 20,
+     "loss_visible_pct_median": 0.359,
+     "reacq_reappear_measured": 20,
+     "reacq_reappear_within_1s": 20,
+     "all_four_visible": 19
     }
    },
    "total": {
@@ -2899,7 +3185,12 @@
     "all_four_loss_from_first_lock": 79,
     "starts": 20,
     "starts_within_2s_every_run": 20,
-    "fps_min": 37.4
+    "fps_min": 306.3,
+    "loss_under_5pct_visible": 80,
+    "loss_visible_pct_median": 0.359,
+    "reacq_reappear_measured": 80,
+    "reacq_reappear_within_1s": 80,
+    "all_four_visible": 79
    },
    "runs": [
     {
@@ -2922,7 +3213,7 @@
      "loss_pct": 9.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3683241252302026,
-     "fps": 54.18589027761873,
+     "fps": 367.23295418024094,
      "loss_after_acq_pct": 4.232804232804233,
      "reacq": "measured",
      "meets": {
@@ -2933,7 +3224,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37037037037037035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -2955,7 +3249,7 @@
      "loss_pct": 5.500000000000005,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 43.623492643822786,
+     "fps": 376.61414470941634,
      "loss_after_acq_pct": 4.060913705583756,
      "reacq": "measured",
      "meets": {
@@ -2966,7 +3260,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3546099290780142,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -2988,7 +3285,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 41.262458477159115,
+     "fps": 372.66816870184084,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -2999,7 +3296,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3021,7 +3321,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.352112676056338,
-     "fps": 40.80495332957265,
+     "fps": 369.532626202387,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -3032,7 +3332,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3054,7 +3357,7 @@
      "loss_pct": 6.499999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.35650623885918004,
-     "fps": 48.904265295418845,
+     "fps": 373.6046101234128,
      "loss_after_acq_pct": 4.102564102564102,
      "reacq": "measured",
      "meets": {
@@ -3065,7 +3368,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35842293906810035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3087,7 +3393,7 @@
      "loss_pct": 7.166666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17953321364452424,
-     "fps": 51.73297356612686,
+     "fps": 372.84989122881973,
      "loss_after_acq_pct": 4.130808950086059,
      "reacq": "measured",
      "meets": {
@@ -3098,7 +3404,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3120,7 +3429,7 @@
      "loss_pct": 5.000000000000004,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17543859649122806,
-     "fps": 51.299433897973465,
+     "fps": 365.8069289462768,
      "loss_after_acq_pct": 4.040404040404041,
      "reacq": "measured",
      "meets": {
@@ -3131,7 +3440,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3527336860670194,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3153,7 +3465,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 48.249942033773216,
+     "fps": 372.8319357508127,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -3164,7 +3476,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3186,7 +3501,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 48.0979366338365,
+     "fps": 372.5178206248702,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -3197,7 +3512,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3219,7 +3537,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17761989342806395,
-     "fps": 47.97374607953915,
+     "fps": 368.68819636865584,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -3230,7 +3548,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3252,7 +3573,7 @@
      "loss_pct": 7.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18018018018018017,
-     "fps": 45.40644729933629,
+     "fps": 369.55024259292156,
      "loss_after_acq_pct": 4.1450777202072535,
      "reacq": "measured",
      "meets": {
@@ -3263,7 +3584,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36231884057971014,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3285,7 +3609,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 45.53282915088546,
+     "fps": 371.6075252507196,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -3296,7 +3620,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3318,7 +3645,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 44.0953037090056,
+     "fps": 368.36602711523017,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -3329,7 +3656,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3351,7 +3681,7 @@
      "loss_pct": 8.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 41.45051890585358,
+     "fps": 357.5633559163193,
      "loss_after_acq_pct": 4.18848167539267,
      "reacq": "measured",
      "meets": {
@@ -3362,7 +3692,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3663003663003663,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3384,7 +3717,7 @@
      "loss_pct": 9.666666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.36900369003690037,
-     "fps": 40.84771118868686,
+     "fps": 353.99247161780113,
      "loss_after_acq_pct": 4.240282685512367,
      "reacq": "measured",
      "meets": {
@@ -3395,7 +3728,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37105751391465674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3417,7 +3753,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17761989342806395,
-     "fps": 41.70938837659513,
+     "fps": 356.41451985339694,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -3428,7 +3764,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3450,7 +3789,7 @@
      "loss_pct": 8.999999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18315018315018314,
-     "fps": 52.65978981316097,
+     "fps": 365.3234050233235,
      "loss_after_acq_pct": 4.2105263157894735,
      "reacq": "measured",
      "meets": {
@@ -3461,7 +3800,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3683241252302026,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3483,7 +3825,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18382352941176472,
-     "fps": 54.868115978648014,
+     "fps": 360.4629786890655,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -3494,7 +3836,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3516,7 +3861,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3656307129798903,
-     "fps": 54.84522508358719,
+     "fps": 358.7061326145321,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -3527,7 +3872,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -3549,7 +3897,7 @@
      "loss_pct": 7.166666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.5385996409335727,
-     "fps": 53.686406159168044,
+     "fps": 359.98107215901155,
      "loss_after_acq_pct": 4.130808950086059,
      "reacq": "measured",
      "meets": {
@@ -3560,7 +3908,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3582,7 +3933,7 @@
      "loss_pct": 9.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3683241252302026,
-     "fps": 50.30536783597964,
+     "fps": 349.42279716422195,
      "loss_after_acq_pct": 4.232804232804233,
      "reacq": "measured",
      "meets": {
@@ -3593,7 +3944,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37037037037037035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3615,7 +3969,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 49.62238727897901,
+     "fps": 356.09988719847007,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -3626,7 +3980,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3648,7 +4005,7 @@
      "loss_pct": 8.666666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 44.12778152284541,
+     "fps": 360.7290622709091,
      "loss_after_acq_pct": 4.195804195804196,
      "reacq": "measured",
      "meets": {
@@ -3659,7 +4016,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3669724770642202,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3681,7 +4041,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.352112676056338,
-     "fps": 41.79976612058037,
+     "fps": 362.2669725047534,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -3692,7 +4052,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3714,7 +4077,7 @@
      "loss_pct": 6.499999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.35650623885918004,
-     "fps": 41.314629016391216,
+     "fps": 363.5762964853472,
      "loss_after_acq_pct": 4.102564102564102,
      "reacq": "measured",
      "meets": {
@@ -3725,7 +4088,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35842293906810035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3747,7 +4113,7 @@
      "loss_pct": 7.166666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 40.816032211024556,
+     "fps": 363.7058204596591,
      "loss_after_acq_pct": 4.130808950086059,
      "reacq": "measured",
      "meets": {
@@ -3758,7 +4124,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3780,7 +4149,7 @@
      "loss_pct": 5.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 43.7276641368405,
+     "fps": 359.65487519576675,
      "loss_after_acq_pct": 4.0472175379426645,
      "reacq": "measured",
      "meets": {
@@ -3791,7 +4160,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35335689045936397,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3813,7 +4185,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 43.67960708272849,
+     "fps": 360.52459938339314,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -3824,7 +4196,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3846,7 +4221,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.176056338028169,
-     "fps": 47.19045083598732,
+     "fps": 365.53735730245074,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -3857,7 +4232,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3879,7 +4257,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17761989342806395,
-     "fps": 46.46848857944356,
+     "fps": 363.7321023013732,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -3890,7 +4268,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3912,7 +4293,7 @@
      "loss_pct": 7.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17985611510791366,
-     "fps": 45.05188095776888,
+     "fps": 362.2120798701071,
      "loss_after_acq_pct": 4.137931034482759,
      "reacq": "measured",
      "meets": {
@@ -3923,7 +4304,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3616636528028933,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3945,7 +4329,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 43.50257155667853,
+     "fps": 367.64570721444403,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -3956,7 +4340,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -3978,7 +4365,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 41.83960136116281,
+     "fps": 361.87578310243237,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -3989,7 +4376,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4011,7 +4401,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 40.77802819488732,
+     "fps": 360.75923226212115,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -4022,7 +4412,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4044,7 +4437,7 @@
      "loss_pct": 9.83333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.36968576709796674,
-     "fps": 38.549031666609245,
+     "fps": 361.5946032926972,
      "loss_after_acq_pct": 4.247787610619469,
      "reacq": "measured",
      "meets": {
@@ -4055,7 +4448,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37174721189591076,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4077,7 +4473,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 40.193279567128684,
+     "fps": 363.88819632819906,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -4088,7 +4484,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4110,7 +4509,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18382352941176472,
-     "fps": 41.480317492541076,
+     "fps": 355.833411346561,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -4121,7 +4520,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4143,7 +4545,7 @@
      "loss_pct": 9.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3683241252302026,
-     "fps": 47.768361280335306,
+     "fps": 360.4000584947979,
      "loss_after_acq_pct": 4.232804232804233,
      "reacq": "measured",
      "meets": {
@@ -4154,7 +4556,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37037037037037035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4176,7 +4581,7 @@
      "loss_pct": 8.999999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18315018315018314,
-     "fps": 46.628747029814974,
+     "fps": 356.7551195401803,
      "loss_after_acq_pct": 4.2105263157894735,
      "reacq": "measured",
      "meets": {
@@ -4187,7 +4592,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3683241252302026,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -4209,7 +4617,7 @@
      "loss_pct": 7.166666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3590664272890485,
-     "fps": 46.07625197339515,
+     "fps": 359.9735563591083,
      "loss_after_acq_pct": 4.130808950086059,
      "reacq": "measured",
      "meets": {
@@ -4220,7 +4628,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4242,7 +4653,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18382352941176472,
-     "fps": 44.327592641643605,
+     "fps": 358.8137975238962,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -4253,7 +4664,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4275,7 +4689,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 42.19499102831723,
+     "fps": 358.50858282349475,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -4286,7 +4700,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4308,7 +4725,7 @@
      "loss_pct": 8.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 40.25435114314533,
+     "fps": 352.84121863551815,
      "loss_after_acq_pct": 4.18848167539267,
      "reacq": "measured",
      "meets": {
@@ -4319,7 +4736,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3663003663003663,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4341,7 +4761,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.528169014084507,
-     "fps": 39.194994135514,
+     "fps": 352.7701866347648,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -4352,7 +4772,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4374,7 +4797,7 @@
      "loss_pct": 6.499999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.35650623885918004,
-     "fps": 41.362491214835636,
+     "fps": 349.7333807546694,
      "loss_after_acq_pct": 4.102564102564102,
      "reacq": "measured",
      "meets": {
@@ -4385,7 +4808,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35842293906810035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4407,7 +4833,7 @@
      "loss_pct": 6.999999999999995,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 42.61899007151193,
+     "fps": 343.94580011915747,
      "loss_after_acq_pct": 4.123711340206185,
      "reacq": "measured",
      "meets": {
@@ -4418,7 +4844,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36036036036036034,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4440,7 +4869,7 @@
      "loss_pct": 5.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.1757469244288225,
-     "fps": 50.71695773722871,
+     "fps": 353.61927260325444,
      "loss_after_acq_pct": 4.0472175379426645,
      "reacq": "measured",
      "meets": {
@@ -4451,7 +4880,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35335689045936397,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4473,7 +4905,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 48.66902229054908,
+     "fps": 352.4757219385557,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -4484,7 +4916,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4506,7 +4941,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.176056338028169,
-     "fps": 47.87945103347523,
+     "fps": 353.00801953394983,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -4517,7 +4952,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4539,7 +4977,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3552397868561279,
-     "fps": 46.17483154914363,
+     "fps": 364.8498320656004,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -4550,7 +4988,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4572,7 +5013,7 @@
      "loss_pct": 7.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3597122302158273,
-     "fps": 44.57857742138395,
+     "fps": 362.8950020977879,
      "loss_after_acq_pct": 4.137931034482759,
      "reacq": "measured",
      "meets": {
@@ -4583,7 +5024,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3616636528028933,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4605,7 +5049,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17699115044247787,
-     "fps": 43.391642347356054,
+     "fps": 360.3114316367107,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -4616,7 +5060,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4638,7 +5085,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 40.852697103253966,
+     "fps": 366.9847547575594,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -4649,7 +5096,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4671,7 +5121,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 41.46052063921127,
+     "fps": 364.22037444102784,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -4682,7 +5132,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4704,7 +5157,7 @@
      "loss_pct": 9.499999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3683241252302026,
-     "fps": 43.253444197882736,
+     "fps": 357.77609956273744,
      "loss_after_acq_pct": 4.232804232804233,
      "reacq": "measured",
      "meets": {
@@ -4715,7 +5168,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.37037037037037035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4737,7 +5193,7 @@
      "loss_pct": 6.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 51.6373791213112,
+     "fps": 366.3460812798972,
      "loss_after_acq_pct": 4.088586030664395,
      "reacq": "measured",
      "meets": {
@@ -4748,7 +5204,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4770,7 +5229,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 52.051242296633326,
+     "fps": 359.54373182164505,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -4781,7 +5240,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4803,7 +5265,7 @@
      "loss_pct": 9.166666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3669724770642202,
-     "fps": 51.20341203161377,
+     "fps": 356.0808248613925,
      "loss_after_acq_pct": 4.21792618629174,
      "reacq": "measured",
      "meets": {
@@ -4814,7 +5276,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36900369003690037,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4836,7 +5301,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18382352941176472,
-     "fps": 49.54704749793026,
+     "fps": 363.68152624905866,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -4847,7 +5312,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -4869,7 +5337,7 @@
      "loss_pct": 7.166666666666666,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3590664272890485,
-     "fps": 48.80222582397304,
+     "fps": 366.7900242675698,
      "loss_after_acq_pct": 4.130808950086059,
      "reacq": "measured",
      "meets": {
@@ -4880,7 +5348,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -4902,7 +5373,7 @@
      "loss_pct": 9.166666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.3669724770642202,
-     "fps": 44.806696964218716,
+     "fps": 312.27165138440853,
      "loss_after_acq_pct": 4.21792618629174,
      "reacq": "measured",
      "meets": {
@@ -4913,7 +5384,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36900369003690037,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -4935,7 +5409,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.0,
-     "fps": 40.32426732691456,
+     "fps": 320.14890764337144,
      "loss_after_acq_pct": 4.054054054054054,
      "reacq": "measured",
      "meets": {
@@ -4946,7 +5420,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35398230088495575,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -4968,7 +5445,7 @@
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.5484460694698354,
-     "fps": 39.11217322388201,
+     "fps": 317.5491304384901,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -4979,7 +5456,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5001,7 +5481,7 @@
      "loss_pct": 5.333333333333334,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 0.528169014084507,
-     "fps": 39.067911007438006,
+     "fps": 313.44161454012163,
      "loss_after_acq_pct": 4.2158516020236085,
      "reacq": "measured",
      "meets": {
@@ -5012,7 +5492,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35335689045936397,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5034,7 +5517,7 @@
      "loss_pct": 6.499999999999995,
      "reacq_s": 0.8666666666666671,
      "sat_pct": 0.17825311942959002,
-     "fps": 45.82969168699306,
+     "fps": 314.012739996423,
      "loss_after_acq_pct": 4.429301533219761,
      "reacq": "measured",
      "meets": {
@@ -5045,7 +5528,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35714285714285715,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5067,7 +5553,7 @@
      "loss_pct": 7.333333333333336,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 1.079136690647482,
-     "fps": 48.23210446240057,
+     "fps": 321.4240542671693,
      "loss_after_acq_pct": 4.3029259896729775,
      "reacq": "measured",
      "meets": {
@@ -5078,7 +5564,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36101083032490977,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5100,7 +5589,7 @@
      "loss_pct": 5.166666666666664,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 1.5817223198594024,
-     "fps": 49.61880559351885,
+     "fps": 316.13321033575085,
      "loss_after_acq_pct": 4.2087542087542085,
      "reacq": "measured",
      "meets": {
@@ -5111,7 +5600,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3527336860670194,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5133,7 +5625,7 @@
      "loss_pct": 4.833333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.17513134851138354,
-     "fps": 48.27486588659205,
+     "fps": 321.8834387480938,
      "loss_after_acq_pct": 4.033613445378151,
      "reacq": "measured",
      "meets": {
@@ -5144,7 +5636,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5166,7 +5661,7 @@
      "loss_pct": 5.166666666666664,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2302284710017575,
-     "fps": 46.98963230925456,
+     "fps": 310.27839054374437,
      "loss_after_acq_pct": 4.0472175379426645,
      "reacq": "measured",
      "meets": {
@@ -5177,7 +5672,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35335689045936397,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5199,7 +5697,7 @@
      "loss_pct": 6.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2455516014234875,
-     "fps": 46.76387660759064,
+     "fps": 312.0241144996345,
      "loss_after_acq_pct": 4.09556313993174,
      "reacq": "measured",
      "meets": {
@@ -5210,7 +5708,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35778175313059035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5232,7 +5733,7 @@
      "loss_pct": 7.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.539568345323741,
-     "fps": 41.45081442901561,
+     "fps": 312.379603706017,
      "loss_after_acq_pct": 4.137931034482759,
      "reacq": "measured",
      "meets": {
@@ -5243,7 +5744,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3616636528028933,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5265,7 +5769,7 @@
      "loss_pct": 5.833333333333335,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.0619469026548674,
-     "fps": 38.907012784197796,
+     "fps": 310.92719423288304,
      "loss_after_acq_pct": 4.074702886247878,
      "reacq": "measured",
      "meets": {
@@ -5276,7 +5780,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35587188612099646,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5298,7 +5805,7 @@
      "loss_pct": 5.000000000000004,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 0.5263157894736842,
-     "fps": 37.356331518199646,
+     "fps": 313.3410759838575,
      "loss_after_acq_pct": 4.201680672268908,
      "reacq": "measured",
      "meets": {
@@ -5309,7 +5816,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.352112676056338,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5331,7 +5841,7 @@
      "loss_pct": 8.666666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.9124087591240876,
-     "fps": 42.474167246934925,
+     "fps": 313.2795603203892,
      "loss_after_acq_pct": 4.195804195804196,
      "reacq": "measured",
      "meets": {
@@ -5342,7 +5852,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3669724770642202,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5364,7 +5877,7 @@
      "loss_pct": 8.999999999999996,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18315018315018314,
-     "fps": 45.185905320201094,
+     "fps": 319.2186378585643,
      "loss_after_acq_pct": 4.2105263157894735,
      "reacq": "measured",
      "meets": {
@@ -5375,7 +5888,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3683241252302026,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5397,7 +5913,7 @@
      "loss_pct": 6.333333333333336,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.0676156583629892,
-     "fps": 47.87146473419744,
+     "fps": 314.26290030027747,
      "loss_after_acq_pct": 4.09556313993174,
      "reacq": "measured",
      "meets": {
@@ -5408,7 +5924,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.35778175313059035,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5430,7 +5949,7 @@
      "loss_pct": 9.333333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.18382352941176472,
-     "fps": 48.52519439011135,
+     "fps": 315.9485121827185,
      "loss_after_acq_pct": 4.225352112676056,
      "reacq": "measured",
      "meets": {
@@ -5441,7 +5960,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36968576709796674,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5457,13 +5979,13 @@
      "start_in_tracking_field": false,
      "start_in_first_search_view": false,
      "acq_s": 0.9667,
-     "err_mean_px": 9.441017539221766,
-     "err_p95_px": 34.63174735256608,
-     "err_max_px": 83.60457935450897,
+     "err_mean_px": 9.389073882939268,
+     "err_p95_px": 34.632424792956115,
+     "err_max_px": 83.60448267178472,
      "loss_pct": 8.833333333333337,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.2797074954296161,
-     "fps": 47.547306657847706,
+     "fps": 310.95439471558166,
      "loss_after_acq_pct": 4.203152364273205,
      "reacq": "measured",
      "meets": {
@@ -5474,7 +5996,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.36764705882352944,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -5496,7 +6021,7 @@
      "loss_pct": 8.666666666666668,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 0.7299270072992701,
-     "fps": 46.55560093515354,
+     "fps": 306.3294245177258,
      "loss_after_acq_pct": 4.195804195804196,
      "reacq": "measured",
      "meets": {
@@ -5507,7 +6032,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.3669724770642202,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "random",
@@ -5529,7 +6057,7 @@
      "loss_pct": 7.499999999999996,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 0.36036036036036034,
-     "fps": 43.08374736576616,
+     "fps": 316.01640672026554,
      "loss_after_acq_pct": 4.310344827586207,
      "reacq": "measured",
      "meets": {
@@ -5540,7 +6068,10 @@
       "fps": true
      },
      "four_met": 3,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3616636528028933,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     }
    ]
   },
@@ -5568,7 +6099,12 @@
      "all_four_loss_from_first_lock": 2,
      "starts": 20,
      "starts_within_2s_every_run": 2,
-     "fps_min": 34.8
+     "fps_min": 292.7,
+     "loss_under_5pct_visible": 2,
+     "loss_visible_pct_median": 0.35,
+     "reacq_reappear_measured": 2,
+     "reacq_reappear_within_1s": 2,
+     "all_four_visible": 2
     },
     "circular": {
      "runs": 20,
@@ -5590,7 +6126,12 @@
      "all_four_loss_from_first_lock": 2,
      "starts": 20,
      "starts_within_2s_every_run": 2,
-     "fps_min": 32.7
+     "fps_min": 295.3,
+     "loss_under_5pct_visible": 3,
+     "loss_visible_pct_median": 0.35,
+     "reacq_reappear_measured": 3,
+     "reacq_reappear_within_1s": 3,
+     "all_four_visible": 2
     },
     "figure8": {
      "runs": 20,
@@ -5612,7 +6153,12 @@
      "all_four_loss_from_first_lock": 2,
      "starts": 20,
      "starts_within_2s_every_run": 2,
-     "fps_min": 33.3
+     "fps_min": 289.1,
+     "loss_under_5pct_visible": 2,
+     "loss_visible_pct_median": 0.35,
+     "reacq_reappear_measured": 2,
+     "reacq_reappear_within_1s": 2,
+     "all_four_visible": 2
     },
     "random": {
      "runs": 20,
@@ -5634,7 +6180,12 @@
      "all_four_loss_from_first_lock": 2,
      "starts": 20,
      "starts_within_2s_every_run": 2,
-     "fps_min": 33.6
+     "fps_min": 294.2,
+     "loss_under_5pct_visible": 5,
+     "loss_visible_pct_median": 0.35,
+     "reacq_reappear_measured": 4,
+     "reacq_reappear_within_1s": 4,
+     "all_four_visible": 2
     }
    },
    "total": {
@@ -5657,7 +6208,12 @@
     "all_four_loss_from_first_lock": 8,
     "starts": 20,
     "starts_within_2s_every_run": 2,
-    "fps_min": 32.7
+    "fps_min": 289.1,
+    "loss_under_5pct_visible": 12,
+    "loss_visible_pct_median": 0.35,
+    "reacq_reappear_measured": 11,
+    "reacq_reappear_within_1s": 11,
+    "all_four_visible": 8
    },
    "runs": [
     {
@@ -5680,7 +6236,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 35.47612645301198,
+     "fps": 294.42696860368454,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5691,7 +6247,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5713,7 +6272,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 34.843458098958436,
+     "fps": 296.03612079354224,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5724,7 +6283,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5746,7 +6308,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 39.15307871028583,
+     "fps": 304.08723655400706,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5757,7 +6319,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5779,7 +6344,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 44.11787186533177,
+     "fps": 292.7339196431543,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5790,7 +6355,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5812,7 +6380,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 45.892275715075904,
+     "fps": 304.2269906483067,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5823,7 +6391,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5845,7 +6416,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 48.232944671978345,
+     "fps": 300.89599308346584,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5856,7 +6427,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5878,7 +6452,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 47.85465736594796,
+     "fps": 296.07201259748,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5889,7 +6463,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5911,7 +6488,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.5679442508710801,
-     "fps": 57.897635533073824,
+     "fps": 364.36004892551796,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -5922,7 +6499,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -5944,7 +6524,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 46.34882747078686,
+     "fps": 300.62759016320024,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5955,7 +6535,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -5977,7 +6560,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 43.226409399598666,
+     "fps": 299.91986145746506,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -5988,7 +6571,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6010,7 +6596,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 41.572594237285394,
+     "fps": 307.330807882377,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6021,7 +6607,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6043,7 +6632,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.21841602874628,
+     "fps": 299.17286175994735,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6054,7 +6643,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6076,7 +6668,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.3937282229965158,
-     "fps": 49.278079017040426,
+     "fps": 362.2347565852262,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -6087,7 +6679,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "straight",
@@ -6109,7 +6704,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 42.24083043440643,
+     "fps": 305.69061424241136,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6120,7 +6715,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6142,7 +6740,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 47.54554899237944,
+     "fps": 303.1612288469888,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6153,7 +6751,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6175,7 +6776,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 47.90635380933722,
+     "fps": 297.0222480191992,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6186,7 +6787,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6208,7 +6812,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 45.63713860892032,
+     "fps": 301.6688471269716,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6219,7 +6823,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6241,7 +6848,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.037413361281395,
+     "fps": 301.6860782072118,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6252,7 +6859,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6274,7 +6884,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 37.0542995373013,
+     "fps": 296.23052582043056,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6285,7 +6895,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "straight",
@@ -6307,7 +6920,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 35.427572479026765,
+     "fps": 303.0323538247939,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6318,7 +6931,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6340,7 +6956,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 32.672581558356626,
+     "fps": 303.3232090736692,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6351,7 +6967,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6373,7 +6992,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 32.81651084419579,
+     "fps": 298.4976761012521,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6384,7 +7003,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6406,7 +7028,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 35.11164141392068,
+     "fps": 305.7050524236596,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6417,7 +7039,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6439,7 +7064,7 @@
      "loss_pct": 41.5,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 3.7037037037037037,
-     "fps": 44.19476660144079,
+     "fps": 336.34266589147376,
      "loss_after_acq_pct": 6.4,
      "reacq": "measured",
      "meets": {
@@ -6450,7 +7075,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 2
+     "four_met_loss_from_first_lock": 2,
+     "loss_visible_pct": 0.5747126436781609,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "circular",
@@ -6472,7 +7100,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 42.30976659822818,
+     "fps": 299.75400689859345,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6483,7 +7111,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6505,7 +7136,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.810860929078274,
+     "fps": 307.66949279893527,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6516,7 +7147,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6538,7 +7172,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.04238887289616,
+     "fps": 297.8238605705736,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6549,7 +7183,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6571,7 +7208,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.916376306620209,
-     "fps": 45.15975251171025,
+     "fps": 361.33768659739195,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -6582,7 +7219,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -6604,7 +7244,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 35.34686681610917,
+     "fps": 305.332028503848,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6615,7 +7255,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6637,7 +7280,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 33.00693617658218,
+     "fps": 304.26466480458714,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6648,7 +7291,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6670,7 +7316,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 33.261206591610154,
+     "fps": 297.899214761097,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6681,7 +7327,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6703,7 +7352,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 36.14366296412144,
+     "fps": 301.9289029716177,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6714,7 +7363,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6736,7 +7388,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.7421602787456445,
-     "fps": 48.9801396146117,
+     "fps": 366.604908011434,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -6747,7 +7399,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "circular",
@@ -6769,7 +7424,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 41.9355243410158,
+     "fps": 298.87546612447136,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6780,7 +7435,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6802,7 +7460,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.44907288805363,
+     "fps": 298.35991556635173,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6813,7 +7471,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6835,7 +7496,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.31441318339984,
+     "fps": 297.7006790268824,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6846,7 +7507,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6868,7 +7532,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 37.183579129097296,
+     "fps": 298.4471199707864,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6879,7 +7543,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6901,7 +7568,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 34.75334114424937,
+     "fps": 300.8705539175348,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6912,7 +7579,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6934,7 +7604,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 32.91864111763001,
+     "fps": 295.25706436630554,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6945,7 +7615,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "circular",
@@ -6967,7 +7640,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 34.70792388320285,
+     "fps": 302.6014953045069,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -6978,7 +7651,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7000,7 +7676,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 37.52644418159392,
+     "fps": 295.0066293078469,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7011,7 +7687,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7033,7 +7712,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.94714821230763,
+     "fps": 300.60843148977233,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7044,7 +7723,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7066,7 +7748,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.5120291051743,
+     "fps": 301.7414707217783,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7077,7 +7759,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7099,7 +7784,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 39.658381905069454,
+     "fps": 296.3514688730096,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7110,7 +7795,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7132,7 +7820,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 36.97119863527214,
+     "fps": 298.84605079738105,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7143,7 +7831,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7165,7 +7856,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 34.8655057305423,
+     "fps": 305.64338414045204,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7176,7 +7867,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7198,7 +7892,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 33.27830414468925,
+     "fps": 301.11106970671733,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7209,7 +7903,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7231,7 +7928,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.7421602787456445,
-     "fps": 41.093152931394975,
+     "fps": 360.723879013112,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -7242,7 +7939,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -7264,7 +7964,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 36.34581634025794,
+     "fps": 297.5967278894997,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7275,7 +7975,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7297,7 +8000,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 39.33336037706842,
+     "fps": 298.6488825933076,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7308,7 +8011,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7330,7 +8036,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 41.80027544139926,
+     "fps": 301.718786325667,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7341,7 +8047,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7363,7 +8072,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 40.09449282966596,
+     "fps": 298.5643681851379,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7374,7 +8083,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7396,7 +8108,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 1.5679442508710801,
-     "fps": 47.42658151761114,
+     "fps": 357.81354457401534,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -7407,7 +8119,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "figure8",
@@ -7429,7 +8144,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 35.69930709249824,
+     "fps": 295.1923497712273,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7440,7 +8155,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7462,7 +8180,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 34.37076996067155,
+     "fps": 289.14903202107956,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7473,7 +8191,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7495,7 +8216,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 33.651028769958764,
+     "fps": 297.60771018158704,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7506,7 +8227,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7528,7 +8252,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 34.39403170453796,
+     "fps": 294.61781858386325,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7539,7 +8263,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7561,7 +8288,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 37.674539785439265,
+     "fps": 298.86785869415735,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7572,7 +8299,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7594,7 +8324,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 39.50694099752925,
+     "fps": 302.35853260330225,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7605,7 +8335,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "figure8",
@@ -7627,7 +8360,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 41.160653880563686,
+     "fps": 296.4163851707876,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7638,7 +8371,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7660,7 +8396,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 39.28581350577574,
+     "fps": 294.1912237204807,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7671,7 +8407,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7693,7 +8432,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 39.07206146242704,
+     "fps": 298.81620967781265,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7704,7 +8443,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7726,7 +8468,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 36.765879822267756,
+     "fps": 297.5170565635525,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7737,7 +8479,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7759,7 +8504,7 @@
      "loss_pct": 71.50000000000001,
      "reacq_s": null,
      "sat_pct": 9.941520467836257,
-     "fps": 35.6637344935308,
+     "fps": 300.84355028686264,
      "loss_after_acq_pct": 0.0,
      "reacq": "no loss, vacuous pass",
      "meets": {
@@ -7770,7 +8515,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.0,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 3
     },
     {
      "motion": "random",
@@ -7792,7 +8540,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 33.63066126219011,
+     "fps": 303.74264089216774,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7803,7 +8551,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7825,7 +8576,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 37.51510006221448,
+     "fps": 296.05998926601677,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7836,7 +8587,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7858,7 +8612,7 @@
      "loss_pct": 17.833333333333336,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 12.57606490872211,
-     "fps": 49.910478071015206,
+     "fps": 311.9769997932436,
      "loss_after_acq_pct": 4.826254826254826,
      "reacq": "measured",
      "meets": {
@@ -7869,7 +8623,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 3
+     "four_met_loss_from_first_lock": 3,
+     "loss_visible_pct": 0.4073319755600815,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 3
     },
     {
      "motion": "random",
@@ -7891,7 +8648,7 @@
      "loss_pct": 4.333333333333334,
      "reacq_s": 0.8000000000000007,
      "sat_pct": 13.414634146341463,
-     "fps": 56.5464099191486,
+     "fps": 313.59734571604713,
      "loss_after_acq_pct": 4.013377926421405,
      "reacq": "measured",
      "meets": {
@@ -7902,7 +8659,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -7924,7 +8684,7 @@
      "loss_pct": 30.500000000000004,
      "reacq_s": 0.9666666666666668,
      "sat_pct": 8.393285371702637,
-     "fps": 57.21602226744635,
+     "fps": 312.9691603133292,
      "loss_after_acq_pct": 6.502242152466367,
      "reacq": "measured",
      "meets": {
@@ -7935,7 +8695,10 @@
       "fps": true
      },
      "four_met": 2,
-     "four_met_loss_from_first_lock": 2
+     "four_met_loss_from_first_lock": 2,
+     "loss_visible_pct": 1.6706443914081146,
+     "reacq_from_reappearance_s": 0.2333333333333325,
+     "four_met_visible": 3
     },
     {
      "motion": "random",
@@ -7957,7 +8720,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 53.36557088173337,
+     "fps": 300.64348227934454,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -7968,7 +8731,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -7990,7 +8756,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 51.01731892568663,
+     "fps": 295.995667039776,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8001,7 +8767,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8023,7 +8792,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 50.69483866723458,
+     "fps": 297.05593801828576,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8034,7 +8803,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8056,7 +8828,7 @@
      "loss_pct": 4.5000000000000036,
      "reacq_s": 0.8333333333333339,
      "sat_pct": 9.075043630017452,
-     "fps": 58.2380135588207,
+     "fps": 308.4916332419617,
      "loss_after_acq_pct": 4.1806020066889635,
      "reacq": "measured",
      "meets": {
@@ -8067,7 +8839,10 @@
       "fps": true
      },
      "four_met": 4,
-     "four_met_loss_from_first_lock": 4
+     "four_met_loss_from_first_lock": 4,
+     "loss_visible_pct": 0.3502626970227671,
+     "reacq_from_reappearance_s": 0.06666666666666643,
+     "four_met_visible": 4
     },
     {
      "motion": "random",
@@ -8089,7 +8864,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 50.40832465247004,
+     "fps": 297.58232218292994,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8100,7 +8875,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8122,7 +8900,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 50.54751893062674,
+     "fps": 298.09828203723407,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8133,7 +8911,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8155,7 +8936,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 51.021003408283086,
+     "fps": 303.0736977059605,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8166,7 +8947,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8188,7 +8972,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 50.82216713849524,
+     "fps": 297.5862334452269,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8199,7 +8983,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8221,7 +9008,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 48.43874341250623,
+     "fps": 298.627849801224,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8232,7 +9019,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8254,7 +9044,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 46.68726975880067,
+     "fps": 313.8877763382808,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8265,7 +9055,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     },
     {
      "motion": "random",
@@ -8287,7 +9080,7 @@
      "loss_pct": 100.0,
      "reacq_s": null,
      "sat_pct": 0.0,
-     "fps": 48.67813510007258,
+     "fps": 315.8086216515562,
      "loss_after_acq_pct": null,
      "reacq": "never acquired",
      "meets": {
@@ -8298,7 +9091,10 @@
       "fps": true
      },
      "four_met": 1,
-     "four_met_loss_from_first_lock": 1
+     "four_met_loss_from_first_lock": 1,
+     "loss_visible_pct": null,
+     "reacq_from_reappearance_s": null,
+     "four_met_visible": 1
     }
    ]
   }
