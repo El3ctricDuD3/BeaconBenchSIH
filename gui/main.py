@@ -6,6 +6,7 @@ from dataclasses import replace
 import importlib
 import json
 import math
+import multiprocessing
 from pathlib import Path
 import sys
 import threading
@@ -29,6 +30,7 @@ from gui.profiling import FrameProfile
 from reporting.performance_log import scenarios, write_frame_log
 from gui.mission_view import MissionViewRenderer
 from gui.live_panel import LivePanel
+from gui.batch_runs import BatchRuns
 from gui.scene_settings import SceneSettingsDialog
 from gui.scenario_builder import BUTTONS, caption_text
 
@@ -414,6 +416,7 @@ class BeaconApp:
         extra.grid(row=0, column=2, sticky="new", padx=(24, 0))
         self.live = LivePanel(extra, self._wheel, self._show_mark)
         self.live.frame.pack(fill="x")
+        self.batch = BatchRuns(self, extra, row=None)      # TASK-A44: the chance of meeting each target
         summary.pack(fill="x", pady=(12, 0))
         self.extra_column = extra
         footer = ttk.Frame(root, padding=(24, 10, 24, 16))
@@ -764,6 +767,9 @@ class BeaconApp:
 
     def start(self):
         if self.phase not in ("ready", "paused"):
+            return
+        if self.batch.busy:     # TASK-A44: one thing at a time, and Reset re-enables this button
+            self.message.set("A batch of starts is running; Cancel it or wait for it to finish.")
             return
         self._cancel_timer()
         if self.phase == "ready":
@@ -1185,6 +1191,7 @@ class BeaconApp:
         self._write_diagnostics()
 
     def close(self):
+        self.batch.close()
         self._cancel_timer()
         if self._redraw_retry is not None:
             self.root.after_cancel(self._redraw_retry)
@@ -1253,4 +1260,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()    # TASK-A44: the packaged exe's batch workers re-launch it
     sys.exit(main())
