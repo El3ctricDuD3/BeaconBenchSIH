@@ -160,7 +160,8 @@ button was pressed, so 5.1 is read from the source.
 **The Detector control was checked on 2026-09-25 IST**, against the merged #48 source on the same
 host, an Intel Core Ultra 7 155H. `gui/main.py` with `--scenario 3`, `--detector learned`,
 `--exit-on-complete` and `--outdir` logged `random walk, lowlight [custom: detector=learned]` at
-7.284 px mean error and 4.5% loss, the learned arm's published figures, and exited 0 after 38 s
+7.284 px mean error and 4.5% strict loss (0.35% visible in the published
+`baseline/ai_scorer_results.json`), and exited 0 after 38 s
 with the training included; the training alone, timed in its own process, took 19.1 s.
 `--scenario 11` ran linear platform motion, and 12 was refused.
 
@@ -416,7 +417,7 @@ number that is simply not comparable to the published results.
 | `disturbances.camera_jitter_px_per_frame` | `jitter_px` | 0.0 | 0 to 20 px/frame | Camera jitter. 20 is the annexure maximum |
 | `disturbances.platform_motion` | `platform_motion` | `linear` | `linear`, `circular`, `figure8`, `spiral`, `random` | Path of the platform's motion. Linear is the annexure's default and mandatory one |
 | `disturbances.platform_motion_px_per_frame` | `platform_px` | 0.0 | 0 to 20 px/frame | Peak rate along that path; 20 is the annexure maximum. Linear runs at constant speed and turns back after 200 px: our reading, because the annexure gives a rate and no range |
-| `disturbances.platform_wobble_amplitude_px` | `platform_wobble_px` | 0.0 | 0 to 40 px | Ours, not the annexure's: an oscillation of this amplitude at 0.8 Hz across and 0.6 Hz down. At 20 px it peaks at 3.35 px/frame, a sixth of the annexure's rate. Two published scenarios use it, `platform wobble, 20 px amplitude` and `WORST CASE all-max`, so neither is the annexure's platform maximum |
+| `disturbances.platform_wobble_amplitude_px` | `platform_wobble_px` | 0.0 | 0 to 40 px | Ours, not the annexure's: an oscillation of this amplitude at 0.8 Hz across and 0.6 Hz down. At 20 px it peaks at 3.35 px/frame, a sixth of the annexure's rate. The wobble scenario uses it; `WORST CASE all-max` instead uses linear motion at 20 px/frame |
 | `disturbances.scintillation_rytov_variance` | `scint_rytov` | 0.0 | 0 to 5 | Scintillation strength; 0 turns it off. Above 1 is outside the model's validity |
 | `disturbances.scintillation_coherence_time_s` | `scint_tau_s` | 0.01 | 0.0001 to 1 s | How long a fade lasts |
 | `camera.fov_x_deg` | `fov_x_deg` | 4.0 | 0.5 to 60 deg | Horizontal field of view. Vertical follows from the sensor's aspect |
@@ -426,7 +427,7 @@ number that is simply not comparable to the published results.
 | `run.duration_s` | `duration_s` | 20.0 | 0.1 to 600 s | Simulated run length. 20 s is 600 frames at 30 FPS |
 | `run.induce_loss_at_s` | `induce_loss_at_s` | 10.0 | -1 to 600 s | When to force an occlusion, so re-acquisition can be measured. Negative turns it off |
 | `run.seed` | `seed` | 0 | 0 to 2147483647 | Random seed. The same seed reproduces the run exactly |
-| `run.detector` | `detector` | `classical` | `classical`, `learned`, `cnn` | Ours; the annexure allows "AI methods (if used)". `learned` runs the learned spot scorer (`core/ai_scorer.py`) inside the loop, trained once per process in about 20 s; `cnn` runs the NumPy CNN re-ranker (`core/cnn_detector.py`, TASK-A17); `classical` is the median/MAD detector. Optional, so a file without it runs the classical detector and is still format version 2 |
+| `run.detector` | `detector` | `classical` | `classical`, `learned`, `cnn`, `verifier` | Classical is median/MAD plus the verifier gate in low light since TASK-A28. The no-network control holds the same 159 of 161 held-out cells; 2 cells differ from the verifier-gated mode, by at most 0.03 px; no neural gain is claimed. `learned` is the opt-in spot scorer, trained once per process; `cnn` re-ranks peaks; `verifier` applies the trust gate throughout. An omitted field selects classical; format version 2 remains valid |
 | `scene.world_width_px` | `world_width_px` | 2000 | 2000 to 20000 px | The annexure's Screen Size (min.), 2000 x 2000: the virtual screen the camera looks at, in pixels of the tracking field, 12.5 deg across at the default. Not `camera.screen_width_px`, which is the sensor. Optional |
 | `scene.world_height_px` | `world_height_px` | 2000 | 2000 to 20000 px | The screen's height. Not `camera.screen_height_px`, the sensor. Optional |
 | `scene.initial_target_location` | `initial_target_location` | `random` | `random`, `trajectory`, or `[x, y]` in screen pixels | The annexure's Initial Target Location, default Random. Omit this key to get a random start; the run searches for the beacon with a 12.5 deg field, the screen's full width at the default scale, before handing over to the tracking field. Set `trajectory` to start where the motion's path starts, within 1.6 deg of the centre; `path` motion always starts at its first waypoint. A `[x, y]` start must be at least 24 px from the screen edge. The camera always starts at the screen's centre. Optional |
@@ -545,7 +546,7 @@ python gui/main.py
 python gui/main.py --no-autostart
 ```
 
-The first starts the baseline scenario immediately; the second opens on the configuration
+The first starts the annexure's random-start scenario immediately; the second opens on the configuration
 controls with nothing running, which is what you want before changing parameters. It needs
 `tkinter`, which ships with Python, and no other UI package; opening a video also needs PyAV,
 which the executable bundles. Nothing reaches the network. A one-file Windows executable is
@@ -563,7 +564,7 @@ the Detector choice and Start, Pause and Reset sit on the right.
 | **Save centroid CSV…** | After a video run completes, saves its per-frame centroid log wherever you choose, `video_centroids.csv` by default. Disabled otherwise |
 | Scenario list | Any of the 12 published scenarios. Choosing one restores that preset's parameter values |
 | Live Disturbances | Gaussian noise, impulse noise, camera jitter, platform motion, atmosphere, contrast gain and brightness offset. In a running simulator, changes apply from the next frame and mark the run custom. The two atmosphere values start at the preset values; changing atmosphere resets both |
-| **Detector** | `classical`, the default, `learned`, the learned spot scorer (AI) that TASK-A15 put in the loop, or `cnn`, the NumPy CNN re-ranker (AI, TASK-A17) that needs no training in the window. The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that fails says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
+| **Detector** | `classical` (default, including the low-light verifier gate), `learned` (spot scorer), `cnn` (CNN re-ranker), or `verifier` (trust gate throughout). The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that fails says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
 | **Start** | Runs the source from its first frame: 600 frames, 20 s of simulation at the nominal 30 FPS, or every frame of a video at the file's own frame rate. While paused this same button reads **Resume** and continues the run; after a log that could not be saved it reads **Retry save** |
 | **Pause** | Freezes the frame counter, the random generators, the camera and the filter, and on a video the source time |
 | **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed, or from a video's first frame. Your parameter edits are kept; choose the preset again to restore its defaults |
@@ -671,10 +672,10 @@ means the filter was not locked.
 
 ### 5.5 What the window does not do
 
-It runs the in-field-of-view, single-target tracking simulation with either detector, or tracks
-a supplied video. It is not the full-screen acquisition experiment, and it does not present its own in-field acquisition latency as a full-screen acquisition result. The compound
-worst case stays selectable and stays a failure, at the published 53.25 px mean error, 27.83%
-target loss and 66.1% controller saturation. It does not open scenario files, so square targets and the
+It runs simulated scenarios or supplied video. It opens on the annexure random-start
+scenario, searches, then tracks; the twelve in-view presets remain selectable.
+The compound worst case stays selectable: 3.88 px mean error, 5.83% strict loss
+(1.93% visible), 36.5% saturation. It passes the scored pair but fails strict loss. It does not open scenario files, so square targets and the
 optional spiral and sinusoidal motions are not in its list either; section 3 has the commands
 for them.
 
@@ -682,8 +683,8 @@ for them.
 
 | Option | Meaning |
 |---|---|
-| `--scenario N` | Start on scenario 0 to 12, in the order of the window's list, instead of the baseline; 11 is linear platform motion, and 12 is the annexure's default, a random start on the 2000 x 2000 screen that the run searches for first. A larger number is refused |
-| `--detector NAME` | `classical`, the default, `learned` or `cnn`, as the Detector control; `learned` trains first, about 20 s |
+| `--scenario N` | Start on scenario 0 to 12, in the window's order, overriding default 12; 11 is linear platform motion, and 12 is the annexure's default, a random start on the 2000 x 2000 screen that the run searches for first. A larger number is refused |
+| `--detector NAME` | `classical` (default), `learned`, `cnn` or `verifier`, as the Detector control; `learned` trains first, about 20 s |
 | `--video PATH` | Open that `.mp4` at start, as **Open MP4…** does, and run it unless `--no-autostart` is given. A file that will not open leaves the simulator selected and nothing running, with the reason in the window; with `--exit-on-complete` the program then exits with status 1 |
 | `--no-autostart` | Open on the configuration controls without running |
 | `--outdir PATH` | Write the performance log, or a video's `video_centroids.csv`, somewhere other than `reporting/out/` |

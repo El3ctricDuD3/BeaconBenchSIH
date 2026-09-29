@@ -1,0 +1,1 @@
+stock tracker, five rows of baseline/multi_target_results.json (TASK-A36, python core/multi_target_run.py --tracker factory --out baseline/multi_target_results.json): 1269 of 2866 locked frames on the wrong target = 44.28%; identity detector 0 of 2870 = 0.00%
