@@ -66,6 +66,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | scenarios_meeting_four_targets | 12 of 12 | slide 4, abstract, description | `tasks/TASK-A30-prereg.md:447` | the scored pair: loss on the frames where the beacon is visible, re-acquisition from its reappearance, as `fs.verdict` scores them; 'All twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
 | scenarios_meeting_four_targets_strict | 11 of 12 | slide 4, abstract, description | `tasks/TASK-A28-prereg.md:241` | loss over all frames and re-acquisition from the loss declaration; the worst case fails on loss, 5.83%; 'eleven' in the text blocks |
 | heldout_cells_hold | 159 of 161 | slide 4, slide 5, abstract, description | `tasks/TASK-A30-prereg.md:448` | held-out cells meeting all four targets over all frames (160 on the scored pair), report seeds 10 to 19, never used for tuning (`baseline/reversal_report.json`); the no-network control holds the same 159 (`tasks/TASK-A28-prereg.md:261`) |
+| heldout_cells_hold_scored | 160 | abstract, description | `tasks/TASK-A30-prereg.md:449` | the same 161 held-out cells on the scored pair (loss on visible frames, re-acquisition from reappearance): 160 |
 | best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:20` | straight line through haze |
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
 | salt_pepper_max_error_px | 0.14 px | description | `baseline/scenario_baseline.json:72` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
@@ -84,6 +85,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | worst_case_loss_visible_pct | 1.93% | abstract, description | `baseline/scenario_baseline.json:144` | the scored loss, on the frames where the beacon is visible |
 | worst_case_random_starts_all_four | 53 of 100 | slide 4, abstract, description | `baseline/scorecard.md:18` | the compound worst case over TASK-A21's 100 random starts (seeds 5000 to 5099), built on 6047d87 before TASK-A30, which leaves the fixed run unchanged; '53/100' on slide 4 |
 | worst_case_random_starts_ci_pct | 43 to 62% | abstract, description | `baseline/scorecard.md:18` | Wilson 95% range |
+| worst_case_random_starts_all_four_strict | 0 | abstract, description | `baseline/scorecard.json:1725` | the same 100 starts counting every frame (loss over all frames, re-acquisition from the loss declaration); TASK-A21's record at 6047d87 |
 | worst_case_random_starts_loss | 62 | description | `baseline/scorecard.md:18` | of 100: loss under 5% on visible frames |
 | worst_case_random_starts_error | 74 | description | `baseline/scorecard.md:18` | of 100: mean error within 10 px |
 | worst_case_random_starts_acq | 95 | description | `baseline/scorecard.md:18` | of 100: acquisition within 2 s |
@@ -208,13 +210,13 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | scorer_heldout_patches | 8,000 | description | `baseline/ai_scorer_results.json:347` |  |
 | ab_classical_scenarios | 12 | abstract, description | `baseline/ai_scorer_results.json:173` | the classical arm of the A/B as regenerated for C13 (#110), low-light mode on; counts the scored loss and re-acquisition (the record's note_a24) |
 | ab_learned_scenarios | 11 | abstract, description | `baseline/ai_scorer_results.json:344` | the learned arm of the same run; an option in the loop since TASK-A15 (#46), classical the default |
-| verifier_candidate_auc | 1.0000 | slide 2 | `tasks/TASK-A17b.md:249` | the verifier's candidate ROC AUC on the held-out frames (a ranking of bright spots; the closed loop's gain comes from trust, and a no-network control holds the same 159 of 161 cells, 2 differing by at most 0.03 px) |
+| verifier_candidate_auc | 1.0000 | slide 2 | `tasks/TASK-A17b.md:249` | the verifier's candidate ROC AUC on the held-out frames (a ranking of bright spots; the closed loop's gain comes from trust, and a no-network control holds the same 159 of 161 cells, 2 differing by at most 0.032 px) |
 | classical_candidate_auc | 0.9842 | slide 2 | `tasks/TASK-A17b.md:249` | the classical detector's SNR as a candidate ranking, same frames |
 | verifier_heldout_frames | 10,800 | slide 2, description | `baseline/verifier_frames.json:7` | held-out frames, seeds 7411 to 7413, twelve conditions (TASK-A17b, #83) |
 | verifier_beacon_among_candidates | 10,324 | description | `baseline/verifier_frames.json:10` | frames with the beacon among the detector's candidates; the verifier picks it on all of them |
 | verifier_wrong_frames | 2 | description | `baseline/verifier_frames.json:54` | the verifier's wrong picks, both in the compound worst case, as many as the classical score's |
 | learned_wrong_frames | 29 | description | `baseline/verifier_frames.json:30` | the learned scorer's wrong picks on the same frames, all in salt and pepper 10% |
-| lowlight_ctl_max_diff_px | 0.03 px | abstract, description | `tasks/TASK-A28-prereg.md:268` | the no-network control against the verifier-gated mode: 2 of 161 cells differ, by at most this |
+| lowlight_ctl_max_diff_px | 0.032 px | abstract, description | `docs/sources/lowlight-control-difference.txt:1` | the no-network control against the verifier-gated mode in TASK-A28's comparison, before TASK-A30: 2 of 161 cells differ, by at most this |
 | ab_learned_worst_case_error_px | 76.80 px | description | `docs/sources/ai-scorer-results.txt:48` | abstention, not accuracy |
 | ab_learned_worst_case_loss_pct | 93.67% | description | `docs/sources/ai-scorer-results.txt:48` |  |
 
@@ -242,6 +244,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | mission_handover_range_urad | 50 | description | `baseline/mission_pass_result.json:83` | the hand-over range, microradians |
 | plan_random_runs_all_four | 1,125 | abstract, description | `baseline/scorecard.json:1916` | runs meeting all four targets on the scored pair, pooled over the 12 scenarios (TASK-A21) |
 | plan_random_runs_total | 1,200 | abstract, description | `baseline/scorecard.json:1917` | runs: 100 random starts on each of the 12 scenarios, not 1,200 independent starts |
+| plan_random_runs_all_four_strict | 64 | abstract, description | `baseline/scorecard.json:1943` | of the 1,200 runs, all four counting every frame; TASK-A21's record at 6047d87, before TASK-A30 |
 | plan_worst_case_wilson_low_pct | 43.29% | description | `baseline/scorecard.json:1702` | the compound worst case's 53 of 100, Wilson 95% lower bound |
 | plan_worst_case_wilson_high_pct | 62.49% | description | `baseline/scorecard.json:1703` | its upper bound; the stage 1 exit is a lower bound above it |
 | plan_video_centroid_pooled_px | 0.154 px | description | `docs/technical-report.md:433` | raw centroid RMSE pooled over 2,865 frames of the synthetic report videos |
@@ -259,7 +262,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 4 | slide 4 | the slide number |
 | 5 | slide 5 | the slide number |
 | 6 | slide 6 | the slide number |
-| 174 | slide 5 | the count of traced rows in this table, as `check_freeze.py` prints it; recounted after every row edit |
+| 177 | slide 5 | the count of traced rows in this table, as `check_freeze.py` prints it; recounted after every row edit |
 | 2026 | slide 1 | the year of the hackathon |
 | 163605 | slide 1 | the team's ID on the SIH portal (checklist N3) |
 | 26169 | slide 1, slide 6, description | the problem statement's ID |

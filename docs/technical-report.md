@@ -203,7 +203,7 @@ The learned candidate scorer ranks detector peaks; it replaces
 neither filter nor controller.
 It is opt-in through `run.detector` or the window. The default remains named `classical`, but
 since TASK-A28 it applies the AI verifier's gate while the beacon is faint in a dark frame.
-The no-network control matches: 159 of 161 cells, the same successes, at most 0.03 px apart.
+In TASK-A28's comparison the no-network control matches: 159 of 161 cells, the same successes, at most 0.032 px apart.
 No gain from the network is claimed. The learned scorer and identity detector remain opt-in.
 
 ### Training
@@ -485,7 +485,7 @@ all-sky at 12.5 deg costs margin, 176 counts, 79 below saturation, and SNR 13.2 
 platform motion at 20 px/frame, mean error is **3.88 px**, loss **5.83% over all frames**
 (**1.93% visible**), saturation **36.5%**. It passes the scored
 pair; strict loss exceeds 5%. That is one fixed run: over 100 random starts all four hold in
-**53** (95% range 43 to 62%): loss in 62, error in 74 (`baseline/scorecard.md`).
+**53** on the scored pair (95% range 43 to 62%; 0 over all frames): loss in 62, error in 74 (`baseline/scorecard.md`).
 Before TASK-A19: 53.25 px, 27.83%, 66.1%; before TASK-A12: 449.33 px, 13.50%, 90.2%.
 Neither change touched the controller, so much of that error was detection and jitter.
 The scorer still abstains at 93.667% strict loss and 76.795 px (section 5).
@@ -591,7 +591,7 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18; at crf 28 7.036 px mean but **35.996 px RMSE**, 227.315 px worst frame | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | the application, 20 held-out starts: 80 of 80 runs at 10 deg/s, 74 of 80 at 5; studies 29.8% to 89.2% | met at 10 deg/s; **not at the default 5 deg/s** |
-| All maxima at once | 3.88 px; loss 1.93% visible, 5.83% strict; saturation 36.5%; 53 of 100 random starts | strict loss misses |
+| All maxima at once | 3.88 px; loss 1.93% visible, 5.83% strict; saturation 36.5%; 53 of 100 random starts, scored | strict loss misses |
 | Held-out disturbance grid | 159 of 161 strict, 160 visible (TASK-A30) | two strict misses remain |
 | Turbulence model matches theory | exponent 1.652 vs 1.667 | supported; screens not in use |
 | Tracks through scintillation | 0.504 px at Rytov 3.81, but 7.00% loss | accuracy holds, **loss missed** when severe |
@@ -691,7 +691,7 @@ not checked: in prose they would raise more false alarms than findings.
 | WFA-1 | Nine cells, 120 seeded spawns each at a 10 deg/s cap, no timeouts; tiling follows the field, 25 waypoints at 4 deg and 9 at 12.5 deg | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
 | WFA-2 | 12.5 deg: 89.2% within 2 s, median 0.167 s, timed after handover to 4 deg; its 13 misses all start above 4.69 deg, outside the first view, 9.4 deg tall. 8.0 deg: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json`, `tasks/TASK-A14.md` | `core/wide_fov_acquisition.py` |
 | WFA-3 | Sky fraction 0.0 to 1.0, same result in every cell; all-sky at 12.5 deg: background 176 counts, SNR 13.2 against 39.5 all-dark, floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
-| ANX-1 | The application, annexure default (TASK-A16): random start on 2000 x 2000, camera at centre, 4 motions x 20 held-out seeds (300..319), 80 of 80 found per arm. 5 deg/s: 74 of 80 within 2 s, median 0.950 s, slowest 2.100 s; 16 of 20 starts on every motion, 17 pre-registered; 6 late runs, 1 to 3 frames. 10 deg/s: 80 of 80, median 0.550 s, slowest 1.167 s. All four targets 7 of 80 per arm, 73 and 79 from the first lock; before TASK-A14, 12 found | `baseline/annexure_default.json`, `tasks/TASK-A16.md` | `core/annexure_default.py` |
+| ANX-1 | The application, annexure default (TASK-A16): random start on 2000 x 2000, camera at centre, 4 motions x 20 held-out seeds (300..319), 80 of 80 found per arm. 5 deg/s: 74 of 80 within 2 s, median 0.950 s, slowest 2.100 s; 16 of 20 starts on every motion, 17 pre-registered; 6 late runs, 1 to 3 frames. 10 deg/s: 80 of 80, median 0.550 s, slowest 1.167 s. All four targets 7 of 80 per arm, 73 and 79 on the scored pair, from the first lock; before TASK-A14, 12 found | `baseline/annexure_default.json`, `tasks/TASK-A16.md` | `core/annexure_default.py` |
 
 ### Learned scorer, always beside its classical baseline
 
@@ -701,7 +701,7 @@ not checked: in prose they would raise more false alarms than findings.
 | AI-2 | Classical 12/12, learned 11/12, four scored targets; nine unchanged | `baseline/ai_scorer_results.json` | `core/ai_scorer.py`, #110 before A30 |
 | AI-3 | Salt/pepper: 0.143 px classical, 2.000 learned, strict loss 4.333%, 2.667%. Lowlight: 7.727, 7.284 px, strict loss 4.333%, 4.500%, visible 0.350% each; learned re-acquisition 0.833 s strict/0.067 s from return | `baseline/ai_scorer_results.json` | as AI-2 |
 | AI-4 | Worst: classical 3.884 px, loss 5.833% strict/1.926% visible; learned 76.795 px, 93.667%/93.002%, reappearance 2.267 s | `baseline/ai_scorer_results.json` | as AI-2 |
-| AI-6 | A8: 11.685 vs 3.585 px, 7/11 vs 8/11; after A11 both 9/12. A30: 159/161 strict, 160 visible; A28 control matches, at most 0.03 px | `tasks/TASK-C10.md`, `baseline/reversal_report.json`, `tasks/TASK-A28-prereg.md` | A8/A11 history; A30 held-out; A28 control |
+| AI-6 | A8: 11.685 vs 3.585 px, 7/11 vs 8/11; after A11 both 9/12. A30: 159/161 strict, 160 visible; A28 control matches, at most 0.032 px | `tasks/TASK-C10.md`, `baseline/reversal_report.json`, `docs/sources/lowlight-control-difference.txt` | A8/A11 history; A30 held-out; A28 control |
 | AI-5 | The learned arm locks on about 38 of 600 worst-case frames | `baseline/ai_scorer_results.json` | from AI-4 |
 
 ### Turbulence, atmospheric scale and scintillation
