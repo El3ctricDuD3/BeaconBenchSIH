@@ -30,11 +30,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1396` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1396` |  |
-| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1396` | under 5% |
-| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1396` |  |
-| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1396` | at least 20 |
+| target_acquisition_s | 2 s | slide 2, slide 4, abstract, description | `core/fsoc_spike.py:1427` | the five targets as the code encodes them, `TARGETS` |
+| target_tracking_error_px | 10 px | slide 3, abstract, description | `core/fsoc_spike.py:1427` |  |
+| target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1427` | under 5% |
+| target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1427` |  |
+| target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1427` | at least 20 |
 | marking_functional_verification_pct | 20% | description | `README.md:126` | the four-band marking scheme |
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:127` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:128` |  |
@@ -46,17 +46,17 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | noise_range_grey_levels | 0.0 to 20.0 | description | `core/scenario_io.py:85` | the range in the example error message |
 | slew_default_deg_s | 5 deg/s | abstract, description | `baseline/acquisition_cdf.json:9` | the default slew, `MAX_SLEW_DEG_S`; the full-screen study's baseline arm |
 | slew_fast_deg_s | 10 deg/s | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:5` | the annexure's fastest slew; also the improved full-screen arm |
-| tracking_field_horizontal_deg | 4 deg | slide 2, abstract, description | `core/fsoc_spike.py:35` |  |
+| tracking_field_horizontal_deg | 4 deg | slide 2, abstract, description | `core/fsoc_spike.py:42` |  |
 | tracking_field_vertical_deg | 3 deg | description | `docs/sources/atmosphere-scales.txt:3` | 4 x 3 deg |
 | wide_search_field_deg | 12.5 deg | slide 2, abstract, description | `baseline/wide_fov_acquisition.json:92` | the whole screen in one frame |
-| sensor_width_px | 640 px | description | `core/fsoc_spike.py:34` |  |
-| sensor_height_px | 480 px | description | `core/fsoc_spike.py:34` |  |
+| sensor_width_px | 640 px | description | `core/fsoc_spike.py:41` |  |
+| sensor_height_px | 480 px | description | `core/fsoc_spike.py:41` |  |
 | microradians_per_px | 109 microradians | description | `baseline/performance_log.json:13` | 109.08 |
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:24` | the 10 px target as an angle |
 | best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:363` | 0.09 px x 109.08 = 9.8, 'about 10' |
-| platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:85` | our reading of 'linear' |
-| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:695` | `_box3`, against impulse noise |
-| lock_confirm_detections | three | description | `core/fsoc_spike.py:916` | consecutive accepted detections before lock |
+| platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:93` | our reading of 'linear' |
+| detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:703` | `_box3`, against impulse noise |
+| lock_confirm_detections | three | description | `core/fsoc_spike.py:924` | consecutive accepted detections before lock |
 
 ### The scenario suite
 
@@ -153,8 +153,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | video_2000_held_out_videos | 5 | abstract, description | `tasks/TASK-C10.md:453` | seeds 11 to 15 |
 | video_2000_dropout_s | 0.9 s | description | `baseline/fullscreen_video.json:10` |  |
 | video_2000_first_lock_error_px | 39.45 px | description | `baseline/fullscreen_video.json:437` | the largest of the 5 runs without a dropout, 39.03 to 39.45 |
-| video_2000_dropout_worst_min_px | 101.94 px | slide 4, description | `baseline/fullscreen_video.json:200` | the least bad of the 5 |
-| video_2000_dropout_worst_max_px | 862.33 px | slide 4, description | `baseline/fullscreen_video.json:400` | the worst of the 5 |
+| video_2000_dropout_worst_min_px | 21.77 px | description | `baseline/fullscreen_video.json:200` | the least bad of the 5, with TASK-A26b's restart (101.94 px before) |
+| video_2000_dropout_worst_min_px_before_a26b | 101.94 px | slide 4 | `baseline/fullscreen_video_a12.json:208` | before TASK-A26b; slide 4 moves to 21.77 px in tonight's rebuild |
+| video_2000_dropout_worst_max_px | 47.13 px | description | `baseline/fullscreen_video.json:400` | the worst of the 5, with TASK-A26b's restart (862.33 px before) |
+| video_2000_dropout_worst_max_px_before_a26b | 862.33 px | slide 4 | `baseline/fullscreen_video_a12.json:416` | before TASK-A26b; slide 4 moves to 47.13 px in tonight's rebuild |
+| video_2000_dropout_frames | 27 | description | `baseline/fullscreen_video.json:197` | beacon-absent frames in the 0.9 s dropout; 5 of them reported locked on each video with TASK-A26b |
 
 ### Throughput and the verification gate
 

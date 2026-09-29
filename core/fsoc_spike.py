@@ -28,6 +28,13 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import core.lock_integrity as li
+
 # ----------------------------------------------------------------------------
 # Geometry. Annexure: 640x480 sensor, default FOV 4 deg x 3 deg.
 # ----------------------------------------------------------------------------
@@ -39,6 +46,7 @@ FPS_NOMINAL = 30.0
 DT = 1.0 / FPS_NOMINAL
 MAX_SLEW_DEG_S = 5.0                # annexure allows 5 to 10; use the tight end
 GIMBAL_LIMIT_DEG = 2.5              # travel limit; scene spans about +/-1.6 deg
+HOLD_ON_SUSPECT_LOCK = False
 
 #: The four the annexure makes mandatory. "Motion: Selectable, at least four: Straight
 #: Line, Circular, Figure of 8, Random." Spiral and Sinusoidal are listed as optional and
@@ -942,6 +950,8 @@ class Tracker:
     JITTER_MIN_PX = 3.0      # sigma of the white displacement, px: the gate passes 99% below it
     JITTER_MAX_PX = 20.0     # the annexure's maximum jitter, px/frame
     JITTER_WINDOW = 20       # consecutive detections: 17 lag-1 products per axis
+    RESTART_ON_JUMP = True   # TASK-A26b; on since its three pre-registered bars were met (addendum 2)
+    JUMP_PX = 400.0          # TASK-A26b, frozen by its tuning rule (addendum 1)
 
     def __init__(self, dt=DT, q=900.0, gate_chi2=13.8,   # chi2, 2 dof, ~99.9%
                  deg_per_px=DEG_PER_PX):
@@ -1000,6 +1010,11 @@ class Tracker:
             return
         self.x = self.F @ self.x
         self.P = self.F @ self.P @ self.F.T + self.Q
+
+        if (self.RESTART_ON_JUMP and not self.locked and z is not None and
+                np.hypot(*(np.array(z, float) - self.H @ self.x)) > self.JUMP_PX):
+            self.start(z)
+            return
 
         if z is None:
             self.miss += 1
@@ -1298,6 +1313,9 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
     acq = make_acquisition(sc, dt, det) if src.steerable else None
     lim_pan, lim_tilt = sc.pointing_limit_deg
 
+    monitor = li.LockIntegrityMonitor() if HOLD_ON_SUSPECT_LOCK else None
+    last_dpan = last_dtilt = 0.0
+
     pan = tilt = 0.0
     n = int(src_n) if src_n else int(sc.duration_s * FPS_NOMINAL)
     errs = []
@@ -1312,6 +1330,7 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
 
     for i in range(n):
         t = i * dt
+        suspect = False
         if acq is not None and not acq.done:
             img = acq.frame(src, t, pan, tilt)
             t0 = time.perf_counter()
@@ -1320,6 +1339,8 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
             if not acq.done:
                 continue                  # searching: nothing is locked and the camera has moved
             trk = acq.tracker             # locked at the tracking field on this frame
+            if HOLD_ON_SUSPECT_LOCK:
+                suspect = monitor.update(True, trk.pos, acq.detection)
         else:
             img = src.frame(t, pan, tilt)
 
@@ -1328,6 +1349,12 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
             d = det.detect(img, predict=pred)
             z = (d[0], d[1]) if d else None
             snr = d[2] if d else 0.0
+            
+            if HOLD_ON_SUSPECT_LOCK:
+                suspect = monitor.update(trk.locked, trk.pos if trk.locked else None, d)
+                if suspect:
+                    z, snr = None, 0.0
+                    
             trk.step(z, snr)
             t_compute += time.perf_counter() - t0
 
@@ -1352,7 +1379,11 @@ def run(sc: Scenario, source: FrameSource = None, verbose=False, detector=None):
             fh, fw = img.shape[:2]
             ex = trk.pos[0] - fw / 2.0
             ey = trk.pos[1] - fh / 2.0
-            dpan, dtilt = ctl.update(ex, ey, trk)  # TASK-A30
+            if HOLD_ON_SUSPECT_LOCK and suspect:
+                dpan, dtilt = last_dpan, last_dtilt
+            else:
+                dpan, dtilt = ctl.update(ex, ey, trk)  # TASK-A30
+                last_dpan, last_dtilt = dpan, dtilt
             # a real gimbal has travel limits; without them a bad lock walks the
             # camera off the sky and the run never recovers
             new_pan = max(-lim_pan, min(lim_pan, pan + dpan))

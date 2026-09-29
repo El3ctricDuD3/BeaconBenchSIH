@@ -72,15 +72,15 @@
      "detect_track_fps": 92.667,
      "decode_ms_per_frame": 18.05,
      "acq_s": 0.067,
-     "loss_pct": 9.333,
-     "loss_visible_pct": 1.476,
+     "loss_pct": 8.333,
+     "loss_visible_pct": 0.369,
      "reacq_from_reappearance_s": 0.033,
      "reacq_reappeared": 1,
-     "track_mean_px": 8.834,
-     "track_rmse_px": 60.395,
-     "track_max_px": 690.097,
-     "track_within_10px_pct": 93.41,
-     "raw_centroid_within_10px_pct": 98.53,
+     "track_mean_px": 1.31,
+     "track_rmse_px": 5.045,
+     "track_max_px": 44.059,
+     "track_within_10px_pct": 96.7,
+     "raw_centroid_within_10px_pct": 100.0,
      "first_10_locked_err_px": [
       10.37,
       24.88,
@@ -96,28 +96,28 @@
      "absent_frames": 27,
      "absent_frames_reported_locked": 5,
      "absent_frames_with_detection": 6,
-     "max_err_2s_after_return_px": 690.1,
+     "max_err_2s_after_return_px": 44.06,
      "raw_centroid_error_px": {
       "all": {
-       "mean": 0.141,
+       "mean": 0.14,
+       "rmse": 0.16,
+       "p95": 0.287,
+       "max": 0.463,
+       "n": 273
+      },
+      "locked": {
+       "mean": 0.14,
        "rmse": 0.16,
        "p95": 0.288,
        "max": 0.463,
-       "n": 269
-      },
-      "locked": {
-       "mean": 0.142,
-       "rmse": 0.161,
-       "p95": 0.29,
-       "max": 0.463,
-       "n": 264
+       "n": 270
       },
       "unlocked": {
-       "mean": 0.093,
-       "rmse": 0.104,
-       "p95": 0.16,
+       "mean": 0.113,
+       "rmse": 0.122,
+       "p95": 0.168,
        "max": 0.177,
-       "n": 5
+       "n": 3
       }
      }
     }
@@ -191,14 +191,14 @@
      "detect_track_fps": 119.775,
      "decode_ms_per_frame": 16.205,
      "acq_s": 0.067,
-     "loss_pct": 8.0,
-     "loss_visible_pct": 0.0,
-     "reacq_from_reappearance_s": 0.0,
+     "loss_pct": 8.667,
+     "loss_visible_pct": 0.738,
+     "reacq_from_reappearance_s": 0.067,
      "reacq_reappeared": 1,
-     "track_mean_px": 1.589,
-     "track_rmse_px": 7.984,
-     "track_max_px": 101.937,
-     "track_within_10px_pct": 97.07,
+     "track_mean_px": 1.059,
+     "track_rmse_px": 3.396,
+     "track_max_px": 39.027,
+     "track_within_10px_pct": 96.7,
      "raw_centroid_within_10px_pct": 100.0,
      "first_10_locked_err_px": [
       10.11,
@@ -215,7 +215,7 @@
      "absent_frames": 27,
      "absent_frames_reported_locked": 5,
      "absent_frames_with_detection": 5,
-     "max_err_2s_after_return_px": 101.94,
+     "max_err_2s_after_return_px": 21.77,
      "raw_centroid_error_px": {
       "all": {
        "mean": 0.131,
@@ -229,14 +229,14 @@
        "rmse": 0.148,
        "p95": 0.26,
        "max": 0.327,
-       "n": 271
+       "n": 269
       },
       "unlocked": {
        "mean": 0.058,
-       "rmse": 0.061,
+       "rmse": 0.06,
        "p95": 0.074,
        "max": 0.075,
-       "n": 2
+       "n": 4
       }
      }
     }
@@ -310,15 +310,15 @@
      "detect_track_fps": 114.452,
      "decode_ms_per_frame": 16.234,
      "acq_s": 0.067,
-     "loss_pct": 9.667,
-     "loss_visible_pct": 1.845,
+     "loss_pct": 8.667,
+     "loss_visible_pct": 0.738,
      "reacq_from_reappearance_s": 0.067,
      "reacq_reappeared": 1,
-     "track_mean_px": 10.405,
-     "track_rmse_px": 70.879,
-     "track_max_px": 772.381,
-     "track_within_10px_pct": 92.67,
-     "raw_centroid_within_10px_pct": 97.8,
+     "track_mean_px": 1.066,
+     "track_rmse_px": 3.421,
+     "track_max_px": 39.182,
+     "track_within_10px_pct": 96.7,
+     "raw_centroid_within_10px_pct": 100.0,
      "first_10_locked_err_px": [
       10.23,
       24.73,
@@ -334,28 +334,28 @@
      "absent_frames": 27,
      "absent_frames_reported_locked": 5,
      "absent_frames_with_detection": 9,
-     "max_err_2s_after_return_px": 772.38,
+     "max_err_2s_after_return_px": 22.05,
      "raw_centroid_error_px": {
       "all": {
        "mean": 0.141,
        "rmse": 0.157,
-       "p95": 0.263,
+       "p95": 0.262,
        "max": 0.367,
-       "n": 267
+       "n": 273
       },
       "locked": {
        "mean": 0.14,
-       "rmse": 0.157,
-       "p95": 0.265,
+       "rmse": 0.156,
+       "p95": 0.263,
        "max": 0.367,
-       "n": 261
+       "n": 269
       },
       "unlocked": {
-       "mean": 0.159,
-       "rmse": 0.174,
-       "p95": 0.256,
+       "mean": 0.184,
+       "rmse": 0.199,
+       "p95": 0.257,
        "max": 0.259,
-       "n": 6
+       "n": 4
       }
      }
     }
@@ -429,15 +429,15 @@
      "detect_track_fps": 117.173,
      "decode_ms_per_frame": 16.552,
      "acq_s": 0.067,
-     "loss_pct": 7.667,
-     "loss_visible_pct": 1.845,
-     "reacq_from_reappearance_s": 0.067,
+     "loss_pct": 8.333,
+     "loss_visible_pct": 0.369,
+     "reacq_from_reappearance_s": 0.033,
      "reacq_reappeared": 1,
-     "track_mean_px": 40.37,
-     "track_rmse_px": 213.926,
-     "track_max_px": 1532.591,
-     "track_within_10px_pct": 92.67,
-     "raw_centroid_within_10px_pct": 98.17,
+     "track_mean_px": 1.419,
+     "track_rmse_px": 5.188,
+     "track_max_px": 47.127,
+     "track_within_10px_pct": 95.97,
+     "raw_centroid_within_10px_pct": 100.0,
      "first_10_locked_err_px": [
       10.39,
       24.89,
@@ -451,30 +451,30 @@
       0.52
      ],
      "absent_frames": 27,
-     "absent_frames_reported_locked": 11,
-     "absent_frames_with_detection": 8,
-     "max_err_2s_after_return_px": 862.33,
+     "absent_frames_reported_locked": 5,
+     "absent_frames_with_detection": 10,
+     "max_err_2s_after_return_px": 47.13,
      "raw_centroid_error_px": {
       "all": {
-       "mean": 0.139,
-       "rmse": 0.158,
-       "p95": 0.283,
-       "max": 0.516,
-       "n": 268
+       "mean": 0.136,
+       "rmse": 0.154,
+       "p95": 0.276,
+       "max": 0.406,
+       "n": 273
       },
       "locked": {
-       "mean": 0.139,
-       "rmse": 0.158,
-       "p95": 0.285,
-       "max": 0.516,
-       "n": 262
+       "mean": 0.136,
+       "rmse": 0.154,
+       "p95": 0.277,
+       "max": 0.406,
+       "n": 270
       },
       "unlocked": {
-       "mean": 0.133,
-       "rmse": 0.15,
-       "p95": 0.215,
+       "mean": 0.174,
+       "rmse": 0.181,
+       "p95": 0.221,
        "max": 0.225,
-       "n": 6
+       "n": 3
       }
      }
     }
@@ -552,10 +552,10 @@
      "loss_visible_pct": 0.738,
      "reacq_from_reappearance_s": 0.067,
      "reacq_reappeared": 1,
-     "track_mean_px": 1.714,
-     "track_rmse_px": 9.625,
-     "track_max_px": 131.724,
-     "track_within_10px_pct": 96.34,
+     "track_mean_px": 1.072,
+     "track_rmse_px": 3.444,
+     "track_max_px": 39.45,
+     "track_within_10px_pct": 96.7,
      "raw_centroid_within_10px_pct": 100.0,
      "first_10_locked_err_px": [
       10.46,
@@ -572,7 +572,7 @@
      "absent_frames": 27,
      "absent_frames_reported_locked": 5,
      "absent_frames_with_detection": 9,
-     "max_err_2s_after_return_px": 131.72,
+     "max_err_2s_after_return_px": 22.09,
      "raw_centroid_error_px": {
       "all": {
        "mean": 0.131,
@@ -599,5 +599,6 @@
     }
    ]
   }
- ]
+ ],
+ "note_a26b": "TASK-A26b (tasks/TASK-A26b-prereg.md, addendum 2): Tracker.RESTART_ON_JUMP is on. Every non-timing field of the 10 rows is the held-out switch-on run of 29 Sept (the same generator); every one reproduced this record exactly with the switch off. On the 5 dropout videos more frames carry a centroid (2,850 to 2,865 over the 10 videos); throughput fields are unchanged."
 }

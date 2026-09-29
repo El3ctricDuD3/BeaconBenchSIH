@@ -92,6 +92,10 @@ def measure(path, sc, truths):
     src = VideoFrameSource(path)
     dt = 1.0 / src.fps
     det, trk = fs.Detector(), fs.Tracker(dt=dt)
+    
+    import core.lock_integrity as li
+    monitor = li.LockIntegrityMonitor() if fs.HOLD_ON_SUSPECT_LOCK else None
+    
     n = len(truths)
     rows = []
     t_decode = t_track = 0.0
@@ -102,6 +106,12 @@ def measure(path, sc, truths):
         img = src.frame(t, 0.0, 0.0)
         b = time.perf_counter()
         d = det.detect(img, predict=trk.pos if trk.locked else None)
+        
+        if fs.HOLD_ON_SUSPECT_LOCK:
+            suspect = monitor.update(trk.locked, trk.pos if trk.locked else None, d)
+            if suspect:
+                d = None
+
         trk.step((d[0], d[1]) if d else None, d[2] if d else 0.0)
         c = time.perf_counter()
         t_decode += b - a

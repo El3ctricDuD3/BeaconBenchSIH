@@ -76,12 +76,12 @@
       "detect_track_fps": 53.782,
       "decode_ms_per_frame": 8.381,
       "acq_s": 0.067,
-      "loss_pct": 9.333,
-      "track_mean_px": 8.834,
-      "track_rmse_px": 60.395,
-      "track_max_px": 690.097,
-      "track_within_10px_pct": 93.41,
-      "raw_centroid_within_10px_pct": 98.53,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.31,
+      "track_rmse_px": 5.045,
+      "track_max_px": 44.059,
+      "track_within_10px_pct": 96.7,
+      "raw_centroid_within_10px_pct": 100.0,
       "first_10_locked_err_px": [
        10.37,
        24.88,
@@ -97,7 +97,7 @@
       "absent_frames": 27,
       "absent_frames_reported_locked": 5,
       "absent_frames_with_detection": 6,
-      "max_err_2s_after_return_px": 690.1,
+      "max_err_2s_after_return_px": 44.06,
       "timing_passes": [
        {
         "end_to_end_fps": 37.054,
@@ -176,11 +176,11 @@
       "detect_track_fps": 52.611,
       "decode_ms_per_frame": 8.708,
       "acq_s": 0.067,
-      "loss_pct": 8.0,
-      "track_mean_px": 1.589,
-      "track_rmse_px": 7.984,
-      "track_max_px": 101.937,
-      "track_within_10px_pct": 97.07,
+      "loss_pct": 8.667,
+      "track_mean_px": 1.059,
+      "track_rmse_px": 3.396,
+      "track_max_px": 39.027,
+      "track_within_10px_pct": 96.7,
       "raw_centroid_within_10px_pct": 100.0,
       "first_10_locked_err_px": [
        10.11,
@@ -197,7 +197,7 @@
       "absent_frames": 27,
       "absent_frames_reported_locked": 5,
       "absent_frames_with_detection": 5,
-      "max_err_2s_after_return_px": 101.94,
+      "max_err_2s_after_return_px": 21.77,
       "timing_passes": [
        {
         "end_to_end_fps": 35.597,
@@ -276,12 +276,12 @@
       "detect_track_fps": 51.112,
       "decode_ms_per_frame": 8.754,
       "acq_s": 0.067,
-      "loss_pct": 9.667,
-      "track_mean_px": 10.405,
-      "track_rmse_px": 70.879,
-      "track_max_px": 772.381,
-      "track_within_10px_pct": 92.67,
-      "raw_centroid_within_10px_pct": 97.8,
+      "loss_pct": 8.667,
+      "track_mean_px": 1.066,
+      "track_rmse_px": 3.421,
+      "track_max_px": 39.182,
+      "track_within_10px_pct": 96.7,
+      "raw_centroid_within_10px_pct": 100.0,
       "first_10_locked_err_px": [
        10.23,
        24.73,
@@ -297,7 +297,7 @@
       "absent_frames": 27,
       "absent_frames_reported_locked": 5,
       "absent_frames_with_detection": 9,
-      "max_err_2s_after_return_px": 772.38,
+      "max_err_2s_after_return_px": 22.05,
       "timing_passes": [
        {
         "end_to_end_fps": 34.863,
@@ -376,12 +376,12 @@
       "detect_track_fps": 52.596,
       "decode_ms_per_frame": 8.815,
       "acq_s": 0.067,
-      "loss_pct": 7.667,
-      "track_mean_px": 40.37,
-      "track_rmse_px": 213.926,
-      "track_max_px": 1532.591,
-      "track_within_10px_pct": 92.67,
-      "raw_centroid_within_10px_pct": 98.17,
+      "loss_pct": 8.333,
+      "track_mean_px": 1.419,
+      "track_rmse_px": 5.188,
+      "track_max_px": 47.127,
+      "track_within_10px_pct": 95.97,
+      "raw_centroid_within_10px_pct": 100.0,
       "first_10_locked_err_px": [
        10.39,
        24.89,
@@ -395,9 +395,9 @@
        0.52
       ],
       "absent_frames": 27,
-      "absent_frames_reported_locked": 11,
-      "absent_frames_with_detection": 8,
-      "max_err_2s_after_return_px": 862.33,
+      "absent_frames_reported_locked": 5,
+      "absent_frames_with_detection": 10,
+      "max_err_2s_after_return_px": 47.13,
       "timing_passes": [
        {
         "end_to_end_fps": 35.727,
@@ -477,10 +477,10 @@
       "decode_ms_per_frame": 8.762,
       "acq_s": 0.067,
       "loss_pct": 8.667,
-      "track_mean_px": 1.714,
-      "track_rmse_px": 9.625,
-      "track_max_px": 131.724,
-      "track_within_10px_pct": 96.34,
+      "track_mean_px": 1.072,
+      "track_rmse_px": 3.444,
+      "track_max_px": 39.45,
+      "track_within_10px_pct": 96.7,
       "raw_centroid_within_10px_pct": 100.0,
       "first_10_locked_err_px": [
        10.46,
@@ -497,7 +497,7 @@
       "absent_frames": 27,
       "absent_frames_reported_locked": 5,
       "absent_frames_with_detection": 9,
-      "max_err_2s_after_return_px": 131.72,
+      "max_err_2s_after_return_px": 22.09,
       "timing_passes": [
        {
         "end_to_end_fps": 35.111,
@@ -1157,5 +1157,6 @@
     ]
    }
   ]
- }
+ },
+ "note_a26b": "TASK-A26b (tasks/TASK-A26b-prereg.md, addendum 2): Tracker.RESTART_ON_JUMP is on. The report_set rows' tracking fields are the held-out switch-on run of 29 Sept (JUMP_PX 400, from 98f4183); every one of them reproduced this record exactly with the switch off. Throughput fields are the 24 Sept timing, unchanged. before_after (TASK-A10's speed study on the seed 7 tuning videos) is left as recorded."
 }
