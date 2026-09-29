@@ -279,8 +279,9 @@ def table(summary, pool, head):
              "beacon's reappearance; in brackets, over all frames and from the loss declaration.",
              "",
              "| Scenario | n | Acquisition <= 2 s | Acquisition s | Error <= 10 px | Error px | "
-             "Loss < 5% (all frames) | Loss %, visible | Re-acq <= 1 s (from declaration) | "
-             "Re-acq s from reappearance | All four (strict) |",
+             "Loss < 5% on visible frames (all frames in brackets) | Loss %, visible | "
+             "Re-acq <= 1 s from reappearance (from declaration in brackets) | "
+             "Re-acq s from reappearance | All four, scored pair (strict in brackets) |",
              "|" + "---|" * 11]
     for name, s in summary.items():
         lines.append(
