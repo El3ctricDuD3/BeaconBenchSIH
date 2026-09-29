@@ -48,10 +48,10 @@ EPOCHS, BATCH, LR, WD = 40, 512, 3e-3, 1e-4
 WEIGHTS_SHA256 = "bb567cd32a81d664031839956a812477f7df09a6110cbec18350174ac587e9f4"
 EVERY = 2                    # every 2nd frame of a run is logged
 NAMES = ("classical", "learned", "cnn", "verifier")
-# ASTRAQ's protocol (its web/scripts/verifier/train.py frame_eval): per frame the best-scoring candidate,
+# Fixed-threshold protocol: per frame, evaluate the best-scoring candidate,
 # accepted at a threshold. Ours are fixed a priori, each scorer's own: the classical threshold is k = 6
-# in SNR, the logistic's SCORE_FLOOR is 0.5, and 0.5 for the two networks. ASTRAQ picked its verifier's
-# threshold on its test set; these were never tuned.
+# in SNR, the logistic's SCORE_FLOOR is 0.5, and 0.5 for the two networks. These thresholds were fixed
+# before evaluation.
 THRESHOLDS = {"classical": 6.0, "learned": 0.5, "cnn": 0.5, "verifier": 0.5}
 
 
@@ -364,7 +364,7 @@ def frames(workers, seeds=FRAME_SEEDS, log=print):
     log(f"held-out frames {len(rows):,} (every {EVERY}nd frame of {len(res)} classical runs, seeds "
         f"{list(seeds)}); candidates {len(y):,} ({int(y.sum()):,} beacon); beacon among them in {has:,}")
     log(f"{'detector':<11}{'AUC':>8}{'detection':>11}{'wrong':>9}   as shipped (its own answer)"
-        f"{'detection':>12}{'wrong':>9}   ASTRAQ's protocol (best candidate over a fixed threshold)")
+        f"{'detection':>12}{'wrong':>9}   fixed-threshold protocol (best candidate over a threshold)")
     for name in NAMES:
         s = np.concatenate([np.array(r["scores"][name], float) for r in rows])
         ok = sum(r["ans"][name][0] for r in rows)

@@ -7,7 +7,7 @@ https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 ## Why
 ISRO's parameter table lists target motion as "Optional: Spiral, Sinusoidal, User-defined". We support
 the first two only. The third closes a "partly" row in docs/submission/TRACEABILITY.md (row 2.8, once
-#85 merges) and answers a feature the strongest rival demos show.
+#85 merges) and completes the user-defined motion option in the requirements table.
 
 ## The task
 1. Branch `lane-a/a29-user-path` from the latest `origin/main`. The `lane-a/` prefix lets CI's lane

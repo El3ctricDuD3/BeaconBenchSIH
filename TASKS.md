@@ -66,7 +66,7 @@ ISRO bands: Benchmark Performance 1 and 2, 60% of the total, the largest share o
 **Unfrozen 2026-09-19.** These were held until the 7 November shortlist on the reasoning
 that nothing built before then changes whether the team is shortlisted. That reasoning was
 correct and has been overruled deliberately: the decision is to build to the best possible
-state now, because the quality of the work is the differentiator against other teams, and
+state now, because the quality of the work is the differentiator in the review, and
 because December is short if the shortlist lands.
 
 | task | what | blocked by | status |

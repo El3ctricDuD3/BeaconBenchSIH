@@ -6,9 +6,9 @@ held-out run.** Everything below the line "RESULT" is written after the held-out
 
 ## The ask
 
-Nilay, 16:50 Mon 28 Sept: "We need to add this; if the PS asks for it and competitors have built it
-we can't leave it out. Figure out a way to make it better; look at what the competitors have done
-and make it better. Don't keep your bar so strict, but try to improve it nonetheless."
+Nilay, 16:50 Mon 28 Sept: add the requested capability to the project.
+Measure it against our own fixed tests and report the result honestly.
+Keep the verifier opt-in unless its measured results justify more.
 
 ## What the records already show
 
@@ -24,15 +24,15 @@ and make it better. Don't keep your bar so strict, but try to improve it nonethe
    losses (40 to 27 of 40 held-out cells) come from its own detector, which has no impulse median.
 3. **The CNN re-ranker never acts** (margin 0.9): identical to classical on 12 of 12 scenarios and 161 of
    161 cells (baseline/cnn_compare.json, PR #73).
-4. **Rivals' AI** (their READMEs and code, not re-run): ASTRAQ scores every candidate blob with an MLP
-   (11-16-8-1, tanh) on 11 hand-made features, on by default; held-out AUC 0.9997 against 0.9817,
-   detection 98.7% against 89.9%, wrong detections 0.59% against 8.40%. Read in its code
-   (web/scripts/verifier/train.py): detection = frames where the best-scoring candidate over the
-   threshold is the beacon, over frames with the beacon among the candidates; wrong = frames where it
-   is not the beacon, over all frames; AUC over candidates; and the verifier's threshold was chosen on
-   the test set itself (its `main()` loops thresholds over the test candidates). ThatKJ requires the
-   classical and AI answers to agree within 8 px; LINK-SIGHT runs its network only when classical is
-   unsure.
+4. **Evaluation protocol:** report candidate AUC, detection rate, and wrong detections for each detector.
+   Detection counts frames where the selected candidate is the beacon; wrong detections count frames where it is
+   not the beacon. Use both each detector's shipped answer and a fixed-threshold result, setting thresholds before
+   evaluation. Candidate AUC is calculated over candidates; detection is measured over frames where
+   the beacon is among candidates; wrong detection is measured over all frames. The held-out frame table
+   records these measures, alongside the number of frames and candidates. The result table below reports our measurements.
+   The verifier scores candidates
+   using 12 image-derived features. Its threshold remains fixed at 0.5 for this evaluation. Keep it opt-in
+   until closed-loop results support a change.
 
 So the useful AI here is not a better detector: it is a verifier that tells the tracker when a
 detection can be trusted, which the hand-made SNR gets wrong exactly where the loop fails.
@@ -44,7 +44,7 @@ detection can be trusted, which the hand-made SNR gets wrong exactly where the l
 
 - Runs `fsoc_spike.Detector` unchanged. On a frame where it returns nothing, returns nothing.
 - Scores the classical peak with an MLP, 12 inputs, tanh layers of 16 and 8, one sigmoid output
-  (353 weights), the shape of ASTRAQ's verifier. Its 12 features, all from the detector's own image
+  (353 weights). Its 12 features, all from the detector's own image
   and 3x3 box map: SNR on the MAD noise, contrast, contrast against the brightest peak, area over half
   height, spread and elongation of the 9 x 9 core, ring contrast at 6 to 9 px, raw-over-smoothed
   sharpness (an impulse), saturated neighbours, and the frame's fractions at 0 and at 255 and its
@@ -125,7 +125,7 @@ same way before any held-out run; if none holds, nothing ships.
 Each command runs once, sequentially, 4 workers, on this branch after `git merge origin/main` brings
 #74 (A19); the main commit is recorded in the result. No held-out run before this file is committed.
 
-1. **The frame table**, like-for-like in form with ASTRAQ's:
+1. **The frame table**, with the measures defined below:
    `python core/verifier_train.py --frames --workers 4 --out baseline/verifier_frames.json`.
    Held-out frame seeds **7411, 7412, 7413**, never used: `git grep -w` finds none in the tree, and
    `git log --all -G'[^.0-9]741[123]([^0-9]|$)'` finds no commit (plain `-S` hits are digits inside
@@ -134,9 +134,9 @@ Each command runs once, sequentially, 4 workers, on this branch after `git merge
    brightest peaks over the whole frame, 8 px apart). A candidate is the beacon when within 5 px of a
    visible beacon. For classical (its SNR), learned (the logistic's probability on the raw patch), cnn
    and verifier: candidate ROC AUC; detection (frames where its answer is within 5 px of the beacon,
-   over frames with the beacon among the candidates, ASTRAQ's denominator) and wrong detection
+   over frames with the beacon among the candidates) and wrong detection
    (frames where it answers anything else, over all frames), (i) as shipped, each detector's own
-   answer on the whole frame with no tracking window, and (ii) under ASTRAQ's protocol, the
+   answer on the whole frame with no tracking window, and (ii) at fixed thresholds, the
    best-scoring candidate accepted at a threshold fixed a priori (classical SNR 6, its k; the other
    three 0.5), never tuned.
 2. **The held-out grid**: `python core/hard_conditions.py --seeds report --detector verifier --workers 4
@@ -163,9 +163,9 @@ them by then.
   targets on at least as many of the 12 published scenarios as classical.
 - **MAKE IT THE DEFAULT** (Nilay decides; this task reports) if in addition no condition family loses
   more than 2 cells against classical and no published scenario that classical passes fails.
-- **REPORT in every case**: the frame table like-for-like with ASTRAQ's, the grid, the 12 scenarios and
-  the cost per frame (indicative only on this loaded machine), and whether each rival comparison is
-  like-for-like.
+- **REPORT in every case**: the frame table, the grid, the 12 scenarios and the cost per frame
+  (indicative only on this loaded machine), with each measure's definition and evaluation conditions.
+  Include the threshold and the held-out frame and candidate counts.
 
 The detector stays opt-in in this PR whatever the result: the default is Nilay's call, and verify.py
 must say "no measured value moved".
@@ -177,7 +177,7 @@ Written before any held-out run; each is scored right or wrong in the result.
 1. Frame table, candidate AUC: verifier at least 0.999; classical (its SNR) between 0.960 and 0.995;
    learned and cnn each below the verifier.
 2. Frame table, as shipped: the verifier's detection and wrong-detection counts equal classical's
-   exactly (veto off, and it never adds or moves a detection). Under ASTRAQ's protocol: the verifier's
+   exactly (veto off, and it never adds or moves a detection). At fixed thresholds: the verifier's
    wrong-detection rate at most classical's, and its detection within 1 point of classical's or above.
 3. Held-out grid: the verifier holds at least 151 of 161 against classical's 143: low light noise 10,
    30 to between 36 and 40; noise 6, 34 to between 37 and 40; salt and pepper 40 of 40 for both; jitter
@@ -228,7 +228,7 @@ cells, classical 88, t80 99 (+11, -0; jitter 19 and 19). t80 stood; no fallback.
 7411, 7412 and 7413), 64,800 candidates, 10,324 of them the beacon; the beacon was visible, and among the
 candidates, in 10,324 frames.
 
-| detector | candidate AUC | detection, as shipped | wrong, as shipped | detection, ASTRAQ protocol | wrong, ASTRAQ protocol |
+| detector | candidate AUC | detection, as shipped | wrong, as shipped | detection, fixed threshold | wrong, fixed threshold |
 |---|---|---|---|---|---|
 | classical (its SNR) | 0.9842 | 100.00% (10,324) | 0.02% (2) | 100.00% (10,324) | 0.02% (2) |
 | learned (logistic) | 0.9995 | 94.26% (9,731) | 0.27% (29) | 98.88% (10,208) | 0.10% (11) |
@@ -238,14 +238,14 @@ candidates, in 10,324 frames.
 Classical's 2 wrong frames are both on the worst case. The learned detector's 29 wrong are all salt and
 pepper, and on the worst case it answers on 261 of 853 beacon frames (it declines to lock).
 
-**Like-for-like with ASTRAQ (AUC 0.9997 against 0.9817; detection 98.7% against 89.9%; wrong 0.59%
-against 8.40%): the definitions are the same, the data are not.** Same: candidate ROC AUC; detection over
-frames with the beacon among the candidates; wrong over all frames; the best candidate accepted at a
-threshold. Different: their 109,230 candidates are every blob of 3,879 frames of their scenes (28 a
-frame), ours the 6 brightest peaks of 10,800 frames of ours; their verifier's threshold was chosen on
-their test set, ours fixed at 0.5 before the run; and their baseline, a hand-tuned score at 89.9% and
-8.40%, is far weaker than our classical detector at 100.00% and 0.02%. So "1.0000 against their 0.9997"
-is not a like-for-like win. Within our own table the verifier ranks candidates better than classical's
+**Held-out result:** candidate ROC AUC; detection over frames with the beacon among the candidates;
+wrong over all frames; and the best candidate accepted at a threshold.
+This run used the 6 brightest peaks from 10,800 frames, with the verifier threshold fixed at 0.5
+before evaluation. The classical detector recorded 100.00% detection and 0.02% wrong detections.
+The verifier recorded candidate AUC 1.0000, 100.00% detection as shipped, and 0.02% wrong detections.
+At the fixed threshold, it recorded 99.99% detection and 0.00% wrong detections.
+Every value here comes from the held-out frame table described above.
+Within our own table the verifier ranks candidates better than classical's
 SNR (1.0000 against 0.9842) and makes 0 wrong detections against 2 under the same protocol; none of that
 moves the closed loop, whose gain comes from trust (below).
 

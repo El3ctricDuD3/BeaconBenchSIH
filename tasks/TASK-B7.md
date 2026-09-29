@@ -84,7 +84,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 >    Details are in the section below.
 > 3. **By Tue 13:00: B15 (challenge C21),** a PASS or FAIL mark beside each of the five live
 >    targets in the window (`gui/main.py` near line 262 draws them), with a test. The strongest
->    rival demos show this.
+>    The test confirms the mark follows each target's measured outcome.
 > 4. **Wed 10:00 to 12:00: the release test** of the pre-release rc-2026-09-30 on your laptop,
 >    including its frame rate there. A checklist will be on #58.
 >
@@ -126,9 +126,9 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 >    fails. Add `--add-data` for each core/*.npz, rebuild, and run the exe with each detector on
 >    scenario 0 (`--detector cnn`, `--detector verifier`). If you cannot, say so by 12:00 and lane A
 >    does it at the 15:00 build.
-> 4. **Part 2 (version info) and B10 (a 5-line competitor GUI list):** both overdue; post them.
+> 4. **Part 2 (version info) and B10 (a 5-line GUI review):** both overdue; post them.
 > 5. **Optional, only after 1 to 3: B13, a one-key scripted demo** (`--demo`): plays the annexure
->    default, then two disturbance scenarios, with a caption, and exits. ASTRAQ has one; it also
+>    default, then two disturbance scenarios, with a caption, and exits. Add captions and a clean finish; this
 >    makes Tuesday's recording and the finale's live demo repeatable.
 > 6. **Wed 10:00 to 12:00: the release test** on your laptop, from the pre-release lane A posts.
 
@@ -147,7 +147,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 >    reappearance, with today's values in brackets. Check: `python -m unittest gui.test_gui
 >    gui.test_session gui.test_video` OK.
 > 2. **Part 2 (version info in the exe), overdue since Mon 14:30:** post it on #58 today.
-> 3. **B10 (competitor GUI review), overdue since Mon 16:00:** a 5-line list on #58 is enough; B9
+> 3. **B10 (GUI review), overdue since Mon 16:00:** a 5-line list on #58 is enough; B9
 >    comes first.
 > 4. **B11, optional, by Tue 12:00: bundle the CNN's weights into the exe.** packaging/build.ps1
 >    runs PyInstaller with no `--add-data`, and core/cnn_detector.py loads `cnn_weights.npz` from

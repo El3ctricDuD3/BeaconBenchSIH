@@ -15,7 +15,7 @@ loaded, claims falsified by action, scored by evidence tier, pins re-checked).
 | **Total** | **60.40 of 97.14 exercisable (62.2 scaled to 100)** | **66.85 of 97.14 (68.8 scaled)** |
 
 Verdict: needs work. The engineering discipline (determinism, provenance, honest failure
-tables) is well above the field; the shipped application is not. Its scenes never test
+tables) are clearly documented; the shipped application is not. Its scenes never test
 pointing, one of the four mandatory motions fails at default settings, the "AI" is not in the
 shipped loop and its A/B script crashes at HEAD, and the BP-2 path runs at 5.4 FPS on a
 full-screen video.

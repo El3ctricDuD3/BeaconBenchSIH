@@ -6,7 +6,7 @@ other than the classical detector's in 1 frame in 3,600 (tasks/TASK-A17.md, find
 clipped low-light frame the classical SNR, from TASK-A12's clip-aware noise, reads a correct
 detection as weak, and the tracker, whose measurement noise is r = 400 / snr, then trails a
 randomly moving beacon (finding 2). VerifierDetector runs fsoc_spike.Detector unchanged, scores
-its peak with a small MLP on 12 blob features (12-16-8-1, tanh, the shape of ASTRAQ's verifier),
+its peak with a small MLP on 12 blob features (12-16-8-1, tanh),
 and acts in two ways only:
 
 - TRUST: if the verifier gives the classical peak p >= P_TRUST and the classical SNR is below

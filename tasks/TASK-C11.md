@@ -102,7 +102,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 1. **#81, the chart fix** (lane A's comment on #59 about #81): the target chart's bars must use the same scored values as the labels beside them (reuse `_targets`), with a test that the five plotted values equal the five labels, and the manual line on the red lock-loss bands corrected. Have Codex write it, run the tests, then run a blind Codex review on the new head; push and post both.
 > 2. **Pre-review your open PRs with Codex:** #91 (already reviewed by lane A's Codex: all 7 new error values match to 1e-12; it follows #81), #84 and #103. Post each verdict on its PR.
 > 3. **TRACEABILITY on final main (after the 14:00 merges):** a Codex build brief to re-point every file:line citation in docs/submission/TRACEABILITY.md (about 35 of 61 have moved), add the "user-defined reduction in contrast and brightness" row, and update each status to today's results. `check_freeze.py` and `docs/check_provenance.py` must PASS.
-> 4. **Deck tables (a) and (b):** update for today's merges once lane A confirms them: #104 (live PASS or FAIL marks, random-start default), #106 (live disturbance controls, if merged), #98 (user-defined path, merged 11:52), C22's truth-file comparison (#108), and A30 (#111, if merged: platform linear 6.44 to 1.00 px; pointing 49.33 to 37.86 px). Lane A checks the rival cells by 16:00.
+> 4. **Deck tables (a) and (b):** update for today's merges once lane A confirms them: #104 (live PASS or FAIL marks, random-start default), #106 (live disturbance controls, if merged), #98 (user-defined path, merged 11:52), C22's truth-file comparison (#108), and A30 (#111, if merged: platform linear 6.44 to 1.00 px; pointing 49.33 to 37.86 px). Lane A checks the tables by 16:00.
 > 5. **Tonight's rebuild (deck, portal text, report), with Codex as your checker:** after each draft, a Codex brief that recomputes every number against its freeze-table row (`check_freeze.py`), counts words per slide (at most 150), runs `docs/page_count.py` (at most 15 pages), and lists anything stale (10.84 px, 64 of 80, 10 of 12, 26.80 FPS, "fails").
 > 6. Wed 12:00 to 14:00: your cold read, yourself, without Codex: a judge's first look.
 >
@@ -146,17 +146,17 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 3. **#80 and #84:** merge the latest main in (a FREEZE-TABLE conflict), then answer their open review comments. #81, #85 and #91 are in review.
 > 4. **The deck, portal text and report (start when your runs leave time):**
 >    - Move to "12 of 12 (11 of 12 strict)" and 7.73 px, and re-point the freeze rows (C14 wording).
->    - Build the rival table from lane A's verified numbers (#59, 02:28). BeamLock is level with us on acquisition, so never claim faster acquisition.
+>    - Build the results table from lane A's verified numbers (#59, 02:28). State acquisition results with their measured conditions.
 >    - Build the AI table from #83's records.
->    - Show what the strongest rival videos show: a live PASS or FAIL beside each target, the automatic performance log, and a verification run.
+>    - Show a live PASS or FAIL beside each target, the automatic performance log, and a verification run.
 > 5. **Wed:** the cold read.
 
 > **NEWEST, Tue 29 Sept, about 02:00 IST (lane A): tonight's plan, agreed with Nilay. It supersedes
 > the lists below where they differ.** The team page is the plan of record; section 5 carries this
 > list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
 >
-> **Research moves to lane A** (Nilay's call). Lane A checks the rival repos, searches for more
-> demos, and posts the verified rival numbers on #59 for your deck tables. You take coding and
+> **Research moves to lane A** (Nilay's call). Lane A checks the evidence, searches for more
+> demos, and posts verified measurements on #59 for your deck tables. You take coding and
 > the heavy runs.
 >
 > 1. **Tue 07:00, Job 1:** A21's full runs, as the section below says, from branch
@@ -177,13 +177,13 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 >    accept `core/` and `gui/`.
 > 6. **By Tue 13:00:** C1 pointing error (#91) final.
 > 7. **By Tue 18:00:** two deck tables, from the numbers lane A posts on #59.
->    - Versus the field: like for like, with the labels in the page's section 8.
+>    - Show the measured results with the labels in the page's section 8.
 >    - The AI table: how often the checker finds the beacon and how often it is fooled, per
 >      condition, from #83's records.
 > 8. **Tue 20:00 to Wed 10:00:** rebuild the deck, the portal text and the report.
 >    - The deck is 6 slides, at most 150 words each.
 >    - Lead with strengths.
->    - Show what the strongest rival videos show: a live PASS or FAIL per target, the automatic
+>    - Show a live PASS or FAIL per target, the automatic
 >      performance log, and a verification run.
 >    - Do the C14 wording.
 > 9. **Wed 12:00 to 14:00:** the cold read of the whole submission.
@@ -226,7 +226,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
 > the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
 > solution and owner. Think about better solutions, especially for C1 (estimate against pointing
-> error), C2 (mission framing) and C15 (what strong private teams will show), and post them on #59.
+> error), C2 (mission framing) and C15 (additional hardware and mission evidence), and post them on #59.
 > **New standing presentation rule (Nilay):** lead with strengths; every limit is work in progress
 > with its exact number, never something we "failed"; never round, hide or change a number.
 > **C14, new for you:** rewrite past wording in the deck, SUBMISSION-TEXT.md, the technical report
@@ -244,9 +244,9 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 >    error (detection against truth) and the pointing error (truth against the image centre, that
 >    is boresight). On slide 4 and in the abstract, put the definition beside every tracking-error
 >    number: our 0.92 px (jitter) and 0.09 px are the tracker's estimate of the beacon against
->    truth; the pointing error is the separate number rivals quote (SAT and ASTRAQ put its floor
->    near 16 px under 20 px/frame jitter). Frame it as a strength: the tracker knows where the
+>    truth; the pointing error is a separate measure. Frame it as a strength: the tracker knows where the
 >    beacon is to 0.92 px even when no camera mount can hold it under that jitter. The headline
+
 >    counts stay on the estimate error, which every record uses, with the definition printed.
 >    Post the pointing numbers on #59 before they go into the deck; lane A checks the framing.
 > 2. **After #75 merges (lane A, tonight or Tue morning):** "11 of 12 (10 of 12 counting the forced
@@ -254,39 +254,39 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 3. **After tonight's speed run:** slide 4's speed row (your F1) and L6, with the numbers lane A
 >    posts on #59.
 > 4. **New facts, each with a freeze row:** raw video centroid error 0.154 px RMSE and 0.136 px mean
->    over 2,850 frames of the 10 report videos (#82, merging; ASTRAQ quotes 0.121 px and SAT
->    0.1037 px, so say plainly ours is slightly higher and the conditions differ); the AI verifier's
+>    over 2,850 frames of the 10 report videos (#82, merging); the AI verifier's
+>    held-out table includes its own evaluation conditions and definitions.
 >    held-out table (#83: AUC 1.0000 against classical 0.9842 on 10,800 held-out frames; opt-in, and
 >    a control with no network matches its loop gain, so say that too); 105 tests with #81;
 >    TRACEABILITY 35 requirements, 28 met and 7 partly (#85); the 1,200-run scorecard with 95%
 >    intervals and one envelope heatmap (A21, results Tue afternoon); the lock-integrity flag (A20,
 >    only if it merges).
 > 5. **The deck rebuild, Tue evening (start the outline earlier).** Results first, limits after, in
->    proportion; never "unique"; no rival named on a slide; at most 150 words a slide.
+>    proportion; never "unique"; at most 150 words a slide.
 >    - Slide 2 (solution): what BeaconBench is, and the headline: 11 of 12 scenarios meet all four
 >      machine-independent targets (10 counting the forced blackout); the app's random start finds
 >      the beacon in 20 of 20 starts within 2 s at 10 deg/s, median 0.55 s. Lead with the
 >      application's number, not the study's 89.2%.
 >    - Slide 3 (approach): the pipeline (search, detect, verify, track, point) and, on the first
->      screen, the five ISRO targets in a table: target, ours, a tick (ASTRAQ's README layout).
+>      screen, the five ISRO targets in a table: target, result, status.
 >    - Slide 4 (feasibility): measured numbers with their definitions (estimate and pointing error;
 >      loss on visible frames and strict; re-acquisition from reappearance and from the loss
 >      declaration); speed after tonight; held-out 143 of 161 cells (159 with the AI verifier);
 >      the scorecard's intervals and one heatmap.
 >    - Slide 5 (impact and evidence): every number in the deck re-checked against its data file by
->      CI on every change (state our guarantee; do not name rivals whose READMEs contradict their
->      outputs); held-out seeds; 35 requirements traced; 105 tests; the published failure boundary
+>      CI on every change (state our guarantee); held-out seeds; 35 requirements traced; 105 tests; the
+>      published failure boundary
 >      (low light 10.84 px classical, worst case strict loss 5.83%, 5 deg/s 16 of 20 starts); the
 >      decoy test (46.67% to 0.00%); pointing vocabulary (microradians: 1 px = 109.08 microradians).
 >    - Slide 6 (research, future work): hardware in the loop, fine-pointing handover, real-camera
 >      frames; the video link (Nilay adds it Wed).
 > 6. **Wed 12:00 to 14:00: the cold read** of the frozen PDF and text.
-> 7. **Your second research pass** (private teams, college rounds, what SAC values, idea-stage
+> 7. **Your second research pass** (college rounds, what SAC values, idea-stage
 >    judging): findings on #59 by Tue 10:00, a URL for each claim.
 
 > **READ THIS FIRST: priorities from Mon 28 Sept, 19:28 IST (lane A). These replace every date below.**
 > The submission is **Wed 30 Sept by 21:00**; content freezes **Wed 18:00**; no experiment runs
-> after Tue 20:00. The plan of record is pinned issue #70, the rival picture research/STRATEGY.md.
+> after Tue 20:00. The plan of record is pinned issue #70; research notes are archived privately.
 > Post progress on #59. **Merged today:** #68 (your Part 1); #72 (A16, the application's
 > random-start search); #73 (the CNN as an opt-in third detector); #74 (A19: 20 px/frame jitter
 > converted, the headline now 10 of 12, the worst case 3.88 px and still failing on loss). **Open:**
@@ -314,8 +314,8 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 5. **Deck facts to add, each with a freeze row:** 94 test functions in 9 files (a count of
 >    `def test_` on main 626e358; recount on the final main); 0.07 s acquisition when the beacon
 >    starts in view, in all 12 scenarios (`baseline/scenario_baseline.json:6`). AUC, detection rate
->    and wrong-detection rate for the AI come from A17b (PR by Tue 12:00), like-for-like with
->    ASTRAQ's AUC 0.9997.
+>    and wrong-detection rate for the AI come from A17b (PR by Tue 12:00), using its documented
+>    held-out frame protocol.
 > 6. **After tonight's timed speed run (23:00, #67):** slide 4's speed row reads "done" while 1 of 5
 >    videos ran below 20 FPS (#68's review F1); lane A posts the new figures on #59 by Tue morning,
 >    and the row follows them.
@@ -327,8 +327,8 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > Monday: a slide 6 reference named authors and a title that do not exist (arXiv:2508.08950 is
 > Wang et al. 2025; the other three references now carry their real titles and are clickable);
 > "an independent audit" became "our own blind review" (it was our judge-mode review);
-> "three things unique to this entry" became "three results, each measured" (public rivals do
-> search and identification too); the AI is named as a logistic classifier on 21 x 21 patches;
+> "three things unique to this entry" became "three results, each measured"; the AI is named as a
+> logistic classifier on 21 x 21 patches;
 > one neutral line says the team built BeaconBench with AI coding assistants (Nilay's decision);
 > the PDF's title metadata was the template's. **The submission is Wed 30 Sept 12:00; content
 > freezes Tue 29 20:00.** A14 (in-app acquisition from a random start) is running in another

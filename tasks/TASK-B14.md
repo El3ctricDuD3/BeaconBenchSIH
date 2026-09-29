@@ -4,7 +4,7 @@ Lane B (gui/). Written by lane A on Mon 28 Sept, 22:15 IST. Due: Tue 29 Sept 15:
 rebuilt then for the 17:00 recording). Any agent can run it: "Do TASK-B14".
 
 ## Why
-37 public rivals show a 3D scene (three.js or Unity). Judges see our window and the video first.
+Judges see our window and the video first.
 A small 3D view of the link geometry gives the same first impression while staying inside our
 dependency rule.
 

@@ -5,7 +5,7 @@ Lane A (core/, reporting/). Written by lane A on Mon 28 Sept, 22:15 IST. Due: PR
 
 ## Why
 Judges from ISRO's optical-communication side think in links: a pass, a pointing budget in
-microradians, a hand-over to fine pointing. Two strong rivals show an ISS pass with a link budget
+microradians, a hand-over to fine pointing. Our scenarios currently omit an ISS pass with a link budget
 and a LEO ground station. BeaconBench's scenarios are screen-space. This task adds one mission
 scenario that ties our tracker to a real pass geometry, with no new dependency.
 

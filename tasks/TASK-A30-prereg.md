@@ -9,9 +9,9 @@ held-out run.** Everything below the line "RESULT" is written after the held-out
 
 Every scenario meets ISRO's targets on the mean, but "platform linear, 20 px/frame" has a mean error of 6.44 px and a
 p95 of 50.66 px (`baseline/scenario_baseline.json`, that row's `err` and `p95`), and the controller saturates on 35.2%
-of its frames. Rivals publish feed-forward results (ASTRAQ 12.80 to 3.74 px, SAT 21.60 to 2.53 px,
-`docs/research/rival-gap-analysis.md`, section 2, row 14). Build a velocity feed-forward in the pan-tilt command so the
-camera leads a moving target, behind switches that are off by default, and ship it on only if the four bars below are
+of its frames. The objective is to reduce this measured error with velocity feed-forward.
+Build it into the pan-tilt command so the camera leads a moving target, behind switches that are off by default.
+Ship it on only if the four bars below are
 met on held-out data.
 
 ## What the records already show (diagnostic run before this file, feed-forward code absent)
@@ -520,8 +520,8 @@ candidate 1 pointing mean 49.34 to 53.42 px and p95 86.70 to 118.58 px, saturati
 off cells reused): pointing mean 49.32 to **15.71 px** (a fall of 68%, against 37.86 for candidate 3 alone and 43.80 for
 candidate 2 alone), p95 86.71 to 43.38 px, estimate mean 6.479 to 1.038 px, estimate p95 55.50 to 0.34 px, saturation 35.2% to
 30.7%; on the smooth published rows it equals candidate 2 (6.96 to 3.21 px on clear circular, 6.25 to 1.65 px on figure8 in
-rain). Once the reversal latency is gone the feed-forward has a good velocity to lead with, which is what the rivals' numbers
-(row 14 of the rival analysis) describe. A combined switch needs its own pre-registration and its own held-out runs.
+rain). Once the reversal latency is gone the feed-forward has a good velocity to lead with.
+A combined switch needs its own pre-registration and its own held-out runs.
 
 ## Predictions 5 to 9 and 16, scored
 
