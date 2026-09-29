@@ -15,8 +15,10 @@ slide 3's screenshot re-captured from an executable built on that commit. Draft 
 technical report at `7aded40`; four of its claims were disproved by our own blind review
 (`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
-starts in view, and anything implying all four mandatory motions pass. The portal textareas are
-plain text, so the blocks carry no markdown and no characters outside ASCII.
+starts in view, and anything implying all four mandatory motions pass. Mon 28: #68 carried the
+re-measured video speed and the held-out accuracy, #74 (TASK-A19) moved jitter and the worst case,
+and the pass after it made the AI sentences and the list of fixes agree with them. The portal
+textareas are plain text, so the blocks carry no markdown and no characters outside ASCII.
 
 **The PDF carries the argument; the description carries the evidence.** Detail cut from the
 deck to meet its word budget is in block 3.
@@ -26,9 +28,9 @@ deck to meet its word budget is in block 3.
 | field | cap | target | measured |
 |---|---|---|---|
 | 1. Idea Title | 100 characters | 95 or fewer | 95, option A, final |
-| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 3,651: 151 over our target since A15's and A12's sentences, far inside the cap |
-| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 15,580: 580 over our target since A12's results, far inside the cap |
-| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 150, 145, 149, 147, 130 |
+| 2. Abstract / Summary | 10,000 characters | 2,500 to 3,500 | 4,058 on Mon 28: 558 over our target since the A12 to A19 sentences, far inside the cap |
+| 3. Idea Description | 50,000 characters | 8,000 to 15,000: it now carries what the deck cut | 16,670 on Mon 28: 1,670 over our target since the A12 to A19 results, far inside the cap |
+| 4. PDF | 6 slides including title | **at most 150 words per content slide, one visual on each** | 148, 149, 150, 147, 147 (`check_freeze.py`, Mon 28) |
 
 Character counts are measured, not estimated. The command skips its own fence, which is
 tagged, and prints the title, the abstract and the description in that order:
@@ -66,7 +68,7 @@ Three results go beyond the tracking loop, each measured. First, search wide and
 
 We publish where it fails. In the compound worst case, every disturbance at its annexure maximum at once, the mean error is 3.88 px, target loss is 5.83%, over the 5% limit, and the controller is saturated 36.5% of the time. Low light under random motion fails at 10.84 px, and on a full-screen 2000 x 2000 video the track is unreliable after a dropout. Five failures were fixed this week, each measured on held-out data: linear platform motion holds on all 20 report seeds from 5 to 20 px/frame, random motion in clear air on all 10, with a thin margin, low light and salt and pepper noise on 64 of 80 and 40 of 40 runs, and a 2000 x 2000 video runs at 26.80 frames per second end to end, median of 5 videos run once on one laptop, slowest 18.34, below the 20 target, against 5.44 in our own blind review. The random-motion fix made 20 px/frame jitter worse, 11.04 to 14.06 px, and a jitter fix that broke random motion was not shipped; a second, whose trigger stayed off on every tuning run without 20 px/frame jitter, holds 20 px/frame jitter on 39 of 40 held-out runs.
 
-The learned spot scorer runs inside the tracking loop as an option, chosen by the scenario field run.detector, and the classical detector stays the default; it meets 10 of 12 against 9, the extra one at 4.5% loss against a 5% limit. Security at this stage means pointing at the right terminal, which the identity check measures; coarse alignment carries no user data, so data encryption belongs to the link layer.
+The learned spot scorer runs inside the tracking loop as an option, chosen by the scenario field run.detector, and the classical detector stays the default; in an A/B run before the jitter fix it met 10 of 12 against the classical detector's 9, the extra one at 4.5% loss against a 5% limit, and since that fix the classical detector meets 10 of 12 alone. Security at this stage means pointing at the right terminal, which the identity check measures; coarse alignment carries no user data, so data encryption belongs to the link layer.
 
 Scenarios load from files written in the annexure's parameter names, and a verification gate reruns all twelve on every change and matches every result to the last decimal, on Windows and on a Linux CI runner. All five deliverables the annexure names exist: a standalone executable with a GUI, modular source, a technical report, a user manual and an automatically generated performance log. Everything is measured in simulation, the environment the problem statement asks for.
 ```
@@ -127,7 +129,7 @@ Measured results, all in simulation (errors are averaged over locked frames; tar
 - Throughput depends on the machine: 84 to 100 FPS at 640 x 480 on a quiet CI runner and as low as 13.8 FPS on a heavily loaded laptop. On a 2000 x 2000 video our own blind review measured 5.44 FPS end to end against the 20 FPS target; on the code as submitted it is 26.80 FPS, the median of 5 held-out videos, 20.53 with a 0.9 s dropout, on one laptop, with every tracking value unchanged. The slowest video ran at 18.34 FPS, below the target; a second run of the same protocol, made after we had seen the first, measured 30.58 FPS, and we publish the first.
 
 Where AI is used, and where it is not
-The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, a logistic classifier on 21 x 21 pixel patches trained on 16,000 simulated patches (accuracy 0.997 on those and 0.9965 on 8,000 new ones it never trained on), re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. The classical loop meets 9 of 12 and the scorer 10: it brings random walk under low light from 10.84 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. On the compound worst case it declines to lock, 76.80 px at 93.67% loss, where the classical detector reaches 53.25 px at 27.83%. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
+The annexure says AI methods may be used. The shipped loop is classical by default. A learned spot scorer, a logistic classifier on 21 x 21 pixel patches trained on 16,000 simulated patches (accuracy 0.997 on those and 0.9965 on 8,000 new ones it never trained on), re-ranks detection candidates in an A/B against the classical detector on the same twelve scenarios. Run before the jitter fix, the classical loop met 9 of 12 and the scorer 10: it brings random walk under low light from 10.84 px to 7.28 px, inside every target, but at 4.5% loss against a 5% limit. On the compound worst case it declined to lock, 76.80 px at 93.67% loss, where the classical detector then reached 53.25 px at 27.83%. Since the jitter fix the classical loop meets 10 of 12 alone; the A/B has not been rerun. We report that as abstention, not accuracy. The scorer now runs inside the shipped loop as an option, chosen in a scenario file (run.detector: learned) or in the app window; it is not the default because it wins on one scenario and abstains on the worst case.
 
 
 3. FEASIBILITY AND VIABILITY
@@ -139,7 +141,7 @@ What fails today, and what is being done
 - Low light under random motion (10.84 px) fails. 20 px/frame jitter failed at 14.06 px and 6.67% loss, worse than 11.04 px before the random-motion fix, and a first jitter fix held on tuning seeds but broke random motion in clear air, so it was not shipped. A second, whose trigger stayed off on every tuning run without 20 px/frame jitter, holds jitter on 39 of 40 held-out runs and brings the published scenario to 0.92 px at 4.33% loss. Since this week's detector change, low light and impulse noise otherwise hold on held-out seeds: low light on 64 of 80 runs, from 18, salt and pepper at 10% on 40 of 40, from 10, and 2% salt and pepper in rain at 2.93 px, from 25.36.
 - On a supplied 2000 x 2000 video the filter starts at rest, so the first locked frames err by up to 39.45 px, and after a 0.9 s dropout the worst error is 101.94 to 862.33 px across 5 held-out videos, with lock reported on some frames that have no beacon. Being fixed: velocity initialised from the first detections, and lock only with a measurement (started).
 - Full-screen acquisition exists as a study, not in the application, whose scenes start the beacon in view. Planned: the annexure's default scenario inside the application, a 2000 x 2000 screen with a random initial target, searched then handed over.
-- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by our own blind review, low light and impulse noise on held-out seeds, and 2000 x 2000 video speed.
+- Fixed this week, each measured above: linear platform motion, random motion in clear air, found failing by our own blind review, low light and impulse noise on held-out seeds, 20 px/frame jitter, and 2000 x 2000 video speed.
 
 The two published failure boundaries
 - Full-screen acquisition within 2 s: 29.8% of 500 random spawns at a 5 degree per second slew, and 89.2% of 120 when the search runs at a 12.5 degree field at 10 degrees per second. It misses at every configuration measured.
