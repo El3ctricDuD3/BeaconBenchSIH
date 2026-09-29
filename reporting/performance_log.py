@@ -1,11 +1,15 @@
 """Automatic performance log for PS 26169.
 
-Writes two artefacts side by side at the end of a run, plus one per-frame CSV per run:
+Writes two artefacts side by side at the end of a run, plus one per-frame CSV and three charts
+per run:
 
     performance_log.json      machine-readable, a superset of ISRO's named fields
     performance_summary.txt   human-readable, pass or fail visible without parsing JSON
     frames_<scenario>.csv     one row per frame: the centroiding log both Benchmark bands
                               name, referenced by filename from performance_log.json
+    error_vs_time_<scenario>.png, trajectory_<scenario>.png, targets_<scenario>.png
+                              TASK-C12's charts, drawn by reporting/charts.py from the same
+                              rows and record; a run with no ground truth gets none
 
 ISRO's problem statement names seven fields:
 
@@ -53,6 +57,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import core.fsoc_spike as fs  # noqa: E402  (path must be set before this import)
+from reporting import charts  # noqa: E402
 import core.lock_integrity as li  # noqa: E402
 
 DEFAULT_OUTDIR = ROOT / "reporting" / "out"
@@ -204,6 +209,9 @@ def trace(sc, source=None, n_frames=None):
 
     for i in range(n):
         t = i * dt
+        # TASK-C12: the pose this frame is drawn at, so the charts can put its pixels on the
+        # screen. Bookkeeping only: it reads the loop's state and changes none of it.
+        pose = {"pan_deg": pan, "tilt_deg": tilt}
         if acq is not None and not acq.done:
             img = acq.frame(src, t, pan, tilt)
             t0 = time.perf_counter()
@@ -218,7 +226,7 @@ def trace(sc, source=None, n_frames=None):
                              "track": None,
                              "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
                              "error_px": None, "stage": acq.drawn,
-                             "lock_suspect": lock_mon.update(False, None, d)})
+                             "lock_suspect": lock_mon.update(False, None, d), **pose})
                 continue
             trk = acq.tracker             # locked at the tracking field on this frame
         else:
@@ -257,7 +265,7 @@ def trace(sc, source=None, n_frames=None):
                      "track": track,
                      "truth": (float(gt[0]), float(gt[1])) if gt is not None else None,
                      "error_px": err,
-                     "lock_suspect": lock_mon.update(trk.locked, track, d)})
+                     "lock_suspect": lock_mon.update(trk.locked, track, d), **pose})
         if acq is not None:
             rows[-1]["stage"] = acq.stage
 
@@ -298,6 +306,7 @@ def trace(sc, source=None, n_frames=None):
         **vis.result(),
         "rmse_px": rmse,
         "geometry": geometry(sc),
+        "screen_px": [sc.world_width_px, sc.world_height_px],   # TASK-C12, for the charts
         "rows": rows,
     }
     start = fs.initial_target_px(sc)
@@ -364,6 +373,47 @@ def write_frame_log(result, path):
     return path
 
 
+def _on_screen(row, g, screen_px):
+    """A row's truth and track on the annexure's screen, in screen pixels.
+
+    Camera pixels go through the pan and tilt the frame was drawn at, at the scale of the field
+    it was drawn at: TASK-A14's search and handover frames are the 12.5 deg field's. The screen's
+    pixels are the tracking camera's, and the camera starts at the screen's centre.
+    """
+    (w, h), dpp = g["sensor_px"], g["deg_per_px"]
+    scale = (fs.SEARCH_FOV_X_DEG / w / dpp if row.get("stage") in ("search", "handover")
+             else 1.0)
+
+    def to_screen(p):
+        return None if p is None else (
+            (p[0] - w / 2.0) * scale + row["pan_deg"] / dpp + screen_px[0] / 2.0,
+            (p[1] - h / 2.0) * scale + row["tilt_deg"] / dpp + screen_px[1] / 2.0)
+    return to_screen(row["truth"]), to_screen(row["track"])
+
+
+def write_charts(result, outdir, stem):
+    """TASK-C12: a traced run's three PNGs, beside its CSV. Returns {chart: file name}.
+
+    Every value drawn is one the log already carries: the rows are the CSV's, the target bars
+    the JSON record's, and the verdicts come from `_targets()`, the summary's own comparisons.
+    """
+    rows, g = result["rows"], result["geometry"]
+    names = {k: f"{k}_{stem}.png" for k in ("error_vs_time", "trajectory", "targets")}
+    charts.error_vs_time(result["scenario"], rows, fs.TARGETS["err_mean_px"],
+                         outdir / names["error_vs_time"])
+    screen = result["screen_px"]
+    charts.trajectory(result["scenario"], [_on_screen(r, g, screen) for r in rows], screen,
+                      outdir / names["trajectory"])
+    t = fs.TARGETS
+    measured = _scored(result)                  # the same five values _targets() prints and judges
+    required = (t["acq_s"], t["err_mean_px"], t["loss_pct"], t["reacq_s"], t["fps"])
+    charts.targets(result["scenario"],
+                   [(name, m, q, m_text, q_text, met) for (name, m_text, q_text, met), m, q
+                    in zip(_targets(result), measured, required)],
+                   outdir / names["targets"])
+    return names
+
+
 def export_centroid_track(source, path, n_frames=None, name="external video"):
     """Benchmark Performance-2: track over an external frame source and write the centroid
     track, frame by frame, in the per-frame CSV schema. Returns the `trace()` result.
@@ -379,6 +429,13 @@ def export_centroid_track(source, path, n_frames=None, name="external video"):
     return r
 
 
+def _scored(r):
+    """The five values ISRO's targets are judged on, in the targets' order: what `_targets()` prints and judges and what the
+    target chart draws, so a bar cannot disagree with its label. Loss is on visible frames and re-acquisition from the
+    beacon's reappearance where the run has them (TASK-A24), else strict."""
+    return r["acq_s"], r["err_mean_px"], fs.scored_loss(r), fs.scored_reacq(r), r["fps"]
+
+
 def _targets(r):
     """ISRO's five targets for one run: (name, measured, required, met).
 
@@ -389,16 +446,16 @@ def _targets(r):
     t = fs.TARGETS
     # TASK-A24: loss and re-acquisition as core's verdict() scores them, on visible frames and
     # from reappearance where the run has those, else strict; _loss_lines() prints both.
-    acq, loss, reacq = r["acq_s"], fs.scored_loss(r), fs.scored_reacq(r)
+    acq, err, loss, reacq, fps = _scored(r)
     return [
         ("acquisition time",
          "never acquired" if acq is None else _show(acq, ".2f", "s"),
          f"<= {t['acq_s']:g} s",
          acq is not None and acq <= t["acq_s"]),
         ("mean tracking error",
-         _show(r["err_mean_px"], ".2f", "px"),
+         _show(err, ".2f", "px"),
          f"<= {t['err_mean_px']:g} px",
-         r["err_mean_px"] <= t["err_mean_px"]),
+         err <= t["err_mean_px"]),
         ("target loss",
          _show(loss, ".2f", "%"),
          f"< {t['loss_pct']:g} %",
@@ -408,9 +465,9 @@ def _targets(r):
          f"<= {t['reacq_s']:g} s",
          reacq is None or reacq <= t["reacq_s"]),
         ("throughput",
-         _show(r["fps"], ".1f", "FPS"),
+         _show(fps, ".1f", "FPS"),
          f">= {t['fps']:g} FPS",
-         r["fps"] >= t["fps"]),
+         fps >= t["fps"]),
     ]
 
 
@@ -471,6 +528,8 @@ def record(r):
         # trace() result carries; a bare run() dict gets null, not an estimate.
         "rmse_tracking_error_px": _finite(r.get("rmse_px")),
         "per_frame_log": r.get("per_frame_log"),
+        # TASK-C12: the run's three PNGs beside this file, null when none were drawn
+        "charts": r.get("charts"),
         "target_loss_pct": _finite(r["loss_pct"]),
         "controller_saturation_pct": _finite(r["sat_pct"]),
         "suspect_lock_frames": suspect_lock_frames,
@@ -583,6 +642,8 @@ def _summary_block(x):
         f"    p95 tracking error       {_show(x['p95_tracking_error_px'], '.2f', 'px')}",
         f"    RMSE tracking error      {_show(x.get('rmse_tracking_error_px'), '.2f', 'px')}",
         f"    per-frame log            {x.get('per_frame_log') or 'not written for this run'}",
+        f"    charts                   "
+        + (", ".join(x["charts"].values()) if x.get("charts") else "not drawn for this run"),
         f"    re-acquisition time      "
         + ("no dropout" if reacq is None else _show(reacq, ".2f", "s")),
         f"    controller saturation    {_show(x['controller_saturation_pct'], '.2f', '%')}",
@@ -678,6 +739,10 @@ def write_performance_log(results, outdir=None):
             name = _frame_log_name(r["scenario"], taken)
             taken.add(name)
             r = {**r, "per_frame_log": write_frame_log(r, outdir / name).name}
+            # A truth-free run, a supplied video, has no error to draw, so it gets no charts,
+            # as its CSV gets no error column.
+            if any(x["truth"] is not None for x in r["rows"]):
+                r["charts"] = write_charts(r, outdir, name[len("frames_"):-len(".csv")])
         named.append(r)
     log = build_log(named)
     jp, sp = outdir / "performance_log.json", outdir / "performance_summary.txt"

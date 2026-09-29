@@ -21,6 +21,8 @@ Both artefacts are written together at the end of the run, into `reporting/out/`
 |---|---|
 | `performance_log.json` | machine-readable, a superset of ISRO's named fields |
 | `performance_summary.txt` | human-readable, pass or fail visible without parsing JSON |
+| `frames_<scenario>.csv` | one per run, the per-frame centroiding log |
+| `error_vs_time_<scenario>.png`, `trajectory_<scenario>.png`, `targets_<scenario>.png` | three charts per run (TASK-C12), drawn with Pillow by `reporting/charts.py`: the error against the 10 px target with lock and loss shaded, truth against track on the screen, and the five targets measured against required. Section 6.6 of the user manual explains them. A run with no ground truth gets none |
 
 A full run takes about three minutes; each scenario is 600 frames and the simulation is the
 slow part, not the log.

@@ -389,6 +389,179 @@ def test_frame_series_lives_beside_the_summary_not_inside_it():
         assert "RMSE tracking error" in sp.read_text(encoding="utf-8")
 
 
+def test_charts_are_drawn_beside_the_log():
+    # TASK-C12: three PNGs per traced run, named in the JSON and the summary, at the size the
+    # report and the deck lay them out at. A random start too, whose search frames are drawn at
+    # the 12.5 deg field.
+    from PIL import Image
+    from reporting import charts
+    runs = [trace(_short(scenarios()[0])),
+            trace(dataclasses.replace(fs.annexure_default(), duration_s=3.0,
+                                      induce_loss_at_s=2.0))]
+    with tempfile.TemporaryDirectory() as d:
+        jp, sp = write_performance_log(runs, d)
+        for x in _strict(jp.read_text(encoding="utf-8"))["runs"]:
+            assert set(x["charts"]) == {"error_vs_time", "trajectory", "targets"}, x["charts"]
+            for name in x["charts"].values():
+                with Image.open(Path(d) / name) as im:
+                    assert (im.format, im.size) == ("PNG", charts.SIZE), (name, im.size)
+        assert "error_vs_time_baseline-clear-circular.png" in sp.read_text(encoding="utf-8")
+
+
+def test_error_chart_draws_the_target_line_at_its_height():
+    # Every error here is 40 px, so the axis runs from 0 to 50: the 10 px line must cross the
+    # plot box a fifth of the way up from its floor, and the error curve a fifth of the way
+    # down from its top. Read off the pixels, so a flipped or rescaled axis fails.
+    from PIL import Image
+    from reporting import charts
+    rows = [{"time_s": i / 30.0, "locked": i >= 15, "error_px": 40.0 if i >= 15 else None}
+            for i in range(120)]
+    left, top, right, bottom = charts.BOX
+    with tempfile.TemporaryDirectory() as d:
+        charts.error_vs_time("synthetic", rows, 10.0, Path(d) / "e.png")
+        with Image.open(Path(d) / "e.png") as im:
+            px = im.convert("RGB").load()
+
+    def share(y, colour):
+        return sum(px[x, y] == colour for x in range(left, right)) / (right - left)
+    target_y, curve_y = bottom - (bottom - top) // 5, top + (bottom - top) // 5
+    assert share(target_y, charts.TARGET_RED) > 0.5, share(target_y, charts.TARGET_RED)
+    for y in (target_y - 8, target_y + 8, curve_y):
+        assert share(y, charts.TARGET_RED) < 0.05, (y, share(y, charts.TARGET_RED))
+    assert max(share(y, charts.BLUE) for y in (curve_y - 1, curve_y, curve_y + 1)) > 0.8
+
+
+def test_trajectory_puts_the_random_start_where_the_log_says_it_began():
+    # The screen mapping, checked against the log's own record: frame 0 is drawn at the 12.5 deg
+    # search field with the camera at the screen's centre, so its truth, mapped to the screen,
+    # lands on scene.initial_target_px.
+    from reporting.performance_log import _on_screen
+    r = trace(dataclasses.replace(fs.annexure_default(), duration_s=1.0))
+    first, _ = _on_screen(r["rows"][0], r["geometry"], r["screen_px"])
+    assert r["rows"][0]["stage"] == "search"
+    assert math.dist(first, r["scene"]["initial_target_px"]) < 1.0, (first, r["scene"])
+
+
+def test_trajectory_breaks_the_truth_line_where_a_frame_has_no_truth():
+    # frames 0 and 2 have truth, frame 1 has none: no line may be drawn across the missing frame
+    from PIL import Image
+    from reporting import charts
+
+    def centre_is_grey(truth_x):
+        pts = [((x, 1000.0) if x is not None else None, None) for x in truth_x]
+        with tempfile.TemporaryDirectory() as d:
+            charts.trajectory("gap", pts, (2000, 2000), Path(d) / "t.png")
+            img = Image.open(Path(d) / "t.png").convert("RGB")
+        n = charts.BOX[3] - charts.BOX[1]            # the plot is a square, n x n pixels
+        cx, cy = charts.BOX[0] + n // 2, charts.BOX[1] + n // 2
+        return any(img.getpixel((cx + i, cy + j)) == charts.GREY
+                   for i in range(-3, 4) for j in range(-3, 4))
+    assert centre_is_grey([900.0, 1000.0, 1100.0]), "control: a full truth line crosses the centre"
+    assert not centre_is_grey([900.0, None, 1100.0]), "the line joined frames across the gap"
+
+
+def test_charts_treat_nan_and_infinite_values_as_gaps():
+    # CodeRabbit, PR 81: a non-finite error or coordinate must not abort the report
+    from reporting import charts
+
+    nan, inf = float("nan"), float("inf")
+    rows = [{"time_s": i / 30.0, "locked": True, "error_px": e}
+            for i, e in enumerate([1.0, nan, 2.0, inf, None, 3.0])]
+    with tempfile.TemporaryDirectory() as d:
+        ymax = charts.error_vs_time("gaps", rows, 10.0, Path(d) / "e.png")
+        assert math.isfinite(ymax) and ymax > 0 and (Path(d) / "e.png").stat().st_size > 0, ymax
+        all_bad = [dict(r, error_px=nan) for r in rows]
+        assert math.isfinite(charts.error_vs_time("none", all_bad, 10.0, Path(d) / "n.png"))
+        pts = [((900.0, 1000.0), (901.0, 1001.0)), ((nan, 1000.0), (inf, 1.0)), (None, None),
+               ((1100.0, 1000.0), (1101.0, 1001.0))]
+        charts.trajectory("gaps", pts, (2000, 2000), Path(d) / "t.png")
+        charts.trajectory("empty", [(None, None), ((nan, nan), (inf, inf))], (2000, 2000), Path(d) / "z.png")
+        assert all((Path(d) / n).stat().st_size > 0 for n in ("t.png", "z.png"))
+
+
+def test_the_error_chart_names_the_frames_its_mean_and_maximum_cover():
+    # Codex's blind review of PR 81: six locked frames, three with a finite error, must not read "over 6 locked frames"
+    from reporting import charts
+
+    def subtitle(errors):
+        rows = [{"time_s": i / 30.0, "locked": True, "error_px": e} for i, e in enumerate(errors)]
+        seen, real = [], charts._heading
+        charts._heading = lambda draw, title, sub: seen.append(sub) or real(draw, title, sub)
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                charts.error_vs_time("population", rows, 10.0, Path(d) / "e.png")
+        finally:
+            charts._heading = real
+        return seen[0]
+
+    nan, inf = float("nan"), float("inf")
+    gaps = subtitle([1.0, nan, 2.0, inf, None, 3.0])
+    assert gaps.startswith("mean 2.00 px, max 3.00 px over 3 of 6 locked frames;"), gaps
+    whole = subtitle([1.0, 2.0, 3.0])
+    assert whole.startswith("mean 2.00 px, max 3.00 px over 3 locked frames;"), whole
+
+
+def test_the_target_chart_draws_the_scored_loss_and_reacquisition():
+    # CodeRabbit, PR 81: the bars must be the values the labels and verdicts use
+    from reporting import charts
+    from reporting.performance_log import write_charts
+
+    run = trace(_short(scenarios()[0]))
+    run.update(loss_pct=12.0, loss_visible_pct=0.5, reacq_s=0.9,
+               reacq_from_reappearance_s=0.25, reacq_reappeared=True)
+    seen = []
+    real = charts.targets
+    charts.targets = lambda scenario, items, path: seen.append(items) or real(scenario, items, path)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            write_charts(run, Path(d), "x")
+    finally:
+        charts.targets = real
+    (items,) = seen
+    assert items[2][1] == 0.5 and items[3][1] == 0.25, (items[2][1], items[3][1])
+    assert "0.50" in items[2][3] and "0.25" in items[3][3], (items[2][3], items[3][3])   # the label says the same
+
+
+def test_the_target_chart_plots_the_five_values_its_labels_print():
+    # lane A's ask on PR 81: on the annexure default run (600 frames) each of the five bars equals the number in its label,
+    # to the precision the label prints; the loss bar is the scored loss, not the raw all-frames one
+    from reporting import charts
+    from reporting.performance_log import _targets, write_charts
+
+    run = trace(fs.annexure_default())
+    assert len(run["rows"]) == 600, len(run["rows"])
+    seen, real = [], charts.targets
+    charts.targets = lambda scenario, items, path: seen.append(items) or real(scenario, items, path)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            write_charts(run, Path(d), "x")
+    finally:
+        charts.targets = real
+    (items,) = seen
+    labels = _targets(run)
+    assert len(items) == len(labels) == 5
+    for (name, bar, _need, label, _need_text, met), (lname, ltext, _lneed, lmet) in zip(items, labels):
+        assert name == lname and met == lmet and label == ltext, (name, label, ltext)
+        number = ltext.split()[0]
+        if bar is None:
+            continue                                   # a target the log answers in words (never acquired, no dropout)
+        places = len(number.split(".")[1]) if "." in number else 0
+        assert abs(bar - float(number)) <= 0.5 * 10 ** -places + 1e-9, (name, bar, ltext)
+    assert items[2][1] == fs.scored_loss(run) and items[2][1] != run["loss_pct"], (items[2][1], run["loss_pct"])
+
+
+def test_truth_free_and_plain_runs_get_no_charts():
+    # A supplied video has no error to draw, and a plain run() dict has no rows to draw from
+    sc, frames, _ = _handoff(truths=False)
+    runs = [trace(sc, source=fs.ArrayFrameSource(frames)), PASSING]
+    with tempfile.TemporaryDirectory() as d:
+        jp, sp = write_performance_log(runs, d)
+        assert [x["charts"] for x in _strict(jp.read_text(encoding="utf-8"))["runs"]] == \
+            [None, None]
+        assert not list(Path(d).glob("*.png"))
+        assert "not drawn for this run" in sp.read_text(encoding="utf-8")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

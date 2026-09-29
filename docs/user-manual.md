@@ -195,8 +195,8 @@ python reporting/performance_log.py
 ```
 
 Writes `reporting/out/performance_log.json` and `reporting/out/performance_summary.txt`,
-plus one `frames_<scenario>.csv` per scenario, the per-frame centroiding log. Section 6 explains
-how to read all three. To run a single scenario instead of all of them:
+plus one `frames_<scenario>.csv` per scenario, the per-frame centroiding log, and three PNG
+charts per scenario. Section 6 explains how to read all of them. To run a single scenario instead of all of them:
 
 ```bash
 python reporting/performance_log.py --only worst
@@ -219,7 +219,8 @@ shell does not expand `*.json`. Several files can also be named at once, and all
 one log. Every file is checked before anything runs, so a file with a mistake in it stops the
 command with one sentence naming the field and its allowed range, and nothing is written.
 
-The log, the summary and a per-frame CSV per scenario are written exactly as for the twelve. Each
+The log, the summary, and a per-frame CSV and three charts per scenario are written exactly as
+for the twelve. Each
 run is logged at its own camera, so an 800 x 600 file reports milliradians at its own angular
 scale, and a field of view narrower than the beacon's path draws a warning before the run.
 
@@ -512,7 +513,7 @@ regenerate it.
 | | `--enforce-fps` | Fail on the floor instead of warning. CI passes this |
 | | `--base REF` | Git ref to diff against for the lane check. Default `origin/main` |
 | | `--update-baseline` | Rewrite the committed baseline. Lane A only, and deliberately |
-| `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary and the per-frame CSVs |
+| `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary, the per-frame CSVs and the charts |
 | | `--only TEXT` | Run only scenarios whose name contains this |
 | | `--scenario FILE ...` | Run scenario files, or every `.json` in a directory, instead of the twelve |
 | | `--video FILE` | Track a supplied `.mp4` and write its centroid track instead of running the scenarios. Needs `av`. Only one of `--only`, `--scenario` and `--video` at a time |
@@ -693,7 +694,8 @@ window prints the path it actually wrote to when a run finishes.
 ## 6. Reading the performance log
 
 Running `python reporting/performance_log.py` writes two files side by side into
-`reporting/out/`.
+`reporting/out/`, and beside them each run's per-frame CSV (section 6.5) and three charts
+(section 6.6).
 
 ### 6.1 The human-readable summary
 
@@ -715,23 +717,29 @@ VERDICT:  PASS  (5/5 ISRO targets met)
   ----------------------------------------------------------
   acquisition time                0.07 s          <= 2 s   PASS
   mean tracking error            0.12 px        <= 10 px   PASS
-  target loss                     4.33 %           < 5 %   PASS
-  re-acquisition time             0.80 s          <= 1 s   PASS
-  throughput                    56.3 FPS       >= 20 FPS   PASS
+  target loss                     0.35 %           < 5 %   PASS
+  re-acquisition time             0.07 s          <= 1 s   PASS
+  throughput                   466.5 FPS       >= 20 FPS   PASS
+
+  loss and re-acquisition, the verdict scoring the first of each
+    target loss              0.35 % while visible (4.33 % over all frames)
+    re-acquisition           0.067 s from reappearance (0.800 s from the loss declaration)
 
   fields named in the problem statement
     simulation duration      20.00 s (600 frames at 30 FPS nominal)
-    FPS                      56.27 (measured)
+    FPS                      466.49 (measured)
     acquisition time         0.0667 s
     average tracking error   0.12 px (0.013 mrad)
     maximum tracking error   2.70 px
     lock retention rate      95.67 %
-    processing time          10.663 s total, 17.77 ms/frame
+    processing time          1.286 s total, 2.14 ms/frame
+    lock integrity           5 suspect, 569 verified of 574 locked frames
 
   supporting
     p95 tracking error       0.52 px
     RMSE tracking error      0.32 px
     per-frame log            frames_baseline-clear-circular.csv
+    charts                   error_vs_time_baseline-clear-circular.png, trajectory_baseline-clear-circular.png, targets_baseline-clear-circular.png
     re-acquisition time      0.80 s
     controller saturation    1.39 %
     geometry                 640 x 480 px over 4 x 3 deg, slew cap 5 deg/s
@@ -807,9 +815,9 @@ json_path, summary_path = write_performance_log(results)
 
 `build_log(results)` returns the document and `summarise(log)` returns the text, if you want
 either without writing files. `run()` returns a summary only. `trace(Scenario(...))` from
-`reporting.performance_log` returns `run()`'s values exactly plus `rows`, `rmse_px` and
-`geometry`, and writes nothing itself; pass its results to `write_performance_log()`, and that call writes a
-per-frame CSV for each and fills in RMSE. `export_centroid_track(source, path)` traces an
+`reporting.performance_log` returns `run()`'s values exactly plus `rows`, `rmse_px`, `geometry`
+and `screen_px`, and writes nothing itself; pass its results to `write_performance_log()`, and
+that call writes a per-frame CSV and three charts for each and fills in RMSE. `export_centroid_track(source, path)` traces an
 external source and writes its own CSV, with no summary.
 
 ### 6.5 The per-frame log
@@ -839,6 +847,32 @@ Three things to read carefully:
   reports and hands on. `error_px` is exactly the distance from `track` to `truth`.
 - **On a supplied video the truth and error columns are not in the file at all** — not zeros,
   not blanks — because nothing in a recording says where the beacon really was.
+
+### 6.6 The charts
+
+Beside each run's CSV the log draws three PNGs, 1280 x 720 px, named after the run as the CSV
+is:
+
+| File | What it shows |
+|---|---|
+| `error_vs_time_<scenario>.png` | tracking error on locked frames against time, with ISRO's 10 px target as a dashed red line; bands are green where the tracker holds lock and red where it does not, every unlocked frame (the search before the first lock, the forced dropout and any loss); the target loss on the targets chart counts only frames where the beacon is visible, so the red bands can be longer than that loss |
+| `trajectory_<scenario>.png` | the beacon's ground truth (grey) and the track (blue) on the annexure's 2000 x 2000 px screen, with the start circled and the first locked frame boxed |
+| `targets_<scenario>.png` | ISRO's five targets as bars of measured over required, the requirement drawn as a line, each marked met or not met |
+
+`performance_log.json` names them under `charts`, and the summary lists them. A run with no
+ground truth, such as a supplied video, gets no charts, as its CSV gets no error column. A plain
+`run()` result gets none either, and that includes the runs the window saves.
+
+Two things to read carefully:
+
+- **The trajectory is on the screen, not in the camera.** Camera pixels are mapped through the
+  pan and tilt each frame was drawn at, and at the scale of the field it was drawn at: a random
+  start's search frames are the 12.5 deg field's. Camera jitter and platform motion, which pan
+  and tilt do not measure, stay in both curves, which is why the compound worst case's truth is
+  jagged.
+- **The error axis stretches to the largest error.** It runs from 0 to a round number at least
+  twice the target, so the 10 px line sits low on a run that fails by a wide margin, as the
+  compound worst case does.
 
 The summary's **RMSE** is computed from the same `error_px` values as the mean, so it always
 sits between the mean and the maximum. It is often well above the mean: across the twelve
