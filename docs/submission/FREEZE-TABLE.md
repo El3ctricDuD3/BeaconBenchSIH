@@ -252,6 +252,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | plan_farthest_slew_s | 1.73 s | description | `docs/sources/plan-of-action-sources.md:20` | 8.63 deg at 5 deg/s, geometry alone, not a measured acquisition time |
 | plan_camera_usd | US $556.50 | description | `docs/sources/plan-of-action-sources.md:10` | the vendor's page, read 29 Sept |
 | plan_pan_tilt_usd | US $949.99 | description | `docs/sources/plan-of-action-sources.md:11` | the vendor's page, read 29 Sept |
+| plan_random_all_four_range_low_pct | 92.83% | abstract, description | `baseline/scorecard.json:1920` | TASK-A51: the lower end of the 95% start-bootstrap range of the 1,134 of 1,200 runs (0.9283); the range is over starts, not a Wilson interval |
+| plan_random_all_four_range_high_pct | 96.00% | abstract, description | `baseline/scorecard.json:1921` | TASK-A51: its upper end (0.96) |
 
 ## Not measurements: slide numbers, identifiers, dates and list numbering
 
@@ -262,7 +264,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 4 | slide 4 | the slide number |
 | 5 | slide 5 | the slide number |
 | 6 | slide 6 | the slide number |
-| 177 | slide 5 | the count of traced rows in this table, as `check_freeze.py` prints it; recounted after every row edit |
+| 179 | slide 5 | the count of traced rows in this table, as `check_freeze.py` prints it; recounted after every row edit |
 | 2026 | slide 1 | the year of the hackathon |
 | 163605 | slide 1 | the team's ID on the SIH portal (checklist N3) |
 | 26169 | slide 1, slide 6, description | the problem statement's ID |
@@ -283,3 +285,5 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 5 | description | section and list numbering |
 | 35 | description | the refused input in the example error message |
 | 95 | abstract, description | the confidence level of a 95% range |
+| 24 | abstract, description | the plan's horizon in months, a chosen milestone for stage 5 (12 to 24 months after the finale), not a measurement; TASK-A51 |
+| 3 | abstract | stage numbering: "Stage 3" in the plan paragraph; TASK-A51 |
