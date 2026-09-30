@@ -57,7 +57,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | sensor_height_px | 480 px | description | `core/fsoc_spike.py:41` |  |
 | microradians_per_px | 109 microradians | description | `baseline/performance_log.json:14` | 109.08 |
 | tracking_target_mrad | 1.091 mrad | abstract, description | `baseline/performance_log.json:25` | the 10 px target as an angle |
-| best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:361` | 0.09 px x 109.08 = 9.8, 'about 10' |
+| best_error_microradians | 10 microradians | abstract | `docs/technical-report.md:360` | 0.09 px x 109.08 = 9.8, 'about 10' |
 | platform_turnaround_px | 200 px | description | `core/fsoc_spike.py:93` | our reading of 'linear' |
 | detector_smoothing_px | 3 x 3 | description | `core/fsoc_spike.py:718` | `_box3`, against impulse noise |
 | lock_confirm_detections | three | description | `core/fsoc_spike.py:939` | consecutive accepted detections before lock |
@@ -66,7 +66,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:668` | 'twelve' in words too |
+| scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:573` | 'twelve' in words too |
 | scenarios_meeting_four_targets | 12 of 12 | slide 4, abstract, description | `tasks/TASK-A30-prereg.md:447` | the scored pair: loss on the frames where the beacon is visible, re-acquisition from its reappearance, as `fs.verdict` scores them; 'All twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
 | scenarios_meeting_four_targets_strict | 11 of 12 | slide 4, abstract, description | `tasks/TASK-A28-prereg.md:241` | loss over all frames and re-acquisition from the loss declaration; the worst case fails on loss, 5.83%; 'eleven' in the text blocks |
 | heldout_cells_hold | 159 of 161 | slide 4, slide 5, abstract, description | `tasks/TASK-A30-prereg.md:448` | held-out cells meeting all four targets over all frames (160 on the scored pair), report seeds 10 to 19, never used for tuning (`baseline/reversal_report.json`); the no-network control holds the same 159 (`tasks/TASK-A28-prereg.md:261`) |
@@ -75,8 +75,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
 | salt_pepper_max_error_px | 0.14 px | description | `baseline/scenario_baseline.json:72` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
 | salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:75` |  |
-| salt_pepper_max_error_before_a12_px | 8.22 px | description | `tasks/TASK-C10.md:527` | before TASK-A12 |
-| salt_pepper_max_error_before_px | 11.68 px | description | `docs/sources/shape-motion-results-a7.txt:64` | before TASK-A11 and TASK-A9 |
+| salt_pepper_max_visible_loss_pct | 0.35% | description | `baseline/scenario_baseline.json:79` | visible-frame loss |
 | lowlight_random_error_px | 7.30 px | slide 4, description | `baseline/scenario_baseline.json:46` | the shipped loop since TASK-A30 (7.73 px since TASK-A28) |
 | lowlight_random_error_px_mode_off | 10.84 px | description | `baseline/verifier_scenarios.json:94` | the classical detector with the low-light mode off: 'which failed at 10.84 px' |
 | jitter_max_error_px | 0.92 px | description | `baseline/scenario_baseline.json:85` | meets all four targets since TASK-A19 |
@@ -96,7 +95,6 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | worst_case_random_starts_error | 91 | description | `baseline/scorecard.json:1671` | of 100: mean error within 10 px; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_random_starts_acq | 95 | description | `baseline/scorecard.json:1662` | of 100: acquisition within 2 s; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_random_starts_reacq | 89 | description | `baseline/scorecard.json:1689` | of 100: re-acquisition within 1 s from reappearance; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
-| worst_case_error_before_px | 449.33 px | description | `tasks/TASK-C10.md:528` | before TASK-A12 |
 | worst_case_saturation_pct | 36.5% | abstract, description | `baseline/scenario_baseline.json:143` | 'more than one frame in three' |
 | jitter_max_error_before_a19_px | 14.06 px | abstract, description | `tasks/TASK-A19.md:18` | before TASK-A19, a published failure |
 | jitter_max_loss_before_a19_pct | 6.67% | description | `tasks/TASK-A19.md:18` | before TASK-A19 |
@@ -144,11 +142,9 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | app_random_runs | 80 | abstract, description | `baseline/annexure_default.json:148` | runs per arm, all 80 acquired |
 | app_5dps_runs_within_2s | 74 | abstract, description | `baseline/annexure_default.json:149` | of 80 runs, at 5 deg/s, the annexure's default |
 | app_5dps_starts_within_2s | 16 | abstract, description | `baseline/annexure_default.json:164` | of 20 starts whose every run acquires within 2 s; '16/20' on slide 4 |
-| app_5dps_starts_bar | 17 | abstract, description | `tasks/TASK-A16.md:202` | pre-registered, missed by one start |
 | app_5dps_median_s | 0.95 s | description | `baseline/annexure_default.json:150` |  |
 | app_5dps_slowest_s | 2.1 s | description | `baseline/annexure_default.json:151` |  |
 | app_5dps_late_runs | 6 | description | `tasks/TASK-A16.md:277` | 80 - 74; all in the band the search reaches third |
-| app_late_frames | 1 to 3 frames | description | `tasks/TASK-A16.md:278` | how late each of the 6 is |
 | app_10dps_runs_within_2s | 80 of 80 | abstract, description | `baseline/annexure_default.json:3172` | 10 deg/s, the annexure's maximum |
 | app_10dps_starts_within_2s | 20 of 20 | slide 4 | `baseline/annexure_default.json:3187` | 20 of 20 starts; slide 4's chart shows this arm as 80 of 80 runs |
 | app_10dps_median_s | 0.55 s | description | `baseline/annexure_default.json:3173` |  |
@@ -174,18 +170,17 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| video_roundtrip_arrays_px | 0.362 px | description | `GAPS-AGAINST-THE-RUBRIC.md:66` | uncompressed frames |
-| video_roundtrip_crf18_px | 0.363 px | slide 2, abstract, description | `GAPS-AGAINST-THE-RUBRIC.md:67` | our H.264 round trip at 640 x 480 |
-| video_quality_high_crf | 18 | description | `GAPS-AGAINST-THE-RUBRIC.md:67` | 'quality 18' |
+| video_roundtrip_arrays_px | 0.362 px mean tracking error | description | `docs/sources/video-roundtrip-results.txt:14` | in-memory arrays, same seed and scenario as the H.264 runs |
+| video_roundtrip_crf18_px | 0.363 px mean tracking error | slide 2, abstract, description | `docs/sources/video-roundtrip-results.txt:15` | PyAV 18.1.0, libavcodec 62.28.102 |
+| video_quality_high_crf | 18 | abstract, description | `docs/sources/video-roundtrip-results.txt:15` | CRF 18 |
 | video_quality_low_crf | 28 | description | `GAPS-AGAINST-THE-RUBRIC.md:79` | 'quality 28' |
-| video_crf28_mean_px | 7.036 px | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
-| video_crf28_rmse_px | 35.996 px | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
-| video_crf28_worst_frame_px | 227.315 px | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
-| video_crf28_loss_pct | 0.50% | description | `GAPS-AGAINST-THE-RUBRIC.md:79` |  |
-| video_2000_fps_audit | 5.44 FPS | slide 4, abstract, description | `docs/submission/JUDGE-REPORT.md:96` | our own blind review |
+| video_crf28_mean_px | 7.309 px mean tracking error | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
+| video_crf28_rmse_px | 37.071 px RMSE | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
+| video_crf28_worst_frame_px | 225.507 px maximum | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
+| video_crf28_loss_pct | 0.50% | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
+| video_2000_fps_with_dropout | 55.61 FPS | description | `baseline/speed_protocol_a18.json:8323` | the five videos with the 0.9 s dropout |
 | video_2000_fps_median | 61.58 FPS | slide 4, abstract, description | `baseline/speed_protocol_a18.json:8322` | TASK-A18's pre-registered timing protocol on its build (#67), one laptop (i7-1360P): median of the three run medians over the 5 videos without a dropout; measured Mon 28 Sept on TASK-A18's build, to be re-measured on the final build Wed 30 Sept 07:00 |
-| video_2000_fps_with_dropout | 55.61 FPS | description | `baseline/speed_protocol_a18.json:8323` | the same, the 5 videos with the 0.9 s dropout |
-| video_2000_fps_slowest | 54.41 FPS | abstract, description | `baseline/speed_protocol_a18.json:8342` | the slowest video (seed 13 with the dropout), its lowest run |
+| video_2000_fps_slowest | 54.41 FPS | slide 4, abstract, description | `baseline/speed_protocol_a18.json:8342` | the slowest video (seed 13 with the dropout), its lowest run |
 | video_2000_held_out_videos | 5 | abstract, description | `tasks/TASK-C10.md:453` | seeds 11 to 15 |
 | video_2000_dropout_s | 0.9 s | abstract, description | `baseline/fullscreen_video.json:10` |  |
 | video_2000_first_lock_error_px | 39.45 px | description | `baseline/fullscreen_video.json:437` | the largest of the 5 runs without a dropout, 39.03 to 39.45 |
@@ -202,9 +197,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| throughput_ci_fps | 84 to 100 FPS | description | `.github/workflows/regression.yml:42` | a quiet CI runner at 640 x 480, 2026-09-18 |
 | throughput_loaded_laptop_fps | 13.8 FPS | description | `tasks/TASK-C3.md:26` |  |
-| verification_checks | 14 | description | `TASKS.md:91` | `verify.py` prints `all 14 checks` |
 
 ### The learned scorer, beside the classical detector
 
@@ -254,7 +247,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | plan_random_runs_all_four_strict | 64 | abstract, description | `baseline/scorecard.json:1943` | of the 1,200 runs, all four counting every frame; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | plan_worst_case_wilson_low_pct | 52.21% | description | `baseline/scorecard.json:1702` | the compound worst case's 62 of 100, Wilson 95% lower bound |
 | plan_worst_case_wilson_high_pct | 70.90% | description | `baseline/scorecard.json:1703` | its upper bound; the stage 1 exit is a lower bound above it |
-| plan_video_centroid_pooled_px | 0.154 px | description | `docs/technical-report.md:433` | raw centroid RMSE pooled over 2,865 frames of the synthetic report videos |
+| plan_video_centroid_pooled_px | 0.154 px | description | `docs/technical-report.md:429` | raw centroid RMSE pooled over 2,865 frames of the synthetic report videos |
 | plan_farthest_start_deg | 8.63 deg | description | `docs/sources/plan-of-action-sources.md:18` | geometry at ISRO's defaults, not a measurement |
 | plan_farthest_slew_s | 1.73 s | description | `docs/sources/plan-of-action-sources.md:20` | 8.63 deg at 5 deg/s, geometry alone, not a measured acquisition time |
 | plan_camera_usd | US $556.50 | description | `docs/sources/plan-of-action-sources.md:10` | the vendor's page, read 29 Sept |

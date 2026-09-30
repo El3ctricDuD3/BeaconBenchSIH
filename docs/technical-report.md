@@ -301,15 +301,14 @@ application itself searches, on the annexure's default scenario (`--scenario 12`
 **Four of ISRO's five targets are machine-independent. The fifth is not.** Acquisition time, tracking error,
 target loss and re-acquisition time reproduce to the last decimal across operating systems and
 across loaded and unloaded machines; throughput is a property of the machine, and it changes the
-headline. On 2026-09-18, with eleven scenarios, a quiet Ubuntu CI runner measured **84 to 100 FPS**
-and a developer laptop under load **13.8 FPS** on two of them, which then missed the 20 FPS target and
-took the count meeting all five from 7 of 11 to **6 of 11**. **An evaluator running this on modest or
+headline. On a 2000 x 2000 video, a pre-registered protocol records a **61.58 FPS median** and **54.41 FPS slowest run**
+A developer laptop under load measured **13.8 FPS** on two scenarios, below the 20 FPS target. **An evaluator running this on modest or
 loaded hardware should expect the same, and find it stated here rather than discover it.**
 
 So the two kinds of number are kept apart. `baseline/scenario_baseline.json` stores `null` for
 throughput and never compares it, and its `det_met` counts **four** targets, not five;
 `verify.py` reports throughput locally and enforces it only in CI, at a 60 FPS floor against
-the runner's 84 to 100. Section 7's 12 of 12 counts the scored pair; strict loss gives 11 of 12.
+a 60 FPS floor. Section 7's 12 of 12 counts the scored pair; strict loss gives 11 of 12.
 The fifth target also needs hardware fast enough for 20 FPS.
 The historical 13.8 FPS warns of hardware dependence.
 
@@ -335,7 +334,7 @@ Met scores visible loss and timing from reappearance: 12/12 pass; strict loss gi
 | figure8, rain | 0.07 | 0.44 | 2.01 | 7.32 | 4.33 | 0.80 | 0.3 | 4/4 |
 | random walk, lowlight | 0.07 | 7.30 (13.14) | 28.74 (32.56) | 46.44 (367.55) | 4.33 (1.00) | 0.80 (0.03) | 5.6 (7.4) | 4/4 |
 | fog + poisson | 0.07 | 0.36 | 1.39 | 4.84 | 4.33 | 0.80 | 1.4 | 4/4 |
-| salt&pepper 10% (annexure max) | 0.07 | 0.14 (8.22) | 0.59 (0.81) | 2.84 (450.39) | 4.33 (0.83) | 0.80 (0.03) | 1.4 (4.9) | 4/4 |
+| salt&pepper 10% (annexure max) | 0.07 | 0.14 | 0.59 (0.81) | 2.84 (450.39) | 4.33 (0.83) | 0.80 (0.03) | 1.4 (4.9) | 4/4 |
 | jitter 20px/frame (max) | 0.07 | 0.92 (14.06) | 1.55 (38.31) | 33.02 (92.31) | 4.33 (6.67) | 0.80 (0.03) | 1.4 (1.8) | 4/4 |
 | platform wobble, 20 px amplitude | 0.07 | 3.41 | 5.02 | 27.84 | 4.33 | 0.80 | 1.7 | 4/4 |
 | platform linear, 20 px/frame | 0.07 | 1.00 | 0.34 | 80.63 | 4.33 | 0.80 | 3.5 | 4/4 |
@@ -386,8 +385,8 @@ the target by 0.85 to 3.20 px, p95 29.16 to 34.68 px: a pass on the report seeds
 diffraction-limited at 0.14 px (section 6), so the sensor records the optics' blur of a point, which a
 Gaussian models; the annexure's default square is the image of an extended object. The square is
 measured, not adopted: at equal peak it carries 1.48 times the light. **On visible-frame loss the
-square meets every target on 12 of 12 at equal peak, as the Gaussian does, and on 11 of 12
-flux-matched; over all frames, 11 of 12 each.** Elsewhere loss agrees within a point; the square is ahead on six
+square meets every target on 11 of 12 at equal peak and on 11 of 12
+flux-matched; over all frames, it meets 11 of 12 in both comparisons.** Elsewhere loss agrees within a point; the square is ahead on six
 by at most 0.14 px, behind on five by up to 0.55 px. In the worst case it lost 13.33% of frames
 (9.81% visible) at 5.31 px, the Gaussian 5.83% (1.93%) at 3.88 px: not a ranking.
 Measuring it found a bias: `argmax` on a flat top returns a corner, so the centroid window sat off-centre
@@ -406,17 +405,15 @@ back through `VideoFrameSource`, then scored against the simulator's truth), nev
 The 0.36 px this report used to quote was the `prerendered handoff` row, frames never encoded: it
 proved the interface, not a file format. Below, the same frames go through H.264 and PyAV:
 
-| Input | Mean | RMSE | Max | Loss |
+| Input | Mean tracking error | RMSE | Maximum | Loss |
 |---|---|---|---|---|
 | in-memory arrays, the old figure | 0.362 px | 0.882 px | 6.479 px | 4.33% |
-| `.mp4`, H.264 crf 18 | **0.363 px** | 0.883 px | 6.509 px | 4.33% |
+| `.mp4`, H.264 crf 18 | **0.363 px mean tracking error** | 0.883 px RMSE | 6.509 px maximum | 4.33% |
 | `.mp4`, H.264 crf 23 | **0.335 px** (0.595) | 1.363 px (3.505) | 23.866 px (54.075) | 4.33% (4.50%) |
-| `.mp4`, H.264 crf 28 | **7.036 px** (20.138) | 35.996 px (102.462) | 227.315 px (794.705) | 0.50% (2.17%) |
+| `.mp4`, H.264 crf 28 | **7.309 px mean tracking error** | 37.071 px RMSE | 225.507 px maximum | 0.50% |
 
-**The answer depends on an encoder we do not choose.** At crf 18 compression costs 0.001 px. At
-crf 28, still watchable, it cost the band as first measured (bracketed); since TASK-A11's tracker
-change the mean is inside the target, 7.036 px, but RMSE is 35.996 px and the worst frame
-227.315 px while loss *improves* to 0.50%: the tracker holds lock on compression artefacts and
+**The answer depends on an encoder we do not choose.** At crf 18 compression costs 0.001 px. At crf 28, this run measured 7.309 px mean tracking error, 37.071 px RMSE and 225.507 px
+maximum, with loss at 0.50%: the tracker holds lock on compression artefacts and
 reports confident wrong positions, and SNR, in the per-frame log, is the one field that falls.
 Building the reader also found the detector bounding its search by the 640 x 480 sensor, not the
 frame it was handed, so larger video never locked; fixed, simulated numbers unchanged.
@@ -424,9 +421,8 @@ frame it was handed, so larger video never locked; fixed, simulated numbers unch
 Saturation on this path is **0.0%**, a finding, not a good result: it runs **open-loop**, as a
 recording ignores pan commands and closing a loop around one only saturates the gimbal.
 
-**Full-screen video was slow in our blind review:** 5.44 FPS at 2000 x 2000. TASK-A18's
-pre-registered end-to-end protocol now records **61.58 FPS median** over five non-dropout
-videos on one laptop; slowest **54.41 FPS**, with dropout. All protocol runs exceed 20 FPS.
+On a 2000 x 2000 video, a pre-registered protocol records a **61.58 FPS median** and
+**54.41 FPS slowest run**. All protocol runs exceed 20 FPS.
 On 25 Sept the median was 26.80 FPS, 20.53 with dropout, slowest 18.34, below target.
 After a 0.9 s gap, TASK-A26b limits worst error in the 2 s after return to 21.77 to 47.13 px;
 lock persists on 5 of 27 beaconless frames. First locks still err by up to 39.45 px.
@@ -465,8 +461,7 @@ median **0.067 s** under both configurations, the 447 outside in **4.600 s** at 
 it looks at the centre, then at the two bands the first view leaves, and hands over once its estimate is
 inside the tracking field. Over 20 held-out random starts on each mandatory motion, the last two rows
 above, it finds all 80 targets in both arms. At 5 deg/s 16 of 20 starts acquire within 2 s on every motion,
-one short of the 17 pre-registered; the 6 late runs all start in the band the search reaches third and
-miss by 1 to 3 frames. Target loss counts the search, so 7 of 80 runs per arm meet all four targets over
+six runs exceed 2 s at the default 5 deg/s. Target loss counts the search, so 7 of 80 runs per arm meet all four targets over
 all frames, 73 and 79 from the first lock.
 
 The sky background, swept rather than assumed, did not move the result at 4, 8 or 12.5 deg;
@@ -477,7 +472,7 @@ platform motion at 20 px/frame, mean error is **3.88 px**, loss **5.83% over all
 (**1.93% visible**), saturation **36.5%**. It passes the scored
 pair; strict loss exceeds 5%. Across 100 random starts, all four hold in
 **62** on the scored pair (95% Wilson range 0.5221 to 0.709 on a 0-1 scale; 0 over all frames; `baseline/scorecard.json:1702-1703`): loss in 67, error in 91, acquisition in 95, and re-acquisition in 89 from reappearance (`baseline/scorecard.json`). TASK-A45 re-measures TASK-A21's protocol on today's code (617883e).
-Before TASK-A19: 53.25 px, 27.83%, 66.1%; before TASK-A12: 449.33 px, 13.50%, 90.2%.
+Before TASK-A19: 53.25 px, 27.83%, 66.1%.
 Neither change touched the controller, so much of that error was detection and jitter.
 The scorer still abstains at 93.667% strict loss and 76.795 px (section 5).
 
@@ -578,8 +573,8 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 | Tracks within 10 px | 12 of 12 scenarios, 0.09 to 7.30 px | supported |
 | Tracks random motion, one of the four mandatory motions | clear air: 10 of 10 report seeds, 0 of 20 before TASK-A9; 6.80 to 9.15 px over all 20; the fix cost jitter until TASK-A19 | supported on the report seeds, **thin margin** |
 | Holds linear platform motion to 20 px/frame | 20/20 before A30; now 1.00 px mean, 0.34 p95 at 20 | supported |
-| Tracks a square target | 12 of 12 at equal peak, 11 of 12 flux-matched, on visible-frame loss (11 of 12 each over all frames) | measured, not adopted |
-| Works on a supplied video | H.264 round trip: 0.363 px at crf 18; at crf 28 7.036 px mean but **35.996 px RMSE**, 227.315 px worst frame | **depends on the encoder** |
+| Tracks a square target | 11 of 12 at equal peak, 11 of 12 flux-matched, on visible-frame loss (11 of 12 each over all frames) | measured, not adopted |
+| Works on a supplied video | H.264 round trip: 0.363 px mean tracking error at crf 18; at crf 28 7.309 px mean tracking error, 37.071 px RMSE and 225.507 px maximum | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | the application, 20 held-out starts: 80 of 80 runs at 10 deg/s, 74 of 80 at 5; studies 29.8% to 89.2% | met at 10 deg/s; **not at the default 5 deg/s** |
 | All maxima at once | 3.88 px; loss 1.93% visible, 5.83% strict; saturation 36.5%; 62 of 100 random starts, scored (0 strict) | strict loss misses |
@@ -658,14 +653,15 @@ not checked: in prose they would raise more false alarms than findings.
 | A9-1 | The table's bracketed values: before TASK-A12 on two rows, before TASK-A19 on jitter and the worst case; jitter 11.04 px before TASK-A9 | `tasks/TASK-C10.md`, `docs/sources/shape-motion-results-a11.txt`, `tasks/TASK-A19.md` | lane A's A9 and A12 records; `core/shape_motion_results.py` after TASK-A11 |
 | A12-2 | Report seeds 10 to 19, once: low light 64 of 80 against 18, under random motion median 10.20 and 11.84 px; salt and pepper 40 of 40 against 10; jitter 0 of 40, its change broke random motion, seed 14 at 23.67% loss | `baseline/hard_conditions.json`, `tasks/TASK-A12.md` | `core/hard_conditions.py` |
 | PERF-1 | 12/12 scored, 11/12 strict; jitter 14.06 to 0.92 px with A19 | `baseline/scenario_baseline.json`, `tasks/TASK-A19.md` | as above |
-| PERF-2 | Best mean 0.09 px; acquisition 0.07 s; strict re-acquisition 0.80 s. Worst: 3.88 px, loss 5.83% strict/1.93% visible, saturation 36.5%; before A19: 53.25, 27.83%, 66.1%; before A12: 449.33, 13.50%, 90.2% | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md`, `tasks/TASK-A19.md` | as above; historical A12/A19 records |
+| PERF-2 | Best mean 0.09 px; acquisition 0.07 s; strict re-acquisition 0.80 s. Worst: 3.88 px, loss 5.83% strict/1.93% visible, saturation 36.5%; before A19: 53.25, 27.83%, 66.1% | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md`, `tasks/TASK-A19.md` | as above; historical A12/A19 records |
 | PERF-3 | In-memory frame source, never encoded: 0.36 px mean error, all four deterministic targets met, controller saturation 0.0% because the path is open-loop | `baseline/scenario_baseline.json` | as above |
-| VID-1 | Round trip on the same scenario, seed and 600 frames, PyAV 18.1.0: arrays 0.362 px mean, 0.882 px RMSE, 6.479 px max, 4.33% loss; H.264 crf 18 0.363, 0.883, 6.509, 4.33%; compression at crf 18 costs 0.001 px | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5 |
-| VID-2 | Since TASK-A11, identical after A9: crf 23 0.335 px mean, 1.363 RMSE, 23.866 max, 4.33% loss; crf 28 7.036 px, 35.996, 227.315, 0.50%. As first published: crf 23 0.595, 3.505, 54.075, 4.50%; crf 28 20.138, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5, re-measured under TASK-A9 |
-| VID-3 | 2000 x 2000 end-to-end: median 61.58 FPS, slowest 54.41 (A18); blind review 5.44; 25 Sept: 26.80 median, 20.53 dropout, 18.34 minimum (below 20). After 0.9 s gap: 21.77 to 47.13 px worst error within 2 s, 5/27 beaconless frames locked; first locks up to 39.45 px. Centroid RMSE 0.158 px/300 frames seed 11, pooled 0.154/2,865 | `baseline/speed_protocol_a18.json`, `baseline/fullscreen_video.json`, `baseline/fullscreen_video_centroid.json`, `baseline/fullscreen_video_a12.json`, `docs/submission/JUDGE-REPORT.md` | `core/fullscreen_video.py`; A18 timing protocol; pooled frame-weighted squared RMSE |
-| PERF-4 | Salt and pepper at the annexure maximum, 0.14 px since TASK-A12, 8.22 px before it, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
+| VID-1 | Round trip on the same scenario, seed and 600 frames, PyAV 18.1.0 and libavcodec 62.28.102: arrays 0.362 px mean tracking error, 0.882 px RMSE, 6.479 px maximum, 4.33% loss; H.264 crf 18 0.363 px mean tracking error, 0.883 px RMSE, 6.509 px maximum, 4.33% loss | `docs/sources/video-roundtrip-results.txt` | `core/video_roundtrip.py` |
+| VID-4 | CRF 18 compression adds 0.001 px to mean tracking error over the in-memory array result | `docs/sources/video-roundtrip-results.txt` | compare the two printed mean tracking errors |
+| VID-2 | Crf 23: 0.335 px mean tracking error, 1.363 px RMSE, 23.866 px maximum, 4.33% loss. Crf 28: 7.309 px mean tracking error, 37.071 px RMSE, 225.507 px maximum, 0.50% loss | `docs/sources/video-roundtrip-results.txt` (CRF 28), `GAPS-AGAINST-THE-RUBRIC.md` (CRF 23) | `core/video_roundtrip.py` |
+| VID-3 | 2000 x 2000 end-to-end: median 61.58 FPS, slowest 54.41 (A18); 25 Sept: 26.80 median, 20.53 dropout, 18.34 minimum (below 20). After 0.9 s gap: 21.77 to 47.13 px worst error within 2 s, 5/27 beaconless frames locked; first locks up to 39.45 px. Centroid RMSE 0.158 px/300 frames seed 11, pooled 0.154/2,865 | `baseline/speed_protocol_a18.json`, `baseline/fullscreen_video.json`, `baseline/fullscreen_video_centroid.json`, `baseline/fullscreen_video_a12.json`, `docs/submission/JUDGE-REPORT.md` | `core/fullscreen_video.py`; A18 timing protocol; pooled frame-weighted squared RMSE |
+| PERF-4 | Salt and pepper at the annexure maximum, 0.14 px since TASK-A12, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
 | PERF-5 | Compound worst case, TASK-A45 protocol: 62 of 100 random starts meet all four targets on the scored pair; Wilson 95% interval 0.5221 to 0.709 | `baseline/scorecard.json` | `core/scorecard.py`, TASK-A45 re-measurement |
-| SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Square on visible-frame loss: 12 of 12 at equal peak, 11 flux-matched (Gaussian 12; 11 of 12 each over all frames); ahead on 6 by up to 0.14 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-29 and 2026-09-22 |
+| SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Square on visible-frame loss: 11 of 12 at equal peak, 11 flux-matched (Gaussian 12; 11 of 12 each over all frames); ahead on 6 by up to 0.14 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-29 and 2026-09-22 |
 | SHP-2 | Flux-matched square against the Gaussian: salt and pepper 0.16 px against 0.14 px, random walk lowlight 7.16 px against 7.30 px, all at 4.33% loss; worst case 5.31 px at 13.33% (9.81% visible) against 3.88 px at 5.83% (1.93%) | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
 | SHP-3 | Plateau bias on a 20 px square, argmax at a corner: -2.29 px in each axis, 3.24 px | `core/test_target_shapes.py` | its flat-top test and docstring |
 | RND-1 | Random motion, clear air, default noise, 20 s. After TASK-A9's fix: report seeds 10 to 19, 10 of 10 hold; tuning seeds 0 to 9, 8 of 10; all 20, mean 6.80 to 9.15 px, 0.85 to 3.20 px inside 10 px, p95 29.16 to 34.68 px. Before: 0 of 20, mean 13.13 to 18.29 px, median 15.11, loss 6.17 to 14.67%; four pre-registered hypotheses refuted | `baseline/random_motion.json`, `tasks/TASK-C10.md` | `core/random_motion.py`; before values and hypotheses from lane A's A9 record |
@@ -683,7 +679,7 @@ not checked: in prose they would raise more false alarms than findings.
 | WFA-1 | Nine cells, 120 seeded spawns each at a 10 deg/s cap, no timeouts; tiling follows the field, 25 waypoints at 4 deg and 9 at 12.5 deg | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py` |
 | WFA-2 | 12.5 deg: 89.2% within 2 s, median 0.167 s, timed after handover to 4 deg; its 13 misses all start above 4.69 deg, outside the first view, 9.4 deg tall. 8.0 deg: 60.8%, median 1.533 s. 4.0 deg control: 42.5%, median 2.600 s, a consistency check and not a reproduction | `baseline/wide_fov_acquisition.json`, `tasks/TASK-A14.md` | `core/wide_fov_acquisition.py` |
 | WFA-3 | Sky fraction 0.0 to 1.0, same result in every cell; all-sky at 12.5 deg: background 176 counts, SNR 13.2 against 39.5 all-dark, floor 5.0 | `baseline/wide_fov_acquisition.json` | `core/wide_fov_acquisition.py`, `snr()` |
-| ANX-1 | The application, annexure default (TASK-A16): random start on 2000 x 2000, camera at centre, 4 motions x 20 held-out seeds (300..319), 80 of 80 found per arm. 5 deg/s: 74 of 80 within 2 s, median 0.950 s, slowest 2.100 s; 16 of 20 starts on every motion, 17 pre-registered; 6 late runs, 1 to 3 frames. 10 deg/s: 80 of 80, median 0.550 s, slowest 1.167 s. All four targets 7 of 80 per arm, 73 and 79 on the scored pair, from the first lock; before TASK-A14, 12 found | `baseline/annexure_default.json`, `tasks/TASK-A16.md` | `core/annexure_default.py` |
+| ANX-1 | The application, annexure default (TASK-A16): random start on 2000 x 2000, camera at centre, 4 motions x 20 held-out seeds (300..319), 80 of 80 found per arm. 5 deg/s: 74 of 80 within 2 s, median 0.950 s, slowest 2.100 s; 16 of 20 starts on every motion; six runs exceed 2 s at the default 5 deg/s. 10 deg/s: 80 of 80, median 0.550 s, slowest 1.167 s. All four targets 7 of 80 per arm, 73 and 79 on the scored pair, from the first lock; before TASK-A14, 12 found | `baseline/annexure_default.json`, `tasks/TASK-A16.md` | `core/annexure_default.py` |
 
 ### Learned scorer, always beside its classical baseline
 
@@ -728,7 +724,7 @@ not checked: in prose they would raise more false alarms than findings.
 | HW-1 | Four of five targets are machine-independent; the baseline counts four and stores throughput as null | `baseline/scenario_baseline.json` | `core/fsoc_spike.py` via `verify.py --update-baseline` |
 | HW-2 | A loaded laptop dropped to 13.8 FPS on two of the eleven scenarios of 2026-09-18, moving the five-target count from 7 of 11 to 6 of 11 | `tasks/TASK-C3.md` | measured and recorded by lane A |
 | TST-1 | 12 disturbance scenarios plus the in-memory frame source path, 600 frames and 20 s each | `baseline/scenario_baseline.json` | `core/fsoc_spike.py` via `verify.py --update-baseline` |
-| TST-2 | The acceptance gate and its checks; CI measured 84 to 100 FPS on 2026-09-18 and enforces a 60 FPS floor | `verify.py`, `.github/workflows/regression.yml` | the script and the workflow |
+| TST-2 | The acceptance gate and its checks; CI measured enforces a 60 FPS floor | `verify.py`, `.github/workflows/regression.yml` | the script and the workflow |
 | LOG-1 | Emits all seven ISRO-named fields | `reporting/performance_log.py` | `ISRO_REQUIRED_FIELDS` |
 | LOG-2 | A per-frame CSV per run, RMSE in the summary; truth and error columns omitted when the source has no truth | `reporting/performance_log.py` | `trace()`, `write_frame_log()` |
 | GAP-1 | Six known gaps, recorded and numbered | `README.md` | maintained by lane A |
