@@ -166,3 +166,9 @@ What else is open:
 6. **`turbulence.py` is validated but not wired in.** It is imported only by
    `test_finite_screen.py` and `tune_subharmonics.py`, not by `fsoc_spike.py`, so the
    11-scenario table still uses the annexure's simpler contrast-based atmosphere. Lane A.
+
+## Benchmark your own tracker
+
+```bash
+python -m core.bench --plugin core.plugins_example --scenario 12 --starts 20 --out DIR
+```

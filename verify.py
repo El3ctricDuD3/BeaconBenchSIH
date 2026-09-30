@@ -347,6 +347,7 @@ SMOKE = {
     "-m venv": "environment setup, not this software",
     "-m pip": "environment setup, not this software",
     "-c": "an environment check typed by hand, not this software",
+    "-m core.bench": [(".", ["-m", "core.bench", "--plugin", "core", "--scenario", "11", "--starts", "1", "--out", "{tmp}/bench"], "", None)],
     "-m core.scenario_io": [(".", ["-m", "core.scenario_io", "--run", "{tmp}/short.json"],
                              "error mean", None),
                             (".", ["-m", "core.scenario_io", "--check", "scenarios"],
