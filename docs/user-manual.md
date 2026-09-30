@@ -33,7 +33,7 @@ well it does it, see [the technical report](technical-report.md).
 | GPU | none |
 | Dataset | none. Every scene is generated |
 
-The dependency list is deliberately this short, and `verify.py` enforces it: a run fails if
+The dependency list is deliberately this short, and `verify.py` enforces it: a run stops if
 any module outside NumPy, Pillow, `av`, `tkinter` and the standard library is imported by
 shipped code, with one exception. Matplotlib may be imported inside a guarded block in
 `core/acquisition_cdf.py` to draw a chart, and that script runs without it. `av` is imported
@@ -103,7 +103,7 @@ python -c "import numpy, PIL; print(numpy.__version__, PIL.__version__)"
 ```
 
 **On Windows use `python`, not `python3`.** The Microsoft Store stub installed at `python3`
-has no NumPy and will fail at the first import.
+has no NumPy and stops at the first import.
 
 ### Installation verification
 
@@ -243,14 +243,14 @@ Benchmark Performance-2 supplies `.mp4` files. This tracks one and writes its ce
 python reporting/performance_log.py --video path/to/file.mp4
 ```
 
-It first prints what it read from the file — resolution, frame rate and frame count — then
+It first prints what it read from the file, resolution, frame rate and frame count, then
 tracks every frame and writes `reporting/out/frames_<file>.csv`. Frame rate and length are read
 from the file rather than assumed to be 30 fps, so a 25 fps file reports correct times.
 
 **A recording carries no ground truth, so the software cannot compute its own error on it.** The
 CSV has the centroid, the tracked position, lock state and SNR for every frame and **no truth or
 error columns**; the comparison against true positions is made by whoever holds them. For the
-same reason no pass-or-fail summary is written. Section 6.5 describes the columns.
+same reason no target verdict is written. Section 6.5 describes the columns.
 
 The pointing loop stays open, because a recording cannot be steered. If the file is not
 640 x 480, positions are in the file's own pixels and the printed header says so. Without the
@@ -386,7 +386,7 @@ rather than the annexure's and default to `false` and 0. A file is checked when 
 a missing field, a field that does not exist or a value outside its range stops the run with one
 sentence naming the field, quoting the annexure where the range is the annexure's.
 
-A scenario can also be built in Python, with the attribute names in the second column:
+A scenario can also be created in Python, with the attribute names in the second column:
 
 ```python
 from core.fsoc_spike import Scenario, run, fmt
@@ -396,7 +396,7 @@ sc = Scenario("my test", motion="figure8", atmosphere="fog",
 print(fmt(run(sc)))
 ```
 
-**A scenario built in Python is not checked**, so a value outside the range runs and produces a
+**A scenario created in Python is not checked**, so a value outside the range runs and produces a
 number that is simply not comparable to the published results.
 
 | In the file | `Scenario` attribute | Default | Range | What it does |
@@ -427,7 +427,7 @@ number that is simply not comparable to the published results.
 | `run.duration_s` | `duration_s` | 20.0 | 0.1 to 600 s | Simulated run length. 20 s is 600 frames at 30 FPS |
 | `run.induce_loss_at_s` | `induce_loss_at_s` | 10.0 | -1 to 600 s | When to force an occlusion, so re-acquisition can be measured. Negative turns it off |
 | `run.seed` | `seed` | 0 | 0 to 2147483647 | Random seed. The same seed reproduces the run exactly |
-| `run.detector` | `detector` | `classical` | `classical`, `learned`, `cnn`, `verifier` | Classical is median/MAD plus the verifier gate in low light since TASK-A28. In TASK-A28's comparison, the no-network control holds the same 159 of 161 held-out cells over all frames; 2 cells differ from the verifier-gated mode, by at most 0.032 px; no neural gain is claimed. `learned` is the opt-in spot scorer, trained once per process; `cnn` re-ranks peaks; `verifier` applies the trust gate throughout. An omitted field selects classical; format version 2 remains valid |
+| `run.detector` | `detector` | `classical` | `classical`, `learned`, `cnn`, `verifier` | Classical is median/MAD plus the verifier gate in low light since TASK-A28. In TASK-A28's comparison, the no-network control holds the same 159 of 161 held-out cells over all frames; 2 cells differ from the verifier-gated mode, with a maximum mean-error difference of 0.032 px at three-decimal reporting precision; no neural gain is claimed. `learned` is the opt-in spot scorer, trained once per process; `cnn` re-ranks peaks; `verifier` applies the trust gate throughout. An omitted field selects classical; format version 2 remains valid |
 | `scene.world_width_px` | `world_width_px` | 2000 | 2000 to 20000 px | The annexure's Screen Size (min.), 2000 x 2000: the virtual screen the camera looks at, in pixels of the tracking field, 12.5 deg across at the default. Not `camera.screen_width_px`, which is the sensor. Optional |
 | `scene.world_height_px` | `world_height_px` | 2000 | 2000 to 20000 px | The screen's height. Not `camera.screen_height_px`, the sensor. Optional |
 | `scene.initial_target_location` | `initial_target_location` | `random` | `random`, `trajectory`, or `[x, y]` in screen pixels | The annexure's Initial Target Location, default Random. Omit this key to get a random start; the run searches for the beacon with a 12.5 deg field, the screen's full width at the default scale, before handing over to the tracking field. Set `trajectory` to start where the motion's path starts, within 1.6 deg of the centre; `path` motion always starts at its first waypoint. A `[x, y]` start must be at least 24 px from the screen edge. The camera always starts at the screen's centre. Optional |
@@ -484,13 +484,13 @@ Per-experiment settings, each in its own script.
 | `TIMEOUT_S` | `acquisition_cdf.py` | s | 25.0 | Give up on a spawn after this |
 | `TARGET_S` | `acquisition_cdf.py` | s | 2.0 | The annexure's acquisition target |
 | `SPAWN_MARGIN_DEG` | `acquisition_cdf.py` | deg | 0.15 | Keeps the spot fully on screen |
-| `n_runs` | `acquisition_cdf.py` | — | 500 | Number of random spawns |
+| `n_runs` | `acquisition_cdf.py` | n/a | 500 | Number of random spawns |
 | `P` | `ai_scorer.py` | px | 21 | Candidate patch size |
-| `TOPK` | `ai_scorer.py` | — | 6 | Candidates scored per frame |
-| `SCORE_FLOOR` | `ai_scorer.py` | — | 0.5 | Below this a candidate is rejected |
+| `TOPK` | `ai_scorer.py` | n/a | 6 | Candidates scored per frame |
+| `SCORE_FLOOR` | `ai_scorer.py` | n/a | 0.5 | Below this a candidate is rejected |
 | `DELTA` | `test_finite_screen.py` | m | 0.005 | Phase screen sample spacing |
 | `R0` | `test_finite_screen.py` | m | 0.05 | Fried parameter |
-| `LEVELS` | `test_finite_screen.py` | — | 5 | Subharmonic levels, chosen by measurement |
+| `LEVELS` | `test_finite_screen.py` | n/a | 5 | Subharmonic levels, chosen by measurement |
 | `WAVELENGTH_M` | `atmosphere_scales.py` | m | 1550e-9 | Telecom C-band |
 | `APERTURE_M` | `atmosphere_scales.py` | m | 0.10 | Receive aperture |
 | `CN2_CASES` | `atmosphere_scales.py` | m^-2/3 | 1e-16, 1e-15, 1e-14 | Turbulence strengths swept |
@@ -501,11 +501,11 @@ Per-experiment settings, each in its own script.
 | `DURATION_S` | `multi_target_run.py` | s | 20.0 | Run length per cell |
 | `PEDESTAL` | `wide_fov_acquisition.py` | counts | 18.0 | Background level, sky plus dark combined |
 | `cases` | `wide_fov_acquisition.py` | deg, fraction | 4.0 once, then 8.0 and 12.5 against sky 0.0, 0.5, 1.0 | Seven cells, because sky fraction cannot move the background at the 4 deg tracking field |
-| `n_runs` | `wide_fov_acquisition.py` | — | 60 | Seeded spawns per cell |
+| `n_runs` | `wide_fov_acquisition.py` | n/a | 60 | Seeded spawns per cell |
 
 **Neither of those last two defaults reproduces the committed wide-field result.**
-`baseline/wide_fov_acquisition.json` holds **nine** cells at **120** runs each — 4.0 deg swept
-against all three sky fractions as well — and the script as merged runs seven at 60. Running
+`baseline/wide_fov_acquisition.json` holds **nine** cells at **120** runs each, 4.0 deg swept
+against all three sky fractions as well, and the script as merged runs seven at 60. Running
 it gives the same conclusion at a smaller sample and a shorter grid, not the published 89.2%.
 Use the committed file for that figure, or `main(n_runs=120)` with the 4 deg rows restored to
 regenerate it.
@@ -516,7 +516,7 @@ regenerate it.
 |---|---|---|
 | `verify.py` | `--lane b\|c` | Also check the branch stayed inside that lane's directories |
 | | `--fps-floor N` | Minimum acceptable throughput. Default 20, ISRO's target |
-| | `--enforce-fps` | Fail on the floor instead of warning. CI passes this |
+| | `--enforce-fps` | Return nonzero below the floor instead of warning. CI passes this |
 | | `--base REF` | Git ref to diff against for the lane check. Default `origin/main` |
 | | `--update-baseline` | Rewrite the committed baseline. Lane A only, and deliberately |
 | `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary, the per-frame CSVs and the charts |
@@ -550,7 +550,7 @@ The first starts the annexure's random-start scenario immediately; the second op
 controls with nothing running, which is what you want before changing parameters. It needs
 `tkinter`, which ships with Python, and no other UI package; opening a video also needs PyAV,
 which the executable bundles. Nothing reaches the network. A one-file Windows executable is
-built from the same source; see `packaging/README.md`.
+compiled from the same source; see `packaging/README.md`.
 
 ### 5.1 The controls
 
@@ -564,7 +564,7 @@ the Detector choice and Start, Pause and Reset sit on the right.
 | **Save centroid CSV…** | After a video run completes, saves its per-frame centroid log wherever you choose, `video_centroids.csv` by default. Disabled otherwise |
 | Scenario list | Any of the 12 published scenarios. Choosing one restores that preset's parameter values |
 | Live Disturbances | Gaussian noise, impulse noise, camera jitter, platform motion, atmosphere, contrast gain and brightness offset. In a running simulator, changes apply from the next frame and mark the run custom. The two atmosphere values start at the preset values; changing atmosphere resets both |
-| **Detector** | `classical` (default, including the low-light verifier gate), `learned` (spot scorer), `cnn` (CNN re-ranker), or `verifier` (trust gate throughout). The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that fails says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
+| **Detector** | `classical` (default, including the low-light verifier gate), `learned` (spot scorer), `cnn` (CNN re-ranker), or `verifier` (trust gate throughout). The first time `learned` is chosen in a session the window trains it in the background, saying "Training the learned spot scorer on 16,000 simulated patches, once per session: about 20 s.", and Start is disabled until it reads "Learned spot scorer ready." A training that does not complete says why and is never shown as ready: choose `learned` again to retry, or `classical` to go on without it. It applies to scenarios and supplied videos alike, and is locked during a run |
 | **Start** | Runs the source from its first frame: 600 frames, 20 s of simulation at the nominal 30 FPS, or every frame of a video at the file's own frame rate. While paused this same button reads **Resume** and continues the run; after a log that could not be saved it reads **Retry save** |
 | **Pause** | Freezes the frame counter, the random generators, the camera and the filter, and on a video the source time |
 | **Reset** | Discards an incomplete run, clears the image and statistics, and starts the next run with a fresh camera and filter and the preset's original seed, or from a video's first frame. Your parameter edits are kept; choose the preset again to restore its defaults |
@@ -618,7 +618,7 @@ only: dropout, vibration and scintillation keep simulation time, and on curved o
 paths a 2x multiplier is not a constant angular velocity.
 
 **Two limits the window states for itself.** Changing the field of view changes geometry
-only — the pixel spot size and the sky background do not change with it — so those runs are
+only, the pixel spot size and the sky background do not change with it, so those runs are
 exploratory and cannot establish wide-field acquisition performance. Setting Rytov variance
 above 1 leaves the weak-fluctuation regime in which the log-normal model is valid. The window
 displays a notice in both cases rather than leaving you to know it.
@@ -669,7 +669,7 @@ window claims:
 - the camera is never steered: pan/tilt reads **Disabled (video)** and the loop is open, as on
   the command line (section 3);
 - current and maximum error read **Unavailable** and mean error **N/A**, no truth marker is
-  drawn, and no pass-or-fail verdict is given;
+  drawn, and no target verdict is given;
 - detection SNR, the centroid in source pixels and the lock state stay on screen. Read them
   together: compression can hold a confident lock on a wrong position, and SNR is the field
   that falls when it does. SNR on its own is not an accuracy score.
@@ -685,7 +685,7 @@ means the filter was not locked.
 
 It runs simulated scenarios or supplied video. It opens on the annexure random-start
 scenario, searches, then tracks; the twelve in-view presets remain selectable.
-The compound worst case stays selectable: 3.88 px mean error, 5.83% strict loss
+Acquisition studies reach 2 s in 29.8% of 500 random spawns at 5 deg/s, and 89.2% of 120 with a 12.5 deg search field at 10 deg/s. These studies do not describe the improved default app search. Its 5 deg/s result is 74 of 80 within 2 s, a stage 1 item. The compound worst case stays selectable: 3.88 px mean error, 5.83% strict loss
 (1.93% visible), 36.5% saturation. It meets the scored pair and misses strict loss. The preset list does not open scenario files, so square targets and the
 optional spiral and sinusoidal motions are not in it; **Build a scenario...** opens, edits and runs scenario files, and section 3 has the commands
 for them.
@@ -718,7 +718,7 @@ Running `python reporting/performance_log.py` writes two files side by side into
 ### 6.1 The human-readable summary
 
 `performance_summary.txt` is the one to open first. It needs no tooling and shows pass or
-fail directly.
+stop directly.
 
 It opens with a table, one line per scenario, then a list naming every scenario that missed a
 target and which target it missed. Three of the thirteen runs are expected to appear in that
@@ -828,7 +828,7 @@ simulation that processes at 56 FPS takes about 10.7 s of wall clock.
 
 **FPS is the only hardware-dependent target.** The other four reproduce to the last decimal
 across machines and operating systems. Throughput moves with machine speed and load, so a
-slow or busy machine can fail the 20 FPS target on scenarios that pass everywhere else. The
+slow or busy machine can miss the 20 FPS target on scenarios that pass everywhere else. The
 technical report's section 6 covers this and gives measured figures at both ends.
 
 **Controller saturation is the diagnostic.** It is the fraction of locked frames in which the
@@ -878,8 +878,8 @@ Three things to read carefully:
   tracker is coasting through a frame with no detection; on an unlocked row the beacon is lost.
 - **Error is measured from the track, not the centroid**, because the track is what the system
   reports and hands on. `error_px` is exactly the distance from `track` to `truth`.
-- **On a supplied video the truth and error columns are not in the file at all** — not zeros,
-  not blanks — because nothing in a recording says where the beacon really was.
+- **On a supplied video the truth and error columns are not in the file at all**, not zeros,
+  not blanks, because nothing in a recording says where the beacon really was.
 
 ### 6.6 The charts
 
@@ -904,7 +904,7 @@ Two things to read carefully:
   and tilt do not measure, stay in both curves, which is why the compound worst case's truth is
   jagged.
 - **The error axis stretches to the largest error.** It runs from 0 to a round number at least
-  twice the target, so the 10 px line sits low on a run that fails by a wide margin, as the
+  twice the target, so the 10 px line sits low on a run that misses the target by a wide margin, as the
   compound worst case does.
 
 The summary's **RMSE** is computed from the same `error_px` values as the mean, so it always
@@ -917,49 +917,49 @@ heavily compressed, SNR is the field that falls while lock and loss still look h
 
 ## 7. Troubleshooting
 
-**`ModuleNotFoundError: No module named 'numpy'`** — the virtual environment is not active,
+**`ModuleNotFoundError: No module named 'numpy'`**, the virtual environment is not active,
 or you are on the Windows Store `python3` stub. Activate the environment and use `python`.
 
-**`ModuleNotFoundError: No module named 'core'`** — run from the repository root, not from
+**`ModuleNotFoundError: No module named 'core'`**, run from the repository root, not from
 inside `core/`. The scripts in `core/` are the exception and expect `cd core` first, as
 section 3 shows.
 
-**`cannot track FILE.mp4: No video decoder is installed`** — install it with
+**`cannot track FILE.mp4: No video decoder is installed`**, install it with
 `python -m pip install av`. Only video input needs it; everything else runs without it.
 
-**`cannot run FILE: disturbances.noise_std_dev must be 0.0 to 20.0, got 35`** — a scenario file
+**`cannot run FILE: disturbances.noise_std_dev must be 0.0 to 20.0, got 35`**, a scenario file
 asks for something outside the allowed range, here noise above the annexure's maximum of 20. The
 message names the field and, on the next line, quotes the annexure's range. `unknown field(s)`
 means a name that is not in the table in section 4.1, often a typo, and `missing required
 field(s)` names the fields to add. Nothing ran and nothing was written; fix the file and re-run.
 
-**`ModuleNotFoundError: No module named 'tkinter'`** — only the graphical interface needs it.
+**`ModuleNotFoundError: No module named 'tkinter'`**, only the graphical interface needs it.
 It ships with Python on Windows and macOS; on Debian or Ubuntu install `python3-tk`. Nothing
 in sections 3, 4 or 6 depends on it.
 
-**Open MP4… is greyed out** — the PyAV decoder is not installed, and the window says so under
+**Open MP4… is greyed out**, the PyAV decoder is not installed, and the window says so under
 the parameter fields. Install it with `python -m pip install av`, or use the executable, which
 bundles it. The simulator works without it.
 
-**Start is greyed out after choosing learned** — the learned spot scorer is training, once per
+**Start is greyed out after choosing learned**, the learned spot scorer is training, once per
 session, about 20 s, and the window says when it is ready. If it says it could not train,
 choose `learned` again to retry, or `classical` to run without it.
 
-**The GUI window shows fewer than 20 display FPS** — that is display FPS, not the scored
+**The GUI window shows fewer than 20 display FPS**, that is display FPS, not the scored
 throughput. Section 5.3 explains the difference; the number ISRO's target applies to is the
 processing rate, and both are reported separately for that reason.
 
-**`verify.py` fails on "no measured value moved"** — a scenario produced a different number
+**`verify.py` reports "no measured value moved"**, a scenario produced a different number
 from the committed baseline. The simulation is deterministic, so this is a real behavioural
 change, not noise. Find what changed; do not update the baseline to silence it.
 
-**`verify.py` fails on "lane boundary could be determined"** — the lane check needs
+**`verify.py` reports "lane boundary could be determined"**, the lane check needs
 `origin/main`. Run `git fetch origin` and try again. A check that cannot run is not a pass.
 
-**Throughput below 20 FPS** — close other programs and re-run. Throughput depends on machine
-load, and `verify.py` reports it locally without failing on it for that reason. If it is still
+**Throughput below 20 FPS**, close other programs and re-run. Throughput depends on machine
+load, and `verify.py` reports it locally without rejecting a run on it for that reason. If it is still
 low, that is a real result for your hardware and section 6.3 explains what it does and does
 not mean.
 
-**The scenario suite seems to hang** — it is not hanging. A full run is about three minutes
+**The scenario suite seems to hang**, it is not hanging. A full run is about three minutes
 and `acquisition_cdf.py` is considerably longer; that one prints progress as it goes.

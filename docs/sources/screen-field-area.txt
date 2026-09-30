@@ -1,0 +1,2 @@
+Derived area ratio: 2000 x 2000 / (640 x 480) = 13.020833333333334, about thirteen fields of view.
+Sources: core/fsoc_spike.py:41 (sensor 640 x 480), :109 (world 2000 x 2000). Area ratio, not a measured acquisition result.

@@ -203,8 +203,8 @@ The learned candidate scorer ranks detector peaks; it replaces
 neither filter nor controller.
 It is opt-in through `run.detector` or the window. The default remains named `classical`, but
 since TASK-A28 it applies the AI verifier's gate while the beacon is faint in a dark frame.
-In TASK-A28's comparison the no-network control matches: 159 of 161 cells, the same successes, at most 0.032 px apart.
-No gain from the network is claimed. The learned scorer and identity detector remain opt-in.
+In TASK-A28's comparison the no-network control matches: 159 of 161 cells, the same successes, with a maximum mean-error difference of 0.032 px at three-decimal reporting precision.
+No gain from the network is claimed. The learned scorer is opt-in; the separate identity experiment uses a bearing hint.
 
 ### Training
 
@@ -381,12 +381,12 @@ the target by 0.85 to 3.20 px, p95 29.16 to 34.68 px: a pass on the report seeds
 
 ### Square targets and the optional motions
 
-**Every published figure uses a Gaussian spot, and stays that way.** A beacon is a point source,
+**The primary twelve-scenario baseline uses a Gaussian spot. Separately published square comparisons are labelled by their brightness protocol.** A beacon is a point source,
 diffraction-limited at 0.14 px (section 6), so the sensor records the optics' blur of a point, which a
 Gaussian models; the annexure's default square is the image of an extended object. The square is
 measured, not adopted: at equal peak it carries 1.48 times the light. **On visible-frame loss the
 square meets every target on 11 of 12 at equal peak and on 11 of 12
-flux-matched; over all frames, it meets 11 of 12 in both comparisons.** Elsewhere loss agrees within a point; the square is ahead on six
+flux-matched; over all frames, it meets 11 of 12 in both comparisons.** In the flux-matched comparison, loss agrees within a point; the square is ahead on six
 by at most 0.14 px, behind on five by up to 0.55 px. In the worst case it lost 13.33% of frames
 (9.81% visible) at 5.31 px, the Gaussian 5.83% (1.93%) at 3.88 px: not a ranking.
 Measuring it found a bias: `argmax` on a flat top returns a corner, so the centroid window sat off-centre
@@ -689,7 +689,7 @@ not checked: in prose they would raise more false alarms than findings.
 | AI-2 | Classical 12/12, learned 11/12, four scored targets; nine unchanged | `baseline/ai_scorer_results.json` | `core/ai_scorer.py`, #110 before A30 |
 | AI-3 | Salt/pepper: 0.143 px classical, 2.000 learned, strict loss 4.333%, 2.667%. Lowlight: 7.727, 7.284 px, strict loss 4.333%, 4.500%, visible 0.350% each; learned re-acquisition 0.833 s strict/0.067 s from return | `baseline/ai_scorer_results.json` | as AI-2 |
 | AI-4 | Worst: classical 3.884 px, loss 5.833% strict/1.926% visible; learned 76.795 px, 93.667%/93.002%, reappearance 2.267 s | `baseline/ai_scorer_results.json` | as AI-2 |
-| AI-6 | A8: 11.685 vs 3.585 px, 7/11 vs 8/11; after A11 both 9/12. A30: 159/161 strict, 160 visible; A28 control matches, at most 0.032 px | `tasks/TASK-C10.md`, `baseline/reversal_report.json`, `docs/sources/lowlight-control-difference.txt` | A8/A11 history; A30 held-out; A28 control |
+| AI-6 | A8: 11.685 vs 3.585 px, 7/11 vs 8/11; after A11 both 9/12. A30: 159/161 strict, 160 visible; A28 control matches, maximum mean-error difference 0.032 px at three-decimal reporting precision | `tasks/TASK-C10.md`, `baseline/reversal_report.json`, `docs/sources/lowlight-control-difference.txt` | A8/A11 history; A30 held-out; A28 control |
 | AI-5 | The learned arm locks on about 38 of 600 worst-case frames | `baseline/ai_scorer_results.json` | from AI-4 |
 
 ### Turbulence, atmospheric scale and scintillation
