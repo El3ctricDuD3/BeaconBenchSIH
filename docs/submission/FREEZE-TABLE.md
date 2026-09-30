@@ -32,6 +32,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 |---|---|---|---|---|
 | target_acquisition_s | 2 s | slide 2, abstract, description | `core/fsoc_spike.py:1445` | the five targets as the code encodes them, `TARGETS` |
 | target_tracking_error_px | 10 px | abstract, description | `core/fsoc_spike.py:1445` |  |
+| batch_starts_choice | 100 | slide 3, description | `gui/batch_runs.py:28` | the window's Run N starts button: 20, 100 or 200 random starts, `CHOICES` |
+| playback_slowest | 0.1x | description | `gui/main.py:55` | playback speeds 1x, 0.5x, 0.25x, 0.1x, `PLAYBACK`; display only |
+| link_handover_assumed_urad | 50 microradians | description | `core/mission_pass.py:90` | the link readout's assumed hand-over range |
+| link_orbit_assumed_km | 550 km | description | `core/mission_pass.py:86` | the assumed pass for the point-ahead angle |
 | target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1445` | under 5% |
 | target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1445` |  |
 | target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1445` | at least 20 |
