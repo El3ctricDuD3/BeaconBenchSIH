@@ -31,9 +31,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
 | target_acquisition_s | 2 s | slide 2, abstract, description | `core/fsoc_spike.py:1445` | the five targets as the code encodes them, `TARGETS` |
-| target_tracking_error_px | 10 px | abstract, description | `core/fsoc_spike.py:1445` |  |
+| target_tracking_error_px | 10 px | abstract, description, demo video | `core/fsoc_spike.py:1445` |  |
 | batch_starts_choice | 100 | slide 3, description | `gui/batch_runs.py:28` | the window's Run N starts button: 20, 100 or 200 random starts, `CHOICES` |
-| playback_slowest | 0.1x | description | `gui/main.py:55` | playback speeds 1x, 0.5x, 0.25x, 0.1x, `PLAYBACK`; display only |
+| batch_starts_choice_20 | 20 | demo video | `gui/batch_runs.py:28` | the smallest choice of the window's Run N starts button, shown in the video |
+| playback_slowest | 0.1x | description, demo video | `gui/main.py:55` | playback speeds 1x, 0.5x, 0.25x, 0.1x, `PLAYBACK`; display only |
 | link_handover_assumed_urad | 50 microradians | description | `core/mission_pass.py:90` | the link readout's assumed hand-over range |
 | link_orbit_assumed_km | 550 km | description | `core/mission_pass.py:86` | the assumed pass for the point-ahead angle |
 | target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1445` | under 5% |
@@ -43,7 +44,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | marking_benchmark_performance_1_pct | 30% | description | `README.md:127` |  |
 | marking_benchmark_performance_2_pct | 30% | description | `README.md:128` |  |
 | marking_technical_evaluation_pct | 20% | description | `README.md:129` |  |
-| screen_px | 2000 px | slide 4, slide 5, abstract, description | `baseline/acquisition_cdf.json:2` | the annexure's 2000 x 2000 screen; the video study uses the same size |
+| screen_px | 2000 px | slide 4, slide 5, abstract, description, demo video | `baseline/acquisition_cdf.json:2` | the annexure's 2000 x 2000 screen; the video study uses the same size |
 | salt_pepper_max_pct | 10% | description | `core/scenario_io.py:91` | the annexure maximum, 0.10 as a fraction |
 | jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:95` | the annexure maximum |
 | platform_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:100` | the annexure maximum, linear |
@@ -67,7 +68,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
 | scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:573` | 'twelve' in words too |
-| scenarios_meeting_four_targets | 12 of 12 | slide 4, abstract, description | `tasks/TASK-A30-prereg.md:447` | the scored pair: loss on the frames where the beacon is visible, re-acquisition from its reappearance, as `fs.verdict` scores them; 'All twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
+| scenarios_meeting_four_targets | 12 of 12 | slide 4, abstract, description, demo video | `tasks/TASK-A30-prereg.md:447` | the scored pair: loss on the frames where the beacon is visible, re-acquisition from its reappearance, as `fs.verdict` scores them; 'All twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
 | scenarios_meeting_four_targets_strict | 11 of 12 | slide 4, abstract, description | `tasks/TASK-A28-prereg.md:241` | loss over all frames and re-acquisition from the loss declaration; the worst case fails on loss, 5.83%; 'eleven' in the text blocks |
 | heldout_cells_hold | 159 of 161 | slide 4, slide 5, abstract, description | `tasks/TASK-A30-prereg.md:448` | held-out cells meeting all four targets over all frames (160 on the scored pair), report seeds 10 to 19, never used for tuning (`baseline/reversal_report.json`); the no-network control holds the same 159 (`tasks/TASK-A28-prereg.md:261`) |
 | heldout_cells_hold_scored | 160 | abstract, description | `tasks/TASK-A30-prereg.md:449` | the same 161 held-out cells on the scored pair (loss on visible frames, re-acquisition from reappearance): 160 |
@@ -76,18 +77,19 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | salt_pepper_max_error_px | 0.14 px | description | `baseline/scenario_baseline.json:72` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
 | salt_pepper_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:75` |  |
 | salt_pepper_max_visible_loss_pct | 0.35% | description | `baseline/scenario_baseline.json:79` | visible-frame loss |
-| lowlight_random_error_px | 7.30 px | slide 4, description | `baseline/scenario_baseline.json:46` | the shipped loop since TASK-A30 (7.73 px since TASK-A28) |
+| baseline_mean_error_px | 0.12 px | demo video | `baseline/scenario_baseline.json:7` | the baseline scenario (circular, clear, 10 px spot) that take A runs; the window shows the same 0.12 px |
+| lowlight_random_error_px | 7.30 px | slide 4, description, demo video | `baseline/scenario_baseline.json:46` | the shipped loop since TASK-A30 (7.73 px since TASK-A28) |
 | lowlight_random_error_px_mode_off | 10.84 px | description | `baseline/verifier_scenarios.json:94` | the classical detector with the low-light mode off: 'which failed at 10.84 px' |
 | jitter_max_error_px | 0.92 px | description | `baseline/scenario_baseline.json:85` | meets all four targets since TASK-A19 |
 | jitter_max_loss_pct | 4.33% | description | `baseline/scenario_baseline.json:88` | since TASK-A19 |
 | jitter_max_error_before_px | 11.04 px | abstract, description | `docs/sources/shape-motion-results-a11.txt:70` | before TASK-A9 |
 | platform_linear_max_error_px | 1.00 px | slide 4, abstract, description | `baseline/scenario_baseline.json:150` | 20 px/frame, since TASK-A30's restart on a fast reversal (6.44 px before) |
 | platform_linear_max_p95_px | 0.34 px | slide 4, description | `baseline/scenario_baseline.json:151` | the same run's p95 (50.66 px before TASK-A30) |
-| worst_case_error_px | 3.88 px | slide 4, abstract, description | `baseline/scenario_baseline.json:137` | every annexure maximum at once, a published failure; since TASK-A19 it fails on loss |
-| worst_case_loss_pct | 5.83% | slide 4, abstract, description | `baseline/scenario_baseline.json:140` | over the 5% target |
-| worst_case_loss_visible_pct | 1.93% | abstract, description | `baseline/scenario_baseline.json:144` | the scored loss, on the frames where the beacon is visible |
-| worst_case_random_starts_all_four | 62 | slide 4, abstract, description | `baseline/scorecard.json:1698` | of 100 starts (sample size on line 1699); TASK-A45: TASK-A21's protocol re-measured on today's code (617883e), scored pair |
-| worst_case_random_starts_n | 100 | slide 4, abstract, description | `baseline/scorecard.json:1699` | the compound worst case sample size, TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_error_px | 3.88 px | slide 4, abstract, description, demo video | `baseline/scenario_baseline.json:137` | every annexure maximum at once, a published failure; since TASK-A19 it fails on loss |
+| worst_case_loss_pct | 5.83% | slide 4, abstract, description, demo video | `baseline/scenario_baseline.json:140` | over the 5% target |
+| worst_case_loss_visible_pct | 1.93% | abstract, description, demo video | `baseline/scenario_baseline.json:144` | the scored loss, on the frames where the beacon is visible |
+| worst_case_random_starts_all_four | 62 | slide 4, abstract, description, demo video | `baseline/scorecard.json:1698` | of 100 starts (sample size on line 1699); TASK-A45: TASK-A21's protocol re-measured on today's code (617883e), scored pair |
+| worst_case_random_starts_n | 100 | slide 4, abstract, description, demo video | `baseline/scorecard.json:1699` | the compound worst case sample size, TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_random_starts_ci_low_pct | 52.21% | abstract, description | `baseline/scorecard.json:1702` | Wilson 95% lower bound; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_random_starts_ci_high_pct | 70.90% | abstract, description | `baseline/scorecard.json:1703` | Wilson 95% upper bound; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_random_starts_all_four_strict | 0 | abstract, description | `baseline/scorecard.json:1725` | every frame; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
@@ -187,9 +189,14 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | video_2000_dropout_worst_min_px | 21.77 px | slide 4, abstract, description | `baseline/fullscreen_video.json:200` | the least bad of the 5, with TASK-A26b's restart (101.94 px before) |
 | video_2000_dropout_worst_max_px | 47.13 px | slide 4, abstract, description | `baseline/fullscreen_video.json:400` | the worst of the 5, with TASK-A26b's restart (862.33 px before) |
 | video_2000_dropout_frames | 27 | slide 4, abstract, description | `baseline/fullscreen_video.json:197` | beacon-absent frames in the 0.9 s dropout; 5 of them reported locked on each video with TASK-A26b |
-| video_centroid_seed11_rmse_px | 0.158 px | slide 5, abstract, description | `baseline/fullscreen_video_centroid.json:44` | raw centroid RMSE against the known truth, seed 11 without the dropout, 2000 x 2000; `reporting/compare_truth.py` (#108) reproduces it from a truth file |
-| video_centroid_seed11_frames | 300 | abstract, description | `baseline/fullscreen_video_centroid.json:47` | the frames that RMSE covers |
+| video_centroid_seed11_rmse_px | 0.158 px | slide 5, abstract, description, demo video | `baseline/fullscreen_video_centroid.json:44` | raw centroid RMSE against the known truth, seed 11 without the dropout, 2000 x 2000; `reporting/compare_truth.py` (#108) reproduces it from a truth file |
+| video_centroid_seed11_frames | 300 | abstract, description, demo video | `baseline/fullscreen_video_centroid.json:47` | the frames that RMSE covers |
 | video_centroid_crf | 23 | description | `baseline/fullscreen_video_centroid.json:2` | the report videos' H.264 quality (crf) |
+| real_footage_clip3_lock_share | 99.82% | demo video | `docs/sources/real-footage/REPORT.md:12` |  |
+| real_footage_insert_beyond_10px | 0 of 396 | demo video | `docs/sources/real-footage/REPORT.md:19` |  |
+| real_footage_insert_window_from_s | 6.0 s | demo video | `docs/sources/real-footage/REPORT.md:19` | start of the clip3 insert window |
+| real_footage_insert_window_to_s | 21.0 s | demo video | `docs/sources/real-footage/REPORT.md:19` | end of the clip3 insert window |
+| real_footage_clip4_corner_s | 20.6 s | demo video | `docs/sources/real-footage/REPORT.md:17` | clip4, fully black cover: locked on the corner (2, 2) for 619 frames without re-acquiring the light |
 | mission_pointing_mean_urad | 20.44 | slide 5 | `baseline/mission_pass_result.json:78` | mean pointing error after pull-in, microradians, in a simulated overhead pass (#93); no link margin claimed |
 | mission_slant_range_km | 550 km | slide 5, description | `baseline/mission_pass_result.json:13` | the pass's minimum slant range, overhead |
 
@@ -210,8 +217,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | scorer_heldout_patches | 8,000 | description | `baseline/ai_scorer_results.json:347` |  |
 | ab_classical_scenarios | 12 | abstract, description | `baseline/ai_scorer_results.json:173` | the classical arm of the A/B as regenerated for C13 (#110), low-light mode on; counts the scored loss and re-acquisition (the record's note_a24) |
 | ab_learned_scenarios | 11 | abstract, description | `baseline/ai_scorer_results.json:344` | the learned arm of the same run; an option in the loop since TASK-A15 (#46), classical the default |
-| verifier_candidate_auc | 1.0000 | slide 2 | `tasks/TASK-A17b.md:249` | the verifier's candidate ROC AUC on the held-out frames (a ranking of bright spots; the closed loop's gain comes from trust, and a no-network control holds the same 159 of 161 cells, 2 differing by at most 0.032 px) |
-| classical_candidate_auc | 0.9842 | slide 2 | `tasks/TASK-A17b.md:249` | the classical detector's SNR as a candidate ranking, same frames |
+| verifier_candidate_auc | 1.0000 | slide 2, demo video | `tasks/TASK-A17b.md:249` | the verifier's candidate ROC AUC on the held-out frames (a ranking of bright spots; the closed loop's gain comes from trust, and a no-network control holds the same 159 of 161 cells, 2 differing by at most 0.032 px) |
+| classical_candidate_auc | 0.9842 | slide 2, demo video | `tasks/TASK-A17b.md:249` | the classical detector's SNR as a candidate ranking, same frames |
 | verifier_heldout_frames | 10,800 | slide 2, description | `baseline/verifier_frames.json:7` | held-out frames, seeds 7411 to 7413, twelve conditions (TASK-A17b, #83) |
 | verifier_beacon_among_candidates | 10,324 | description | `baseline/verifier_frames.json:10` | frames with the beacon among the detector's candidates; the verifier picks it on all of them |
 | verifier_wrong_frames | 2 | description | `baseline/verifier_frames.json:54` | the verifier's wrong picks, both in the compound worst case, as many as the classical score's |
@@ -242,8 +249,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 |---|---|---|---|---|
 | mission_handover_share_pct | 98.67% | description | `baseline/mission_pass_result.json:85` | 0.986667 of frames inside fine pointing's hand-over range, simulated overhead pass (#93) |
 | mission_handover_range_urad | 50 | description | `baseline/mission_pass_result.json:83` | the hand-over range, microradians |
-| plan_random_runs_all_four | 1,134 | abstract, description | `baseline/scorecard.json:1916` | TASK-A45: TASK-A21's protocol re-measured on today's code (617883e); all four targets on the scored pair, pooled over the 12 scenarios |
-| plan_random_runs_total | 1,200 | abstract, description | `baseline/scorecard.json:1917` | runs: 100 random starts on each of the 12 scenarios, not 1,200 independent starts |
+| plan_random_runs_all_four | 1,134 | abstract, description, demo video | `baseline/scorecard.json:1916` | TASK-A45: TASK-A21's protocol re-measured on today's code (617883e); all four targets on the scored pair, pooled over the 12 scenarios |
+| plan_random_runs_total | 1,200 | abstract, description, demo video | `baseline/scorecard.json:1917` | runs: 100 random starts on each of the 12 scenarios, not 1,200 independent starts |
 | plan_random_runs_all_four_strict | 64 | abstract, description | `baseline/scorecard.json:1943` | of the 1,200 runs, all four counting every frame; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | plan_worst_case_wilson_low_pct | 52.21% | description | `baseline/scorecard.json:1702` | the compound worst case's 62 of 100, Wilson 95% lower bound |
 | plan_worst_case_wilson_high_pct | 70.90% | description | `baseline/scorecard.json:1703` | its upper bound; the stage 1 exit is a lower bound above it |
@@ -265,9 +272,9 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 5 | slide 5 | the slide number |
 | 6 | slide 6 | the slide number |
 | 179 | slide 5 | the count of traced rows in this table, as `check_freeze.py` prints it; recounted after every row edit |
-| 2026 | slide 1 | the year of the hackathon |
+| 2026 | slide 1, demo video | the year of the hackathon |
 | 163605 | slide 1 | the team's ID on the SIH portal (checklist N3) |
-| 26169 | slide 1, slide 6, description | the problem statement's ID |
+| 26169 | slide 1, slide 6, description, demo video | the problem statement's ID |
 | 9354 | slide 6, description | the SPIE volume of the MIT NODE paper |
 | 2508.08950 | slide 6, description | an arXiv identifier |
 | 2025 | slide 6, description | a publication year, arXiv:2508.08950 |
@@ -278,12 +285,19 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | 93540O | description | the SPIE article number |
 | 2309.10999 | slide 6, description | an arXiv identifier |
 | 2304.02804 | slide 6, description | an arXiv identifier |
-| 1 | description | section and list numbering, and the band name Benchmark Performance-1 |
+| 1 | description, demo video | section and list numbering, and the band name Benchmark Performance-1 |
 | 2 | description | section and list numbering, the band name Benchmark Performance-2, and the date of the 2 September deck |
 | 3 | description | section and list numbering, and "Python 3" |
 | 4 | description | section and list numbering |
 | 5 | description | section and list numbering |
 | 35 | description | the refused input in the example error message |
+| 5 | demo video | ISRO's five targets |
+| 4 | demo video | ISRO's four machine-independent targets |
+| 3 | demo video | the camera's 4 x 3 deg field of view, ISRO's default setting |
 | 95 | abstract, description | the confidence level of a 95% range |
+| 8 | demo video | 'figure of eight', the name of a motion path |
+| 11 | demo video | seed 11, the name of the recorded test video (baseline/fullscreen_video_centroid.json) |
+| 6 | demo video | the team name Mastaadmi6, as the narration says it |
+| 10x | demo video | the 3D view slowed down ten times, a playback setting (the window's 0.1x) |
 | 24 | abstract, description | the plan's horizon in months, a chosen milestone for stage 5 (12 to 24 months after the finale), not a measurement; TASK-A51 |
 | 3 | abstract | stage numbering: "Stage 3" in the plan paragraph; TASK-A51 |

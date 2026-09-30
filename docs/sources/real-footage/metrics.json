@@ -1,0 +1,22 @@
+{
+  "clip1": {
+    "decoded": 1072,
+    "pts_first": 0.0,
+    "pts_last": 35.70333333333333
+  },
+  "clip2": {
+    "decoded": 1132,
+    "pts_first": 0.0,
+    "pts_last": 37.70333333333333
+  },
+  "clip3": {
+    "decoded": 1141,
+    "pts_first": 0.0,
+    "pts_last": 38.00333333333333
+  },
+  "clip4": {
+    "decoded": 1107,
+    "pts_first": 0.0,
+    "pts_last": 36.87
+  }
+}

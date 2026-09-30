@@ -1,0 +1,259 @@
+{
+  "clip1": {
+    "frames": 1072,
+    "locked": 1070,
+    "lock_share": 0.9981,
+    "first_lock_s": 0.066673,
+    "unlocked_runs": [
+      [
+        0.0,
+        0.03,
+        2
+      ]
+    ],
+    "lock_suspect_frames": 0,
+    "suspect_runs": [],
+    "baseline_max_0_3s": 255.0,
+    "max_min_max_all": [
+      50.0,
+      255.0
+    ],
+    "light_hidden_runs_(max<50%base)": [
+      [
+        20.57,
+        20.7,
+        5
+      ],
+      [
+        20.77,
+        23.5,
+        83
+      ]
+    ],
+    "median_blob_area50": 82.0,
+    "median_sat250": 16.0,
+    "second_peak_over_max_median": 0.004,
+    "second_peak_over_max_p95": 0.016,
+    "locked_and_visible": 982,
+    "dist_track_to_blob_px": {
+      "median": 1.26,
+      "p95": 11.42,
+      "max": 46.0,
+      ">10px": 63,
+      ">25px": 5,
+      ">50px": 0
+    },
+    "locked_but_hidden_frames": 88,
+    "visible_but_unlocked_frames": 2,
+    "far_runs_(locked,visible,d>25)": [
+      [
+        24.97,
+        24.97,
+        1
+      ],
+      [
+        25.1,
+        25.1,
+        1
+      ],
+      [
+        30.0,
+        30.0,
+        1
+      ],
+      [
+        34.54,
+        34.54,
+        1
+      ],
+      [
+        34.9,
+        34.9,
+        1
+      ]
+    ],
+    "snr_median_locked": 508678440.9106574,
+    "worst_frames_by_dist": [
+      753,
+      749,
+      1036,
+      900,
+      1047
+    ]
+  },
+  "clip2": {
+    "frames": 1132,
+    "locked": 1130,
+    "lock_share": 0.9982,
+    "first_lock_s": 0.066673,
+    "unlocked_runs": [
+      [
+        0.0,
+        0.03,
+        2
+      ]
+    ],
+    "lock_suspect_frames": 0,
+    "suspect_runs": [],
+    "baseline_max_0_3s": 255.0,
+    "max_min_max_all": [
+      13.0,
+      255.0
+    ],
+    "light_hidden_runs_(max<50%base)": [
+      [
+        18.77,
+        18.83,
+        3
+      ],
+      [
+        20.47,
+        22.97,
+        76
+      ]
+    ],
+    "median_blob_area50": 59.5,
+    "median_sat250": 12.0,
+    "second_peak_over_max_median": 0.004,
+    "second_peak_over_max_p95": 0.056,
+    "locked_and_visible": 1051,
+    "dist_track_to_blob_px": {
+      "median": 1.05,
+      "p95": 4.82,
+      "max": 14.0,
+      ">10px": 8,
+      ">25px": 0,
+      ">50px": 0
+    },
+    "locked_but_hidden_frames": 79,
+    "visible_but_unlocked_frames": 2,
+    "far_runs_(locked,visible,d>25)": [],
+    "snr_median_locked": 508566022.3534406,
+    "worst_frames_by_dist": [
+      209,
+      763,
+      796,
+      898,
+      325
+    ]
+  },
+  "clip3": {
+    "frames": 1141,
+    "locked": 1139,
+    "lock_share": 0.9982,
+    "first_lock_s": 0.066673,
+    "unlocked_runs": [
+      [
+        0.0,
+        0.03,
+        2
+      ]
+    ],
+    "lock_suspect_frames": 0,
+    "suspect_runs": [],
+    "baseline_max_0_3s": 255.0,
+    "max_min_max_all": [
+      2.0,
+      255.0
+    ],
+    "light_hidden_runs_(max<50%base)": [
+      [
+        17.9,
+        19.67,
+        54
+      ]
+    ],
+    "median_blob_area50": 54.0,
+    "median_sat250": 12.0,
+    "second_peak_over_max_median": 0.004,
+    "second_peak_over_max_p95": 0.016,
+    "locked_and_visible": 1085,
+    "dist_track_to_blob_px": {
+      "median": 0.92,
+      "p95": 2.84,
+      "max": 14.0,
+      ">10px": 11,
+      ">25px": 0,
+      ">50px": 0
+    },
+    "locked_but_hidden_frames": 54,
+    "visible_but_unlocked_frames": 2,
+    "far_runs_(locked,visible,d>25)": [],
+    "snr_median_locked": 508341216.1147436,
+    "worst_frames_by_dist": [
+      1065,
+      1027,
+      1070,
+      1052,
+      920
+    ]
+  },
+  "clip4": {
+    "frames": 1107,
+    "locked": 1102,
+    "lock_share": 0.9955,
+    "first_lock_s": 0.066673,
+    "unlocked_runs": [
+      [
+        0.0,
+        0.03,
+        2
+      ],
+      [
+        16.17,
+        16.23,
+        3
+      ]
+    ],
+    "lock_suspect_frames": 5,
+    "suspect_runs": [
+      [
+        16.0,
+        16.13,
+        5
+      ]
+    ],
+    "baseline_max_0_3s": 255.0,
+    "max_min_max_all": [
+      1.0,
+      255.0
+    ],
+    "light_hidden_runs_(max<50%base)": [
+      [
+        15.73,
+        18.43,
+        82
+      ]
+    ],
+    "median_blob_area50": 54.0,
+    "median_sat250": 12.0,
+    "second_peak_over_max_median": 0.004,
+    "second_peak_over_max_p95": 0.008,
+    "locked_and_visible": 1023,
+    "dist_track_to_blob_px": {
+      "median": 731.24,
+      "p95": 1553.45,
+      "max": 1698.9,
+      ">10px": 557,
+      ">25px": 553,
+      ">50px": 553
+    },
+    "locked_but_hidden_frames": 79,
+    "visible_but_unlocked_frames": 2,
+    "far_runs_(locked,visible,d>25)": [
+      [
+        18.47,
+        36.87,
+        553
+      ]
+    ],
+    "snr_median_locked": 2023472.2784297857,
+    "worst_frames_by_dist": [
+      778,
+      777,
+      779,
+      776,
+      775
+    ]
+  }
+}

@@ -157,6 +157,12 @@ def main():
     where = {f"slide {i}": slide_text(s, c) for i, (s, c) in enumerate(deck, 1)}
     blocks = text_blocks()
     where.update(blocks)
+    # TASK-A54: the demo video's captions and narration, as its build writes them
+    video_script = SUBMISSION / "VIDEO-SCRIPT.md"
+    if video_script.is_file():
+        where["demo video"] = video_script.read_text(encoding="utf-8")
+    else:
+        problems.append(f"{video_script.relative_to(ROOT)} is missing: the demo video's numbers cannot be checked")
 
     # 3. Mechanical items first, so a broken file is reported before its numbers.
     if len(deck) != SLIDES:
