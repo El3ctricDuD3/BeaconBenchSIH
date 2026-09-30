@@ -582,6 +582,17 @@ the controls for another. Closing or resetting an incomplete run writes nothing,
 run cannot be mistaken for a finished one. Every scenario run contains a forced dropout near
 10 s, which is where the re-acquisition figure comes from.
 
+
+**The scenario builder and New random start.** The **Build a scenario...** button opens a dialog to construct a scenario. You can pick target paths or motion offsets, and open, save, or run the scenario. The **New random start** button runs the currently selected scenario with a fresh seed as a custom run.
+
+**The 3D Mission View and Scene settings.** In the 3D tab, the mouse wheel zooms, dragging orbits the view, and right-dragging pans it. You can snap to view presets to quickly reorient. The **Scene settings** dialog lets you adjust the visual settings of the 3D scene, and its Reset scene settings button restores defaults.
+
+**Playback speed.** The Playback speed dropdown scales the wait between frames. Below 1x gives slow motion for the display, but simulation math, tracking, and results do not change. The performance log marks a slowed run.
+
+**Run 100 starts.** The **Run 100 starts** button runs a batch for the chosen scenario, with choices of 20, 100, or 200 seeds. A result panel shows an acquisition histogram against the 2 s target and summary statistics. The panel's **Save results** button writes a JSON scorecard of the batch run.
+
+**Link readout.** The Link readout shows performance against mission parameters. Each line reports a metric: Pointing error (urad), Tracking error (urad), Mean / P95 (urad), share of frames after first lock inside hand-over range, Hand-over mark, Pointing loss (live), and Pointing loss (mean). The bottom lines list Handover (assumed) and Divergence (assumed). The calculations assume an orbit altitude of 550.0 km, orbit inclination of 97.4 deg, station latitude of 13.0 deg, ephemeris timing error of 0.5 s, hand-over range of 50.0 urad, and beam divergence of 100.0 urad. Handover (assumed) and Divergence (assumed) are editable in the readout and update it at once; the others are set in core/mission_pass.py.
+
 ### 5.2 The parameter fields
 
 These are the quantities of section 4, exposed with validation. Every field rejects blanks,
@@ -675,8 +686,8 @@ means the filter was not locked.
 It runs simulated scenarios or supplied video. It opens on the annexure random-start
 scenario, searches, then tracks; the twelve in-view presets remain selectable.
 The compound worst case stays selectable: 3.88 px mean error, 5.83% strict loss
-(1.93% visible), 36.5% saturation. It passes the scored pair but fails strict loss. It does not open scenario files, so square targets and the
-optional spiral and sinusoidal motions are not in its list either; section 3 has the commands
+(1.93% visible), 36.5% saturation. It meets the scored pair and misses strict loss. The preset list does not open scenario files, so square targets and the
+optional spiral and sinusoidal motions are not in it; **Build a scenario...** opens, edits and runs scenario files, and section 3 has the commands
 for them.
 
 ### 5.6 Command-line options
