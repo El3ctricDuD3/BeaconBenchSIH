@@ -435,8 +435,7 @@ These centroid errors are distinct from the tracker's larger post-gap errors.
 
 ### The two results that miss ISRO's targets
 
-These are published deliberately: a stated limit is a design specification, an unstated one is
-a miss discovered on stage.
+The stated limits are design specifications; other misses are discovered on stage.
 
 **Full-screen acquisition does not meet the 2 s target at the default 5 deg/s.** Over 500 random
 spawns on the full 2000 px screen, in two search configurations paired on identical seeds, at a
@@ -450,9 +449,7 @@ wider search field, and in the application:
 | **The application, annexure default, random start, 5 deg/s** | **92.5%** | **0.950 s** | - | - | 0 | 80, 20 starts |
 | The application at 10 deg/s | **100%** | 0.550 s | - | - | 0 | 80, 20 starts |
 
-The faster search is a setting the annexure permits (pan and tilt speed 5 to 10 deg/s,
-user-defined, 5 the default); paired over the same spawns it made 429 faster, 10 slower and 61
-unchanged, and **at a single field it still misses the target**: half the spawns miss 2 s.
+The annexure allows user-defined pan and tilt speeds of 5 to 10 deg/s (5 default). Paired spawns: 429 faster, 10 slower, 61 unchanged; even at a single field, half miss 2 s.
 
 **Two figures published here on 2026-09-02 were wrong, one of them in our favour:** 169 of 500
 spawns said never to acquire were a search stalled at waypoints outside the travel limit (CDF-5),
@@ -462,13 +459,7 @@ The distribution is **bimodal**: the 53 spawns inside the initial field of view 
 median **0.067 s** under both configurations, the 447 outside in **4.600 s** at 5 deg/s and
 **2.533 s** at 10 deg/s: a 4 deg field searching a 12.5 deg area, a search limit, not a detection one.
 
-**The third row is the one that changes the answer.** The annexure makes field of view user-defined, 4 x 3
-deg only the default, so the coarse stage may search wide and narrow to the 4 deg tracking field
-once locked; at 12.5 deg the screen's full width is one frame, and 9.4 of its 12.5 deg of height. Its time
-is the lock **after handover**, since a detection that cannot be reproduced once narrowed is not an
-acquisition. **It still does not meet the target for every spawn**: roughly one in nine misses 2 s, every one
-starting above 4.69 deg elevation, beyond that first view. Its 4 deg control, 42.5% against
-the 49.4% above, is a consistency check, not a reproduction.
+**The third row changes the answer.** The annexure allows a user-defined field; 4 x 3 deg is default. Coarse search can use 12.5 deg, then narrow to the 4 deg tracking field once locked; one view spans the screen width and 9.4 of 12.5 deg height. We measure lock **after handover**, since a detection lost when narrowed is not acquisition. **It still misses the target for some spawns**: roughly one in nine misses 2 s, all starting above 4.69 deg, outside that first view. The 4 deg control reaches 42.5% against 49.4%, a consistency check, not a reproduction.
 
 **The application now searches (TASK-A14, TASK-A16)**, in `run()`, the window and the performance log:
 it looks at the centre, then at the two bands the first view leaves, and hands over once its estimate is
@@ -484,8 +475,8 @@ all-sky at 12.5 deg costs margin, 176 counts, 79 below saturation, and SNR 13.2 
 **The compound worst case misses strict loss.** At all annexure maxima, including linear
 platform motion at 20 px/frame, mean error is **3.88 px**, loss **5.83% over all frames**
 (**1.93% visible**), saturation **36.5%**. It passes the scored
-pair; strict loss exceeds 5%. That is one fixed run: over 100 random starts all four hold in
-**53** on the scored pair (95% range 43 to 62%; 0 over all frames): loss in 62, error in 74 (`baseline/scorecard.md`).
+pair; strict loss exceeds 5%. Across 100 random starts, all four hold in
+**62** on the scored pair (95% Wilson range 0.5221 to 0.709 on a 0-1 scale; 0 over all frames; `baseline/scorecard.json:1702-1703`): loss in 67, error in 91, acquisition in 95, and re-acquisition in 89 from reappearance (`baseline/scorecard.json`). TASK-A45 re-measures TASK-A21's protocol on today's code (617883e).
 Before TASK-A19: 53.25 px, 27.83%, 66.1%; before TASK-A12: 449.33 px, 13.50%, 90.2%.
 Neither change touched the controller, so much of that error was detection and jitter.
 The scorer still abstains at 93.667% strict loss and 76.795 px (section 5).
@@ -591,7 +582,7 @@ clean, confident, wrong number is what gets written up as a finding if nobody ch
 | Works on a supplied video | H.264 round trip: 0.363 px at crf 18; at crf 28 7.036 px mean but **35.996 px RMSE**, 227.315 px worst frame | **depends on the encoder** |
 | Re-acquires within 1 s | 0.80 s | supported, 20% margin |
 | Acquires within 2 s from an arbitrary position | the application, 20 held-out starts: 80 of 80 runs at 10 deg/s, 74 of 80 at 5; studies 29.8% to 89.2% | met at 10 deg/s; **not at the default 5 deg/s** |
-| All maxima at once | 3.88 px; loss 1.93% visible, 5.83% strict; saturation 36.5%; 53 of 100 random starts, scored | strict loss misses |
+| All maxima at once | 3.88 px; loss 1.93% visible, 5.83% strict; saturation 36.5%; 62 of 100 random starts, scored (0 strict) | strict loss misses |
 | Held-out disturbance grid | 159 of 161 strict, 160 visible (TASK-A30) | two strict misses remain |
 | Turbulence model matches theory | exponent 1.652 vs 1.667 | supported; screens not in use |
 | Tracks through scintillation | 0.504 px at Rytov 3.81, but 7.00% loss | accuracy holds, **loss missed** when severe |
@@ -673,6 +664,7 @@ not checked: in prose they would raise more false alarms than findings.
 | VID-2 | Since TASK-A11, identical after A9: crf 23 0.335 px mean, 1.363 RMSE, 23.866 max, 4.33% loss; crf 28 7.036 px, 35.996, 227.315, 0.50%. As first published: crf 23 0.595, 3.505, 54.075, 4.50%; crf 28 20.138, 102.462, 794.705, 2.17% | `GAPS-AGAINST-THE-RUBRIC.md` | `core/video_roundtrip.py`, recorded by lane A under TASK-A5, re-measured under TASK-A9 |
 | VID-3 | 2000 x 2000 end-to-end: median 61.58 FPS, slowest 54.41 (A18); blind review 5.44; 25 Sept: 26.80 median, 20.53 dropout, 18.34 minimum (below 20). After 0.9 s gap: 21.77 to 47.13 px worst error within 2 s, 5/27 beaconless frames locked; first locks up to 39.45 px. Centroid RMSE 0.158 px/300 frames seed 11, pooled 0.154/2,865 | `baseline/speed_protocol_a18.json`, `baseline/fullscreen_video.json`, `baseline/fullscreen_video_centroid.json`, `baseline/fullscreen_video_a12.json`, `docs/submission/JUDGE-REPORT.md` | `core/fullscreen_video.py`; A18 timing protocol; pooled frame-weighted squared RMSE |
 | PERF-4 | Salt and pepper at the annexure maximum, 0.14 px since TASK-A12, 8.22 px before it, 9.02 px before TASK-A9; circular motion 0.12 px under the constant-acceleration state | `baseline/scenario_baseline.json`, `tasks/TASK-C10.md` | as above |
+| PERF-5 | Compound worst case, TASK-A45 protocol: 62 of 100 random starts meet all four targets on the scored pair; Wilson 95% interval 0.5221 to 0.709 | `baseline/scorecard.json` | `core/scorecard.py`, TASK-A45 re-measurement |
 | SHP-1 | At equal peak a square carries 1.48 times the Gaussian's signal, 1.007 flux-matched. Square on visible-frame loss: 12 of 12 at equal peak, 11 flux-matched (Gaussian 12; 11 of 12 each over all frames); ahead on 6 by up to 0.14 px, behind on 5 by up to 0.55 px. Spiral 0.48 px, sinusoidal 0.27 px. Before TASK-A11, 8 of 11 against 7, spiral 0.65 px | `docs/sources/shape-motion-results.txt`, `docs/sources/shape-motion-results-a7.txt` | `core/shape_motion_results.py`, 2026-09-29 and 2026-09-22 |
 | SHP-2 | Flux-matched square against the Gaussian: salt and pepper 0.16 px against 0.14 px, random walk lowlight 7.16 px against 7.30 px, all at 4.33% loss; worst case 5.31 px at 13.33% (9.81% visible) against 3.88 px at 5.83% (1.93%) | `docs/sources/shape-motion-results.txt` | `core/shape_motion_results.py` |
 | SHP-3 | Plateau bias on a 20 px square, argmax at a corner: -2.29 px in each axis, 3.24 px | `core/test_target_shapes.py` | its flat-top test and docstring |

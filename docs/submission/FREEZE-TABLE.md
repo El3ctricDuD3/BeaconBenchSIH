@@ -83,13 +83,15 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | worst_case_error_px | 3.88 px | slide 4, abstract, description | `baseline/scenario_baseline.json:137` | every annexure maximum at once, a published failure; since TASK-A19 it fails on loss |
 | worst_case_loss_pct | 5.83% | slide 4, abstract, description | `baseline/scenario_baseline.json:140` | over the 5% target |
 | worst_case_loss_visible_pct | 1.93% | abstract, description | `baseline/scenario_baseline.json:144` | the scored loss, on the frames where the beacon is visible |
-| worst_case_random_starts_all_four | 53 of 100 | slide 4, abstract, description | `baseline/scorecard.md:18` | the compound worst case over TASK-A21's 100 random starts (seeds 5000 to 5099), built on 6047d87 before TASK-A30, which leaves the fixed run unchanged; '53/100' on slide 4 |
-| worst_case_random_starts_ci_pct | 43 to 62% | abstract, description | `baseline/scorecard.md:18` | Wilson 95% range |
-| worst_case_random_starts_all_four_strict | 0 | abstract, description | `baseline/scorecard.json:1725` | the same 100 starts counting every frame (loss over all frames, re-acquisition from the loss declaration); TASK-A21's record at 6047d87 |
-| worst_case_random_starts_loss | 62 | description | `baseline/scorecard.md:18` | of 100: loss under 5% on visible frames |
-| worst_case_random_starts_error | 74 | description | `baseline/scorecard.md:18` | of 100: mean error within 10 px |
-| worst_case_random_starts_acq | 95 | description | `baseline/scorecard.md:18` | of 100: acquisition within 2 s |
-| worst_case_random_starts_reacq | 89 | description | `baseline/scorecard.md:18` | of 100: re-acquisition within 1 s from reappearance |
+| worst_case_random_starts_all_four | 62 | slide 4, abstract, description | `baseline/scorecard.json:1698` | of 100 starts (sample size on line 1699); TASK-A45: TASK-A21's protocol re-measured on today's code (617883e), scored pair |
+| worst_case_random_starts_n | 100 | slide 4, abstract, description | `baseline/scorecard.json:1699` | the compound worst case sample size, TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_ci_low_pct | 52.21% | abstract, description | `baseline/scorecard.json:1702` | Wilson 95% lower bound; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_ci_high_pct | 70.90% | abstract, description | `baseline/scorecard.json:1703` | Wilson 95% upper bound; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_all_four_strict | 0 | abstract, description | `baseline/scorecard.json:1725` | every frame; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_loss | 67 | description | `baseline/scorecard.json:1680` | of 100: loss under 5% on visible frames; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_error | 91 | description | `baseline/scorecard.json:1671` | of 100: mean error within 10 px; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_acq | 95 | description | `baseline/scorecard.json:1662` | of 100: acquisition within 2 s; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| worst_case_random_starts_reacq | 89 | description | `baseline/scorecard.json:1689` | of 100: re-acquisition within 1 s from reappearance; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_error_before_px | 449.33 px | description | `tasks/TASK-C10.md:528` | before TASK-A12 |
 | worst_case_saturation_pct | 36.5% | abstract, description | `baseline/scenario_baseline.json:143` | 'more than one frame in three' |
 | jitter_max_error_before_a19_px | 14.06 px | abstract, description | `tasks/TASK-A19.md:18` | before TASK-A19, a published failure |
@@ -99,7 +101,8 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | impulse_combination_density_pct | 2% | description | `core/test_scenario_io.py:372` | in rain, with Poisson noise and jitter |
 | impulse_combination_error_px | 2.93 px | description | `core/test_scenario_io.py:378` | since TASK-A12's detector change, inside 10 px |
 | impulse_combination_error_before_px | 25.36 px | description | `core/test_scenario_io.py:378` | before TASK-A12, a published failure |
-| square_equal_peak_scenarios | 12 of 12 | abstract, description | `docs/sources/shape-motion-results.txt:94` | ISRO's default square at the round spot's peak brightness: every "square, equal peak" row of the table above is [5/5] and under 5% loss on visible frames (worst case 2.63%, line 88); line 94 prints the round spot's 12 of 12 and the flux-matched count |
+| square_equal_peak_scenarios | 11 of 12 | abstract, description | `docs/sources/square-default-results.txt:23` | ISRO's default square at the round spot's peak brightness, on today's code (baseline/scenario_baseline_square.json, from lane-a/a41-square-default): scored four-target total; only the compound worst case misses (8.76% visible-frame loss) |
+| square_worst_case_visible_loss_pct | 8.76% | description | `docs/sources/square-default-results.txt:20` | ISRO's default square in the compound worst case, loss on visible frames, today's code (the round spot: 1.93%) |
 | square_flux_matched_scenarios | 11 of 12 | abstract, description | `docs/sources/shape-motion-results.txt:94` | "11 of 12 with a flux-matched square", dimmed to the round spot's total light |
 | square_flux_matched_worst_vis_loss_pct | 9.81% | description | `docs/sources/shape-motion-results.txt:89` | the compound worst case, loss on the frames where the beacon is visible |
 
@@ -242,11 +245,11 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 |---|---|---|---|---|
 | mission_handover_share_pct | 98.67% | description | `baseline/mission_pass_result.json:85` | 0.986667 of frames inside fine pointing's hand-over range, simulated overhead pass (#93) |
 | mission_handover_range_urad | 50 | description | `baseline/mission_pass_result.json:83` | the hand-over range, microradians |
-| plan_random_runs_all_four | 1,125 | abstract, description | `baseline/scorecard.json:1916` | runs meeting all four targets on the scored pair, pooled over the 12 scenarios (TASK-A21) |
+| plan_random_runs_all_four | 1,134 | abstract, description | `baseline/scorecard.json:1916` | TASK-A45: TASK-A21's protocol re-measured on today's code (617883e); all four targets on the scored pair, pooled over the 12 scenarios |
 | plan_random_runs_total | 1,200 | abstract, description | `baseline/scorecard.json:1917` | runs: 100 random starts on each of the 12 scenarios, not 1,200 independent starts |
-| plan_random_runs_all_four_strict | 64 | abstract, description | `baseline/scorecard.json:1943` | of the 1,200 runs, all four counting every frame; TASK-A21's record at 6047d87, before TASK-A30 |
-| plan_worst_case_wilson_low_pct | 43.29% | description | `baseline/scorecard.json:1702` | the compound worst case's 53 of 100, Wilson 95% lower bound |
-| plan_worst_case_wilson_high_pct | 62.49% | description | `baseline/scorecard.json:1703` | its upper bound; the stage 1 exit is a lower bound above it |
+| plan_random_runs_all_four_strict | 64 | abstract, description | `baseline/scorecard.json:1943` | of the 1,200 runs, all four counting every frame; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
+| plan_worst_case_wilson_low_pct | 52.21% | description | `baseline/scorecard.json:1702` | the compound worst case's 62 of 100, Wilson 95% lower bound |
+| plan_worst_case_wilson_high_pct | 70.90% | description | `baseline/scorecard.json:1703` | its upper bound; the stage 1 exit is a lower bound above it |
 | plan_video_centroid_pooled_px | 0.154 px | description | `docs/technical-report.md:433` | raw centroid RMSE pooled over 2,865 frames of the synthetic report videos |
 | plan_farthest_start_deg | 8.63 deg | description | `docs/sources/plan-of-action-sources.md:18` | geometry at ISRO's defaults, not a measurement |
 | plan_farthest_slew_s | 1.73 s | description | `docs/sources/plan-of-action-sources.md:20` | 8.63 deg at 5 deg/s, geometry alone, not a measured acquisition time |

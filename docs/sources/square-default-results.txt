@@ -1,0 +1,26 @@
+TASK-A41 square default versus round Gaussian
+
+R = baseline/scenario_baseline.json (the round spot, the default); S = baseline/scenario_baseline_square.json (ISRO's default square, from lane-a/a41-square-default at ca3cf84, same generator and seeds). Both files share one layout, so each line reference holds in both.
+Each pair is round / square. Bracketed source references give the exact JSON line for each number.
+Targets scored uses loss on visible frames and reacquisition from reappearance; loss all and
+reacquisition from declaration are the strict measures. FPS is excluded from these four targets.
+
+| Scenario | Acq s | Mean px | P95 px | Max px | Loss visible % | Loss all % | Reacq reappearance s | Reacq declaration s | Targets scored | Lower mean error |
+|---|---|---|---|---|---|---|---|---|---|---|
+| baseline clear circular | 0.07 [R:6] / 0.07 [S:6] | 0.12 [R:7] / 0.11 [S:7] | 0.52 [R:8] / 0.47 [S:8] | 2.7 [R:9] / 2.62 [S:9] | 0.35 [R:14] / 0.35 [S:14] | 4.33 [R:10] / 4.33 [S:10] | 0.067 [R:15] / 0.067 [S:15] | 0.8 [R:11] / 0.8 [S:11] | 4.0 [R:16] / 4.0 [S:16] | square |
+| straight line, haze | 0.07 [R:19] / 0.07 [S:19] | 0.09 [R:20] / 0.07 [S:20] | 0.26 [R:21] / 0.25 [S:21] | 1.15 [R:22] / 1.09 [S:22] | 0.35 [R:27] / 0.35 [S:27] | 4.33 [R:23] / 4.33 [S:23] | 0.067 [R:28] / 0.067 [S:28] | 0.8 [R:24] / 0.8 [S:24] | 4.0 [R:29] / 4.0 [S:29] | square |
+| figure8, rain | 0.07 [R:32] / 0.07 [S:32] | 0.44 [R:33] / 0.42 [S:33] | 2.01 [R:34] / 1.89 [S:34] | 7.32 [R:35] / 7.28 [S:35] | 0.35 [R:40] / 0.35 [S:40] | 4.33 [R:36] / 4.33 [S:36] | 0.067 [R:41] / 0.067 [S:41] | 0.8 [R:37] / 0.8 [S:37] | 4.0 [R:42] / 4.0 [S:42] | square |
+| random walk, lowlight | 0.07 [R:45] / 0.07 [S:45] | 7.3 [R:46] / 7.06 [S:46] | 28.74 [R:47] / 28.65 [S:47] | 46.44 [R:48] / 52.06 [S:48] | 0.35 [R:53] / 0.35 [S:53] | 4.33 [R:49] / 4.33 [S:49] | 0.067 [R:54] / 0.067 [S:54] | 0.8 [R:50] / 0.8 [S:50] | 4.0 [R:55] / 4.0 [S:55] | square |
+| fog + poisson | 0.07 [R:58] / 0.07 [S:58] | 0.36 [R:59] / 0.34 [S:59] | 1.39 [R:60] / 1.46 [S:60] | 4.84 [R:61] / 5.13 [S:61] | 0.35 [R:66] / 0.35 [S:66] | 4.33 [R:62] / 4.33 [S:62] | 0.067 [R:67] / 0.067 [S:67] | 0.8 [R:63] / 0.8 [S:63] | 4.0 [R:68] / 4.0 [S:68] | square |
+| salt&pepper 10% (annexure max) | 0.07 [R:71] / 0.07 [S:71] | 0.14 [R:72] / 0.13 [S:72] | 0.59 [R:73] / 0.5 [S:73] | 2.84 [R:74] / 2.65 [S:74] | 0.35 [R:79] / 0.35 [S:79] | 4.33 [R:75] / 4.33 [S:75] | 0.067 [R:80] / 0.067 [S:80] | 0.8 [R:76] / 0.8 [S:76] | 4.0 [R:81] / 4.0 [S:81] | square |
+| jitter 20px/frame (max) | 0.07 [R:84] / 0.07 [S:84] | 0.92 [R:85] / 0.83 [S:85] | 1.55 [R:86] / 1.62 [S:86] | 33.02 [R:87] / 33.04 [S:87] | 0.35 [R:92] / 0.35 [S:92] | 4.33 [R:88] / 4.33 [S:88] | 0.067 [R:93] / 0.067 [S:93] | 0.8 [R:89] / 0.8 [S:89] | 4.0 [R:94] / 4.0 [S:94] | square |
+| platform wobble, 20 px amplitude | 0.07 [R:97] / 0.07 [S:97] | 3.41 [R:98] / 3.31 [S:98] | 5.02 [R:99] / 4.85 [S:99] | 27.84 [R:100] / 27.41 [S:100] | 0.35 [R:105] / 0.35 [S:105] | 4.33 [R:101] / 4.33 [S:101] | 0.067 [R:106] / 0.067 [S:106] | 0.8 [R:102] / 0.8 [S:102] | 4.0 [R:107] / 4.0 [S:107] | square |
+| small spot 5px | 0.07 [R:110] / 0.07 [S:110] | 0.16 [R:111] / 0.15 [S:111] | 0.67 [R:112] / 0.6 [S:112] | 3.1 [R:113] / 2.95 [S:113] | 0.35 [R:118] / 0.35 [S:118] | 4.33 [R:114] / 4.33 [S:114] | 0.067 [R:119] / 0.067 [S:119] | 0.8 [R:115] / 0.8 [S:115] | 4.0 [R:120] / 4.0 [S:120] | square |
+| large spot 20px | 0.07 [R:123] / 0.07 [S:123] | 0.21 [R:124] / 0.12 [S:124] | 0.62 [R:125] / 0.57 [S:125] | 2.92 [R:126] / 2.85 [S:126] | 0.35 [R:131] / 0.35 [S:131] | 4.33 [R:127] / 4.33 [S:127] | 0.067 [R:132] / 0.067 [S:132] | 0.8 [R:128] / 0.8 [S:128] | 4.0 [R:133] / 4.0 [S:133] | square |
+| WORST CASE all-max | 0.07 [R:136] / 0.07 [S:136] | 3.88 [R:137] / 9.39 [S:137] | 8.97 [R:138] / 48.71 [S:138] | 138.97 [R:139] / 302.61 [S:139] | 1.93 [R:144] / 8.76 [S:144] | 5.83 [R:140] / 12.33 [S:140] | 0.333 [R:145] / 0.367 [S:145] | 0.03 [R:141] / 0.1 [S:141] | 4.0 [R:146] / 3.0 [S:146] | round |
+| platform linear, 20 px/frame | 0.07 [R:149] / 0.07 [S:149] | 1.0 [R:150] / 0.98 [S:150] | 0.34 [R:151] / 0.31 [S:151] | 80.63 [R:152] / 80.69 [S:152] | 0.35 [R:157] / 0.35 [S:157] | 4.33 [R:153] / 4.33 [S:153] | 0.067 [R:158] / 0.067 [S:158] | 0.8 [R:154] / 0.8 [S:154] | 4.0 [R:159] / 4.0 [S:159] | square |
+
+Scored four-target totals: round 12 of 12; square 11 of 12.
+Strict four-target totals (loss over all frames, re-acquisition from the loss declaration): round 11 of 12; square 11 of 12.
+Square has lower mean error on 11 of 12 rows.
+The separate prerendered handoff entry is excluded from the twelve-scenario grid.
