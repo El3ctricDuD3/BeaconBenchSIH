@@ -77,8 +77,8 @@
 > ## Chain
 >
 > **Do not stop here.** Go straight on to `tasks/TASK-B6.md` and follow its own `Chain`
-> section, without waiting for #16 to merge and without waiting to be asked. `CLAUDE.md` /
-> `AGENTS.md` step 8 and "In a chain, building on your own unmerged work" say how.
+> section, without waiting for #16 to merge and without waiting to be asked. `AGENTS.md`
+> step 8 and "In a chain, building on your own unmerged work" say how.
 >
 > Roughly 1.5 hours with the CSV fix.
 

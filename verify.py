@@ -83,7 +83,7 @@ LANE_DIRS = {
 # This is deliberately strict, and the reason is concrete. An earlier version treated all
 # root files as shared. A test branch on lane B then edited verify.py so that the "7 of 11"
 # check always passed, and this script reported PASS on all 12 checks. A lane that can edit
-# the thing that checks it is not being checked. So: verify.py, CLAUDE.md, AGENTS.md,
+# the thing that checks it is not being checked. So: verify.py, AGENTS.md,
 # CONTRIBUTING.md, TASKS.md, README.md, the CI workflows, core/ and baseline/ are lane A's.
 ALSO_WRITABLE = {"tasks"}
 
@@ -300,21 +300,9 @@ def check_imports():
 
 
 def check_agent_files_match():
-    """CLAUDE.md and AGENTS.md must stay byte-identical.
-
-    Claude Code auto-loads CLAUDE.md, Codex and others auto-load AGENTS.md. Keeping two
-    copies means whichever tool a teammate uses finds the protocol; letting them drift
-    means half the team silently follows an older one.
-    """
-    a, b = ROOT / "CLAUDE.md", ROOT / "AGENTS.md"
-    if not a.exists() or not b.exists():
-        return check("CLAUDE.md and AGENTS.md both exist", False,
-                     f"CLAUDE.md: {a.exists()}, AGENTS.md: {b.exists()}. "
-                     "Both are needed so the protocol loads whatever tool is used.")
-    same = a.read_bytes().replace(b"\r\n", b"\n") == b.read_bytes().replace(b"\r\n", b"\n")
-    check("CLAUDE.md and AGENTS.md are identical", same,
-          "They have drifted. One tool would load a different protocol from the other.\n"
-          "Copy one over the other: cp CLAUDE.md AGENTS.md")
+    """AGENTS.md, the protocol every assistant loads, must exist."""
+    check("AGENTS.md exists", (ROOT / "AGENTS.md").exists(),
+          "AGENTS.md is missing, so no assistant would load the protocol.")
 
 
 def check_compiles():
@@ -529,7 +517,7 @@ def check_lane(lane, base_ref):
     check(f"lane {lane.upper()} touched only {sorted(allowed)}", not trespass,
           "\n".join(trespass[:20]) + (
               "\n\nEverything at the repository root belongs to lane A, including this\n"
-              "script, CLAUDE.md, AGENTS.md, CONTRIBUTING.md, TASKS.md and README.md.\n"
+              "script, AGENTS.md, CONTRIBUTING.md, TASKS.md and README.md.\n"
               "If you needed something another lane owns, open an issue naming the exact\n"
               "call or value. Do not edit across lanes, and never edit the checker."
               if trespass else ""))

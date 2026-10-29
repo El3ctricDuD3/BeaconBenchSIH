@@ -10,8 +10,8 @@ prompt is:
 
 > `Do TASK-B1`
 
-`CLAUDE.md` (Claude Code) or `AGENTS.md` (Codex and others) tells the assistant what to do
-with that. They are the same file. Nothing else is needed, and it does not matter which tool
+`AGENTS.md` tells the assistant what to do
+with that. Nothing else is needed, and it does not matter which tool
 each person uses.
 
 ## Status

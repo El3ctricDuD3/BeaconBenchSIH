@@ -2,7 +2,7 @@
 
 Owner: Krishna (assigned by lane A on Tue 29 Sept, about 02:00 IST, at Nilay's call). PR by Tue 29 Sept
 13:00 IST. Any agent can run it: "Do TASK-A29". The team page is the plan of record:
-https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+(private team page, link removed)
 
 ## Why
 ISRO's parameter table lists target motion as "Optional: Spiral, Sinusoidal, User-defined". We support
@@ -43,7 +43,7 @@ Then open a PR titled "TASK-A29: a user-defined motion path (ISRO's third option
 those result lines and the example's five-target result.
 
 ## Rules
-- The repo's CLAUDE.md (same as AGENTS.md) is the protocol.
+- The repo's AGENTS.md is the protocol.
 - Never push main; never merge; never force-push; never use `git stash`.
 - No new runtime dependency (NumPy, Pillow, av, tkinter only) and no network calls in shipped code.
 - Commit messages carry no Co-Authored-By line and no line naming an AI tool; the PR description

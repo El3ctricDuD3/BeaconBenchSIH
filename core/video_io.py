@@ -42,7 +42,7 @@ without a second dependency.
 WHAT THIS COSTS US
 ------------------
 The claim "NumPy and Pillow only" does not survive a video decoder and has been
-corrected in README.md, CLAUDE.md, AGENTS.md, CONTRIBUTING.md and verify.py's
+corrected in README.md, AGENTS.md, CONTRIBUTING.md and verify.py's
 allowlist rather than quietly widened. What survives is the part that carried the
 argument: no GPU, no cloud, no internet, no external dataset, no downloaded model.
 """

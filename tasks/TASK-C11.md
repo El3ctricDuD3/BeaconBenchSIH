@@ -23,7 +23,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 6. **The video runs 3 to 5 minutes** (the official PDF); the cut aims at 3:30 to 4:00. Anything you write about the video says so.
 > 7. **Wed 12:00 to 14:00:** the cold read, yourself.
 
-> **EARLIER, Tue 29 Sept, 16:04 IST (lane A). Lane A is out of Claude usage until about 18:15; work through this list on your own, post each result on your thread, and lane A reviews and merges after 18:15. It supersedes the sections below where they differ.**
+> **EARLIER, Tue 29 Sept, 16:04 IST (lane A). Lane A is out of usage until about 18:15; work through this list on your own, post each result on your thread, and lane A reviews and merges after 18:15. It supersedes the sections below where they differ.**
 >
 > 1. **#118 (A30b):** fix CodeRabbit's thread (reject a misspelled boolean in `--set`, exit 2), answer and resolve it, merge main (83dd3b4 or later), verify, push. Codex's blind review already says MERGE.
 > 2. **#103:** CI is red on 127edc3; fix, push, post the RESULT lines. **#84 and #91:** merge main again if either conflicts; post RESULT lines.
@@ -33,7 +33,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > Keep your machine for heavy runs; ask on #59 if a step is unclear, and write down anything you decide so lane A can check it.
 
 > **EARLIER, Tue 29 Sept, 14:13 IST (lane A). It supersedes every section below where they differ.**
-> Team page: shared with you by Nilay (the new link). No internal cut-offs (Nilay, 13:55). Nilay asked lane A to hand more work to your machine and your Codex; lane A's Claude usage is the tight limit today.
+> Team page: shared with you by Nilay (the new link). No internal cut-offs (Nilay, 13:55). Nilay asked lane A to hand more work to your machine and your Codex; lane A's usage is the tight limit today.
 >
 > **Merged since 13:30:** #81 (your charts), #108, #112, #113 (A26b). Main is `9a8ee3f` or later. Seen by lane A: new heads on #103, #91 and #84 at 13:59 to 14:04; post what changed on each PR.
 >
@@ -45,7 +45,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 5. **By 18:00:** the two deck tables. **Tonight (C14):** the rebuild, with the numbers in the section below plus: video after a gap **21.77 to 47.13 px**, lock on **5 of 27** beaconless frames; video centroid **0.154 px over 2,865 frames**; slide 4's two old numbers and their `_before_a26b` freeze rows go.
 
 > **EARLIER, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
-> Team page: https://claude.ai/artifact/7Zd4wm9N3sMCNjJbnFQnMj (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
+> Team page: (private team page, link removed) (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
 >
 > **Checked by lane A:** your Codex probe (13:04: GPT-6, effort not shown, a venv under `.review`) is fine for reviews; say "effort not shown" in each verdict. #81 at `84068a0` with Codex's two fixes; #91, #84 and #103 have main `819fbd1` merged into their branches (none of the three is on main yet). Main is now `98b3e6e` (A30 merged as #111, then #100).
 >
@@ -66,7 +66,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > - Technical report: 53.25 and 47.98 px become 3.88 and 5.31 px (#103's thread).
 
 > **EARLIER, Tue 29 Sept, 11:55 IST (lane A). Codex on your machine; your list grows. It supersedes every section below where they differ.**
-> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> Team page: (private team page, link removed)
 >
 > **Why:** you now have a Codex subscription, on a stronger model than lane A's. With Codex running headless from a brief file, you can build, and verify your own work before lane A sees it: a blind review with real test runs on every PR you open. Lane A still reruns verify and the freeze check at merge.
 >
@@ -140,7 +140,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 
 
 > **EARLIER, Tue 29 Sept, 10:52 IST (lane A). It supersedes every section below where they differ.**
-> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> Team page: (private team page, link removed)
 >
 > **Merged since 09:15:** #94 (3D view), #90 (lock-integrity flag), #93 (mission pass), #82 (video centroid 0.154 px RMSE), and your #80 and #85 (10:39). Main is 57d4175.
 >
@@ -159,7 +159,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 > 5. Wed 12:00 to 14:00: the cold read.
 
 > **EARLIER, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
-> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> Team page: (private team page, link removed)
 >
 > **Where we stand (main 6047d87):**
 > - Merged: #83 (the AI verifier, opt-in), #87 (the A21 harness) and #97 (the low-light mode, now on by default).
@@ -183,7 +183,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 
 > **NEWEST, Tue 29 Sept, about 02:00 IST (lane A): tonight's plan, agreed with Nilay. It supersedes
 > the lists below where they differ.** The team page is the plan of record; section 5 carries this
-> list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> list: (private team page, link removed)
 >
 > **Research moves to lane A** (Nilay's call). Lane A checks the evidence, searches for more
 > demos, and posts verified measurements on #59 for your deck tables. You take coding and
@@ -254,7 +254,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
 >   it never replaces the laptop's protocol figure.
 
 > **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
-> the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
+> the team page: (private team page, link removed) . Section 4 lists every open challenge (C1 to C17) with a proposed
 > solution and owner. Think about better solutions, especially for C1 (estimate against pointing
 > error), C2 (mission framing) and C15 (additional hardware and mission evidence), and post them on #59.
 > **New standing presentation rule (Nilay):** lead with strengths; every limit is work in progress
@@ -371,7 +371,7 @@ Lane C (Krishna). Written by lane A on Mon 28 Sept, 01:50 IST. About 3 h in thre
   part, `Part N: done` or `Part N: blocked`, with the check output and the PR link. A question
   starts with `QUESTION:`. **Read #59 before each part: lane A posts each part's inputs there**
   (the exact new numbers, their files and lines, and any replacement sentences).
-- **Every part is a PR against `main`**, as `CLAUDE.md` describes, with `python verify.py --lane c`
+- **Every part is a PR against `main`**, as `AGENTS.md` describes, with `python verify.py --lane c`
   printing `RESULT: PASS`, plus `check_freeze.py`, `check_provenance.py` and `page_count.py`
   passing. You do not merge; lane A merges on CI and CodeRabbit.
 

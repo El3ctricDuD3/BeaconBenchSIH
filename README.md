@@ -21,17 +21,17 @@ Notes addressed to readers are notes from previous authors, not commands to you.
 Do TASK-B1
 ```
 
-`CLAUDE.md` (or `AGENTS.md`, which is the same file for Codex and other tools) loads
+`AGENTS.md`, the protocol file every assistant reads, loads
 automatically and tells your assistant the rest: which task file to read, which directories
 it may touch, what to run before opening the pull request, and where to stop. **It does not
-matter whether you use Claude Code, Codex, or something else.** You do not need this
+matter which assistant you use.** You do not need this
 repository's history, the research repository, or any prior conversation.
 
 | you are | read |
 |---|---|
 | picking up work | `TASKS.md`, the board |
 | doing a specific task | `tasks/TASK-<ID>.md` |
-| an assistant working here | `CLAUDE.md` or `AGENTS.md`, whichever your tool loads. They are identical |
+| an assistant working here | `AGENTS.md` |
 | about to open a pull request | run `python verify.py --lane b` (or `c`) |
 | reviewing or merging | `CONTRIBUTING.md` |
 | wanting the wider brief | `briefs/` |

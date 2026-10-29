@@ -169,7 +169,7 @@ processor, the platform and the NumPy and PyAV versions.
 
 Why "no other python process doing work" and not "no other python process": at 12:51 IST on
 Mon 28 Sept this laptop had 15 python processes; 14 of them ran from the uv package cache, by
-their command lines the tool servers that open Claude sessions start, including, presumably,
+their command lines the tool servers that open assistant sessions start, including, presumably,
 the session that will run this protocol. A literal rule could not be met while that session is
 open. A python process that uses CPU competes with the measurement whatever it is; the rule
 blocks exactly that.

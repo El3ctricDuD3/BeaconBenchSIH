@@ -19,9 +19,9 @@ pass with an honest caption ("illustrative geometry"). Also export a short PNG s
 video. Keep the window's existing controls and readouts unchanged; `python -m unittest gui.test_gui
 gui.test_session gui.test_video` must pass, with a test for the view.
 
-## Rules for whoever runs this task (a Claude, Codex, Antigravity or Gemini agent, or a person)
+## Rules for whoever runs this task (any assistant or a person)
 
-- Read CLAUDE.md (same as AGENTS.md) first: lanes, the branch, `python verify.py --lane a`
+- Read AGENTS.md first: lanes, the branch, `python verify.py --lane a`
   (or b) must print RESULT: PASS, never push main, never change a measured number to pass a check.
 - Commits carry no Co-Authored-By line and no line naming an AI tool; the PR description has no
   "Generated with" line. No em-dashes. Times come from the clock, never estimated.
@@ -32,4 +32,4 @@ gui.test_session gui.test_video` must pass, with a test for the view.
 - If docs/submission/FREEZE-TABLE.md cites a line you move, re-point that row; run
   `python docs/submission/check_freeze.py`.
 - Open a PR against main and stop; lane A reviews and merges. Post progress on the team page's
-  thread: issue #58 (lane B) or #59 (lane C), or tell Nilay. The team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+  thread: issue #58 (lane B) or #59 (lane C), or tell Nilay. The team page: (private team page, link removed)

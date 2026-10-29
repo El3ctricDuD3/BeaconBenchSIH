@@ -18,9 +18,9 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 > 3. **The slow start, the flicker and the freezes (Nilay, 18:50):** lane A is measuring them now (Antigravity, no code changes). First number: one launch of the one-file exe took 79.61 s to open, and it unpacks 136 MB every time. If the fix belongs in packaging/ (for example a folder build) or gui/, it comes to you on #58 with the numbers; please wait for that post before starting.
 > 4. **#120 (B18):** the run matrix is 9 runs: scenarios 12, 3, 10 and 0 once each, scenario 0 with each of the 4 detectors, and 1 optional 2000 x 2000 video, exactly as your script implements (the 16:04 wording was ambiguous; CodeRabbit flagged it). A blind review runs next, then the merge; then dry-run it on an exe you build from main and post the table.
 > 5. **Wed 10:00 to 12:00:** the release test on the frozen build with #120's script.
-> 6. **The team page is back at its first link:** https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 (section 4 lists the official problem statement line by line).
+> 6. **The team page is back at its first link:** (private team page, link removed) (section 4 lists the official problem statement line by line).
 
-> **EARLIER, Tue 29 Sept, 16:04 IST (lane A). Lane A is out of Claude usage until about 18:15; work through this list on your own, post each result on your thread, and lane A reviews and merges after 18:15. It supersedes the sections below where they differ.**
+> **EARLIER, Tue 29 Sept, 16:04 IST (lane A). Lane A is out of usage until about 18:15; work through this list on your own, post each result on your thread, and lane A reviews and merges after 18:15. It supersedes the sections below where they differ.**
 >
 > 1. **#119 (B17):** Antigravity's blind review is running; its verdict is posted on #119. Fix anything it marks BLOCKS MERGE or FIX BEFORE FREEZE, and answer every CodeRabbit thread (fix, or explain and resolve).
 > 2. **The laptop check of the recording exe:** `gh release download rc-2026-09-29-rec -R nilaymastaadmi/beaconbench -p BeaconBench.exe`, check the SHA-256, then the runs from the 14:25 post on #58.
@@ -49,9 +49,9 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 > 3. Wed 10:00 to 12:00: the full release test, as below.
 
 > **EARLIER, Tue 29 Sept, 13:28 IST (lane A). It supersedes every section below where they differ.**
-> Team page: https://claude.ai/artifact/7Zd4wm9N3sMCNjJbnFQnMj (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
+> Team page: (private team page, link removed) (new link from 13:23; the old one stays at version 19; Nilay shares the new one)
 >
-> **Merged since 10:52:** #102, #98, #77, #78, #104, #106, #111 (A30) and #100 (3D touch-ups). Main is `98b3e6e`. Lane A now runs in a new Claude session; the rules are the same.
+> **Merged since 10:52:** #102, #98, #77, #78, #104, #106, #111 (A30) and #100 (3D touch-ups). Main is `98b3e6e`. Lane A now runs in a new session; the rules are the same.
 >
 > **Your list now:**
 > 1. On main `98b3e6e`: `python -m unittest gui.test_gui gui.test_session gui.test_video gui.test_mission_view_angle gui.test_mission_view_framing`, then `echo EXIT $?`. Post on #58: the test count, the EXIT line, and how many "main thread is not in main loop" lines it printed (must be 0). Lane A's run of the same tree (#100 merged with main): 61 tests OK, EXIT 0, 0 such lines.
@@ -61,7 +61,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 > **Heads-up:** A26b (the tracker restarts at the beacon when it comes back after a gap) may merge before 15:00. It changes tracking on a video after a gap only; the window needs no change.
 
 > **EARLIER, Tue 29 Sept, 10:52 IST (lane A). It supersedes every section below where they differ.**
-> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> Team page: (private team page, link removed)
 >
 > **Checked by lane A at 10:52:**
 > - #77 at 36520be: packaging/build.ps1 now bundles every core/*.npz (lines 6 and 7); CI green; mergeable. One CodeRabbit thread on gui/test_gui.py:35 is open; lane A answered it (#102 fixes it in the product).
@@ -76,7 +76,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 > 3. Wed 10:00 to 12:00: the release test of rc-2026-09-30 (checklist on #58 after the 15:00 build). Include one run in the order a finale judge would ask for: scenario 12 (random start), the 2000 x 2000 video, a loss and re-lock, saving the centroid CSV and the performance log, and restarting after closing the window. Time each step.
 
 > **EARLIER, Tue 29 Sept, about 09:15 IST (lane A). It supersedes the lists below where they differ.**
-> Team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> Team page: (private team page, link removed)
 >
 > **Nothing from lane B has reached GitHub since Mon 20:46.** Your last commits are 5e5c68c on #78 and 089a569 on #77. If you are working locally, push now, even unfinished, so lane A can see it.
 >
@@ -93,7 +93,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 > **If there is no push or reply on #58 by 10:00, Antigravity takes items 1 to 3.**
 
 > **NEWEST, Tue 29 Sept, about 01:55 IST (lane A): tonight's plan. It supersedes every section below.**
-> The team page, section 5, carries the same list: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6
+> The team page, section 5, carries the same list: (private team page, link removed)
 >
 > **Do NOT build B14 (the 3D view).** Antigravity is building it on branch `lane-b/b14-3d-view`;
 > do not touch that branch. B9 and B11 are already your PRs #78 and #77.
@@ -123,7 +123,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
 > stays on time.
 
 > **ALSO NEW, Mon 28 Sept, TIME IST: read the team page and help close the gaps.** Nilay has shared
-> the team page: https://claude.ai/artifact/LFLbJUAghdpe1HxzGqGLs6 . Section 4 lists every open challenge (C1 to C17) with a proposed
+> the team page: (private team page, link removed) . Section 4 lists every open challenge (C1 to C17) with a proposed
 > solution and owner. Think about better solutions, especially for C3 (3D view), C10 (live charts)
 > and C16 (live demo), and post them on #58. **New for you: B14, a 3D mission view
 > (tasks/TASK-B14.md), by Tue 15:00, after B12, B11 and B9.** Presentation rule for anything a
@@ -197,7 +197,7 @@ Lane B (Shivam). Written by lane A on Mon 28 Sept, 01:50 IST. About 1 h 45 min i
   part as it finishes, `Part N: done` or `Part N: blocked`, with the commands you ran, their
   output and the numbers. A question starts with `QUESTION:`. Read #58 before each part: lane A
   posts what a part depends on there (for part 3, the release link).
-- **Code goes in a PR against `main`**, as `CLAUDE.md` describes, with `python verify.py --lane b`
+- **Code goes in a PR against `main`**, as `AGENTS.md` describes, with `python verify.py --lane b`
   printing `RESULT: PASS`. You do not merge; lane A merges on CI and CodeRabbit.
 
 ## Part 1: review the live readouts (#57). Mon 28, by 13:00, about 30 min

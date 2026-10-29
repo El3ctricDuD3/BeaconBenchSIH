@@ -198,7 +198,7 @@ lane A applies only its low-risk points, the task codes above).
 
 ## The schedule (as planned Thu 24; superseded by the table above)
 
-Times are IST. "Lane A" is Nilay's Claude session; Nilay's own minutes are listed separately.
+Times are IST. "Lane A" is Nilay's assistant session; Nilay's own minutes are listed separately.
 
 ### Thu 24
 

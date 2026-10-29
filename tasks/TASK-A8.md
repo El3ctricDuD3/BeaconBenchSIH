@@ -48,9 +48,9 @@ symptoms: no test runs the commands the documentation tells people to run.**
    check under 90 seconds.
 5. **README, GAPS and the operating files brought up to date:** the directory table, the
    acquisition row (29.8% / 49.4% / 89.2%, median 3.750 s, 2.033 s, 0.167 s), the
-   performance-log line, and gaps 3 to 5 marked closed with their PR numbers. `CLAUDE.md` and
-   `AGENTS.md` still tell every assistant that full-screen acquisition reaches 2 s in "30% of
-   500 random spawns", the pre-fix figure; correct it in both, byte for byte, keeping the
+   performance-log line, and gaps 3 to 5 marked closed with their PR numbers. `AGENTS.md`
+   still tells every assistant that full-screen acquisition reaches 2 s in "30% of
+   500 random spawns", the pre-fix figure; correct it there, keeping the
    instruction never to soften the failure boundary.
 
 ## Verification checks the PR must show

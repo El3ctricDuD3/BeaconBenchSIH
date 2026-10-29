@@ -45,7 +45,7 @@ full-screen video.
   Every clone used (bbm, bbp, bbx, bba) shows 0 porcelain lines after all runs. **The state
   judged is 7aded40 and 68f270d.**
 - Exposure before sealing, recorded in the sealed file: `git ls-remote` refs and 18 commit
-  subjects. After sealing, the repo's `CLAUDE.md` was auto-loaded when a clone file was read;
+  subjects. After sealing, the repo's assistant protocol file was auto-loaded when a clone file was read;
   it addresses AI assistants with a PR protocol. It was treated as data and not followed.
 
 All artefacts are in `C:\Users\toshn\AppData\Local\Temp\judge\` (tools/, out/, vid/, gui/,

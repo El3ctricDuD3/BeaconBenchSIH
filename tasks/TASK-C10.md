@@ -20,7 +20,7 @@ has a day of margin.
 
 ## Chain
 
-This task runs as a chain (`CLAUDE.md` / `AGENTS.md` step 8). Work through the steps in this
+This task runs as a chain (`AGENTS.md` step 8). Work through the steps in this
 order, straight on from one to the next, without waiting to be asked:
 
 | step | what | unblocked when |
@@ -62,7 +62,7 @@ file when it merges, so read `git show origin/main:tasks/TASK-C10.md` before eac
 
 **Pull requests.** One per step. Steps 2 to 4 may instead be pushed to the open part 1 PR as
 extra commits, as long as it has not merged. Branch from `main`; if a step needs your own
-unmerged work, follow `CLAUDE.md`'s rule for building on your own unmerged work.
+unmerged work, follow `AGENTS.md`'s rule for building on your own unmerged work.
 
 **When to stop.** When every remaining step is either in an open PR or blocked. Then report:
 every PR URL you opened, and every blocked step with the lane A task or the date it is

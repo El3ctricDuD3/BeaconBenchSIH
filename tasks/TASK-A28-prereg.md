@@ -325,8 +325,8 @@ row 73, and four assertions that assumed the classical default is a bare `Detect
 `test_ai_verifier.py`, `test_cnn_detector.py`, `gui/test_gui.py`). **To keep the switch off, revert that one
 commit**: the tree is then the off state measured in H4 and in the published grid ("0 of 13 lines moved").
 
-Left for others, not edited here: CLAUDE.md and AGENTS.md ("11 of 12 (10 of 12 counting the forced blackout)";
-lane A, edit both); `docs/submission/SUBMISSION-TEXT.md` line 139 ("Low light under random motion (10.84 px)
+Left for others, not edited here: AGENTS.md ("11 of 12 (10 of 12 counting the forced blackout)";
+lane A); `docs/submission/SUBMISSION-TEXT.md` line 139 ("Low light under random motion (10.84 px)
 fails"), the deck's slide 4 ("10 of 12"), and `docs/technical-report.md` lines 225, 233, 338 and 356 (lane C).
 Freeze row 73 traces the text's 10.84 to the classical record until the text says 7.73. In `hard_conditions.py`,
 `verifier_train.py` and `cnn_compare.py`, `detector = "classical"` now includes the mode; for a pure classical run

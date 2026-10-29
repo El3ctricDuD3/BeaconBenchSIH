@@ -33,7 +33,7 @@ to merge.** One pull request per step below.
 
 ## Chain
 
-This task runs as a chain (`CLAUDE.md` / `AGENTS.md` step 8). Work through the steps in this
+This task runs as a chain (`AGENTS.md` step 8). Work through the steps in this
 order, straight on from one to the next, without waiting to be asked:
 
 | step | what | unblocked when |
@@ -51,7 +51,7 @@ the middle of the chain.
 
 **Branching.** Steps 1 and 2 need B5's code, which may not be on `main` yet. If #16 is still
 open, branch from `lane-b/demo-frame-rate` and open the PR **against `main`**, recording the
-base tip, exactly as `CLAUDE.md` describes. Once #16 is merged, branch from `main`.
+base tip, exactly as `AGENTS.md` describes. Once #16 is merged, branch from `main`.
 
 **When to stop.** When every remaining step is either in an open PR or blocked. Then report:
 every PR URL you opened, and every blocked step with the lane A task it is waiting for.

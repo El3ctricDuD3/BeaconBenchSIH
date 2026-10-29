@@ -1,7 +1,7 @@
 # Round 3: lane A's build plan, and how lanes B and C are kept busy while it runs
 
 Written 2026-09-23. **To run it, the whole prompt is `Do TASK-A8`.** Each lane A task file
-ends by pointing at the next one, so the round runs as one chain (`CLAUDE.md` step 8) until a
+ends by pointing at the next one, so the round runs as one chain (`AGENTS.md` step 8) until a
 task is blocked on research or on a decision only Nilay can make.
 
 ## Why there is a round 3
