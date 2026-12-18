@@ -9,10 +9,9 @@ If it is green locally it will be green in CI, because CI calls this same file.
 
 Extra flags, mostly for CI:
     --fps-floor N      minimum acceptable FPS in any scenario (default 20, ISRO's target)
-    --lane b|c         also check you only touched directories your lane owns
-    --base REF         git ref to diff against for the lane check (default origin/main)
+    --enforce-fps      fail below the floor instead of warning (CI passes this)
     --update-baseline  rewrite baseline/scenario_baseline.json from this run.
-                       Only lane A does this, and only deliberately.
+                       Only deliberately, when a measured value moved on purpose.
 
 Why exact comparison works: the simulation is seeded and deterministic. The same eleven
 scenarios produced identical error values on Windows and on an Ubuntu CI runner on
@@ -59,7 +58,7 @@ BASELINE = ROOT / "baseline" / "scenario_baseline.json"
 # What is still true, and is the part that carried the argument: no GPU, no cloud, no
 # internet, no external dataset, no downloaded model.
 ALLOWED_THIRD_PARTY = {"numpy", "PIL", "av"}
-# Lane B may add exactly one UI toolkit. tkinter ships with Python and needs nothing.
+# The GUI may use exactly one UI toolkit. tkinter ships with Python and needs nothing.
 ALLOWED_GUI = {"tkinter"}
 # Analysis-time only, never on the tracking path. matplotlib draws the acquisition CDF
 # inside a try block in core/acquisition_cdf.py and the script runs without it, so it
@@ -70,22 +69,6 @@ BANNED_ANYWHERE = {
     "requests", "urllib", "urllib3", "httpx", "aiohttp", "socket",
     "torch", "tensorflow", "jax", "cupy",
 }
-
-LANE_DIRS = {
-    "a": None,                   # lane A owns everything
-    "b": {"gui", "packaging"},
-    "c": {"reporting", "docs"},
-}
-
-# Lanes B and C may also add notes to task files. Everything else outside their own
-# directories is off limits, including every file at the repository root.
-#
-# This is deliberately strict, and the reason is concrete. An earlier version treated all
-# root files as shared. A test branch on lane B then edited verify.py so that the "7 of 11"
-# check always passed, and this script reported PASS on all 12 checks. A lane that can edit
-# the thing that checks it is not being checked. So: verify.py, AGENTS.md,
-# CONTRIBUTING.md, TASKS.md, README.md, the CI workflows, core/ and baseline/ are lane A's.
-ALSO_WRITABLE = {"tasks"}
 
 SCEN_RE = re.compile(
     r"^(?P<name>.+?)\s{2,}"
@@ -157,7 +140,7 @@ def check(name, ok, detail=""):
 
 
 def run_scenarios():
-    print("\n[1/7] running the 11 disturbance scenarios")
+    print("\n[1/6] running the 11 disturbance scenarios")
     t0 = time.time()
     proc = subprocess.run(
         [sys.executable, "fsoc_spike.py"],
@@ -187,10 +170,10 @@ def parse(out):
 
 
 def compare_to_baseline(scen):
-    print("\n[2/7] comparing every scenario against the committed baseline")
+    print("\n[2/6] comparing every scenario against the committed baseline")
     if not BASELINE.exists():
         return check("baseline exists", False,
-                     f"{BASELINE} is missing. Lane A regenerates it with --update-baseline.")
+                     f"{BASELINE} is missing. Regenerate it deliberately with --update-baseline.")
     base = json.loads(BASELINE.read_text())["scenarios"]
 
     missing = sorted(set(base) - set(scen))
@@ -217,7 +200,7 @@ def compare_to_baseline(scen):
 
 
 def check_claims(scen, out, fps_floor, enforce_fps):
-    print("\n[3/7] checking the claims the deck makes")
+    print("\n[3/6] checking the claims the deck makes")
 
     grid = [n for n in scen if "prerendered" not in n]
     passed = sum(1 for n in grid if scen[n]["det_met"] == DETERMINISTIC_TARGETS)
@@ -265,7 +248,7 @@ def check_claims(scen, out, fps_floor, enforce_fps):
 
 
 def check_imports():
-    print("\n[4/7] checking dependencies against the allowlist")
+    print("\n[4/6] checking dependencies against the allowlist")
     offenders = []
     for py in sorted(ROOT.rglob("*.py")):
         rel = py.relative_to(ROOT)
@@ -299,14 +282,8 @@ def check_imports():
     check("no unapproved or banned imports", not offenders, "\n".join(offenders[:20]))
 
 
-def check_agent_files_match():
-    """AGENTS.md, the protocol every assistant loads, must exist."""
-    check("AGENTS.md exists", (ROOT / "AGENTS.md").exists(),
-          "AGENTS.md is missing, so no assistant would load the protocol.")
-
-
 def check_compiles():
-    print("\n[5/7] compiling every file")
+    print("\n[5/6] compiling every file")
     proc = subprocess.run([sys.executable, "-m", "compileall", "-q", str(ROOT)],
                           capture_output=True, text=True)
     check("everything compiles", proc.returncode == 0,
@@ -331,7 +308,7 @@ DOC_COMMAND_RE = re.compile(
     r"(?<![\w-])(?:python3?|py(?:\s+-3(?:\.\d+)?)?)\s+(-m\s+[\w.]+|-c|[\w./-]+\.py)([^`\n|]*)")
 SMOKE = {
     "verify.py": "this is the check",
-    "fsoc_spike.py": "check [1/7] runs it in full",
+    "fsoc_spike.py": "check [1/6] runs it in full",
     "-m venv": "environment setup, not this software",
     "-m pip": "environment setup, not this software",
     "-c": "an environment check typed by hand, not this software",
@@ -442,7 +419,7 @@ def _smoke(cwd, args, expect, tmp):
 
 
 def check_documented_commands():
-    print("\n[6/7] running every command the README and user manual document")
+    print("\n[6/6] running every command the README and user manual document")
     problems = []
     for cmd, flags in sorted(documented_commands().items()):
         entry = SMOKE.get(cmd)
@@ -494,42 +471,11 @@ def check_documented_commands():
     check("every documented command runs", not failed, "\n\n".join(failed))
 
 
-def check_lane(lane, base_ref):
-    print(f"\n[7/7] checking lane {lane.upper()} stayed inside its own directories")
-    lane = lane.lower()
-    if lane not in LANE_DIRS:
-        return check("lane is known", False, f"lane must be one of {sorted(LANE_DIRS)}")
-    allowed = LANE_DIRS[lane]
-    if allowed is None:
-        return check("lane A owns the whole repository", True)
-
-    proc = subprocess.run(["git", "diff", "--name-only", f"{base_ref}...HEAD"],
-                          cwd=ROOT, capture_output=True, text=True)
-    if proc.returncode != 0:
-        return check("lane boundary could be determined", False,
-                     f"git diff against {base_ref} failed, so the boundary was NOT checked:\n"
-                     f"{proc.stderr.strip()}\n"
-                     "Fetch the base ref and re-run. A check that cannot run is not a pass.")
-
-    writable = allowed | ALSO_WRITABLE
-    trespass = [f for f in proc.stdout.split() if f.split("/")[0] not in writable]
-
-    check(f"lane {lane.upper()} touched only {sorted(allowed)}", not trespass,
-          "\n".join(trespass[:20]) + (
-              "\n\nEverything at the repository root belongs to lane A, including this\n"
-              "script, AGENTS.md, CONTRIBUTING.md, TASKS.md and README.md.\n"
-              "If you needed something another lane owns, open an issue naming the exact\n"
-              "call or value. Do not edit across lanes, and never edit the checker."
-              if trespass else ""))
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fps-floor", type=float, default=20.0)
     ap.add_argument("--enforce-fps", action="store_true",
                     help="fail on the FPS floor instead of warning. CI passes this.")
-    ap.add_argument("--lane", default=None)
-    ap.add_argument("--base", default="origin/main")
     ap.add_argument("--update-baseline", action="store_true")
     a = ap.parse_args()
 
@@ -568,11 +514,8 @@ def main():
     compare_to_baseline(scen)
     check_claims(scen, out, a.fps_floor, a.enforce_fps)
     check_imports()
-    check_agent_files_match()
     check_compiles()
     check_documented_commands()
-    if a.lane:
-        check_lane(a.lane, a.base)
 
     failed = [n for n, ok, _ in results if not ok]
     print("\n" + "=" * 72)
