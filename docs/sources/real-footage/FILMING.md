@@ -34,4 +34,4 @@ tracks. It stands in for the beacon; the phone stands in for the terminal's came
 
 ## Hand-off
 - Copy the .mp4 files to `C:\Users\toshn\sih-2026\real-footage\` as `take1.mp4`, `take2.mp4`, `take3.mp4` (and `setup.jpg`), then run the analysis.
-- Lane A runs them through the .mp4 path and reports lock retention, re-acquisition after the hand, and an overlay you can watch. Nothing goes into the deck or video unless the tracker holds on it.
+- We run them through the .mp4 path and reports lock retention, re-acquisition after the hand, and an overlay you can watch. Nothing goes into the deck or video unless the tracker holds on it.

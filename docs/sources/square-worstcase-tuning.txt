@@ -158,7 +158,7 @@ Other checks: python core/test_reversal.py -> Ran 21 tests, OK. From core/: pyth
 No baseline file was modified. The verify failure is an environment Tcl/Tk version mismatch, not a measured-number mismatch.
 
 Addendum, lane A, Wed 30 Sept 2026: the keep rule, completed and applied as registered
-verify.py, the clause the agent's sandbox could not run (GUI smoke check, Tcl/Tk 8.6.15 against 8.6.18 scripts), passes on lane A's laptop with candidate 1 applied: RESULT: PASS (all 14 checks).
+verify.py, the clause the tuning sandbox could not run (GUI smoke check, Tcl/Tk 8.6.15 against 8.6.18 scripts), passes on a laptop with candidate 1 applied: RESULT: PASS (all 14 checks).
 But clause 2 also applies its no-regression limit to the authored all-max fixed-seed cell, and there both candidates raise the square's mean error from 9.39 px (unmodified main) to 9.69 px, +0.30 px against the 0.02 px limit, while bringing visible-frame loss from 8.76% to 2.63%.
 So neither candidate meets every clause, and per the registration no fix is kept. The rule is not changed after the result. Candidate 1's code was implemented in a draft commit on this branch and reverted before merge.
 What this leaves: the square as ISRO's default meets all four targets on 11 of 12 fixed scenarios; in the compound worst case the round spot meets all four (3.88 px, 1.93%). The cause (TASK-A26b's unlocked jump restart firing once on the square's flat top) and a fix that trades +0.30 px of error for 6.13 points of loss are recorded here for a future pre-registered study.

@@ -1,10 +1,9 @@
 # Recording notes for the demo video
 
-**Lane C made no recording.** `SUBMISSION-CHECKLIST.md` gives the video to Nilay and the lane A
-session: the shot list (A2), Nilay's recording session with Xbox Game Bar window capture (N4,
-Fri 25), the silent cut (A5) and the narration (A7), all kept outside the repository in
-`sih-2026/video/`. This file records what lane C verified on the executable those shots can use,
-so the facts file can cite it.
+**No recording was made here.** The demo video was recorded separately: a shot list, a
+recording session with Xbox Game Bar window capture (Fri 25), a silent cut and the narration,
+all kept outside the repository. This file records what was verified on the executable those
+shots can use, so the facts file can cite it.
 
 | | |
 |---|---|

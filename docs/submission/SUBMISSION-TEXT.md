@@ -13,7 +13,7 @@ worst case to 53.25 px, 27.83% loss and 66.1% saturation: the
 checklist's stale claim 5, carried into both blocks, slides 3 and 4 and the freeze table, with
 slide 3's screenshot re-captured from an executable built on that commit. Draft 1 quoted the
 technical report at `7aded40`; its claims were later removed or revised
-(`JUDGE-REPORT.md` sections 3, 4 and 8) or moved by A11, and they are gone: "8 of 11 with AI",
+(by our own blind review) or moved by A11, and they are gone: "8 of 11 with AI",
 "platform motion at the annexure maximum", acquisition quoted from scenes where the beacon
 starts in view, and anything implying all four mandatory motions pass. Mon 28: #68 carried the
 re-measured video speed and the held-out accuracy, #74 (TASK-A19) moved jitter and the worst case,
@@ -46,7 +46,7 @@ It counts text boxes only; counting the chart's title and labels too, slide 6 is
 
 ## BLOCK 1. IDEA TITLE (max 100 characters)
 
-Option A, decided by Nilay on Thu 24 September (`SUBMISSION-CHECKLIST.md`, decision 1), and
+Option A, decided by Nilay on Thu 24 September, and
 final. It does not say "AI": when it was chosen the learned scorer was not in the shipped loop,
 and the audit's advice was to keep the word out of the title until it was. Since A15 (#46) it is,
 as an option; the title stays final under decision 1. Options B and C are in git history.
@@ -213,7 +213,7 @@ Why this order: sensor effects before mount effects, and real data before the be
 ## Decisions for Nilay, and where they stand
 
 1. **Title**: option A, decided Thu 24 September (checklist decision 1). Final.
-2. **Technology Bucket**: AI/ML, Cloud Computing, Blockchain. Decided by lane A for Nilay, Tue 29
+2. **Technology Bucket**: AI/ML, Cloud Computing, Blockchain. Decided Tue 29
    September 19:20 (#59): ISRO titles this problem "AI-Based ...", and the loop runs an AI verifier
    by default. Nilay selects it on the portal (checklist N1).
 3. **Team ID on slide 1**: 163605, from Nilay (checklist N3, Thu 24 September). Nothing

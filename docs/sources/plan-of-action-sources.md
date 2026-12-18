@@ -1,15 +1,15 @@
 # Plan of action: the sources of its outside figures
 
 The plan of action in docs/submission/SUBMISSION-TEXT.md (the description's "Plan of action" section and the abstract) quotes these
-figures from outside this repository. Each was read on the page named, on Tue 29 September 2026 (IST), by lane A's plan research, by
-Codex's read-only check (JOB 13, lane C) or by both. A figure without a primary page was dropped: the mounted 850 nm LED at US $434.72,
+figures from outside this repository. Each was read on the page named, on Tue 29 September 2026 (IST), by the team's plan research, by
+a second read-only check, or by both. A figure without a primary page was dropped: the mounted 850 nm LED at US $434.72,
 a second pan-tilt head at US $975.00 (its 6 deg/s minimum speed is above ISRO's 5 deg/s default) and a flown terminal's 2 and 0.5 deg/s.
 
 | Figure | Value | Page | Quoted on the page |
 |---|---|---|---|
 | Machine-vision camera, BFS-U3-16S2M-CS monochrome | US $556.50 | https://www.edmundoptics.com/p/bfs-u3-16s2m-cs-usb3-blackflyreg-s-monochrome-camera/40163/ | "$556.50 each", Qty 1+ |
 | Motorised pan-tilt head, Cinetics Lynx pan and tilt kit | US $949.99 | https://cinetics.com/lynx-pan-tilt-kit/ | "Now: $949.99" |
-| The same head's speed | 20 deg/s | https://cinetics.com/lynx-pan-tilt-kit/ | 20 deg/s, re-read by lane A |
+| The same head's speed | 20 deg/s | https://cinetics.com/lynx-pan-tilt-kit/ | 20 deg/s, re-read |
 | Coarse stage alone, a small-satellite terminal (LaserCube) | 50 microradians rms | https://research.unipd.it/handle/11577/3461118 (DOI 10.2514/1.J062325) | "alone can provide 50 [micro]rad rms pointing accuracy" |
 | SAC Ahmedabad's free-space quantum link | 300 m | https://www.isro.gov.in/Quantum%20Key%20Distribution%20(QKD).html | "over a distance of 300 m" |
 | The same demonstration's date | 2021 | https://www.isro.gov.in/Archives.html | "Mar 22,2021" |

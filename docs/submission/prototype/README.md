@@ -1,6 +1,6 @@
 # Prototype screenshots: the packaged executable, running
 
-TASK-C10 step 4b, which is TASK-B6 part 1 moved to lane C while Shivam is away. All three
+All three
 images are **real screen captures of `BeaconBench.exe`**, the one-file executable, not of a
 source run. Nothing in them is drawn, generated or composited.
 
@@ -58,4 +58,4 @@ pywin32, which the runtime allowlist in `verify.py` rejects in repository code.
 - The field labelled **Platform vibration** is the annexure's platform rate, px/frame, along a
   linear path since TASK-A11. The label predates that change (user manual, section 5.2).
 
-Both are TASK-B6's to change when Shivam is back. The display FPS tiles are this laptop's.
+The display FPS tiles are this laptop's.

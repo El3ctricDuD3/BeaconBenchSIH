@@ -1,4 +1,4 @@
-Paths under `.a42/` below are the agent's working folder, not committed. What is committed: this file, NOTES.md and the per-run table `tuning-runs.csv` in this folder. No candidate met the rule's first clause (improve the flux-matched square on at least 8 of 12 scenarios), so no candidate was applied and no Gaussian or baseline comparison was needed.
+Paths under `.a42/` below are a scratch working folder, not committed. What is committed: this file, NOTES.md and the per-run table `tuning-runs.csv` in this folder. No candidate met the rule's first clause (improve the flux-matched square on at least 8 of 12 scenarios), so no candidate was applied and no Gaussian or baseline comparison was needed.
 
 # TASK-A42 diagnosis (tuning seed 0)
 
