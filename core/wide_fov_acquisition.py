@@ -220,7 +220,7 @@ def main(n_runs=120, write=True, per_seed=None):
 
 
 def reproduce():
-    """R1 of tasks/TASK-A14.md: the committed file, regenerated through fsoc_spike.Acquisition.
+    """R1 of TASK-A14: the committed file, regenerated through fsoc_spike.Acquisition.
 
     Every field of every row must equal baseline/wide_fov_acquisition.json. Then, for the 12.5 deg
     cells, every spawn that missed 2 s with where it started: the report's open question, "where

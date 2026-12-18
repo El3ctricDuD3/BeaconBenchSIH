@@ -446,9 +446,9 @@ def playback_text(speed):
 
 
 def export_session(session, outdir=None):
-    """Use lane C's writer and schema, correcting its fixed camera metadata only.
+    """Use the reporting module's writer and schema, correcting its fixed camera metadata only.
 
-    Lane C currently hardcodes 4x3 in build_log(). Reuse its serializer/summary;
+    The reporting module currently hardcodes 4x3 in build_log(). Reuse its serializer/summary;
     do not silently label a custom-camera result as the published geometry.
     """
     if session.is_video:

@@ -14,7 +14,7 @@ published scenarios start the beacon in view; this grid starts it at a random po
 screen, on each of the four mandatory motions, and the run searches for it with
 fsoc_spike.Acquisition before it tracks. Every value is run()'s, the application's own loop.
 
-Arms, pre-registered in tasks/TASK-A14.md before any code: A, the application at the annexure's
+Arms, pre-registered in TASK-A14 before any code: A, the application at the annexure's
 default 5 deg/s; B, at its maximum and the study's 10 deg/s; T0, the application as it stood
 before this task, which holds the camera at the centre and finds only a target that starts in, or
 wanders into, the 4 x 3 deg field. R2a and R2b put the application beside
@@ -244,9 +244,9 @@ def _print_grid(result, seeds, wall):
 def _write(result, seeds, wall, reproduction=None, shape="gaussian", flux_match=False, out=None):
     doc = {
         "generator": "core/annexure_default.py --seeds report --write --with-reproduction FILE",
-        "pre_registration": ("tasks/TASK-A14.md, Pre-registration, committed 2026-09-28; the search "
+        "pre_registration": ("TASK-A14, Pre-registration, committed 2026-09-28; the search "
                              "order, the handover and the report seeds 300..319 are "
-                             "tasks/TASK-A16.md's, pre-registered the same day"),
+                             "TASK-A16's, pre-registered the same day"),
         "note": ("The annexure's default scenario: a random start on the 2000 x 2000 screen, the "
                  "camera at its centre, each of the four mandatory motions, every other value the "
                  "Scenario default (clear air, noise 6, 10 px Gaussian, 640 x 480 over 4 x 3 deg, "
@@ -283,7 +283,7 @@ def _write(result, seeds, wall, reproduction=None, shape="gaussian", flux_match=
 
 
 def reproduce(which):
-    """R2a and R2b of tasks/TASK-A14.md on `which` seeds, beside the study's committed cell."""
+    """R2a and R2b of TASK-A14 on `which` seeds, beside the study's committed cell."""
     seeds = REPRODUCTION_SEEDS[which]
     jobs = [(kind, kind, study_match(s)) for kind in ("R2a", "R2b") for s in seeds]
     done = _run(jobs)

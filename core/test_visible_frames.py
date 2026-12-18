@@ -86,7 +86,7 @@ class ByHand(unittest.TestCase):
         self.assertEqual(gone["loss_visible_pct"], 100.0 * 5 / 9)
 
     def test_reappeared_but_never_relocked_scores_as_a_miss(self):
-        """CodeRabbit on PR #75, core/fsoc_spike.py:1422. The tracker reports a lock during
+        """Review on PR #75, core/fsoc_spike.py:1422. The tracker reports a lock during
         the blackout itself (frame 5, hidden: VisibleFrames.step never reaches the
         reappeared/reacq bookkeeping for a hidden frame), then never locks again once the
         beacon is genuinely visible (frames 7-11): a real failure to re-acquire, not "nothing

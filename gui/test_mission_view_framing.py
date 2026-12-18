@@ -203,7 +203,7 @@ class TestSceneSettings(unittest.TestCase):
         self.assertEqual(renderer.render(0.0, 0.0, None, self.DPP).size, (640, 480))   # no beacon this frame
 
     def test_a_render_that_overlaps_reset_leaves_the_new_runs_trail_alone(self):
-        # TASK-A40 (CodeRabbit on #132): a render drew on self.trail, so one still running when
+        # TASK-A40 (review on #132): a render drew on self.trail, so one still running when
         # reset() started the next run put the old run's direction on the new run's trail
         renderer = self.scene()
         renderer.render(self.PAN, self.TILT, self.TRUTH, self.DPP)

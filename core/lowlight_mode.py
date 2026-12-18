@@ -10,9 +10,9 @@ passed to the tracker at SNR_TRUST. `use_net` False is the no-network control: e
 is trusted. Every detect() call is a row of `log` and every switch an entry of `events`.
 
 The switch is fsoc_spike.Detector.LOWLIGHT_MODE, with LOWLIGHT_DARK and LOWLIGHT_NET (set at the end of that
-file, all True: on since the four bars of tasks/TASK-A28-prereg.md were met), read by make_detector for
+file, all True: on since the four bars of TASK-A28's pre-registration were met), read by make_detector for
 `detector = "classical"`. LOWLIGHT_MODE False is today's classical detector, bit for bit. The constants, the
-tuning and the held-out measurement: tasks/TASK-A28-prereg.md.
+tuning and the held-out measurement: TASK-A28's pre-registration.
 """
 
 import numpy as np

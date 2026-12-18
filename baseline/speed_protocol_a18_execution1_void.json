@@ -1,5 +1,5 @@
 {
- "what": "TASK-A18 timing protocol (tasks/TASK-A18.md), run as pre-registered",
+ "what": "TASK-A18 timing protocol, run as pre-registered",
  "command": "python.exe core/speed_protocol.py",
  "main": "d8579dc20f5d4289375dc5f4a49d0ffc860b7eb3",
  "branch": "a216507baed06ff96f2727c482e2940f8e1c3b6c",

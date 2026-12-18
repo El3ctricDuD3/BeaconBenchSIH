@@ -1,5 +1,5 @@
 """TASK-A30: the tuning-seed and pointing harness for the feed-forward candidates and the reversal restart
-(tasks/TASK-A30-prereg.md and its addendum 1).
+(TASK-A30's pre-registration and its addendum 1).
 
     python core/feedforward_tune.py --workers 4 --out FILE.json          # tuning: off, then candidates 1 and 2 at gains 0.5, 0.75, 1.0
     python core/feedforward_tune.py --only c3a --off FILE.json --out F2.json    # the reversal restart, off cells reused
@@ -107,7 +107,7 @@ def set_config(cfg, kp=None):
 
 
 def measure(sc, cfg, kp=None):
-    if sc.searches:      # CodeRabbit on #111: a searching run hands over to a stage tracker this frame log does not follow
+    if sc.searches:      # Review on #111: a searching run hands over to a stage tracker this frame log does not follow
         raise ValueError(f"{sc.name}: a searching cell is not measured here (its hand-over tracker is not the one logged)")
     TRK.clear()
     set_config(cfg, kp)

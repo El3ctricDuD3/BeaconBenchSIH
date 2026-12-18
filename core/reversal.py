@@ -1,4 +1,4 @@
-"""TASK-A30 (tasks/TASK-A30-prereg.md, addendum 1): a restart on the first outlier of a fast reversal.
+"""TASK-A30 (pre-registration, addendum 1): a restart on the first outlier of a fast reversal.
 
 When a fast target turns back, the constant-acceleration filter keeps predicting the old direction, the gate rejects the
 first detections after the turn, and TASK-A11's restart (Tracker.REINIT_AFTER = 3) fires on the third: on a platform
@@ -11,7 +11,7 @@ the length of the jitter window, so the first jitter verdict exists, and the tra
 displacement to be white jitter (Tracker._jit_on, TASK-A19); and it acts on detections of at least REVERSAL_SNR only.
 Otherwise every step is Tracker.step, bit for bit.
 
-With Tracker.REVERSAL_CONFIRM (TASK-A30b, tasks/TASK-A30b-prereg.md, off by default) one detection is not enough: the first
+With Tracker.REVERSAL_CONFIRM (TASK-A30b, off by default) one detection is not enough: the first
 one is held as a candidate, and the restart fires on the next frame only if that frame's detection is also rejected, at
 least REVERSAL_SNR strong, and within REVERSAL_TOL_PX of where the turned track continues (the candidate plus the
 displacement it showed from the last accepted position); it then restarts on the newer detection. Anything else drops the
@@ -20,7 +20,7 @@ the velocity it implies, the covariance the same diagonal.
 
 The switch is fsoc_spike.Tracker.REVERSAL_RESTART, with REVERSAL_MIN_PX, REVERSAL_TOL_PX and REVERSAL_SNR (set at the end of that file, on since the four bars of the pre-registration were met); fsoc_spike.make_tracker reads it. False is today's Tracker, bit for bit, because make_tracker then
 returns it and this module is not imported. The tuning, the held-out measurement and the bars:
-tasks/TASK-A30-prereg.md.
+TASK-A30's pre-registration.
 """
 
 import math

@@ -32,7 +32,7 @@ TARGET_ROWS = (("acquisition", "Acquisition <= 2 s"),
                ("loss", "Loss < 5% on visible frames"),
                ("reacquisition", "Re-acquisition <= 1 s"),
                ("all_four", "All four together"))
-# Every seed range an earlier record ran or reserved as held out (tasks/TASK-A14, A16, A21) plus
+# Every seed range an earlier record ran or reserved as held out (TASK-A14, A16, A21) plus
 # the tuning seeds and the study's dry run. A batch never draws from them.
 KEPT_CLEAR = ((0, 10), (120, 140), (200, 220), (300, 320), (5000, 5100), (6000, 6024))
 SEED_FLOOR = 1_000_000

@@ -54,7 +54,7 @@ def main(cases=CASES, taus=TAUS, duration_s=20.0, write=True):
           f"{'reacq':>8}{'met':>6}")
     print("  " + "-" * 83)
     print("  loss and reacq above are strict, all frames; met scores loss on visible frames "
-          "and re-acquisition from reappearance instead (CodeRabbit on #75)")
+          "and re-acquisition from reappearance instead (review on #75)")
 
     rows = []
     for name, rytov, origin in cases:

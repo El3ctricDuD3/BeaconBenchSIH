@@ -32,7 +32,7 @@ def test_unlocked_frame_gets_no_claim():
 
 
 def test_b0_baseline_is_suspect_exactly_when_no_acceptable_detection():
-    # B0 (tasks/TASK-A20.md): s_min = Tracker.SNR_FLOOR 5.0, r_px unbounded, k 1. Built
+    # B0 (TASK-A20): s_min = Tracker.SNR_FLOOR 5.0, r_px unbounded, k 1. Built
     # explicitly, not from FROZEN, which the freeze commit later points at the selected
     # configuration (s_min=0, r_px=unbounded, k=1) rather than at B0.
     mon = LockIntegrityMonitor(s_min=5.0, r_px=float("inf"), k=1)
@@ -84,7 +84,7 @@ def test_a_frame_without_evidence_breaks_the_run_even_while_still_locked():
 
 
 def test_grid_flags_matches_update_frame_by_frame():
-    """Instrument check I1 (tasks/TASK-A20.md): the per-frame flag a replayed
+    """Instrument check I1 (TASK-A20): the per-frame flag a replayed
     LockIntegrityMonitor produces equals grid_flags' column at the same settings, on every
     frame. Checked on a synthetic sequence exercising locks, drops, near/far detections and
     weak/strong SNR, and again on 3 of the pre-registered grid's actual corners."""

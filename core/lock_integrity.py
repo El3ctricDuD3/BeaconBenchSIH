@@ -18,9 +18,9 @@ reset to 0 on every unlocked frame). A locked frame is suspect when `run < k`,
 verified otherwise. An unlocked frame gets no claim (`None`).
 
 `FROZEN` holds the thresholds chosen by `core/lock_integrity_study.py`'s pre-registered
-selection rule (tasks/TASK-A20.md), run on VIDEO-tune and SIM-tune only, before any
+selection rule (TASK-A20), run on VIDEO-tune and SIM-tune only, before any
 held-out data was read. FROZEN 21:43, Mon 28 Sept 2026 (from `date`; see
-tasks/TASK-A20.md's Freeze section for the full numbers): `s_min=0.0, r_px=inf, k=1`,
+TASK-A20's Freeze section for the full numbers): `s_min=0.0, r_px=inf, k=1`,
 selected because 22 of the 200 configurations tied at recall 1.0000 / false-alarm
 0.0000 on both tuning families (the trivial baseline B0, `s_min=5.0, r_px=inf, k=1`,
 is one of them: on this tuning data every one of those 22 configurations has no skill

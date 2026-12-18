@@ -512,7 +512,7 @@ def test_the_reporting_loop_follows_a_loaded_scenario_geometry():
 def test_the_reporting_copy_of_the_eleven_has_not_drifted():
     """`reporting/performance_log.py` keeps its own copy of the list. Guard the seam.
 
-    Lane C needs the eleven to build the performance log and cannot import lane A's
+    The reporting module needs the eleven for the performance log and cannot import core's
     `main()`. That is a legitimate second list, and a second list is a drift risk, so it
     is checked here rather than trusted.
     """
@@ -577,7 +577,7 @@ def test_a_bad_path_gives_a_clear_error():
             f"at most {fs.MAX_PATH_WAYPOINTS} are read", "inline waypoints over the limit")
     _expect(with_target(path_file="a.csv"), "not both", "a file and inline waypoints")
     _expect(with_target(user_defined_csv="offsets.csv"), 'goes with target.motion "user-defined", not "path"',
-            "a path with per-frame offsets (CodeRabbit, PR 98)")
+            "a path with per-frame offsets (review, PR 98)")
     _expect({**base, "target": {k: v for k, v in base["target"].items() if k != "path_waypoints"}},
             'target.motion "path" needs', "motion path with no waypoints")
     _expect({**base, "target": {**base["target"], "motion": "circular"}}, 'go with target.motion "path", not \'circular\'',
@@ -617,7 +617,7 @@ def test_a_bad_path_gives_a_clear_error():
 
 
 def test_a_path_at_the_limit_loads_and_a_dense_path_is_prepared_once():
-    """The limit is inclusive; a frame loop does not unpack the whole path on every frame (CodeRabbit, PR 98)."""
+    """The limit is inclusive; a frame loop does not unpack the whole path on every frame (review, PR 98)."""
     n = fs.MAX_PATH_WAYPOINTS
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "dense.csv"

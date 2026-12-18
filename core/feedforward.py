@@ -1,4 +1,4 @@
-"""TASK-A30: velocity feed-forward in the pan-tilt command (tasks/TASK-A30-prereg.md).
+"""TASK-A30: velocity feed-forward in the pan-tilt command (TASK-A30's pre-registration).
 
 fsoc_spike.Controller runs unchanged. FeedForwardController adds to its pan and tilt step, before the slew clamp the
 controller already has, the tracker's velocity estimate: GAIN times Tracker.x[2], x[3] (px/s in the camera-compensated
@@ -11,7 +11,7 @@ length of the jitter window, so the first jitter verdict exists before the term 
 The switches are fsoc_spike.Controller.FEEDFORWARD, FEEDFORWARD_GATED and FEEDFORWARD_GAIN (set at the end of that
 file, off); fsoc_spike.make_controller reads them. Both switches False is today's Controller, bit for bit, because
 make_controller then returns it and this module is not imported. The tuning, the held-out measurement and the bars:
-tasks/TASK-A30-prereg.md.
+TASK-A30's pre-registration.
 """
 
 import math
