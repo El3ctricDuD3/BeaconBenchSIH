@@ -1,4 +1,4 @@
-# Lane B implementation and acceptance evidence
+# GUI implementation and acceptance evidence
 
 Measured 2026-09-20 on **HP OMEN 16-wd0xxx, Intel Core i5-13420H, 16 GB RAM,
 Windows 11 x64**. Runtime/build: Python 3.12.14, NumPy 2.3.5, Pillow 12.3.0,
@@ -58,8 +58,8 @@ RESULT: PASS  (all 13 checks)
 Safe to open the pull request. Paste this output into the description.
 ```
 
-Full output: [verification.txt](evidence/verification.txt),
-[session-tests.txt](evidence/session-tests.txt), [gui-tests.txt](evidence/gui-tests.txt).
+Test output: [session-tests.txt](evidence/session-tests.txt),
+[gui-tests.txt](evidence/gui-tests.txt).
 The checker uses local `--base main`, not a fabricated remote-tracking ref.
 
 ## Visual evidence

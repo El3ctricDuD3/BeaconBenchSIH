@@ -1,6 +1,4 @@
-# reporting/ : lane C
-
-Owned by lane C, see `briefs/BRIEF-lane-C-report-and-logs.md`.
+# reporting/
 
 Holds the automatic performance-log generator. The annexure names the required fields:
 simulation duration, FPS, acquisition time, average and maximum tracking error, lock
@@ -61,7 +59,7 @@ Truth coordinates default to top-left origin; `--truth-origin center` shifts the
 and `--height`. `--truth-offset-px DX DY` is added to the truth coordinates (truth + offset = our pixel). Truth JSON list
 indices are always zero-based; truth CSV frame keys use `--truth-frame-base 0` or `1` (default `0`).
 
-## Entry point for lane B
+## Entry point for the GUI
 
 ```python
 from reporting.performance_log import write_performance_log
