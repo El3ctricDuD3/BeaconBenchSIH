@@ -1,6 +1,6 @@
 {
  "generator": "core/envelope.py --seeds report --write --n 24 --workers 8",
- "pre_registration": "tasks/TASK-A21.md",
+ "pre_registration": "TASK-A21",
  "commit": {
   "head": "6047d87cf4ffe1a566184857108040e2eab7f692",
   "origin_main": "6047d87cf4ffe1a566184857108040e2eab7f692",

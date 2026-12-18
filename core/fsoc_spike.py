@@ -121,7 +121,7 @@ PLACEMENT_STREAM = 14
 #: (TASK-A4): at 12.5 deg over 640 px the whole default screen is one frame wide.
 SEARCH_FOV_X_DEG = 12.5
 #: TASK-A16: the application hands over to the tracking field once the target will be inside it
-#: less this margin on each side, 40 px of the tracking field (tasks/TASK-A16.md).
+#: less this margin on each side, 40 px of the tracking field (TASK-A16).
 HANDOVER_MARGIN_DEG = 0.25
 #: The share of the 18-count pedestal that is sky, and so scales with pixel solid angle when the
 #: field widens. The study swept it, 0, 0.5 and 1.0, with the same result in every cell; the
@@ -134,7 +134,7 @@ class Prediction(tuple):
 
     A tuple, so every caller that unpacks or indexes the position is unchanged, and every
     copy of the loop that passes `tracker.pos` to `detect()` gets the search width with it,
-    without a new argument to thread through six call sites in three lanes.
+    without a new argument to thread through six call sites in three modules.
     """
 
 ATMOSPHERE = {
@@ -300,7 +300,7 @@ def initial_target_px(sc):
     """Where the target starts on the screen, in screen pixels, or None for "trajectory".
 
     "random" is uniform on the screen less SPAWN_MARGIN_PX, drawn from its own stream, so the
-    same seed gives the same start and every other stream is untouched (tasks/TASK-A14.md).
+    same seed gives the same start and every other stream is untouched (TASK-A14).
     A "path" starts at its first waypoint.
     """
     if sc.motion == "path":
@@ -774,7 +774,7 @@ class Detector:
     STATS_STEP = 4         # S1: frames above 640x480, median and MAD from every 4th pixel
 
     # TASK-A12, pre-registered on main (d797afd), tuned on seeds 0 to 9 and frozen; the trials,
-    # the two addenda and the report-seed result are in tasks/TASK-A12.md. Each acts only when
+    # the two addenda and the report-seed result are in TASK-A12. Each acts only when
     # its condition is measured in the frame (no other published scene has more than 10.4% of
     # pixels at 0 or any at 255), so a scene without it is untouched. Switchable for measurement.
     CLIP_AWARE = True       # L: over 25% of pixels at 0, noise from the upper half of the background
@@ -954,7 +954,7 @@ class Tracker:
     REINIT_AFTER = 3
     REINIT_TOL_PX = 12.0
     COAST_FRAMES = 5     # frames without a measurement before the lock is dropped
-    # TASK-A19 (tasks/TASK-A19.md): TASK-A12's J with a new trigger. Jitter moves the beacon up to
+    # TASK-A19: TASK-A12's J with a new trigger. Jitter moves the beacon up to
     # 20 px a frame, which no model predicts, so the gate rejected detections right to 0.06 px; J adds
     # the innovations' variance to the process noise of position, so the filter follows them, but
     # its trigger, median innovation over 10 px, fired on random motion in clear air (d8579dc, --set
@@ -1176,7 +1176,7 @@ class Acquisition:
     re-pointed in the one frame of the search lock, up to 7.8 deg where 10 deg/s allows 0.33, and
     baseline/wide_fov_acquisition.json reproduces exactly. The application's setting slews that
     re-pointing at the cap, the search tracker following the target, which needs each stage's
-    tracker and controller at its own pixel scale. Both were pre-registered in tasks/TASK-A14.md.
+    tracker and controller at its own pixel scale. Both were pre-registered in TASK-A14.
     Stages: "search", "handover" (locked at the search field, slewing), "confirm" (at the tracking
     field, before its lock), "tracking" (done). `drawn` is the stage the last frame was drawn and
     processed in, which names its field: on the frame the handover completes, `stage` is already
@@ -1184,7 +1184,7 @@ class Acquisition:
     """
 
     #: Measurement switches, as Detector's are. STUDY gives the loops the study's setting (arm R2a
-    #: of tasks/TASK-A14.md). ENABLED False is the application before TASK-A14 (arm T0).
+    #: of TASK-A14). ENABLED False is the application before TASK-A14 (arm T0).
     STUDY = False
     ENABLED = True
 
@@ -1523,7 +1523,7 @@ class VisibleFrames:
     def result(self):
         return {"loss_visible_pct": 100.0 * self.lost / self.frames if self.frames else None,
                 "reacq_from_reappearance_s": self.reacq,
-                # TASK-A24 fix (CodeRabbit #75, core/fsoc_spike.py:1422): whether a blackout
+                # TASK-A24 fix (review #75, core/fsoc_spike.py:1422): whether a blackout
                 # actually reappeared, so scored_reacq() can tell "nothing to measure" apart
                 # from "reappeared and never relocked".
                 "reacq_reappeared": self.reappeared is not None}
@@ -1540,7 +1540,7 @@ def scored_reacq(r):
     nothing to measure. None passes exactly where reacq_s's own None always has: no
     reappearance was even observed, so there was no loss to recover from. A beacon that
     reappeared and was never locked again is a real failure, not "nothing to measure": score
-    it as a miss, never fall back to the earlier strict value (CodeRabbit on #75)."""
+    it as a miss, never fall back to the earlier strict value (review on #75)."""
     v = r.get("reacq_from_reappearance_s")
     if v is not None:
         return v
@@ -1609,7 +1609,7 @@ def scenarios():
         ]
 
 
-#: The grid's report seeds, TASK-A16's held-out set, pre-registered in tasks/TASK-A16.md: disjoint
+#: The grid's report seeds, TASK-A16's held-out set, pre-registered in TASK-A16: disjoint
 #: from every seed this grid ran before its freeze. TASK-A14's, 200 to 219, are now seen; the tuning
 #: seeds are 0 to 9.
 ANNEXURE_DEFAULT_SEEDS = tuple(range(300, 320))
@@ -1752,12 +1752,12 @@ def main():
     print("tracker consumed externally supplied frames with no change to detect/track/log.")
 
 
-# TASK-A28 (tasks/TASK-A28-prereg.md): the low-light mode, ON since its four bars were met; LOWLIGHT_MODE False is today's classical detector,
+# TASK-A28: the low-light mode, ON since its four bars were met; LOWLIGHT_MODE False is today's classical detector,
 # bit for bit. LOWLIGHT_DARK False is candidate 1 (SNR only), LOWLIGHT_NET False the no-network control. Set here, after every line the freeze table cites.
 Detector.LOWLIGHT_MODE, Detector.LOWLIGHT_DARK, Detector.LOWLIGHT_NET = True, True, True
 
 
-# TASK-A30 (tasks/TASK-A30-prereg.md): velocity feed-forward in the pan-tilt command, OFF: both switches False is today's Controller, bit for bit.
+# TASK-A30: velocity feed-forward in the pan-tilt command, OFF: both switches False is today's Controller, bit for bit.
 # FEEDFORWARD is candidate 1 (the tracker's velocity added to the step on every frame), FEEDFORWARD_GATED candidate 2 (only while the estimate is fresh
 # and not white jitter; it wins when both are True), FEEDFORWARD_GAIN the gain. Set here, after every line the freeze table cites.
 Controller.FEEDFORWARD, Controller.FEEDFORWARD_GATED, Controller.FEEDFORWARD_GAIN = False, False, 1.0
@@ -1777,16 +1777,16 @@ def make_controller(sc, dt):
     return feedforward.FeedForwardController(Controller.FEEDFORWARD_GAIN, Controller.FEEDFORWARD_GATED, **kw)
 
 
-# TASK-A30 (tasks/TASK-A30-prereg.md, addendum 1): a restart on the first outlier of a fast reversal, ON since its four bars were met; False is the tracker of 6047d87, bit for bit.
+# TASK-A30 (pre-registration, addendum 1): a restart on the first outlier of a fast reversal, ON since its four bars were met; False is the tracker of 6047d87, bit for bit.
 # REVERSAL_MIN_PX is the speed (px/frame) below which the restart stays disarmed, REVERSAL_TOL_PX how far the detection may lie from the mirror image
 # of the coasted track, REVERSAL_SNR the weakest detection it acts on. Set here, after every line the freeze table cites.
 Tracker.REVERSAL_RESTART, Tracker.REVERSAL_MIN_PX, Tracker.REVERSAL_TOL_PX, Tracker.REVERSAL_SNR = True, 10.0, 12.0, 15.0
 
-# TASK-A30b (tasks/TASK-A30b-prereg.md): the reversal restart waits for a second detection on the mirrored track before it acts, so one decoy at the mirror
+# TASK-A30b: the reversal restart waits for a second detection on the mirrored track before it acts, so one decoy at the mirror
 # point cannot trigger it. False is A30's tracker, bit for bit; it acts only while REVERSAL_RESTART is True. Set here, after every line the freeze table cites.
 Tracker.REVERSAL_CONFIRM = False
 
-# TASK-A30b, CodeRabbit on #111: when a scenario searches, the acquisition hand-over builds a base Tracker, so REVERSAL_RESTART does not apply
+# TASK-A30b, review on #111: when a scenario searches, the acquisition hand-over builds a base Tracker, so REVERSAL_RESTART does not apply
 # after a random-start acquisition. True routes the tracking stage through make_tracker. OFF: turning it on moves every searching cell (the
 # 1,200-run scorecard), which cannot be rerun today. False is today's hand-over, bit for bit.
 Tracker.HANDOVER_USES_FACTORY = False

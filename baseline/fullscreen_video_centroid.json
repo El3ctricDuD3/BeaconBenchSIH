@@ -600,5 +600,5 @@
    ]
   }
  ],
- "note_a26b": "TASK-A26b (tasks/TASK-A26b-prereg.md, addendum 2): Tracker.RESTART_ON_JUMP is on. Every non-timing field of the 10 rows is the held-out switch-on run of 29 Sept (the same generator); every one reproduced this record exactly with the switch off. On the 5 dropout videos more frames carry a centroid (2,850 to 2,865 over the 10 videos); throughput fields are unchanged."
+ "note_a26b": "TASK-A26b (pre-registration, addendum 2): Tracker.RESTART_ON_JUMP is on. Every non-timing field of the 10 rows is the held-out switch-on run of 29 Sept (the same generator); every one reproduced this record exactly with the switch off. On the 5 dropout videos more frames carry a centroid (2,850 to 2,865 over the 10 videos); throughput fields are unchanged."
 }

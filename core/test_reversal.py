@@ -1,4 +1,4 @@
-"""TASK-A30 (tasks/TASK-A30-prereg.md, addendum 1): the restart on the first outlier of a fast reversal.
+"""TASK-A30 (pre-registration, addendum 1): the restart on the first outlier of a fast reversal.
 
     python core/test_reversal.py
 
@@ -107,7 +107,7 @@ DECOY = (660.0, Y)     # the mirror point of a track that has coasted from 680 t
 
 
 class ConfirmTests(unittest.TestCase):
-    """TASK-A30b (tasks/TASK-A30b-prereg.md): the restart waits for a second detection on the mirrored track."""
+    """TASK-A30b: the restart waits for a second detection on the mirrored track."""
 
     def setUp(self):
         self.saved = fs.Tracker.REVERSAL_CONFIRM
@@ -251,7 +251,7 @@ class SwitchAndLoopTests(unittest.TestCase):
 
 
 class HandoverTests(unittest.TestCase):
-    """TASK-A30b, follow-up a (CodeRabbit on #111): the tracker a run keeps after a random-start acquisition."""
+    """TASK-A30b, follow-up a (review on #111): the tracker a run keeps after a random-start acquisition."""
 
     def setUp(self):
         self.saved = fs.Tracker.HANDOVER_USES_FACTORY
@@ -290,7 +290,7 @@ class HandoverTests(unittest.TestCase):
 
 
 class SetSwitchTests(unittest.TestCase):
-    """CodeRabbit on #118: a misspelled switch in --set must stop the run with exit status 2, not quietly read as False."""
+    """Review on #118: a misspelled switch in --set must stop the run with exit status 2, not quietly read as False."""
 
     def run_core(self, *args):
         return subprocess.run([sys.executable, *args], cwd=ROOT / "core", capture_output=True, text=True, timeout=300)

@@ -3,7 +3,7 @@
 **About this record:** Nilay's phone clips of a small light through the unchanged video path on main 6415fbe (29 Sept). The "within 12 px" and "beyond 10 px" reference was judged by the per-frame distance from the tracker position to the independent centroid of the light's brightest blob (the centroid of the pixels at or above half the frame maximum inside an 81 x 81 px window around the brightest pixel, each weighted by its excess over that half-maximum; analyze2.py). The demo video's insert is clip3 6.0 to 21.0 s.
 *Note: The original video clips were at `real-footage/clips` (not committed here), so the analysis scripts retain their hard-coded absolute paths to `C:\Users\toshn\sih-2026\real-footage`.*
 
-Clips: Nilay's phone originals IMG_4559 to IMG_4562 (clip1 to clip4.mov), 1920 x 1080, 30.00 fps, H.264, 36 to 38 s, a small light at night with a hand cover near 15 to 20 s. Main 6415fbe, unchanged video path, no truth file (judged by eye on 6 overlay frames per clip plus per-frame distance from the light's brightest point). Analysis: analyze.py and analyze2.py, compare2.py, overlays2.py; lane A saved this report from the agent's final message.
+Clips: Nilay's phone originals IMG_4559 to IMG_4562 (clip1 to clip4.mov), 1920 x 1080, 30.00 fps, H.264, 36 to 38 s, a small light at night with a hand cover near 15 to 20 s. Main 6415fbe, unchanged video path, no truth file (judged by eye on 6 overlay frames per clip plus per-frame distance from the light's brightest point). Analysis: analyze.py and analyze2.py, compare2.py, overlays2.py.
 
 | Clip | Frames | Lock share | First lock | Hand cover | Mark within 12 px of the light (locked visible frames) | Verdict |
 |---|---|---|---|---|---|---|

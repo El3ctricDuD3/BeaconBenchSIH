@@ -1,6 +1,6 @@
 {
  "generator": "core/scorecard.py --seeds report --write",
- "pre_registration": "tasks/TASK-A21.md",
+ "pre_registration": "TASK-A21",
  "commit": {
   "head": "617883e28952843fcf04260fcbe14b8ce29178a3",
   "origin_main": "617883e28952843fcf04260fcbe14b8ce29178a3",

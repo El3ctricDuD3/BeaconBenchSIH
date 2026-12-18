@@ -9,7 +9,7 @@
 
 NumPy only, as the runtime is: the backward pass is written out below. Nothing in this file runs
 in the tracking loop; core/cnn_detector.py is what ships. The design, the trials counted and the
-held-out results are in tasks/TASK-A17.md.
+held-out results are in TASK-A17.
 """
 
 import os

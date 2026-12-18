@@ -1158,5 +1158,5 @@
    }
   ]
  },
- "note_a26b": "TASK-A26b (tasks/TASK-A26b-prereg.md, addendum 2): Tracker.RESTART_ON_JUMP is on. The report_set rows' tracking fields are the held-out switch-on run of 29 Sept (JUMP_PX 400, from 98f4183); every one of them reproduced this record exactly with the switch off. Throughput fields are the 24 Sept timing, unchanged. before_after (TASK-A10's speed study on the seed 7 tuning videos) is left as recorded."
+ "note_a26b": "TASK-A26b (pre-registration, addendum 2): Tracker.RESTART_ON_JUMP is on. The report_set rows' tracking fields are the held-out switch-on run of 29 Sept (JUMP_PX 400, from 98f4183); every one of them reproduced this record exactly with the switch off. Throughput fields are the 24 Sept timing, unchanged. before_after (TASK-A10's speed study on the seed 7 tuning videos) is left as recorded."
 }

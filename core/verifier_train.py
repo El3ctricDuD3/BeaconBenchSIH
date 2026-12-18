@@ -13,7 +13,7 @@
 Seeds. The verifier learns from candidates in TRAIN_SEEDS runs; the gate is tuned on TUNE_SEEDS,
 hard_conditions.py's tuning seeds less 0 (seed 0's cells coincide with published scenarios); the
 held-out frames are FRAME_SEEDS, drawn once, after the pre-registration, and the held-out grid is
-hard_conditions.py --seeds report (10 to 19). The design and every number: tasks/TASK-A17b.md.
+hard_conditions.py --seeds report (10 to 19). The design and every number: TASK-A17b.
 """
 
 import argparse
@@ -40,10 +40,10 @@ import core.hard_conditions as hc  # noqa: E402
 
 TRAIN_SEEDS = (501, 502)     # scenario seeds of the training candidates: 501 fits, 502 validates
 TUNE_SEEDS = (1, 2, 3, 4, 5)
-FRAME_SEEDS = (7411, 7412, 7413)   # held-out frames; confirmed unused in tasks/TASK-A17b.md
+FRAME_SEEDS = (7411, 7412, 7413)   # held-out frames; confirmed unused in TASK-A17b
 MLP_SEED = 170217            # initial weights and batch order
 EPOCHS, BATCH, LR, WD = 40, 512, 3e-3, 1e-4
-# digest() of the committed weights, the value tasks/TASK-A17b.md records (core/test_ai_verifier.py pins
+# digest() of the committed weights, the value TASK-A17b records (core/test_ai_verifier.py pins
 # the same one). They were trained at commit 6494f1f; --check compares against this, --check-rebuild rebuilds.
 WEIGHTS_SHA256 = "bb567cd32a81d664031839956a812477f7df09a6110cbec18350174ac587e9f4"
 EVERY = 2                    # every 2nd frame of a run is logged
@@ -514,7 +514,7 @@ def main(argv=None):
         if d != WEIGHTS_SHA256:
             print(f"DIFFERENT from the recorded weights ({WEIGHTS_SHA256})")
             return 1
-        print("the committed weights, as recorded in tasks/TASK-A17b.md; trained at 6494f1f")
+        print("the committed weights, as recorded in TASK-A17b; trained at 6494f1f")
         return 0
     elif args.tune:
         res = tune(args.workers, [c for c in CONFIGS if not args.only or c[0] in args.only],

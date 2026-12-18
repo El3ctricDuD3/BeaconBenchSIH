@@ -2,7 +2,7 @@
 trusts a detection.
 
 Where the loop fails, the tracker fails, not detection: on tuning seeds the beacon sat on a peak
-other than the classical detector's in 1 frame in 3,600 (tasks/TASK-A17.md, finding 1). In a
+other than the classical detector's in 1 frame in 3,600 (TASK-A17, finding 1). In a
 clipped low-light frame the classical SNR, from TASK-A12's clip-aware noise, reads a correct
 detection as weak, and the tracker, whose measurement noise is r = 400 / snr, then trails a
 randomly moving beacon (finding 2). VerifierDetector runs fsoc_spike.Detector unchanged, scores
@@ -16,7 +16,7 @@ and acts in two ways only:
 Every other frame returns the classical detection bit for bit, and a frame on which the classical
 detector finds nothing returns nothing: the verifier never adds a detection or moves one. NumPy
 only; the weights are core/verifier_weights.npz, which `python core/verifier_train.py --train`
-rebuilds from its stated seeds. Design, tuning and held-out measurement: tasks/TASK-A17b.md.
+rebuilds from its stated seeds. Design, tuning and held-out measurement: TASK-A17b.
 """
 
 from pathlib import Path
@@ -103,7 +103,7 @@ def load(path=WEIGHTS):
 class VerifierDetector(CNNDetector):
     """fsoc_spike.Detector, with the verifier setting how far the tracker trusts its peak."""
 
-    # Frozen in tasks/TASK-A17b.md before any held-out run, from tuning seeds only: 6 candidates
+    # Frozen in TASK-A17b before any held-out run, from tuning seeds only: 6 candidates
     # (SNR_TRUST 40, 80, 160; P_VETO 0, 0.05) on 84 tuning cells; 80 and 160 tied at 77 of 84
     # against classical's 67, and the rule took the lower level, veto off.
     P_TRUST = 0.9

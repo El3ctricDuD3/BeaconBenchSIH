@@ -13,7 +13,7 @@ The network: a patch standardised by its median and MAD, as ai_scorer's; conv 3x
 channels, ReLU; 2 x 2 max-pool; conv 3x3, 8 to 16 channels, ReLU; global average pool; dense 16
 to 1; sigmoid. 1,265 parameters in core/cnn_weights.npz, which `python core/cnn_train.py
 --train` rebuilds bit for bit from its stated seed. Runtime: NumPy only. The design, its tuning
-and its held-out measurement are in tasks/TASK-A17.md.
+and its held-out measurement are in TASK-A17.
 """
 
 from pathlib import Path
@@ -71,7 +71,7 @@ def load(path=WEIGHTS):
 class CNNDetector(fs.Detector):
     """fsoc_spike.Detector, with the network choosing among its brightest candidate peaks."""
 
-    # Frozen in tasks/TASK-A17.md before any held-out run, from tuning seeds only.
+    # Frozen in TASK-A17 before any held-out run, from tuning seeds only.
     MARGIN = 0.9
     K_TRACK = 3       # peaks weighed inside a locked track's window, as ai_scorer's
     K_SEARCH = 6      # peaks weighed on a full-frame search, ai_scorer.TOPK

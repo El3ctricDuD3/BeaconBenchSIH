@@ -121,7 +121,7 @@ class GuiTests(unittest.TestCase):
             self.assertNotIn("…", {mark.get() for key, mark in app.target_marks.items() if key != "reacq"})
 
     def test_pause_on_a_frame_already_drawn_still_brings_the_text_up_to_it(self):
-        # Codex review of A40: pause inside the 0.1 s window after a draw left the text a frame behind
+        # Review of A40: pause inside the 0.1 s window after a draw left the text a frame behind
         app = self.app
         app.catalog[0] = replace(app.catalog[0], duration_s=1.0)
         app.start()
@@ -1254,7 +1254,7 @@ class WindowFitTests(unittest.TestCase):
         self.assertIsNone(app.training)
 
     def test_the_window_can_be_made_shorter_than_it_opens(self):
-        # TASK-B8b, #66's CodeRabbit thread: the minimum size was the launch size (asked 490 px,
+        # TASK-B8b, #66's review thread: the minimum size was the launch size (asked 490 px,
         # got 640). Now it is the header, sources and footer in full over a body that shows 150
         # points (200 px at 100%) and scrolls the rest; the width is unchanged.
         for scaling in (1.333, 1.667, 2.0):

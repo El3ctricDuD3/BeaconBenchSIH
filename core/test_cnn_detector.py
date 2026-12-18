@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 import core.fsoc_spike as fs  # noqa: E402
 from core import cnn_detector as cnn, scenario_io  # noqa: E402
 
-# The weights `python core/cnn_train.py --train` writes, as tasks/TASK-A17.md records them.
+# The weights `python core/cnn_train.py --train` writes, as TASK-A17 records them.
 WEIGHTS_SHA256 = "f868bc69c598c560c83b79bb596b8437c4ab088fb38c0f9a001c629b9615c5ac"
 SAME = ("acq_s", "reacq_s", "err_mean_px", "err_p95_px", "err_max_px", "loss_pct", "sat_pct", "frames")
 

@@ -1,9 +1,8 @@
 name: regression
 
-# Branch protection is not available on GitHub Free for private repositories: both the
-# branch-protection API and the rulesets API return 403 "Upgrade to GitHub Pro" (measured
-# 2026-09-18). This workflow is the substitute. It cannot stop a push to main, but it runs
-# the same verify.py a contributor runs locally, so nothing gets merged silently broken.
+# Runs the same verify.py a contributor runs locally, on every pull request and every push to
+# main, so nothing is merged silently broken: every scenario's measured values are compared
+# exactly against the committed baseline.
 
 on:
   pull_request:
@@ -17,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # the lane check diffs against origin/main
+          fetch-depth: 0   # the baseline guard diffs against origin/main
 
       - uses: actions/setup-python@v5
         with:
@@ -26,37 +25,19 @@ jobs:
       - name: Install the only two runtime dependencies
         run: python -m pip install --quiet numpy pillow
 
-      - name: Work out which lane this branch belongs to
-        id: lane
-        env:
-          REF: ${{ github.head_ref || github.ref_name }}
-        run: |
-          case "$REF" in
-            lane-a/*) LANE=a ;;
-            lane-b/*) LANE=b ;;
-            lane-c/*) LANE=c ;;
-            *) LANE=""; echo "::notice::Branch '$REF' has no lane- prefix, so the lane boundary check is skipped. Name branches lane-b/... or lane-c/..." ;;
-          esac
-          echo "lane=$LANE" >> "$GITHUB_OUTPUT"
-
       # The FPS floor is 60 here, not ISRO's 20. The runner measured 84 to 100 FPS on
       # 2026-09-18, so 60 leaves real headroom while still catching a serious slowdown.
       # A laptop under load sits nearer 20, which is why the floor is only enforced here.
       #
       # pipefail, because this step pipes verify.py into tee, and without it the step's exit
       # status is tee's. From TASK-A8's branch on 2026-09-23, 18 runs printed "RESULT: FAIL"
-      # under a green tick before lane C noticed. Not added to the baseline step below: there
+      # under a green tick before anyone noticed. Not added to the baseline step below: there
       # `grep -q` exits on its first match, git diff then dies of SIGPIPE, and pipefail would
       # turn a found baseline edit into "Baseline untouched".
       - name: Verify
         run: |
           set -o pipefail
-          if [ -n "${{ steps.lane.outputs.lane }}" ]; then
-            python verify.py --enforce-fps --fps-floor 60 \
-              --lane "${{ steps.lane.outputs.lane }}" --base origin/main | tee verify.txt
-          else
-            python verify.py --enforce-fps --fps-floor 60 | tee verify.txt
-          fi
+          python verify.py --enforce-fps --fps-floor 60 | tee verify.txt
 
       # PR_BODY goes through env, never inline ${{ }} in the script. Interpolating a pull
       # request body straight into a shell line lets anyone who can open a PR run commands

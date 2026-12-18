@@ -7,7 +7,7 @@ strengths.
     python envelope.py --time-cells P1:0,P1:35 --seeds report --workers 4   # loaded-machine timing
     python envelope.py --seeds report --write --n 24 --workers 8   # the held-out run, Tuesday's go
 
-Pre-registered in tasks/TASK-A21.md before any held-out run. Three two-parameter planes:
+Pre-registered in TASK-A21 before any held-out run. Three two-parameter planes:
 
   P1  noise sigma x jitter px/frame, clear air              6 x 6 = 36 cells
   P2  atmosphere x linear platform speed px/frame            5 x 6 = 30 cells
@@ -245,7 +245,7 @@ def main(argv=None):
             print(f"wrote {out}")
         doc = {"generator": f"core/envelope.py --seeds report --write --n {a.n} "
                             f"--workers {a.workers}",
-               "pre_registration": "tasks/TASK-A21.md", "commit": git_info(), "started": started,
+               "pre_registration": "TASK-A21", "commit": git_info(), "started": started,
                "wall_s": round(wall, 1), "workers": a.workers, "machine": machine(),
                "n_per_cell": len(seeds), "seeds": list(seeds), "total_runs": total_runs,
                "core_rows_disagreements": total_disagree, "planes": out_planes}

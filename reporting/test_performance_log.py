@@ -44,8 +44,8 @@ FAILING = {
     "err_p95_px": 168.6, "loss_pct": 27.83, "fps": 33.98, "sat_pct": 66.1,
 }
 # A run that never locks. core.fsoc_spike.run() leaves `errs` empty, falls back to an
-# all-NaN array, and nanmean of that is NaN. No committed scenario reaches this, but lane
-# B's GUI calls write_performance_log() with live runs where it is easy to reach.
+# all-NaN array, and nanmean of that is NaN. No committed scenario reaches this, but the
+# GUI calls write_performance_log() with live runs where it is easy to reach.
 NO_LOCK = {
     "scenario": "no beacon in frame", "frames": 600, "acq_s": None, "reacq_s": None,
     "err_mean_px": float("nan"), "err_max_px": float("nan"), "err_p95_px": float("nan"),
@@ -366,7 +366,7 @@ def test_scenario_files_get_the_log_the_eleven_get():
 
 
 def test_plain_run_dicts_get_null_rmse_and_no_frame_log():
-    # lane B's GUI passes run()-shaped dicts with no rows: they must still write, and must
+    # the GUI passes run()-shaped dicts with no rows: they must still write, and must
     # say RMSE is unavailable rather than guessing one
     with tempfile.TemporaryDirectory() as d:
         jp, sp = write_performance_log([PASSING], d)
@@ -461,7 +461,7 @@ def test_trajectory_breaks_the_truth_line_where_a_frame_has_no_truth():
 
 
 def test_charts_treat_nan_and_infinite_values_as_gaps():
-    # CodeRabbit, PR 81: a non-finite error or coordinate must not abort the report
+    # Review, PR 81: a non-finite error or coordinate must not abort the report
     from reporting import charts
 
     nan, inf = float("nan"), float("inf")
@@ -480,7 +480,7 @@ def test_charts_treat_nan_and_infinite_values_as_gaps():
 
 
 def test_the_error_chart_names_the_frames_its_mean_and_maximum_cover():
-    # Codex's blind review of PR 81: six locked frames, three with a finite error, must not read "over 6 locked frames"
+    # Blind review of PR 81: six locked frames, three with a finite error, must not read "over 6 locked frames"
     from reporting import charts
 
     def subtitle(errors):
@@ -502,7 +502,7 @@ def test_the_error_chart_names_the_frames_its_mean_and_maximum_cover():
 
 
 def test_the_target_chart_draws_the_scored_loss_and_reacquisition():
-    # CodeRabbit, PR 81: the bars must be the values the labels and verdicts use
+    # Review, PR 81: the bars must be the values the labels and verdicts use
     from reporting import charts
     from reporting.performance_log import write_charts
 
@@ -523,7 +523,7 @@ def test_the_target_chart_draws_the_scored_loss_and_reacquisition():
 
 
 def test_the_target_chart_plots_the_five_values_its_labels_print():
-    # lane A's ask on PR 81: on the annexure default run (600 frames) each of the five bars equals the number in its label,
+    # asked on PR 81: on the annexure default run (600 frames) each of the five bars equals the number in its label,
     # to the precision the label prints; the loss bar is the scored loss, not the raw all-frames one
     from reporting import charts
     from reporting.performance_log import _targets, write_charts

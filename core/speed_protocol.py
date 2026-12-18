@@ -3,7 +3,7 @@
     python core/speed_protocol.py            # the protocol: 3 runs, main against BRANCH_REF
     python core/speed_protocol.py --quick    # SMOKE: seed 11 only, 1 run, 1 pass; never quoted
 
-tasks/TASK-A18.md states the rules and was committed with this file, before any run of it; so were
+TASK-A18 states the rules and was committed with this file, before any run of it; so were
 its amendments of Mon 28 Sept to sections 4.1, 4.2 and 4.4 (the blind review of #67). The
 constants below are those rules; none may change once a result has been seen. It:
 
@@ -57,7 +57,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# ---- the pre-registered rules (tasks/TASK-A18.md); do not edit after a result is seen ----
+# ---- the pre-registered rules (TASK-A18); do not edit after a result is seen ----
 MAIN_REF = "d8579dc20f5d4289375dc5f4a49d0ffc860b7eb3"
 BRANCH_REF = "a216507baed06ff96f2727c482e2940f8e1c3b6c"   # 4.2 as amended: the D1 fix, pinned
 SEEDS = (11, 12, 13, 14, 15)
@@ -539,7 +539,7 @@ def main(argv=None):
                                              "<hhmmss>.json; an existing file is refused")
     ap.add_argument("--restart", type=int, metavar="N",
                     help="only after an execution that stopped part way: the number of executions "
-                         "counted so far, so 1 (tasks/TASK-A18.md 4.4)")
+                         "counted so far, so 1 (TASK-A18 4.4)")
     ap.add_argument("--reason", help="with --restart: why the earlier execution stopped")
     ap.add_argument("--drive", nargs=6, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
@@ -566,7 +566,7 @@ def main(argv=None):
     head = git("rev-parse", "HEAD")
     record = {"what": ("SMOKE: a check that the runner works, on whatever machine state there was. "
                        "Not a result; never quote it.") if args.quick else
-              "TASK-A18 timing protocol (tasks/TASK-A18.md), run as pre-registered",
+              "TASK-A18 timing protocol, run as pre-registered",
               "command": " ".join([Path(sys.executable).name] + sys.argv),
               "main": MAIN_REF, "branch": BRANCH_REF, "checkout_head": head,
               "core_diff_branch_to_head": git("diff", "--stat", BRANCH_REF, "HEAD", "--", "core"),

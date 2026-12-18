@@ -1,7 +1,7 @@
 # Freeze table: every number the submission quotes
 
-**The only list the PDF, the three portal text blocks and the video may quote**
-(`SUBMISSION-CHECKLIST.md`). Each number has a key, the places that quote it, and the line of a
+**The only list the PDF, the three portal text blocks and the video may quote.**
+Each number has a key, the places that quote it, and the line of a
 committed file that holds it. The video's facts file copies from here by key and takes no
 number from anywhere else.
 
@@ -40,10 +40,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | target_loss_pct | 5% | abstract, description | `core/fsoc_spike.py:1445` | under 5% |
 | target_reacquisition_s | 1 s | abstract, description | `core/fsoc_spike.py:1445` |  |
 | target_throughput_fps | 20 FPS | abstract, description | `core/fsoc_spike.py:1445` | at least 20 |
-| marking_functional_verification_pct | 20% | description | `README.md:126` | the four-band marking scheme |
-| marking_benchmark_performance_1_pct | 30% | description | `README.md:127` |  |
-| marking_benchmark_performance_2_pct | 30% | description | `README.md:128` |  |
-| marking_technical_evaluation_pct | 20% | description | `README.md:129` |  |
+| marking_functional_verification_pct | 20% | description | `docs/sources/ledger.md:13` | the four-band marking scheme |
+| marking_benchmark_performance_1_pct | 30% | description | `docs/sources/ledger.md:14` |  |
+| marking_benchmark_performance_2_pct | 30% | description | `docs/sources/ledger.md:15` |  |
+| marking_technical_evaluation_pct | 20% | description | `docs/sources/ledger.md:16` |  |
 | screen_px | 2000 px | slide 4, slide 5, abstract, description, demo video | `baseline/acquisition_cdf.json:2` | the annexure's 2000 x 2000 screen; the video study uses the same size |
 | salt_pepper_max_pct | 10% | description | `core/scenario_io.py:91` | the annexure maximum, 0.10 as a fraction |
 | jitter_max_px_per_frame | 20 px/frame | abstract, description | `core/scenario_io.py:95` | the annexure maximum |
@@ -68,10 +68,10 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
 | scenarios_total | 12 | slide 4, abstract, description | `docs/technical-report.md:573` | 'twelve' in words too |
-| scenarios_meeting_four_targets | 12 of 12 | slide 4, abstract, description, demo video | `tasks/TASK-A30-prereg.md:447` | the scored pair: loss on the frames where the beacon is visible, re-acquisition from its reappearance, as `fs.verdict` scores them; 'All twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
-| scenarios_meeting_four_targets_strict | 11 of 12 | slide 4, abstract, description | `tasks/TASK-A28-prereg.md:241` | loss over all frames and re-acquisition from the loss declaration; the worst case fails on loss, 5.83%; 'eleven' in the text blocks |
-| heldout_cells_hold | 159 of 161 | slide 4, slide 5, abstract, description | `tasks/TASK-A30-prereg.md:448` | held-out cells meeting all four targets over all frames (160 on the scored pair), report seeds 10 to 19, never used for tuning (`baseline/reversal_report.json`); the no-network control holds the same 159 (`tasks/TASK-A28-prereg.md:261`) |
-| heldout_cells_hold_scored | 160 | abstract, description | `tasks/TASK-A30-prereg.md:449` | the same 161 held-out cells on the scored pair (loss on visible frames, re-acquisition from reappearance): 160 |
+| scenarios_meeting_four_targets | 12 of 12 | slide 4, abstract, description, demo video | `docs/sources/ledger.md:20` | the scored pair: loss on the frames where the beacon is visible, re-acquisition from its reappearance, as `fs.verdict` scores them; 'All twelve' in the text blocks; `verify.py` [3/7] counts it from `baseline/scenario_baseline.json` |
+| scenarios_meeting_four_targets_strict | 11 of 12 | slide 4, abstract, description | `docs/sources/ledger.md:21` | loss over all frames and re-acquisition from the loss declaration; the worst case fails on loss, 5.83%; 'eleven' in the text blocks |
+| heldout_cells_hold | 159 of 161 | slide 4, slide 5, abstract, description | `docs/sources/ledger.md:27` | held-out cells meeting all four targets over all frames (160 on the scored pair), report seeds 10 to 19, never used for tuning (`baseline/reversal_report.json`); the no-network control holds the same 159 (`baseline/hard_conditions_lowlight_ctl.json`) |
+| heldout_cells_hold_scored | 160 | abstract, description | `docs/sources/ledger.md:27` | the same 161 held-out cells on the scored pair (loss on visible frames, re-acquisition from reappearance): 160 |
 | best_mean_error_px | 0.09 px | abstract, description | `baseline/scenario_baseline.json:20` | straight line through haze |
 | reacquisition_s | 0.80 s | abstract, description | `baseline/scenario_baseline.json:11` | after the forced dropout |
 | salt_pepper_max_error_px | 0.14 px | description | `baseline/scenario_baseline.json:72` | since TASK-A12's detector change; slide 3's re-captured run logged the same |
@@ -98,9 +98,9 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | worst_case_random_starts_acq | 95 | description | `baseline/scorecard.json:1662` | of 100: acquisition within 2 s; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_random_starts_reacq | 89 | description | `baseline/scorecard.json:1689` | of 100: re-acquisition within 1 s from reappearance; TASK-A45: TASK-A21's protocol re-measured on today's code (617883e) |
 | worst_case_saturation_pct | 36.5% | abstract, description | `baseline/scenario_baseline.json:143` | 'more than one frame in three' |
-| jitter_max_error_before_a19_px | 14.06 px | abstract, description | `tasks/TASK-A19.md:18` | before TASK-A19, a published failure |
-| jitter_max_loss_before_a19_pct | 6.67% | description | `tasks/TASK-A19.md:18` | before TASK-A19 |
-| worst_case_error_before_a19_px | 53.25 px | description | `tasks/TASK-A19.md:19` | before TASK-A19 |
+| jitter_max_error_before_a19_px | 14.06 px | abstract, description | `docs/sources/ai-scorer-results.txt:23` | before TASK-A19, a published failure |
+| jitter_max_loss_before_a19_pct | 6.67% | description | `docs/sources/ai-scorer-results.txt:23` | before TASK-A19 |
+| worst_case_error_before_a19_px | 53.25 px | description | `docs/sources/ai-scorer-results.txt:27` | before TASK-A19 |
 | ab_classical_worst_case_error_px | 53.25 px | description | `docs/sources/ai-scorer-results.txt:48` | the A/B's classical arm, run before TASK-A19 |
 | impulse_combination_density_pct | 2% | description | `core/test_scenario_io.py:372` | in rain, with Poisson noise and jitter |
 | impulse_combination_error_px | 2.93 px | description | `core/test_scenario_io.py:378` | since TASK-A12's detector change, inside 10 px |
@@ -114,14 +114,14 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| platform_seeds_held | 20 of 20 | slide 4, abstract, description | `tasks/TASK-C10.md:296` | report seeds, 5 to 20 px/frame; '20/20' on slide 4 |
-| platform_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:296` | before TASK-A11 |
+| platform_seeds_held | 20 of 20 | slide 4, abstract, description | `docs/sources/ledger.md:35` | report seeds, 5 to 20 px/frame; '20/20' on slide 4 |
+| platform_seeds_held_before | 0 of 20 | description | `docs/sources/ledger.md:35` | before TASK-A11 |
 | platform_rate_min_px_per_frame | 5 px/frame | abstract, description | `baseline/platform_boundary.json:6` | the lowest rate measured |
-| random_seeds_held | 10 of 10 | abstract, description | `tasks/TASK-C10.md:358` | report seeds 10 to 19, held out; '10/10' on slide 4 |
-| random_seeds_held_before | 0 of 20 | description | `tasks/TASK-C10.md:164` | before TASK-A9 |
-| random_margin_px | 0.85 to 3.20 px | description | `tasks/TASK-C10.md:364` | inside the 10 px target |
-| lowlight_held_out | 40 of 40 | description | `tasks/TASK-A28-prereg.md:245` | at each of the two noise levels, 10 and 6, since TASK-A28, unchanged by TASK-A30 (`baseline/reversal_report.json`); 64 of 80 before TASK-A28 |
-| lowlight_held_out_before | 18 of 80 | description | `tasks/TASK-C10.md:588` | before TASK-A12, 8 + 10 of 40 |
+| random_seeds_held | 10 of 10 | abstract, description | `docs/sources/ledger.md:36` | report seeds 10 to 19, held out; '10/10' on slide 4 |
+| random_seeds_held_before | 0 of 20 | description | `docs/sources/ledger.md:38` | before TASK-A9 |
+| random_margin_px | 0.85 to 3.20 px | description | `docs/sources/ledger.md:37` | inside the 10 px target |
+| lowlight_held_out | 40 of 40 | description | `docs/sources/ledger.md:28` | at each of the two noise levels, 10 and 6, since TASK-A28, unchanged by TASK-A30 (`baseline/reversal_report.json`); 64 of 80 before TASK-A28 |
+| lowlight_held_out_before | 18 of 80 | description | `docs/sources/ledger.md:29` | before TASK-A12, 8 + 10 of 40 |
 | salt_pepper_held_out | 40 of 40 | slide 4, abstract, description | `baseline/hard_conditions.json:16` | report seeds 10 to 19 on the four mandatory motions; '40/40' on slide 4 |
 | salt_pepper_held_out_before | 10 | description | `baseline/hard_conditions.json:8` | of 40, before TASK-A12 |
 | jitter_held_out | 39 of 40 | slide 4, abstract, description | `baseline/hard_conditions_a19.json:4` | report seeds 10 to 19 on the four mandatory motions, TASK-A19; 0 of 40 before |
@@ -146,14 +146,14 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | app_5dps_starts_within_2s | 16 | abstract, description | `baseline/annexure_default.json:164` | of 20 starts whose every run acquires within 2 s; '16/20' on slide 4 |
 | app_5dps_median_s | 0.95 s | description | `baseline/annexure_default.json:150` |  |
 | app_5dps_slowest_s | 2.1 s | description | `baseline/annexure_default.json:151` |  |
-| app_5dps_late_runs | 6 | description | `tasks/TASK-A16.md:277` | 80 - 74; all in the band the search reaches third |
+| app_5dps_late_runs | 6 | description | `docs/sources/ledger.md:46` | 80 - 74; all in the band the search reaches third |
 | app_10dps_runs_within_2s | 80 of 80 | abstract, description | `baseline/annexure_default.json:3172` | 10 deg/s, the annexure's maximum |
 | app_10dps_starts_within_2s | 20 of 20 | slide 4 | `baseline/annexure_default.json:3187` | 20 of 20 starts; slide 4's chart shows this arm as 80 of 80 runs |
 | app_10dps_median_s | 0.55 s | description | `baseline/annexure_default.json:3173` |  |
 | app_10dps_slowest_s | 1.167 s | description | `baseline/annexure_default.json:3174` | 1.1667 |
 | app_all_four_all_frames | 7 | description | `baseline/annexure_default.json:161` | of 80, at 5 deg/s; target loss counts the search |
 | app_all_four_from_first_lock | 73 | description | `baseline/annexure_default.json:162` | of 80, at 5 deg/s |
-| search_first_view_height_deg | 9.4 deg | description | `tasks/TASK-C10.md:636` | a 12.5 deg field on the 4:3 sensor |
+| search_first_view_height_deg | 9.4 deg | description | `docs/sources/ledger.md:44` | a 12.5 deg field on the 4:3 sensor |
 | acq_wide_misses | one in nine | slide 2, description | `baseline/wide_fov_acquisition.json:102` | 100 - 89.17 = 10.83%, one in 9.2 |
 | acq_narrow_control_within_2s_pct | 42.5% | slide 2 | `baseline/wide_fov_acquisition.json:18` | the 4 deg control, like for like with 89.2% |
 | screen_in_tracking_fields | about thirteen | description | `docs/sources/screen-field-area.txt:1` | derived world-to-sensor area ratio, 2000 x 2000 / (640 x 480), using core/fsoc_spike.py:41 and :109 |
@@ -175,7 +175,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | video_roundtrip_arrays_px | 0.362 px mean tracking error | description | `docs/sources/video-roundtrip-results.txt:14` | in-memory arrays, same seed and scenario as the H.264 runs |
 | video_roundtrip_crf18_px | 0.363 px mean tracking error | slide 2, abstract, description | `docs/sources/video-roundtrip-results.txt:15` | PyAV 18.1.0, libavcodec 62.28.102 |
 | video_quality_high_crf | 18 | abstract, description | `docs/sources/video-roundtrip-results.txt:15` | CRF 18 |
-| video_quality_low_crf | 28 | description | `GAPS-AGAINST-THE-RUBRIC.md:79` | 'quality 28' |
+| video_quality_low_crf | 28 | description | `docs/sources/video-roundtrip-results.txt:16` | 'quality 28' |
 | video_crf28_mean_px | 7.309 px mean tracking error | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
 | video_crf28_rmse_px | 37.071 px RMSE | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
 | video_crf28_worst_frame_px | 225.507 px maximum | description | `docs/sources/video-roundtrip-results.txt:16` | PyAV 18.1.0, libavcodec 62.28.102 |
@@ -183,7 +183,7 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 | video_2000_fps_with_dropout | 55.61 FPS | description | `baseline/speed_protocol_a18.json:8323` | the five videos with the 0.9 s dropout |
 | video_2000_fps_median | 61.58 FPS | slide 4, abstract, description | `baseline/speed_protocol_a18.json:8322` | TASK-A18's pre-registered timing protocol on its build (#67), one laptop (i7-1360P): median of the three run medians over the 5 videos without a dropout; measured Mon 28 Sept on TASK-A18's build, to be re-measured on the final build Wed 30 Sept 07:00 |
 | video_2000_fps_slowest | 54.41 FPS | slide 4, abstract, description | `baseline/speed_protocol_a18.json:8342` | the slowest video (seed 13 with the dropout), its lowest run |
-| video_2000_held_out_videos | 5 | abstract, description | `tasks/TASK-C10.md:453` | seeds 11 to 15 |
+| video_2000_held_out_videos | 5 | abstract, description | `docs/sources/ledger.md:57` | seeds 11 to 15 |
 | video_2000_dropout_s | 0.9 s | abstract, description | `baseline/fullscreen_video.json:10` |  |
 | video_2000_first_lock_error_px | 39.45 px | description | `baseline/fullscreen_video.json:437` | the largest of the 5 runs without a dropout, 39.03 to 39.45 |
 | video_2000_dropout_worst_min_px | 21.77 px | slide 4, abstract, description | `baseline/fullscreen_video.json:200` | the least bad of the 5, with TASK-A26b's restart (101.94 px before) |
@@ -205,21 +205,21 @@ uses `slide 1` to `slide 6` (the PDF's pages), `title`, `abstract` and `descript
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| throughput_loaded_laptop_fps | 13.8 FPS | description | `tasks/TASK-C3.md:26` |  |
+| throughput_loaded_laptop_fps | 13.8 FPS | description | `docs/sources/ledger.md:61` |  |
 
 ### The learned scorer, beside the classical detector
 
 | key | number | quoted in | file:line | note |
 |---|---|---|---|---|
-| scorer_training_patches | 16,000 | description | `tasks/TASK-C10.md:142` |  |
+| scorer_training_patches | 16,000 | description | `docs/sources/ai-scorer-results.txt:14` |  |
 | scorer_patch_size_px | 21 x 21 | description | `core/ai_scorer.py:34` | the learned scorer's input patch, `P = 21` |
 | scorer_training_accuracy | 0.997 | description | `docs/sources/ai-scorer-results.txt:14` |  |
 | scorer_heldout_accuracy | 0.9965 | description | `baseline/ai_scorer_results.json:346` | 8,000 patches it never trained on, same simulator, own seed |
 | scorer_heldout_patches | 8,000 | description | `baseline/ai_scorer_results.json:347` |  |
 | ab_classical_scenarios | 12 | abstract, description | `baseline/ai_scorer_results.json:173` | the classical arm of the A/B as regenerated for C13 (#110), low-light mode on; counts the scored loss and re-acquisition (the record's note_a24) |
 | ab_learned_scenarios | 11 | abstract, description | `baseline/ai_scorer_results.json:344` | the learned arm of the same run; an option in the loop since TASK-A15 (#46), classical the default |
-| verifier_candidate_auc | 1.0000 | slide 2, demo video | `tasks/TASK-A17b.md:249` | the verifier's candidate ROC AUC on the held-out frames (a ranking of bright spots; the closed loop's gain comes from trust, and a no-network control holds the same 159 of 161 cells, 2 differing with a maximum mean-error difference of 0.032 px at three-decimal reporting precision) |
-| classical_candidate_auc | 0.9842 | slide 2, demo video | `tasks/TASK-A17b.md:249` | the classical detector's SNR as a candidate ranking, same frames |
+| verifier_candidate_auc | 1.0000 | slide 2, demo video | `baseline/verifier_frames.json:50` | the verifier's candidate ROC AUC on the held-out frames (a ranking of bright spots; the closed loop's gain comes from trust, and a no-network control holds the same 159 of 161 cells, 2 differing with a maximum mean-error difference of 0.032 px at three-decimal reporting precision) |
+| classical_candidate_auc | 0.9842 | slide 2, demo video | `baseline/verifier_frames.json:14` | the classical detector's SNR as a candidate ranking, same frames |
 | verifier_heldout_frames | 10,800 | slide 2, description | `baseline/verifier_frames.json:7` | held-out frames, seeds 7411 to 7413, twelve conditions (TASK-A17b, #83) |
 | verifier_beacon_among_candidates | 10,324 | description | `baseline/verifier_frames.json:10` | frames with the beacon among the detector's candidates; the verifier picks it on all of them |
 | verifier_wrong_frames | 2 | description | `baseline/verifier_frames.json:54` | the verifier's wrong picks, both in the compound worst case, as many as the classical score's |

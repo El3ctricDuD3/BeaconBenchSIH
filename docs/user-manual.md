@@ -53,8 +53,8 @@ see [the verification note](#installation-verification) at the end of this secti
 **1. Get the source.**
 
 ```bash
-git clone https://github.com/nilaymastaadmi/beaconbench
-cd beaconbench
+git clone https://github.com/El3ctricDuD3/BeaconBenchSIH
+cd BeaconBenchSIH
 ```
 
 **2. Create a virtual environment.** This keeps the two dependencies out of your system
@@ -141,12 +141,12 @@ exactly across that version change. **A fresh install reproduces the published n
 merely runs.** That is the property the determinism argument in the technical report depends
 on, and it had not previously been tested against a different NumPy build.
 
-**The `av` step was checked later and on its own.** PyAV 18.1.0, the version lane A measured
-with, was installed on the same Windows 11 host under Python 3.14.6 with `pip install --target`
-into a folder of its own, where it took 68 MB. `core/video_roundtrip.py` then reproduced lane A's
+**The `av` step was checked later and on its own.** PyAV 18.1.0, the version the published figures
+were measured with, was installed on the same Windows 11 host under Python 3.14.6 with `pip install --target`
+into a folder of its own, where it took 68 MB. `core/video_roundtrip.py` then reproduced the
 published figures to every printed decimal, and the video command in section 3 tracked all 600
 frames of the crf 18 file it wrote, producing the CSV with no truth or error columns and nothing
-else. Lane A ran the same command on a 25 fps file and got timestamps 0.04 s apart. Without the
+else. The same command on a 25 fps file gave timestamps 0.04 s apart. Without the
 decoder, the command stops with the message section 7 quotes and writes nothing.
 
 **Section 5's video mode was checked on 2026-09-24 IST**, against the merged TASK-B5 source on the
@@ -311,14 +311,14 @@ the readouts, tracking a supplied video in the window, and what the window does 
 Before proposing any change, run:
 
 ```bash
-python verify.py --lane c
+python verify.py
 ```
 
 It must print `RESULT: PASS`. This is the same script continuous integration runs, so a green
 local run is a green CI run. It checks that the suite runs, that every scenario still matches
 the committed baseline exactly, that the claims the report makes still hold, that no
-unapproved dependency crept in, that everything compiles, and that a branch stayed inside the
-directories its lane owns.
+unapproved dependency crept in, that everything compiles, and that every command this manual and the README
+document still runs.
 
 ### Checking the documents
 
@@ -514,11 +514,9 @@ regenerate it.
 
 | Script | Option | Meaning |
 |---|---|---|
-| `verify.py` | `--lane b\|c` | Also check the branch stayed inside that lane's directories |
-| | `--fps-floor N` | Minimum acceptable throughput. Default 20, ISRO's target |
+| `verify.py` | `--fps-floor N` | Minimum acceptable throughput. Default 20, ISRO's target |
 | | `--enforce-fps` | Return nonzero below the floor instead of warning. CI passes this |
-| | `--base REF` | Git ref to diff against for the lane check. Default `origin/main` |
-| | `--update-baseline` | Rewrite the committed baseline. Lane A only, and deliberately |
+| | `--update-baseline` | Rewrite the committed baseline. Only deliberately, when a measured value moved on purpose |
 | `reporting/performance_log.py` | `--outdir DIR` | Where to write the log, the summary, the per-frame CSVs and the charts |
 | | `--only TEXT` | Run only scenarios whose name contains this |
 | | `--scenario FILE ...` | Run scenario files, or every `.json` in a directory, instead of the twelve |
@@ -647,8 +645,8 @@ log and the figure ISRO's 20 FPS target is scored against. Display FPS is wall-c
 the whole run including rendering and pacing, with pause time excluded. Since TASK-B5 the
 display repaints on a schedule of 30 a second, and a run that keeps up reads a little over 30
 because the clock stops at the last frame: a 600-frame scenario spans 599 frame intervals, so
-it reads at most 30.05. Lane B measured 26.48 to 30.01
-display FPS on its machine (12.90 to 21.17 before B5), and lane A 29.96 to 30.02 on another,
+it reads at most 30.05. One machine measured 26.48 to 30.01
+display FPS (12.90 to 21.17 before B5), and another 29.96 to 30.02,
 where processing ran at 74.58 to 78.07 FPS (`gui/B5-EVIDENCE.md`). On the laptop this section
 was last checked on, an Intel Core Ultra 7 155H on 2026-09-24, the baseline scenario displayed
 30.03 FPS and processed 120.35; a 640 x 480 video displayed 27.34 FPS, drawing 555 of its 600
@@ -952,9 +950,6 @@ processing rate, and both are reported separately for that reason.
 **`verify.py` reports "no measured value moved"**, a scenario produced a different number
 from the committed baseline. The simulation is deterministic, so this is a real behavioural
 change, not noise. Find what changed; do not update the baseline to silence it.
-
-**`verify.py` reports "lane boundary could be determined"**, the lane check needs
-`origin/main`. Run `git fetch origin` and try again. A check that cannot run is not a pass.
 
 **Throughput below 20 FPS**, close other programs and re-run. Throughput depends on machine
 load, and `verify.py` reports it locally without rejecting a run on it for that reason. If it is still

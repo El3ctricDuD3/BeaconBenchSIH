@@ -42,7 +42,7 @@ screen before any frames are processed. No internet, GPU or extra UI package is 
   (its field of view is 2 to 8 deg, turbulence to 3.806). New random start runs the selected
   scenario under a fresh seed as a custom run: the seed is in its name and its log, and entering
   it in the dialog's Seed field replays the run. The default scenario keeps seed 0.
-- When complete, both lane C performance-log files are saved. Reset enables another run.
+- When complete, both performance-log files are saved. Reset enables another run.
   Closing or resetting an incomplete run does not emit a misleading complete-run report.
 
 The amber square is the detector's measurement; the mint ring is the Kalman estimate;
@@ -83,7 +83,7 @@ For random motion it interpolates the same seeded nominal random walk. A 2× mul
 not a constant angular velocity on curved/random paths.
 
 FOV changes **geometry only**: pixel spot size and sky background do not change. These runs
-are exploratory and cannot establish wide-FOV acquisition performance without lane A's
+are exploratory and cannot establish wide-FOV acquisition performance without the full
 sensor model. The GUI displays this limitation for custom FOV. Rytov variance above 1 also
 displays a notice about the weak-turbulence model's limits.
 
@@ -91,10 +91,10 @@ This is the existing in-FOV, single-target classical tracking simulation. It doe
 to run the separate full-screen acquisition experiment or the learned scorer. It does open
 an `.mp4`, with the decoder bundled into the executable (see "MP4 input and centroid export" below). The
 published compound worst case remains selectable and remains a failure; its committed
-reference is **53.25 px** mean error, 27.83% target loss and **66.1%** saturation since TASK-A12
-(2026-09-25; 449.33 px and 90.2% from 2026-09-23, 420.07 px and 92.0% before TASK-A11). The historical
+reference is **3.88 px** mean error, 5.83% target loss over all frames (1.93% on visible frames)
+and 36.5% saturation (53.25 px before TASK-A19, 449.33 px before TASK-A12). The historical
 full-screen result was **30% of 500 spawns within 2 s**; the supplied updated acquisition
-baseline/board reports 49.4% for lane A's improved configuration. The GUI does not substitute
+baseline reports 49.4% at a 10 deg/s slew. The GUI does not substitute
 its in-FOV acquisition latency for either full-screen measurement.
 
 ## Integration and output
@@ -109,17 +109,17 @@ files, as the headless writer does. Use `--outdir PATH` to retain runs in separa
 The executable defaults to `%LOCALAPPDATA%/BeaconBench/reporting/out`, outside PyInstaller's
 temporary extraction folder. The actual log path appears in the window after completion.
 
-Lane C's writer currently hardcodes 4×3 geometry. After calling it, the GUI corrects the
-existing camera and angular-error fields for custom FOV/slew, then uses lane C's own
-summary renderer. There is no second performance-log schema. A future lane C API accepting
-camera metadata would remove that adapter; no cross-lane source was modified.
+The reporting writer currently hardcodes 4×3 geometry. After calling it, the GUI corrects the
+existing camera and angular-error fields for custom FOV/slew, then uses the reporting
+module's own summary renderer. There is no second performance-log schema. A reporting API
+accepting camera metadata would remove that adapter.
 
 ## Checks
 
 ```powershell
 python -m unittest gui.test_session -v
 python -m unittest gui.test_gui -v
-python verify.py --lane b --base main
+python verify.py
 ```
 
 The first suite compares every non-timing result to core's runner for all 12 presets with
@@ -135,7 +135,7 @@ For reproducible GUI throughput evidence:
 python gui/main.py --scenario 5 --profile --diagnostics gui/out/salt-gui.json --exit-on-complete
 ```
 
-Diagnostics are GUI timing evidence, separate from the lane C performance log. See
+Diagnostics are GUI timing evidence, separate from the performance log. See
 `packaging/README.md` for the single-file build and `gui/EVIDENCE.md` for measured results.
 
 `--profile` records simulation, detection/tracking, control, array-to-Pillow conversion,
@@ -174,7 +174,7 @@ can produce a confidently locked but wrong track. SNR alone is not an accuracy s
 
 Completion automatically writes `video_centroids.csv` to the output directory.
 **Save centroid CSV…** lets the evaluator choose another destination without a terminal.
-This uses lane C's `write_frame_log` schema: frame, source time, lock, SNR, measured
+This uses the reporting module's `write_frame_log` schema: frame, source time, lock, SNR, measured
 centroid and tracked position; truth and error columns are omitted entirely. Blank
 values mean no detection/track. CSV rows are retained in memory until reset for export;
 decoded frames are not accumulated. Reset closes the decoder and reopens at frame zero

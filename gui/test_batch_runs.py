@@ -338,7 +338,7 @@ class WindowTests(unittest.TestCase):
 
 class BrokenPoolTests(unittest.TestCase):
     def test_a_pool_that_refuses_work_ends_the_batch_as_an_error(self):
-        # CodeRabbit on #134: submit() on a broken pool raises; the batch must not stay busy
+        # Review on #134: submit() on a broken pool raises; the batch must not stay busy
         from gui.batch_runs import BatchRunner
 
         class Broken:

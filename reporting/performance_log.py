@@ -24,7 +24,7 @@ our code, and carrying units in the name. Three of them are not returned by
     lock retention rate   100 - loss_pct
     processing time       frames / fps, exact because run() defines fps as n / t_compute
 
-Entry point for other lanes: `write_performance_log(results, outdir)`. Lane B's GUI can
+Entry point for other modules: `write_performance_log(results, outdir)`. The GUI can
 hand it a list of `core.fsoc_spike.run()` dicts and get both artefacts written. A result
 that also carries per-frame `rows`, as `trace()` returns, gets its CSV and its RMSE too; one
 without them gets neither, and says so with an explicit null rather than an invented value.
@@ -32,7 +32,7 @@ A result carrying `geometry`, as `trace()`'s do, is logged and converted to mrad
 camera; one without it is taken to be the default 640 x 480 over 4 x 3 deg.
 
 Per-frame data needs `trace()`, because `run()` returns a summary only and `core/` is not
-this lane's to change. `trace()` drives the same classes in the same order, with the detector
+this module's to change. `trace()` drives the same classes in the same order, with the detector
 `core.fsoc_spike.make_detector()` picks, so every value of its summary is `run()`'s exactly
 except FPS, which each measures for itself; `test_performance_log.py` proves that on every
 scenario and on a 20 px square target.
@@ -173,7 +173,7 @@ def trace(sc, source=None, n_frames=None):
     # FOV, sensor size and slew cap per-scenario instead of module constants, so a loaded
     # scenario with a different sensor would otherwise have its filter and its controller
     # converting pixels to degrees at the wrong scale here while run() used the right one.
-    # Changed by lane A in the A6 pull request, because test_trace_matches_core_run cannot
+    # Changed in the A6 pull request, because test_trace_matches_core_run cannot
     # catch it: all twelve use the default geometry, so the two loops would agree on every
     # scenario it runs while disagreeing on any file an evaluator hands us.
     # The detector is core's decision too, and make_detector() is the one place it is made:
@@ -790,7 +790,7 @@ def _frame_log_name(scenario, taken=()):
 def write_performance_log(results, outdir=None):
     """Entry point. Write both artefacts from a list of `core.fsoc_spike.run()` dicts.
 
-    Lane B: call this from the GUI with the runs you have; it needs nothing else.
+    The GUI calls this with the runs it has; it needs nothing else.
     Results from `trace()` also get a per-frame CSV each, named in the JSON; the per-frame
     series is kept out of the JSON itself so the summary stays readable.
     Returns (json_path, summary_path).

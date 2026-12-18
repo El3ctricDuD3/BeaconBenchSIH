@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 import core.fsoc_spike as fs  # noqa: E402
 from core import ai_verifier as av, scenario_io  # noqa: E402
 
-# The weights `python core/verifier_train.py --train` writes, as tasks/TASK-A17b.md records them.
+# The weights `python core/verifier_train.py --train` writes, as TASK-A17b records them.
 WEIGHTS_SHA256 = "bb567cd32a81d664031839956a812477f7df09a6110cbec18350174ac587e9f4"
 SAME = ("acq_s", "reacq_s", "err_mean_px", "err_p95_px", "err_max_px", "loss_pct", "sat_pct", "frames")
 

@@ -5,7 +5,7 @@ TASK-A10, step 1: the three audit findings on a supplied video, reproduced on vi
 
 Benchmark Performance-2 is 30% of the marks, and the annexure's supplied videos "cover a
 complete screen" of at least 2000 x 2000 px. The only video evidence published so far is at
-640 x 480. The audit (docs/submission/JUDGE-REPORT.md, findings 3 and 5) measured, on its own
+640 x 480. Our blind audit (findings 3 and 5) measured, on its own
 videos:
 
   1. throughput at 2000 x 2000: 5.44 FPS end to end, 5.70 detect and track; 9.24 at 1080p;

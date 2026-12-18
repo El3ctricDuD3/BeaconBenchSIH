@@ -1,5 +1,5 @@
 """TASK-A20: tune the lock-integrity flag's thresholds on tuning data, freeze them, then
-score the frozen flag once on held-out data. Implements tasks/TASK-A20.md's pre-registration
+score the frozen flag once on held-out data. Implements TASK-A20's pre-registration
 exactly; it does not choose the rule, the grid, or the bar.
 
     python core/lock_integrity_study.py --tune [--workers 4] [--out FILE.json]
@@ -58,7 +58,7 @@ class _TruthVideoSource:
     writes one). Plain `VideoFrameSource.truth()` always returns `None`: a video ISRO
     actually supplies has no ground truth, and that must stay true on that path. These
     tuning and report videos are ours, generated with the truth recorded beside them, and
-    tasks/TASK-A20.md is explicit: 'the synthetic report videos know their blackout.'
+    TASK-A20 is explicit: 'the synthetic report videos know their blackout.'
     Scoring only; nothing here reaches the tracker or the detector, same as `trace()`'s
     own `source.truth(t)` calls on every other path.
     """
@@ -172,7 +172,7 @@ def _score(locked, snr, dist, pop, configs=None):
 
 
 def _check_i1(rows, locked, snr, dist):
-    """I1 (tasks/TASK-A20.md): the per-frame flag in the performance-log rows equals the grid
+    """I1 (TASK-A20): the per-frame flag in the performance-log rows equals the grid
     evaluator's output at the monitor's settings (li.FROZEN) on every frame of the run. An
     unlocked frame carries no claim (None) in the rows and reads False in the grid."""
     f = li.FROZEN
@@ -194,7 +194,7 @@ def video_job(args):
     pop = _populations(rows, sc)
     _check_i1(rows, locked, snr, dist)
     scored = _score(locked, snr, dist, pop, configs)
-    # I2 (tasks/TASK-A20.md): the committed false-lock counts are over EVERY occluded
+    # I2 (TASK-A20): the committed false-lock counts are over EVERY occluded
     # frame, locked or not (baseline/fullscreen_video.json's own "absent_frames" /
     # "absent_frames_reported_locked"). Population A above is the different, narrower
     # count this task's metrics use: occluded frames the tracker ALSO reports locked on
@@ -254,13 +254,13 @@ def rates(tot):
         "a_total": int(a_tot), "c_total": int(c_tot), "w_total": int(w_tot),
     }
     for name in ("recall_false_locks", "false_alarm_rate", "wrong_lock_flagged_share"):
-        # I3 (tasks/TASK-A20.md): every rate lies in [0, 1], asserted here
+        # I3 (TASK-A20): every rate lies in [0, 1], asserted here
         assert ((out[name] >= 0.0) & (out[name] <= 1.0)).all(), f"I3: {name} outside [0, 1]"
     return out
 
 
 def select_config(video_rates, sim_rates):
-    """tasks/TASK-A20.md's selection rule, fixed before any held-out run."""
+    """TASK-A20's selection rule, fixed before any held-out run."""
     recall_v, false_v = video_rates["recall_false_locks"], video_rates["false_alarm_rate"]
     recall_s, false_s = sim_rates["recall_false_locks"], sim_rates["false_alarm_rate"]
     feasible = (false_v <= 0.02) & (false_s <= 0.02)
@@ -340,7 +340,7 @@ def main(argv=None):
             raise SystemExit(f"--report refuses a second run: held-out data was already used "
                               f"at {prior['when']} ({prior['reason']}; status "
                               f"{prior.get('status', 'completed')}); see {SEAL_MARKER}. "
-                              f"A second use cannot change the verdict (tasks/TASK-A20.md).")
+                              f"A second use cannot change the verdict (TASK-A20).")
         cfg = json.loads(args.config) if args.config else li.FROZEN
         if not isinstance(cfg, dict) or not {"s_min", "r_px", "k"} <= cfg.keys():
             raise SystemExit(f"--config must be a JSON object with s_min, r_px, k; got {cfg!r}")

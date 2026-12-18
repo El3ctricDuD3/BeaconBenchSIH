@@ -1,4 +1,4 @@
-"""TASK-A28: the tuning-seed harness for the low-light mode (tasks/TASK-A28-prereg.md).
+"""TASK-A28: the tuning-seed harness for the low-light mode (TASK-A28's pre-registration).
 
     python core/lowlight_tune.py --workers 4 --out FILE.json          # classical, c1, c2 and c2ctl at 40 / 50
     python core/lowlight_tune.py --only c2@30 --classical FILE.json --out FILE2.json   # a fallback, classical reused

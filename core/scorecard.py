@@ -1,11 +1,11 @@
 """TASK-A21: the scorecard, 100 random starts in each of the 12 scenarios, every target with a 95% interval.
 
     python scorecard.py                                     # tuning seeds 0 to 9, all 12; prints
-    python scorecard.py --seeds report --write --workers 8  # held-out seeds 5000 to 5099, once, on lane A's go
+    python scorecard.py --seeds report --write --workers 8  # held-out seeds 5000 to 5099, once, deliberately
     python scorecard.py --scenarios 0,10                    # a subset on the tuning seeds, to time it
     python scorecard.py --quick                             # 12 short runs on seed 0; writes nothing
 
-Pre-registered in tasks/TASK-A21.md before any held-out run. Each of the twelve scenarios of
+Pre-registered in TASK-A21 before any held-out run. Each of the twelve scenarios of
 fsoc_spike.scenarios() runs with its target starting at a random point on the 2000 x 2000 screen
 (initial_target_location "random", the annexure's default), found by the application's own
 search (fsoc_spike.make_acquisition, which run() calls), then tracked. A seed draws the start and
@@ -46,7 +46,7 @@ if str(ROOT) not in sys.path:
 import core.fsoc_spike as fs  # noqa: E402
 from reporting.performance_log import trace  # noqa: E402
 
-# The held-out seeds are named in tasks/TASK-A21.md, where their absence from every earlier
+# The held-out seeds are named in TASK-A21, where their absence from every earlier
 # commit is recorded. The tuning seeds were already seen.
 SEEDS = {"tune": tuple(range(10)), "report": tuple(range(5000, 5100))}
 # The published grid's failure boundary on main 626e358: the three scenarios meeting fewer than
@@ -365,7 +365,7 @@ def main(argv=None):
         return 0
     if a.write:
         doc = {"generator": "core/scorecard.py --seeds report --write",
-               "pre_registration": "tasks/TASK-A21.md",
+               "pre_registration": "TASK-A21",
                "commit": git_info(), "started": started, "wall_s": round(wall, 1),
                "workers": a.workers, "machine": machine(),
                "seeds": list(seeds), "independence_unit": (

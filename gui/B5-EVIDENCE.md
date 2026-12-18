@@ -120,7 +120,7 @@ processing continues, verify the latest image/overlay snapshot and final frame, 
 PhotoImage reuse, and exercise cancellation of both timers on pause/reset/completion.
 The session suite matches all 11 presets' non-timing results against core.
 
-Full verifier output: [verification.txt](evidence/b5/verification.txt). The 12 reported
+Full verifier output is not kept in the repository. The 12 reported
 scenarios reproduced their committed values exactly in 227.6 seconds:
 
 ```text
@@ -222,7 +222,7 @@ error. This source run overlapped other validation work; the clean EXE measureme
 is a different context and is not presented as a matched performance comparison.
 
 Final [GUI/video test output](evidence/b5/video-tests.txt): **20 tests passed**.
-Final [repository verification](evidence/b5/video-verification.txt): **all 13 checks pass**,
+Final repository verification: **all 13 checks pass**,
 **no measured value moved**, with **43.8–55.6 processing FPS**. The final simulator
 adapter still matches core on every preset; the native-video adapter matches core's
 frame count, acquisition, reacquisition, loss and open-loop saturation results.
@@ -234,7 +234,7 @@ frame count, acquisition, reacquisition, loss and open-loop saturation results.
 Before publishing, integrated main `c959dbeaa360603e12cd68eb37a86b6edab2e488`
 (including A6 and C9 Part 1) without changing any upstream files. All 20 GUI/video
 tests passed again: [current-main tests](evidence/b5/current-main-tests.txt).
-The full [current-main verification](evidence/b5/current-main-verification.txt) passed
+The full current-main verification passed
 all 13 checks, with no measured value moved (37.4–58.6 processing FPS).
 The timed profiles, screenshots and executable hash above are the recorded build
 on `926ba68`; they are retained as measurements of that build, not relabelled as
@@ -374,19 +374,16 @@ Command: `BeaconBench.exe --scenario 0 --profile --exit-on-complete --no-autosta
 total CPU, the process owning the foreground window and every process's CPU time; only
 samples inside the run are summarised, and the sampler itself costs some CPU. Harness:
 [loaded-harness.ps1](evidence/b5/loaded-harness.ps1). Raw evidence, a `diag` (the app's own
-timing and profile) and a `monitor` (the load) per run:
+timing and profile) per run; the load monitor logs are not kept:
 [run 1 diag](evidence/b5/loaded-run1-control-diag.json),
-[run 1 monitor](evidence/b5/loaded-run1-control-monitor.json),
 [run 2 diag](evidence/b5/loaded-run2-second-control-diag.json),
-[run 2 monitor](evidence/b5/loaded-run2-second-control-monitor.json),
-[run 3 diag](evidence/b5/loaded-run3-meet-alone-diag.json),
-[run 3 monitor](evidence/b5/loaded-run3-meet-alone-monitor.json); smoke tests
+[run 3 diag](evidence/b5/loaded-run3-meet-alone-diag.json); smoke tests
 [simulator](evidence/b5/loaded-build-simulator-clean.json) and
-[video](evidence/b5/loaded-build-video-clean.json); [verification](evidence/b5/loaded-verification.txt).
+[video](evidence/b5/loaded-build-video-clean.json).
 
 The executable itself is not committed (`dist/` is ignored), as before.
 
-**After review (CodeRabbit on #16), same day.** Two GUI defects fixed test-first: the SOURCE
+**After review on #16, same day.** Two GUI defects fixed test-first: the SOURCE
 TIME tile and the pause message showed the next frame's time, not the displayed frame's
 (0.48 s against 0.44 s at the end of the 12-frame, 25 FPS test video; 0.04 s against 0.00 s
 when paused after one frame). Two assertions in `gui/test_video.py` failed on the old code and

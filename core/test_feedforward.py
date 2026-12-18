@@ -1,4 +1,4 @@
-"""TASK-A30: the feed-forward controller (tasks/TASK-A30-prereg.md).
+"""TASK-A30: the feed-forward controller (TASK-A30's pre-registration).
 
     python core/test_feedforward.py
 
